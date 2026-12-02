@@ -223,6 +223,12 @@ export function createGitApi(): NonNullable<Partial<PreloadApi>['git']> {
         message
       })
     },
+    commitIdentity: async ({ worktreePath }) => {
+      const worktree = await resolveRuntimeWorktreeByPath(worktreePath)
+      return callRuntimeResult('git.commitIdentity', {
+        worktree: toRuntimeWorktreeSelector(worktree.id)
+      })
+    },
     ...createGitCommitActionsApi(),
     completeMerge: async ({ worktreePath }) => {
       const worktree = await resolveRuntimeWorktreeByPath(worktreePath)

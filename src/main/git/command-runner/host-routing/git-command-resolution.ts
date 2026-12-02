@@ -72,6 +72,7 @@ function directWslGitReadDistro(
 function shouldAttemptWslDirectGit(args: string[], options: GitExecOptions): boolean {
   return Boolean(
     process.platform === 'win32' &&
+    !options.useWslLoginEnvironment &&
     // Known reads need no login environment; explicit callers may also opt in.
     (options.preferWslDirectGit || isWslDirectGitReadCommand(args)) &&
     !options.useConfiguredSshCommandForNetwork &&

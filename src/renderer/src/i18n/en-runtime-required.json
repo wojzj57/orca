@@ -3770,6 +3770,12 @@
         "neverHeading_other": "Never saved for {{count}} sites"
       }
     },
+    "commitIdentity": {
+      "keywordAuthor": "git author",
+      "keywordCommitter": "git committer",
+      "keywordEmail": "user.email",
+      "keywordName": "user.name"
+    },
     "diagnostics": {
       "errors": {
         "creatingDisabled": "creating review files is disabled",

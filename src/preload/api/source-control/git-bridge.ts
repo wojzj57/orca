@@ -176,6 +176,7 @@ export const gitApi = {
     message: string
     connectionId?: string
   }): Promise<{ success: boolean; error?: string }> => ipcRenderer.invoke('git:commit', args),
+  commitIdentity: (args) => ipcRenderer.invoke('git:commitIdentity', args),
   createBranch: (args: {
     worktreePath: string
     name: string
