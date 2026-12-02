@@ -11,6 +11,7 @@ import { RuntimeGitHubIssueCommentCommands } from '../integrations/github/runtim
 import { RuntimeGitHubProjectCommands } from '../integrations/github/runtime-github-project-commands'
 import { RuntimeRepositoryHooksCommands } from '../repositories/runtime-repository-hooks-commands'
 import { RuntimeRepositoryIssueCommand } from '../repositories/runtime-repository-issue-command'
+import { RuntimeRepositoryCommitIdentity } from '../repositories/runtime-repository-commit-identity'
 import { ClientHostedBrowserRowPublisher } from '../browser/client-pages/client-hosted-browser-row-publication'
 import { getRuntimeBrowserPageRegistry } from '../browser/client-pages/runtime-browser-page-registry'
 import { getBrowserHostLeaseRegistry } from '../browser-host/leases/browser-host-lease-registry-instance'
@@ -171,6 +172,12 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
   protected readonly repositoryIssueCommand = new RuntimeRepositoryIssueCommand({
     resolveRepo: (selector) => this.resolveRepoSelector(selector),
     getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo),
+    getStore: () => this.store
+  })
+
+  readonly repositoryCommitIdentity = new RuntimeRepositoryCommitIdentity({
+    resolveRepo: (selector) => this.resolveRepoSelector(selector),
+    getLocalGitOptions: (repo) => this.getLocalGitExecutionOptionArgs(repo)[0] ?? {},
     getStore: () => this.store
   })
 

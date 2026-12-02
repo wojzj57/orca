@@ -7,6 +7,7 @@ type RuntimeGitCommandName =
   | 'getRuntimeGitRefs'
   | 'getRuntimeGitHistory'
   | 'getRuntimeGitConflictOperation'
+  | 'readRuntimeGitCommitIdentity'
   | 'getRuntimeGitMutationInFlight'
   | 'readRuntimeWorktreeAtRiskLocalFiles'
   | 'abortRuntimeGitMerge'
@@ -64,6 +65,7 @@ export function installRuntimeGitCommandSurface(
     getRuntimeGitRefs: commands.getRuntimeGitRefs.bind(commands),
     getRuntimeGitHistory: commands.getRuntimeGitHistory.bind(commands),
     getRuntimeGitConflictOperation: commands.getRuntimeGitConflictOperation.bind(commands),
+    readRuntimeGitCommitIdentity: commands.readRuntimeGitCommitIdentity.bind(commands),
     getRuntimeGitMutationInFlight: commands.getRuntimeGitMutationInFlight.bind(commands),
     readRuntimeWorktreeAtRiskLocalFiles:
       commands.readRuntimeWorktreeAtRiskLocalFiles.bind(commands),

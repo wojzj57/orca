@@ -12,6 +12,7 @@ export class RuntimeGitCommands {
   readonly getRuntimeGitRefs: RuntimeGitStatusCommands['getRuntimeGitRefs']
   readonly getRuntimeGitHistory: RuntimeGitStatusCommands['getRuntimeGitHistory']
   readonly getRuntimeGitConflictOperation: RuntimeGitStatusCommands['getRuntimeGitConflictOperation']
+  readonly readRuntimeGitCommitIdentity: RuntimeGitStatusCommands['readRuntimeGitCommitIdentity']
   readonly getRuntimeGitMutationInFlight: RuntimeGitStatusCommands['getRuntimeGitMutationInFlight']
   readonly readRuntimeWorktreeAtRiskLocalFiles: RuntimeGitStatusCommands['readRuntimeWorktreeAtRiskLocalFiles']
   readonly switchRuntimeGitBranch: RuntimeGitStatusCommands['switchRuntimeGitBranch']
@@ -69,6 +70,7 @@ export class RuntimeGitCommands {
     this.getRuntimeGitRefs = status.getRuntimeGitRefs.bind(status)
     this.getRuntimeGitHistory = status.getRuntimeGitHistory.bind(status)
     this.getRuntimeGitConflictOperation = status.getRuntimeGitConflictOperation.bind(status)
+    this.readRuntimeGitCommitIdentity = status.readRuntimeGitCommitIdentity.bind(status)
     this.getRuntimeGitMutationInFlight = status.getRuntimeGitMutationInFlight.bind(status)
     this.readRuntimeWorktreeAtRiskLocalFiles =
       status.readRuntimeWorktreeAtRiskLocalFiles.bind(status)

@@ -55,6 +55,22 @@ export const RepoSetHidden = RepoShow.extend({
   hidden: z.boolean()
 })
 
+const RepoCommitIdentityRawPair = z.object({
+  name: z.string().nullable(),
+  email: z.string().nullable()
+})
+
+/** `expected` is the raw repository-local pair the settings form last observed; hosts reject stale drafts under the config lock. */
+export const RepoSetCommitIdentity = RepoShow.extend({
+  identity: z
+    .object({
+      name: z.string(),
+      email: z.string()
+    })
+    .nullable(),
+  expected: RepoCommitIdentityRawPair
+})
+
 // Older hosts strip this and read the project checkout, as before.
 const SetupHooksCreateSourceParam = lazyZodSchema(() =>
   z
