@@ -129,7 +129,7 @@ export function useRepositoryGitCommitIdentity(
     if (mountedRef.current) {
       setSaving(true)
     }
-    try {
+    await (async () => {
       while (queuedRef.current && !conflictRef.current) {
         const queued = queuedRef.current
         queuedRef.current = null
@@ -199,13 +199,13 @@ export function useRepositoryGitCommitIdentity(
           break
         }
       }
-    } finally {
+    })().finally(() => {
       queuedRef.current = null
       runningRef.current = false
       if (mountedRef.current) {
         setSaving(false)
       }
-    }
+    })
   }
 
   const requestSave = (explicit = false): void => {
@@ -262,33 +262,31 @@ export function useRepositoryGitCommitIdentity(
       return
     }
     setReloading(true)
-    try {
-      const fresh = await readRepoCommitIdentity(repo)
-      if (!mountedRef.current) {
-        return
+    await (async () => {
+      try {
+        const fresh = await readRepoCommitIdentity(repo)
+        if (!mountedRef.current) {
+          return
+        }
+        savedRef.current = fresh
+        setIdentity(fresh)
+        const nextDraft = localDraft(fresh)
+        draftRef.current = nextDraft
+        setDraft(nextDraft)
+        conflictedDrafts.delete(targetKey)
+        conflictRef.current = false
+        editedRef.current = false
+        queuedRef.current = null
+        setConflict(false)
+        setError(null)
+        setLoadError(null)
+      } catch (reason) {
+        // Failed reload keeps the draft and conflict intact; only the transient reason is shown.
+        if (mountedRef.current) {
+          setError(repositoryGitCommitIdentityErrorCopy(reason, t, 'read'))
+        }
       }
-      savedRef.current = fresh
-      setIdentity(fresh)
-      const nextDraft = localDraft(fresh)
-      draftRef.current = nextDraft
-      setDraft(nextDraft)
-      conflictedDrafts.delete(targetKey)
-      conflictRef.current = false
-      editedRef.current = false
-      queuedRef.current = null
-      setConflict(false)
-      setError(null)
-      setLoadError(null)
-    } catch (reason) {
-      // Failed reload keeps the draft and conflict intact; only the transient reason is shown.
-      if (mountedRef.current) {
-        setError(repositoryGitCommitIdentityErrorCopy(reason, t, 'read'))
-      }
-    } finally {
-      if (mountedRef.current) {
-        setReloading(false)
-      }
-    }
+    })().finally(() => mountedRef.current && setReloading(false))
   }
 
   useEffect(() => {

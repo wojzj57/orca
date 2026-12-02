@@ -19,6 +19,7 @@ import {
   type AgentSessionRefusalError
 } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { RpcEnvelopeMeta, RpcFailure, RpcSuccess } from '../core'
+import { OrchestrationError } from '../../orchestration/orchestration-error'
 import { RUNTIME_PASSTHROUGH_CODES } from '../runtime-passthrough-codes'
 import { CONNECTOR_ACT_ERROR_CODES } from '../../../../shared/connector-action-contract'
 import { BOTS_DISABLED_CODE } from '../../../../shared/bots-switch'
@@ -183,16 +184,17 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
 
 export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknown): RpcFailure {
   const message = error instanceof Error ? error.message : String(error)
-  if (error instanceof GitCommitIdentityError) {
-    return errorResponse(id, meta, error.code, message, error.data)
-  }
   if (isAgentSessionRefusalError(error)) {
     return agentSessionRefusalErrorResponse(id, meta, error)
   }
-  if (error instanceof BotItemError) {
+  if (error instanceof BotItemError || error instanceof GitCommitIdentityError) {
     return errorResponse(id, meta, error.code, message, error.data)
   }
-  if (error instanceof AgentConversationRefusal || error instanceof McpServersError) {
+  if (error instanceof AgentConversationRefusal) {
+    // Each is refused before anything is sent, so a retry would not change the outcome.
+    return errorResponse(id, meta, error.code, message, { effectsApplied: false })
+  }
+  if (error instanceof McpServersError) {
     return errorResponse(id, meta, error.code, message)
   }
   // A recipe workspace removal keeps its environment's own code (archive hook, PTY stop, selector).
@@ -220,7 +222,9 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     COMPUTER_PASSTHROUGH_CODES.has((error as { code: string }).code)
   ) {
     const code = (error as { code: string }).code
-    return errorResponse(id, meta, code, message, computerUseErrorRecoveryData(code, message))
+    const recovery = computerUseErrorRecoveryData(code, message)
+    const own = orchestrationErrorData(error)
+    return errorResponse(id, meta, code, message, own ? { ...recovery, ...own } : recovery)
   }
   if (
     error instanceof Error &&
@@ -277,7 +281,23 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
   if (message === 'invalid_terminal_send') {
     return errorResponse(id, meta, 'invalid_argument', 'Missing terminal send payload')
   }
-  return errorResponse(id, meta, 'runtime_error', formatTerminalStartFailure(error) ?? message)
+  return errorResponse(
+    id,
+    meta,
+    'runtime_error',
+    formatTerminalStartFailure(error) ?? message,
+    orchestrationErrorData(error)
+  )
+}
+
+/** An orchestration refusal keeps its own data, effectsApplied above all, whatever code it maps to. */
+function orchestrationErrorData(error: unknown): object | undefined {
+  return error instanceof OrchestrationError &&
+    typeof error.data === 'object' &&
+    error.data !== null &&
+    !Array.isArray(error.data)
+    ? error.data
+    : undefined
 }
 
 /** Map agent-session refusals before generic code passthrough; preserve released clients' exact code/message and add ignored details only in data. */
