@@ -1,9 +1,9 @@
 name: Fork Windows x64 validation
 
 on:
+  workflow_call:
   push:
     tags: ['fork-step1-v*']
-    branches: ['ci/fork-step1-v*']
 
 permissions:
   contents: read
@@ -43,13 +43,7 @@ jobs:
 
       - name: Build Windows x64 NSIS package
         shell: pwsh
-        run: |
-          $tag = $env:GITHUB_REF_NAME -replace '^ci/', ''
-          if ($env:GITHUB_REF_TYPE -eq 'branch') {
-            git fetch --no-tags origin "refs/tags/${tag}:refs/tags/${tag}"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          ./config/scripts/desktop-distribution/windows/build-fork-windows-x64.ps1 -Tag $tag -ExpectedCommit $env:GITHUB_SHA
+        run: ./config/scripts/desktop-distribution/windows/build-fork-windows-x64.ps1 -Tag $env:GITHUB_REF_NAME -ExpectedCommit $env:GITHUB_SHA
 
       - name: Upload installer and build evidence
         uses: actions/upload-artifact@v7

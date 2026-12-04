@@ -17,8 +17,15 @@ on:
         default: windows-inner-binaries-zip
 
 jobs:
+  fork-validation:
+    if: github.repository == 'wojzj57/orca' && startsWith(github.ref, 'refs/tags/fork-step1-v')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/fork-windows-x64-validation.yml
+
   # Ship the same qualified template as release-cut so the reseal over SignPath-rewritten binaries is rehearsed too.
   orcad-template:
+    if: github.repository != 'wojzj57/orca' || !startsWith(github.ref, 'refs/tags/fork-step1-v')
     permissions:
       contents: read
       actions: read

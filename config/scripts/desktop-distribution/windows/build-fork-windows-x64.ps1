@@ -26,13 +26,12 @@ if ($commit -cne $ExpectedCommit -or $commit -cne (git rev-parse "refs/tags/$Tag
 $env:ORCA_LOCAL_BUILD_VERSION = $version
 $env:ORCA_BUILD_COMMIT = $commit
 $env:ORCA_BACKGROUND_LAUNCH = '1'
+$env:ORCA_PNPM_GLOBAL_VIRTUAL_STORE = '0'
 $env:ORCA_REUSE_PREPARED_NATIVE_RUNTIME = '1'
 $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
 
 pnpm install --frozen-lockfile --ignore-scripts
-if (-not (Test-Path -LiteralPath 'node_modules/bun/bin/bun.exe' -PathType Leaf)) {
-  pnpm rebuild bun
-}
+pnpm rebuild bun
 pnpm --dir mobile install --frozen-lockfile
 pnpm run build:packages
 node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
