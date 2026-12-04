@@ -757,6 +757,16 @@ jobs:
           filter: blob:none
           persist-credentials: false
 
+      - name: Fetch upstream release baselines for the Orca fork
+        if: github.repository == 'wojzj57/orca'
+        env:
+          BASELINE_TAG: v1.4.287
+        run: |
+          git fetch --no-tags https://github.com/stablyai/orca.git \
+            "refs/tags/$BASELINE_TAG:refs/tags/$BASELINE_TAG" \
+            refs/tags/v1.4.199:refs/tags/v1.4.199
+          printf 'ORCA_CROSS_VERSION_BASELINE_REF=%s\n' "$BASELINE_TAG" >> "$GITHUB_ENV"
+
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: node
