@@ -1,7 +1,6 @@
 name: Fork Windows x64 validation
 
 on:
-  workflow_call:
   push:
     tags: ['fork-step1-v*']
 

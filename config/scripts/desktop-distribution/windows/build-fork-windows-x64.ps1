@@ -31,7 +31,14 @@ $env:ORCA_REUSE_PREPARED_NATIVE_RUNTIME = '1'
 $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
 
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm rebuild bun
+# Use the locked Windows binary directly because Bun's postinstall moves it out of the platform package.
+$bunManifest = node -p 'require.resolve("bun/package.json")'
+$bunBinary = node -p 'require("node:module").createRequire(require.resolve("bun/package.json")).resolve("@oven/bun-windows-x64/bin/bun.exe")'
+$bunEntrypoint = Join-Path (Split-Path $bunManifest) 'bin/bun.exe'
+Copy-Item -LiteralPath $bunBinary -Destination $bunEntrypoint -Force
+if ((& $bunEntrypoint --version) -cne (Get-Content -Raw -LiteralPath 'config/.bun-version').Trim()) {
+  throw 'The Bun binary does not match the repository pin.'
+}
 pnpm --dir mobile install --frozen-lockfile
 pnpm run build:packages
 node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
