@@ -30,7 +30,7 @@ $env:ORCA_REUSE_PREPARED_NATIVE_RUNTIME = '1'
 $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
 
 pnpm install --frozen-lockfile --ignore-scripts
-if (Test-Path -LiteralPath 'node_modules/bun') {
+if (-not (Test-Path -LiteralPath 'node_modules/bun/bin/bun.exe' -PathType Leaf)) {
   pnpm rebuild bun
 }
 pnpm --dir mobile install --frozen-lockfile
