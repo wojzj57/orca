@@ -166,7 +166,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       ? (activeReview?.provider ?? 'hosted')
       : JSON.stringify([
           repo ? getRepoExecutionHostId(repo) : null,
-          checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
+          checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo)
         ])
   const [readCommentsIdentity, setReadCommentsIdentity] = useState(commentsReadIdentity)
   if (readCommentsIdentity !== commentsReadIdentity) {

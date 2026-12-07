@@ -83,7 +83,7 @@ export function refreshHostedReviewForClick(
     repoId: repo.id,
     repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
     branch,
-    currentHeadOid,
+    currentHeadOid: currentHeadOid ?? model.activeWorktree?.head ?? null,
     admissionTier: 'interactive',
     userRefresh: true,
     linkedGitHubPR: model.linkedPR,
@@ -112,7 +112,7 @@ export async function refreshChecksPanelHostedReview(
     repo,
     branch,
     model.fallbackGitHubPRNumber,
-    provider === 'gongfeng' || provider === 'cnb' ? currentHeadOid : undefined
+    currentHeadOid
   )
   if (!isCurrentRequest()) {
     return 'superseded'

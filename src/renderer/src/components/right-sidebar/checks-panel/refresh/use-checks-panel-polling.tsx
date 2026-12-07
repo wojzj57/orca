@@ -88,6 +88,8 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     hostedReview?.provider ?? 'github',
     hostedReview?.number ?? prNumber,
     hostedReview?.headSha ?? pr?.headSha,
+    activeGitLabReview?.gitlabProject?.host,
+    activeGitLabReview?.gitlabProject?.path,
     pr?.prRepo?.owner,
     pr?.prRepo?.repo,
     pr?.prRepo?.host,
