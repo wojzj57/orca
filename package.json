@@ -446,7 +446,8 @@
       "overrides": [
         {
           "files": [
-            "resources/plugins/declarative/*.mjs"
+            "resources/plugins/declarative/*.mjs",
+            "docs/site/src/components/docs/TableOfContents.tsx"
           ],
           "rules": [
             "eslint/max-lines"
