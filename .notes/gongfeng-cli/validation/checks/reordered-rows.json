@@ -1,0 +1,7 @@
+{
+  "initialRows": 4,
+  "reorderedRows": 4,
+  "retainedNodesAfterReorder": [2, 0, 1, 3],
+  "updatedLinuxStatus": true,
+  "duplicateKeyWarnings": []
+}

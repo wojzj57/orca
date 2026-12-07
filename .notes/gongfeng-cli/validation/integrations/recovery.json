@@ -1,0 +1,75 @@
+{
+  "fixture": true,
+  "viewport": [1365, 900],
+  "cases": [
+    {
+      "mode": "wsl",
+      "accountCalls": [
+        [
+          "fixture-paired",
+          {
+            "kind": "wsl",
+            "distro": "Debian"
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "global-after-recovery",
+      "accountCalls": [
+        [
+          "local",
+          {
+            "kind": "native"
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "missing",
+      "accountCalls": [
+        [
+          "fixture-paired",
+          {
+            "kind": "native"
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "legacy",
+      "accountCalls": [
+        [
+          "fixture-paired",
+          {
+            "kind": "wsl",
+            "distro": "Ubuntu"
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "unknown",
+      "accountCalls": [
+        [
+          "fixture-paired",
+          {
+            "kind": "wsl",
+            "distro": "Ubuntu"
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "global",
+      "accountCalls": [
+        [
+          "local",
+          {
+            "kind": "native"
+          }
+        ]
+      ]
+    }
+  ]
+}
