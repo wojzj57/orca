@@ -30,8 +30,8 @@ export type HostedReviewProvider =
 
 export type HostedReviewState = 'open' | 'closed' | 'merged' | 'draft'
 
-// Bitbucket Cloud has no draft API; offering the toggle would publish live or fail.
-export function hostedReviewProviderSupportsDraft(provider: HostedReviewProvider): boolean {
+// Mobile forwards the host provider token as a string; desktop callers pass the closed union.
+export function hostedReviewProviderSupportsDraft(provider: string): boolean {
   return provider !== 'bitbucket' && provider !== 'gongfeng'
 }
 
