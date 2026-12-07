@@ -19,6 +19,7 @@ const SAFETY_COPY: Record<
   | 'default_branch'
   | 'fork_head_unsupported'
   | 'base_not_on_remote'
+  | 'host_update_required'
   | 'unsupported_provider',
   { title: KeyedCopy; body: KeyedCopy }
 > = {
@@ -73,6 +74,13 @@ const SAFETY_COPY: Record<
         "This branch's base is not on the remote yet, so a {{reviewLabel}} cannot target it."
     }
   },
+  host_update_required: {
+    title: { key: 'gongfengIntegration.oldHost', fallback: 'Host update required' },
+    body: {
+      key: 'gongfengIntegration.updateHost',
+      fallback: 'Update Orca on the selected host, reconnect it, then check again.'
+    }
+  },
   unsupported_provider: {
     title: {
       key: 'auto.components.right.sidebar.checks.panel.review.unsupported.title',
@@ -124,7 +132,7 @@ export function safetyBlockerState(
 }
 
 const BRANCH_BLOCKER_COPY: Record<
-  'no_upstream' | 'needs_sync' | 'auth_required',
+  'no_upstream' | 'needs_sync' | 'auth_required' | 'forbidden',
   { title: KeyedCopy; body: KeyedCopy; workflow: ChecksPanelReviewState['workflowAction'] }
 > = {
   no_upstream: {
@@ -148,6 +156,14 @@ const BRANCH_BLOCKER_COPY: Record<
       fallback: 'Sync this branch with its upstream before creating a {{reviewLabel}}.'
     },
     workflow: 'sync_branch'
+  },
+  forbidden: {
+    title: { key: 'gongfeng.create.forbiddenTitle', fallback: 'Project access denied' },
+    body: {
+      key: 'gongfeng.create.forbiddenBody',
+      fallback: 'This account lacks the project permission needed for this merge request.'
+    },
+    workflow: null
   },
   auth_required: {
     title: {
@@ -175,7 +191,7 @@ export function branchBlockerState(
   const canOpenReview = input.reviewLookup === 'positive_unresolved' && Boolean(input.openReviewUrl)
   const lookupRecovery: ChecksPanelRecoveryAction[] = [
     ...(canOpenReview ? (['open_review'] as ChecksPanelRecoveryAction[]) : []),
-    ...(detail ? (['retry'] as ChecksPanelRecoveryAction[]) : [])
+    ...(detail || reason === 'forbidden' ? (['retry'] as ChecksPanelRecoveryAction[]) : [])
   ]
   const openReviewUrl = canOpenReview ? input.openReviewUrl : undefined
   const vars = { reviewLabel, provider: providerName }

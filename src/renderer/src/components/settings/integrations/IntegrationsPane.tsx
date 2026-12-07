@@ -3,10 +3,12 @@ import {
   GiteaIntegrationCard
 } from '../../integrations/source-control/token-source-control-integration-cards'
 import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
+import { GongfengIntegrationCard } from '../../integrations/source-control/gongfeng-integration-card'
 import {
   GitHubIntegrationCard,
   GitLabIntegrationCard
 } from '../../integrations/source-control/cli-source-control-integration-cards'
+import { CnbIntegrationCard } from '../../integrations/source-control/cnb-integration-card'
 import { JiraIntegrationCard } from '../../integrations/task-trackers/jira-integration-card'
 import { LinearIntegrationCard } from '../../integrations/task-trackers/linear-integration-card'
 import { IntegrationCardPresentationProvider } from '../../integrations/presentation/integration-card-presentation'
@@ -14,6 +16,8 @@ import { useIntegrationProviderStatusRefresh } from '../../../runtime/hosts/obse
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { INTEGRATION_SETTING_TARGET_IDS } from './integrations-search'
 import { useTranslate } from '@/i18n/use-translate'
+import type { GongfengAccountTarget } from '../navigation/settings-navigation-types'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 // Flat presentation turns each provider into one row: -mx-4 cancels its inset, and inner rules are dropped so only rows divide.
 function ProviderRow({
@@ -31,7 +35,15 @@ function ProviderRow({
   )
 }
 
-export function IntegrationsPane(): React.JSX.Element {
+export function IntegrationsPane({
+  gongfengAccount,
+  settingsHostScope,
+  defaultRuntimeEnvironmentId = null
+}: {
+  gongfengAccount?: GongfengAccountTarget
+  settingsHostScope?: RuntimeClientTarget
+  defaultRuntimeEnvironmentId?: string | null
+}): React.JSX.Element {
   const t = useTranslate()
   useIntegrationProviderStatusRefresh()
 
@@ -59,6 +71,15 @@ export function IntegrationsPane(): React.JSX.Element {
           </ProviderRow>
           <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
             <GiteaIntegrationCard />
+          </ProviderRow>
+          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.cnb}>
+            <CnbIntegrationCard defaultRuntimeEnvironmentId={defaultRuntimeEnvironmentId} />
+          </ProviderRow>
+          <ProviderRow id={INTEGRATION_SETTING_TARGET_IDS.gongfeng}>
+            <GongfengIntegrationCard
+              accountTarget={gongfengAccount}
+              settingsHostScope={settingsHostScope}
+            />
           </ProviderRow>
         </SettingsGroup>
 

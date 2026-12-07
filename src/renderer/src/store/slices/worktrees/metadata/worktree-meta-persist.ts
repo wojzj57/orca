@@ -19,6 +19,10 @@ import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtim
 import type { WorktreeMeta } from '../../../../../../shared/worktree/meta-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { encodePushTargetClearForRuntimeRpc } from './hosted-review-link-update-encoding'
+import {
+  WORKTREE_RECEIPT_OWNER_CHANGED,
+  type WorktreeReceiptWriteGuard
+} from './worktree-meta-update-options'
 
 type PendingDisplayNameWrite = {
   worktreeId: string
@@ -61,14 +65,16 @@ export function persistWorktreeMeta(
   worktreeId: string,
   updates: Partial<WorktreeMeta> & WorkspaceAttachmentMutation,
   executionHostId?: ExecutionHostId,
-  identityKey?: string
+  identityKey?: string,
+  receiptGuard?: WorktreeReceiptWriteGuard
 ): Promise<void> {
   const operation = persistWorktreeMetaUntracked(
     target,
     worktreeId,
     updates,
     executionHostId,
-    identityKey
+    identityKey,
+    receiptGuard
   )
   if (!('displayName' in updates)) {
     return operation
@@ -90,8 +96,22 @@ async function persistWorktreeMetaUntracked(
   worktreeId: string,
   updates: Partial<WorktreeMeta> & WorkspaceAttachmentMutation,
   executionHostId?: ExecutionHostId,
-  identityKey?: string
+  identityKey?: string,
+  receiptGuard?: WorktreeReceiptWriteGuard
 ): Promise<void> {
+  const paired = receiptGuard?.paired
+  const checkReceiptOwner = () => {
+    if (
+      receiptGuard &&
+      (!receiptGuard.isCurrent() ||
+        (target.kind === 'environment'
+          ? target.environmentId !== paired?.environmentId
+          : paired !== undefined))
+    ) {
+      throw new Error(WORKTREE_RECEIPT_OWNER_CHANGED)
+    }
+  }
+  checkReceiptOwner()
   if (target.kind === 'local') {
     await window.api.worktrees.updateMeta({
       worktreeId,
@@ -171,6 +191,7 @@ async function persistWorktreeMetaUntracked(
       compatibleUpdates = olderHostUpdates
     }
   }
+  checkReceiptOwner()
   await callRuntimeRpc(
     target,
     'worktree.set',
@@ -178,6 +199,13 @@ async function persistWorktreeMetaUntracked(
       worktree: identityKey ? `identity:${identityKey}` : toRuntimeWorktreeSelector(worktreeId),
       ...encodePushTargetClearForRuntimeRpc(compatibleUpdates)
     },
-    { timeoutMs: 15_000 }
+    {
+      timeoutMs: 15_000,
+      ...(receiptGuard && {
+        beforeSend: checkReceiptOwner,
+        expectedEnvironmentRuntimeId: paired?.runtimeId,
+        expectedEnvironmentPairingRevision: paired?.pairingRevision
+      })
+    }
   )
 }

@@ -1,3 +1,4 @@
+import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import type { CheckStatus } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
@@ -61,6 +62,9 @@ export function classifyKnownReviewStatus(review: HostedReviewInfo): ParentPrChe
   if (review.state === 'draft') {
     return 'draft'
   }
+  if (review.provider === 'gongfeng') {
+    return 'notFetched'
+  }
   const outcome = getProviderChecksOutcome(review.checksSummary, review.status)
   if (outcome === 'cancelled') {
     return 'cancelled'
@@ -94,6 +98,7 @@ export function groupForRowStatus(status: ParentPrChecksRowStatus): ParentPrChec
     case 'cancelled':
     case 'draft':
     case 'neutral':
+    case 'noChecks':
       return 'draftOrNoChecks'
     case 'noReview':
       return 'noPr'
@@ -120,7 +125,33 @@ export function getRowCheckTone(
   if (status === 'success' || status === 'merged') {
     return 'success'
   }
-  return status === 'cancelled' ? 'cancelled' : (review?.status ?? 'neutral')
+  return status === 'cancelled'
+    ? 'cancelled'
+    : review?.provider === 'gongfeng'
+      ? 'neutral'
+      : (review?.status ?? 'neutral')
+}
+
+export function getCheckDetailNames(
+  checks: readonly PRCheckDetail[],
+  status: ParentPrChecksRowStatus
+): string[] {
+  const interesting = checks.filter(
+    (check) =>
+      check.conclusion === 'failure' ||
+      check.conclusion === 'timed_out' ||
+      (check.conclusion === 'cancelled' && status === 'cancelled') ||
+      check.conclusion === 'action_required' ||
+      check.conclusion === 'pending' ||
+      check.conclusion === null ||
+      check.status === 'queued' ||
+      check.status === 'in_progress'
+  )
+  const ordered = [
+    ...interesting.filter((check) => check.conclusion === 'action_required'),
+    ...interesting.filter((check) => check.conclusion !== 'action_required')
+  ]
+  return ordered.slice(0, 2).map((check) => check.name)
 }
 
 export function getRowSummary(
@@ -176,6 +207,8 @@ export function getRowSummary(
         'auto.components.rightSidebar.parentPrChecks.rowSummary.draftReview',
         'Draft review'
       )
+    case 'noChecks':
+      return translate('gongfeng.checks.none', 'No checks reported for this commit.')
     case 'neutral':
       return review
         ? translate(

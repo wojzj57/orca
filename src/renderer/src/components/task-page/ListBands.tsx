@@ -28,7 +28,9 @@ export function TaskPageListBands({
   const showContext =
     taskSource === 'github' || taskSource === 'gitlab'
       ? taskSourceRepoContexts.some(({ hostId }) => hostId !== 'local')
-      : accountBackedTaskSourceHostId !== 'local'
+      : taskSource !== 'gongfeng' &&
+        taskSource !== 'cnb' &&
+        accountBackedTaskSourceHostId !== 'local'
   return (
     <>
       <RailPageHeader

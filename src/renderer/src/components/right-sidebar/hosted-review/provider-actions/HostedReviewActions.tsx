@@ -41,19 +41,30 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { getGitHubPRStackMergeBlocker, getGitHubPRStackMergeScope } from './github-pr-stack-merge'
 
-export default function HostedReviewActions({
-  review,
-  githubPR,
-  repo,
-  worktree,
-  onRefreshReview
-}: {
+type HostedReviewActionsProps = {
   review: HostedReviewActionInfo
   githubPR?: PRInfo | null
   repo: Repo
   worktree: Worktree
   onRefreshReview: () => Promise<void>
-}): React.JSX.Element | null {
+}
+
+export default function HostedReviewActions(
+  props: HostedReviewActionsProps
+): React.JSX.Element | null {
+  if (props.review.provider === 'gongfeng') {
+    return null
+  }
+  return <MutableHostedReviewActions {...props} />
+}
+
+function MutableHostedReviewActions({
+  review,
+  githubPR,
+  repo,
+  worktree,
+  onRefreshReview
+}: HostedReviewActionsProps): React.JSX.Element | null {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const isDeletingWorktree = useAppStore(

@@ -41,6 +41,7 @@ import {
 import { OrcaRuntimeWithFileCommands } from './runtime-file-command-state'
 import { getWorktreeCreatePrefetchGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
+import { resolveCnbPlatformLocationForRepo } from '../../cnb/orchestration/cnb-platform-location'
 
 export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithFileCommands {
   protected readonly gitCommands = new RuntimeGitCommands({
@@ -71,11 +72,21 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
         : null
     },
     // #17828/#17842: materialized git-sync has no store; persist remoteCreated here for orphan cleanup.
-    persistMaterializedPushTarget: (worktree, pushTarget) => {
+    persistMaterializedPushTarget: (worktree, pushTarget, previousForgeTarget) => {
       const store = this.store
       const target = store ? worktreeRowTarget(store, worktree) : undefined
       if (!store || !target || isWslMoveWorktreeBlocked(target.id, target.hostId)) {
         return
+      }
+      if (previousForgeTarget) {
+        const current = store.getWorktreeMetaForHost?.(target.id, target.hostId)?.pushTarget
+        if (
+          current?.remoteName !== previousForgeTarget.remoteName ||
+          current.branchName !== previousForgeTarget.branchName ||
+          current.remoteUrl !== previousForgeTarget.remoteUrl
+        ) {
+          return
+        }
       }
       store.setWorktreeMeta(target, { pushTarget })
     },
@@ -115,6 +126,7 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
     resolveTarget: (args) => this.resolveHostedReviewTarget(args),
     getExecutionOptions: (repo, admissionTier) =>
       this.getHostedReviewExecutionOptions(repo, admissionTier),
+    getCnbPlatformScope: (repo) => resolveCnbPlatformLocationForRepo(this.requireStore(), repo),
     recordCreated: (repoId, number, url) => {
       if (!this.stats || this.stats.hasCountedPR(url)) {
         return

@@ -72,6 +72,8 @@ export function useBrowserNewTabLinkedItems(
   if (
     !branchReview?.url ||
     branchReview.provider === 'unsupported' ||
+    // CNB branch reviews have no workspace-attachment link variant yet.
+    branchReview.provider === 'cnb' ||
     rows.some(
       (row) =>
         row.item.type !== 'issue' &&
@@ -84,7 +86,8 @@ export function useBrowserNewTabLinkedItems(
   const branchRow: WorkspaceLinkedItemRow = {
     item: {
       provider: branchReview.provider,
-      type: branchReview.provider === 'gitlab' ? 'mr' : 'pr',
+      type:
+        branchReview.provider === 'gitlab' || branchReview.provider === 'gongfeng' ? 'mr' : 'pr',
       number: branchReview.number,
       title: branchReview.title,
       url: branchReview.url

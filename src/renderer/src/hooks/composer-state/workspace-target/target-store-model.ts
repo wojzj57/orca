@@ -22,6 +22,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import type { WorkspaceHostScope } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
 import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
+import type { ForgeComposerStartPoint } from '@/components/new-workspace/composer/composer-modal-data'
 
 export type ComposerTargetStoreModel = {
   initialRepoId: string | undefined
@@ -35,6 +36,7 @@ export type ComposerTargetStoreModel = {
   initialWorkspaceTarget: WorkspaceCreationTargetHint | null
   initialWorkspaceStatus: WorkspaceStatus | undefined
   initialBaseBranch: string | undefined
+  initialForgeReviewStartPoint: ForgeComposerStartPoint | undefined
   initialParentWorktreeId?: string
   persistDraft: boolean
   onCreated: (() => void) | undefined

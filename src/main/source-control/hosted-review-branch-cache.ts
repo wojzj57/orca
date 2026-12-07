@@ -66,6 +66,7 @@ export function hostedReviewBranchCacheKey(identity: HostedReviewBranchCacheIden
     identity.linkedGitLabMR ?? '',
     identity.linkedBitbucketPR ?? '',
     identity.linkedAzureDevOpsPR ?? '',
+    JSON.stringify(identity.linkedGongfengMR ?? null),
     identity.linkedGiteaPR ?? '',
     identity.localGitExecOptions ? JSON.stringify(identity.localGitExecOptions) : '',
     // A selected-base miss cannot answer a branch-wide read or authorize another base.
@@ -152,7 +153,8 @@ function startLookup(
   scope: string,
   headOid: string | null,
   revisionScope: string,
-  lookup: () => Promise<HostedReviewInfo | null>
+  lookup: () => Promise<HostedReviewInfo | null>,
+  cacheResults = true
 ): Promise<HostedReviewForBranchOutcome> {
   const startedAt = Date.now()
   const generation = scopeGeneration(scope)
@@ -177,7 +179,7 @@ function startLookup(
       clearTimeout(timer)
     }
     // Only current ownership may shape backoff; a straggler must not penalize its running successor.
-    if (releaseInflight(key, token)) {
+    if (cacheResults && releaseInflight(key, token)) {
       noteFailure(key)
     }
     // Detached work remains uninterruptible; count it process-wide until completion.
@@ -198,13 +200,16 @@ function startLookup(
     timer.unref()
   }
   // Register before invoking so synchronous throws cannot leave a pinned record.
-  trackInflight(key, { token, startedAt, promise, expire })
+  if (cacheResults) {
+    trackInflight(key, { token, startedAt, promise, expire })
+  }
 
   void (async () => {
     try {
       const { value: review, answeredFromProviderCache } = await observeProviderRead(lookup)
       // Generation invalidates pre-creation answers; without key ownership, stragglers must prove their result still outranks the cache.
       const stored =
+        cacheResults &&
         generation === scopeGeneration(scope) &&
         revision === scopeGeneration(revisionScope) &&
         (getInflightLookup(key)?.token === token || canAdoptDetachedAnswer(key, startedAt))
@@ -215,14 +220,17 @@ function startLookup(
       if (stored && !timedOut) {
         clearFailures(key)
       }
-      release({ review, readOutcome: stored && !answeredFromProviderCache ? 'provider' : 'cached' })
+      release({
+        review,
+        readOutcome: (!cacheResults || stored) && !answeredFromProviderCache ? 'provider' : 'cached'
+      })
     } catch (error) {
       // Deadline already counted failure; never count late rejection twice.
       if (timedOut) {
         return
       }
       // Size-evicted stragglers must not back off their successor's branch.
-      if (getInflightLookup(key)?.token === token) {
+      if (cacheResults && getInflightLookup(key)?.token === token) {
         noteFailure(key)
       }
       fail(error)
@@ -235,11 +243,26 @@ function startLookup(
         settleDetachedLookup()
       }
       settleLookup(key)
-      releaseInflight(key, token)
+      if (cacheResults) {
+        releaseInflight(key, token)
+      }
     }
   })()
 
   return promise
+}
+
+export async function readUncachedHostedReviewBranch(
+  identity: Pick<HostedReviewBranchCacheIdentity, 'repoPath' | 'executionHostId' | 'branch'>,
+  lookup: () => Promise<HostedReviewInfo | null>
+): Promise<HostedReviewForBranchOutcome> {
+  const scope = hostedReviewRepoScope(identity.repoPath, identity.executionHostId)
+  const key = ['live', scope, identity.branch].join(KEY_SEPARATOR)
+  const refusal = lookupCapacityRefusal(key)
+  if (refusal !== null) {
+    throw new Error(refusal)
+  }
+  return startLookup(key, scope, null, key, lookup, false)
 }
 
 export async function withHostedReviewBranchCache(

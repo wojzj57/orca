@@ -17,6 +17,7 @@ import { readCapturedGitBuffer } from './process-capture/captured-git-output'
 import { runUnlessGitCwdKnownMissing } from './host-routing/missing-git-spawn-cwd'
 import { routeLocalGitOptions, runAdmittedWslGit } from './host-routing/local-git-runtime-route'
 import { gitRunsIn } from './host-routing/git-runs-in'
+import { cnbGitCommandEnv } from './git-environment/cnb-credential-command-scope'
 
 async function gitExecFileAsyncBufferInSpan(
   args: string[],
@@ -63,7 +64,11 @@ async function gitExecFileAsyncBufferInSpan(
         stdin: options.stdin,
         maxBuffer: options.maxBuffer,
         timeout: timeoutMs,
-        env: untranslatedGitOutputEnv(options.env),
+        env: await cnbGitCommandEnv(
+          args,
+          untranslatedGitOutputEnv(options.env),
+          resolved.wsl?.distro
+        ),
         admissionTier: options.admissionTier,
         onChildTerminated: reportTerminated,
         // A buffered read holds only admission, so a lost worker ends it.

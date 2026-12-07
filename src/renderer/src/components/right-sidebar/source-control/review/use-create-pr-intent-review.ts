@@ -1,3 +1,4 @@
+import { hostedReviewProviderSupportsDraft } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { resolveSourceControlAiPrCreationDefaults } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
@@ -35,7 +36,7 @@ import {
   createPrIntentRunIsCurrent,
   setCreatePrIntentNotice
 } from '../panel/worktree-operation-store'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { captureCreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
 import { runWithFinally } from '@/lib/run-with-finally'
 
 /** Resolve unattended review fields without a composer; reveal only while the run owns the foreground worktree. */
@@ -203,23 +204,24 @@ export function useSourceControlCreatePrIntentReview({
         )
       })
       operationStore.setState({ isCreatingPr: true })
+      const target = captureCreatedReviewTarget(activeRepo, token.worktreeId, token.branch)
       return runWithFinally(
         async () => {
           try {
             const result = await createHostedReview(activeRepo.path, {
               repoId: activeRepo.id,
+              repoOwnerExecutionHostId: target.executionHostId,
               provider: eligibility.provider,
               base: fields.base,
               head: normalizeHostedReviewHeadRef(token.branch),
               title,
               body: fields.body,
-              draft: fields.draft,
+              draft: fields.draft && hostedReviewProviderSupportsDraft(eligibility.provider),
               worktreePath: token.worktreePath,
               useTemplate: currentDefaults.useTemplate
             })
 
             if (result.ok) {
-              const openChecks = createPrIntentIsForeground()
               await handlePullRequestCreated(
                 {
                   provider: eligibility.provider,
@@ -227,22 +229,18 @@ export function useSourceControlCreatePrIntentReview({
                   url: result.url
                 },
                 {
-                  repoPath: activeRepo.path,
-                  repoId: activeRepo.id,
-                  branch: token.branch,
-                  worktreeId: token.worktreeId,
-                  openChecks
+                  target,
+                  openChecks: createPrIntentIsForeground() && target.isForeground('source-control'),
+                  openAfterCreate: currentDefaults.openAfterCreate
                 }
               )
-              if (openChecks && currentDefaults.openAfterCreate) {
-                openAppHttpLink(result.url, { worktreeId: token.worktreeId })
+              if (target.isCurrent()) {
+                setCreatePrIntentNotice(operationStore, null)
               }
-              setCreatePrIntentNotice(operationStore, null)
               return true
             }
 
             if (result.existingReview?.number && result.existingReview.url) {
-              const openChecks = createPrIntentIsForeground()
               await handlePullRequestCreated(
                 {
                   provider: eligibility.provider,
@@ -250,28 +248,31 @@ export function useSourceControlCreatePrIntentReview({
                   url: result.existingReview.url
                 },
                 {
-                  repoPath: activeRepo.path,
-                  repoId: activeRepo.id,
-                  branch: token.branch,
-                  worktreeId: token.worktreeId,
-                  openChecks
+                  target,
+                  openChecks: createPrIntentIsForeground() && target.isForeground('source-control')
                 }
               )
-              setCreatePrIntentNotice(operationStore, null)
+              if (target.isCurrent()) {
+                setCreatePrIntentNotice(operationStore, null)
+              }
               return true
             }
 
-            setCreatePrIntentNotice(operationStore, {
-              tone: 'destructive',
-              message: localizedCreateFailure(result, eligibility.provider)
-            })
+            if (target.isCurrent()) {
+              setCreatePrIntentNotice(operationStore, {
+                tone: 'destructive',
+                message: localizedCreateFailure(result, eligibility.provider)
+              })
+            }
             return false
           } catch (error) {
             const message = localizedCreateException(error, hostedReviewCreateCopy.reviewLabel)
-            setCreatePrIntentNotice(operationStore, {
-              tone: 'destructive',
-              message
-            })
+            if (target.isCurrent()) {
+              setCreatePrIntentNotice(operationStore, {
+                tone: 'destructive',
+                message
+              })
+            }
             return false
           }
         },

@@ -12,6 +12,7 @@ type SourceControlSuppressionWorktree = Pick<
   | 'linkedGitLabMR'
   | 'linkedBitbucketPR'
   | 'linkedAzureDevOpsPR'
+  | 'linkedGongfengMR'
   | 'linkedGiteaPR'
   | 'suppressedGitHubPR'
 >
@@ -48,6 +49,7 @@ export function resolveSourceControlSuppressedGitHubPRState({
     worktree.linkedGitLabMR !== null ||
     worktree.linkedBitbucketPR !== null ||
     worktree.linkedAzureDevOpsPR !== null ||
+    worktree.linkedGongfengMR != null ||
     worktree.linkedGiteaPR !== null ||
     !isPositiveHostedReviewNumber(worktree.suppressedGitHubPR)
   ) {

@@ -5,10 +5,18 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 
 export type WorktreeMetaUpdateGuard = (worktree: Worktree | DetectedWorktree | undefined) => boolean
 
+export type WorktreeReceiptWriteGuard = {
+  isCurrent: () => boolean
+  paired?: { environmentId: string; runtimeId: string; pairingRevision: number }
+}
+export const WORKTREE_RECEIPT_OWNER_CHANGED =
+  'The workspace changed before the review could be linked.'
+
 export type WorktreeMetaUpdateOptions = {
   /** Required to mutate one row when the legacy locator exists on multiple hosts. */
   executionHostId?: ExecutionHostId
   shouldApply?: WorktreeMetaUpdateGuard
+  receiptGuard?: WorktreeReceiptWriteGuard
   /** Skip the automatic review refetch when the caller owns an equivalent refresh. */
   suppressHostedReviewRefresh?: boolean
 }

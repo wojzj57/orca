@@ -1,147 +1,150 @@
+import { catalogReviewOrigin, pairedHostedReviewRoute } from './hosted-review-origin'
+
 import { createHostedReviewCreation } from './hosted-review-creation'
+import { createPairedGongfengReview } from './paired-gongfeng-review-creation'
+import {
+  publishHostedReviewLookupResult,
+  recordFailedHostedReviewLookup
+} from './hosted-review-cache-publication'
+import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
+import {
+  repoGongfengReviewScope,
+  currentRepoGongfengReviewScope,
+  currentGongfengReviewEntry,
+  matchesGongfengRead
+} from './gongfeng-review-scope'
+import { needsHostedReviewRefetch } from './hosted-review-cache-freshness'
 import type { StateCreator } from 'zustand'
 import type {
-  CreateHostedReviewResult,
-  CreateStackedHostedReviewResult,
-  HostedReviewCreationEligibility,
-  HostedReviewCreationEligibilityArgs,
+  HostedReviewForBranchOutcome,
   HostedReviewInfo
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { HostedReviewSlice } from './hosted-review-slice-contract'
+import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import type { AppState } from '../../types'
 import { nextLookupGeneration } from './refresh/lookup-generation-sequence'
-import {
-  getHostedReviewCacheKey,
-  linkedReviewHintKey,
-  type LinkedReviewHints
-} from './hosted-review-cache-identity'
+import { linkedReviewHintKey } from './hosted-review-cache-identity'
 import {
   findHostedReviewRepoForFetch,
-  hasNewerHostedReviewCacheEntry,
+  hostedReviewLookupCacheKey,
   hostedReviewOwnerIpcArgs,
   hostedReviewCallerSettlement,
   hostedReviewBranchLookupArgs,
   isFreshHostedReview,
   requestHostedReviewForBranch,
-  isStaleMergedGitHubReviewForHead,
-  hostedReviewRepoOwnerTarget,
-  shouldRefetchForLinkedHint,
-  shouldRefetchGitHubScopedResultForNoHint,
-  withCreationEligibilityTimeout,
-  withHostedReviewCacheEntry,
-  type CreateHostedReviewStoreInput,
-  type CreateStackedHostedReviewStoreInput,
-  type HostedReviewCacheEntry,
-  type HostedReviewFetchOptions
+  hostedReviewRepoOwnerTarget
 } from './hosted-review-cache-state'
-import { clearHostedReviewConflictingPrCache } from './hosted-review-pr-cache'
+import {
+  cnbHostedReviewScopeInputsChanged,
+  getCnbHostedReviewCacheScope,
+  isCnbHostedReviewScopeCurrent
+} from './cnb-hosted-review-cache-scope'
+import { scheduleCnbHostedReviewRead } from './cnb-hosted-review-read-lane'
 import {
   canJoinHostedReviewFlight,
   hostedReviewRequestKey,
   hostedReviewRequestGenerations as requestGenerations,
   inflightHostedReviewRequests,
   queueHostedReviewRevalidation,
-  registerInflightHostedReviewRequest
+  registerInflightHostedReviewRequest,
+  releaseHostedReviewRequest
 } from './hosted-review-request-state'
 
-export type HostedReviewSlice = {
-  hostedReviewCache: Record<string, HostedReviewCacheEntry<HostedReviewInfo>>
-  getHostedReviewCreationEligibility: (
-    args: HostedReviewCreationEligibilityArgs
-  ) => Promise<HostedReviewCreationEligibility>
-  createHostedReview: (
-    repoPath: string,
-    input: CreateHostedReviewStoreInput
-  ) => Promise<CreateHostedReviewResult>
-  createStackedHostedReview: (
-    repoPath: string,
-    input: CreateStackedHostedReviewStoreInput
-  ) => Promise<CreateStackedHostedReviewResult>
-  fetchHostedReviewForBranch: (
-    repoPath: string,
-    branch: string,
-    options?: HostedReviewFetchOptions & LinkedReviewHints
-  ) => Promise<HostedReviewInfo | null>
-}
+export type { HostedReviewSlice } from './hosted-review-slice-contract'
 
 export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedReviewSlice> = (
   set,
-  get
-) => ({
-  hostedReviewCache: {},
-
-  getHostedReviewCreationEligibility: async (args) => {
-    const repo = findHostedReviewRepoForFetch(get().repos, args.repoPath, args)
-    const target = hostedReviewRepoOwnerTarget(repo)
-    if (target.kind === 'environment') {
-      const { repoOwnerExecutionHostId: _ownerHostId, ...requestArgs } = args
-      const { repoPath: _repoPath, worktreePath, ...runtimeArgs } = requestArgs
-      void _repoPath
-      return callRuntimeRpc<HostedReviewCreationEligibility>(
-        target,
-        'hostedReview.getCreationEligibility',
-        {
-          repo: repo?.id ?? args.repoPath,
-          ...(worktreePath ? { worktree: `path:${worktreePath}` } : {}),
-          ...runtimeArgs
-        },
-        { timeoutMs: 30_000 }
-      )
-    }
-    return withCreationEligibilityTimeout(
-      window.api.hostedReview.getCreationEligibility({
-        ...args,
-        repoId: repo?.id ?? args.repoId,
-        connectionId: repo?.connectionId ?? null
-      })
-    )
-  },
-
-  ...createHostedReviewCreation(get),
-
-  fetchHostedReviewForBranch: async (
-    repoPath,
-    branch,
-    options
-  ): Promise<HostedReviewInfo | null> => {
+  get,
+  store
+) => {
+  const pairedGongfeng = createPairedGongfengReview()
+  return {
+    hostedReviewCache: {},
+    ...createHostedReviewCreation(get, pairedGongfeng, () =>
+      runtimeStatusSubscriptionsFor(store).readStatuses()
+    ),
+    fetchHostedReviewForBranch
+  }
+  async function fetchHostedReviewForBranch(
+    repoPath: string,
+    branch: string,
+    options?: Parameters<HostedReviewSlice['fetchHostedReviewForBranch']>[2]
+  ): Promise<HostedReviewInfo | null> {
     const repo = findHostedReviewRepoForFetch(get().repos, repoPath, options)
     if (repo === null) {
       return null
     }
     const target = hostedReviewRepoOwnerTarget(repo)
-    const cacheKey =
-      options?.exactReviewKey ??
-      getHostedReviewCacheKey(
+    const statuses = runtimeStatusSubscriptionsFor(store)
+    const scope = repoGongfengReviewScope(repo, get().runtimeEnvironments, statuses.readStatuses())
+    const readScope = () => {
+      const state = get()
+      return currentRepoGongfengReviewScope(
+        repo,
+        state.repos,
+        state.runtimeEnvironments,
+        statuses.readStatuses(),
         repoPath,
-        branch,
-        // Why settings: a known repo keys by its own host; only an unknown repo's key keeps today's scope.
-        get().settings,
-        options?.repoId ?? repo?.id,
-        repo?.connectionId,
-        repo?.executionHostId,
-        repo !== undefined
+        options
       )
+    }
+    const cacheKey = hostedReviewLookupCacheKey(repoPath, branch, get().settings, repo, options)
     const cached = get().hostedReviewCache[cacheKey]
+    const origin = catalogReviewOrigin(repo)
+    const linkedGongfeng = options?.linkedGongfengMR != null
+    const gongfeng =
+      linkedGongfeng || origin === 'gongfeng' || cached?.data?.provider === 'gongfeng'
+    const cnbScope = getCnbHostedReviewCacheScope(repo, get())
     const hintKey = linkedReviewHintKey(options)
-    const requestKey = hostedReviewRequestKey(cacheKey, hintKey)
-    const linkedRefetch = shouldRefetchForLinkedHint(cached, hintKey)
-    const scopedResultRefetch = shouldRefetchGitHubScopedResultForNoHint(cached, hintKey)
-    const staleMergedHeadRefetch = isStaleMergedGitHubReviewForHead(cached, options?.currentHeadOid)
-    const needsRefetch = linkedRefetch || scopedResultRefetch || staleMergedHeadRefetch
-    if (!options?.userRefresh && !options?.force && !needsRefetch && isFreshHostedReview(cached)) {
+    if (gongfeng && scope === null) {
+      return null
+    }
+    const requestKey = hostedReviewRequestKey(
+      cacheKey,
+      JSON.stringify([hintKey, scope, cnbScope?.key])
+    )
+    const needsRefetch = needsHostedReviewRefetch(cached, repo, scope, gongfeng, hintKey, options)
+    if (
+      !cnbScope &&
+      cached?.data?.provider !== 'cnb' &&
+      !options?.userRefresh &&
+      !options?.force &&
+      !needsRefetch &&
+      isFreshHostedReview(cached)
+    ) {
       return cached.data
     }
 
     const currentHeadOid = options?.currentHeadOid ?? null
     const inflightRequest = inflightHostedReviewRequests.get(requestKey)
-    const settleForCaller = hostedReviewCallerSettlement(
-      () => get().hostedReviewCache[cacheKey],
-      options
-    )
+    const settleForCaller = hostedReviewCallerSettlement(() => {
+      if (scope !== readScope()) {
+        return undefined
+      }
+      const entry = get().hostedReviewCache[cacheKey]
+      return cnbScope || entry?.data?.provider === 'cnb'
+        ? undefined
+        : gongfeng || entry?.data?.provider === 'gongfeng'
+          ? currentGongfengReviewEntry(entry, scope, options?.currentHeadOid)
+          : entry
+    }, options)
     const startRequest = (): Promise<HostedReviewInfo | null> => {
       const generation = nextLookupGeneration()
       const requestStartedAt = Date.now()
       requestGenerations.set(cacheKey, generation)
+      let scopeChanged = false
+      const unsubscribe = cnbScope
+        ? store.subscribe((state, previous) => {
+            if (cnbHostedReviewScopeInputsChanged(previous, state)) {
+              scopeChanged ||= !isCnbHostedReviewScopeCurrent(cnbScope, state)
+            }
+          })
+        : undefined
+      const isCurrentCnbRequest = () =>
+        !options?.signal?.aborted &&
+        !scopeChanged &&
+        (!cnbScope || isCnbHostedReviewScopeCurrent(cnbScope, get())) &&
+        requestGenerations.get(cacheKey) === generation
       if (options?.exactReviewKey && cached) {
         set((state) => ({
           hostedReviewCache: {
@@ -154,74 +157,111 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
       const request = (async () => {
         try {
           const args = hostedReviewBranchLookupArgs(branch, options)
-          const { review, readOutcome } = await requestHostedReviewForBranch(
-            target,
-            { repo: repo?.id ?? options?.repoId ?? repoPath, repoPath, ...args },
-            { repoPath, ...hostedReviewOwnerIpcArgs(options), ...args },
-            options?.background
-          )
-          if (requestGenerations.get(cacheKey) === generation) {
-            set((state) => {
-              if (
-                hasNewerHostedReviewCacheEntry(
-                  state.hostedReviewCache,
-                  cacheKey,
-                  requestStartedAt,
-                  requestStartedEntry
+          const route =
+            target.kind === 'environment'
+              ? await pairedHostedReviewRoute(
+                  target,
+                  origin,
+                  linkedGongfeng,
+                  repoPath,
+                  currentHeadOid,
+                  options?.background || options?.admissionTier === 'background'
                 )
-              ) {
-                return state
+              : undefined
+          const routeError =
+            (linkedGongfeng || origin === 'gongfeng') && repo?.connectionId
+              ? ('unsupported-scope' as const)
+              : route && !route.supported
+                ? ('unsupported-runtime' as const)
+                : undefined
+          const result: HostedReviewForBranchOutcome = routeError
+            ? {
+                review: null,
+                readOutcome: 'cached',
+                gongfengError: routeError
               }
-              const currentPRCache = state.prCache ?? {}
-              const prCache = options?.exactReviewKey
-                ? currentPRCache
-                : clearHostedReviewConflictingPrCache({
-                    cache: currentPRCache,
-                    review,
-                    repoPath,
-                    repoId: options?.repoId ?? repo?.id,
-                    branch,
-                    settings: get().settings,
-                    repo
-                  })
-              return {
-                ...(prCache === currentPRCache ? {} : { prCache }),
-                hostedReviewCache: withHostedReviewCacheEntry(state.hostedReviewCache, cacheKey, {
-                  data: review,
-                  fetchedAt: Date.now(),
-                  linkedReviewHintKey: hintKey,
-                  // Cache hits, fallbacks and older hosts' bare replies keep the newest one already seen.
-                  providerReadGeneration:
-                    readOutcome === 'provider'
-                      ? generation
-                      : state.hostedReviewCache[cacheKey]?.providerReadGeneration,
-                  // Why: fallback PR hints come from this branch's PR cache; preserve that provenance separately from request identity.
-                  ...(review?.provider === 'github' &&
-                  options?.linkedGitHubPR == null &&
-                  options?.linkedGitLabMR == null &&
-                  options?.linkedBitbucketPR == null &&
-                  options?.linkedAzureDevOpsPR == null &&
-                  options?.linkedGiteaPR == null
-                    ? { branchLookupGitHubPRNumber: review.number }
-                    : {})
-                })
-              }
-            })
+            : await requestHostedReviewForBranch(
+                target,
+                { repo: repo?.id ?? options?.repoId ?? repoPath, repoPath, ...args },
+                { repoPath, ...hostedReviewOwnerIpcArgs(options), ...args },
+                options?.background,
+                route?.execution
+              )
+          const { review, readOutcome, gongfengError }: HostedReviewForBranchOutcome =
+            result.review && !matchesGongfengRead(repo, options?.linkedGongfengMR, result.review)
+              ? { review: null, readOutcome: 'cached', gongfengError: 'identity-mismatch' }
+              : result
+          if (cnbScope && !isCurrentCnbRequest()) {
+            throw createRuntimeRpcAbortError()
+          }
+          if (cnbScope && (readOutcome !== 'provider' || (review && review.provider !== 'cnb'))) {
+            throw new Error('CNB review lookup did not return a current provider read')
+          }
+          if (!cnbScope && review?.provider === 'cnb') {
+            return null
+          }
+          const absent = !review && !gongfengError && readOutcome === 'provider'
+          const scoped = Boolean(
+            gongfeng || review?.provider === 'gongfeng' || gongfengError || absent
+          )
+          if ((scoped && scope === null) || scope !== readScope()) {
+            return null
+          }
+          const stamp = {
+            gongfengCheckoutHead: currentHeadOid,
+            gongfengReadScope: scope ?? undefined
+          }
+          if (
+            requestGenerations.get(cacheKey) === generation &&
+            (!cnbScope || isCurrentCnbRequest())
+          ) {
+            set((state) =>
+              publishHostedReviewLookupResult(state, {
+                cacheKey,
+                requestStartedAt,
+                requestStartedEntry,
+                target,
+                route,
+                pairedGongfeng,
+                repo,
+                repoPath,
+                branch,
+                generation,
+                options,
+                hintKey,
+                absent,
+                scoped,
+                stamp,
+                cnbScope,
+                review,
+                readOutcome,
+                gongfengError
+              })
+            )
           }
           return review
         } catch (error) {
-          // Transient timeout/rate-limit/git failures are not definitive misses: preserve last review and retry next visible poll instead of hiding for TTL.
-          // A stopped WSL distro's refusal (E9) also lands here; it is logged too, and the review kept.
+          if (cnbScope && !isCurrentCnbRequest()) {
+            throw createRuntimeRpcAbortError()
+          }
+          const currentGongfengRead =
+            gongfeng && scope === readScope() && requestGenerations.get(cacheKey) === generation
+          if (currentGongfengRead || cnbScope) {
+            set((state) =>
+              recordFailedHostedReviewLookup(state, {
+                cacheKey,
+                cnbScope,
+                gongfeng: currentGongfengRead,
+                gongfengScope: scope,
+                target
+              })
+            )
+          }
           console.error('Failed to fetch hosted review:', error)
           throw error
         } finally {
-          const activeRequest = inflightHostedReviewRequests.get(requestKey)
-          if (activeRequest?.generation === generation) {
-            inflightHostedReviewRequests.delete(requestKey)
-            if (requestGenerations.get(cacheKey) === generation) {
-              requestGenerations.delete(cacheKey)
-            }
-          }
+          unsubscribe?.()
+          releaseHostedReviewRequest(requestKey, cacheKey, generation)
         }
       })()
 
@@ -236,16 +276,27 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
     }
 
     if (
+      !cnbScope &&
       !options?.userRefresh &&
       !options?.force &&
       !needsRefetch &&
+      !gongfeng &&
       options?.staleWhileRevalidate &&
       cached !== undefined &&
-      cached.data !== null
+      cached.data !== null &&
+      cached.data.provider !== 'cnb'
     ) {
-      // Render cached PR metadata during quiet quota-bound refreshes.
       queueHostedReviewRevalidation(requestKey, startRequest, inflightRequest)
       return cached.data
+    }
+
+    if (cnbScope) {
+      return scheduleCnbHostedReviewRead(cacheKey, options?.userRefresh === true, async () => {
+        if (options?.signal?.aborted || !isCnbHostedReviewScopeCurrent(cnbScope, get())) {
+          return settleForCaller(Promise.reject(createRuntimeRpcAbortError()))
+        }
+        return settleForCaller(startRequest())
+      })
     }
 
     if (inflightRequest && canJoinHostedReviewFlight(inflightRequest, options)) {
@@ -254,4 +305,4 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
 
     return settleForCaller(startRequest())
   }
-})
+}

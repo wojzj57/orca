@@ -18,6 +18,15 @@ import {
   routeLocalGitOptions
 } from './host-routing/local-git-runtime-route'
 import { gitRunsIn } from './host-routing/git-runs-in'
+import {
+  applyCnbGitCredentialEnv,
+  peekCnbGitCredentialPolicy
+} from '../../cnb/execution/cnb-git-credential-policy'
+import { hasCnbGitCredentialEnv } from '../../../shared/cnb/git/cnb-git-credential-config'
+import {
+  cnbGitCommandEnv,
+  needsCnbGitCredentialPolicy
+} from './git-environment/cnb-credential-command-scope'
 
 export type GitSpawnOptions = SpawnOptions & {
   cwd: string
@@ -53,9 +62,13 @@ export async function gitSpawnAfterWindowsEnvironmentReady(
     classifyGitCommand(args) === 'network'
       ? (await buildNetworkSshPolicyEnv({ ...options, env }, args)).env
       : env
+  // Async callers resolve the verified helper here; the final env flows into the sync spawn.
+  // Use the FINAL resolved execution host: UNC cwds run guest Git even with no wslDistro, and
+  // linked worktrees can switch back to host Git. Only resolved.wsl carries the true host.
+  const envWithCnb = await cnbGitCommandEnv(args, policyEnv ?? process.env, resolved.wsl?.distro)
   return withGitAdmission(
     args,
-    policyEnv === options.env ? options : { ...options, env: policyEnv }
+    envWithCnb === options.env ? options : { ...options, env: envWithCnb }
   )
 }
 
@@ -164,12 +177,27 @@ export function gitSpawn(args: string[], callerOptions: GitSpawnOptions): ChildP
     ...(wslDistro ? { wslDistro } : {}),
     ...(spawnOptions.env ? { env: spawnOptions.env } : {})
   })
+  // Synchronous spawn cannot await discovery: use the last resolved policy for this host.
+  // A cold cache simply yields null (no injection), so no direct stream spawn ever blocks.
+  // Async callers already injected via options.env; skip the cached path to avoid a double chain.
+  const baseEnv = untranslatedGitOutputEnv(spawnOptions.env ?? process.env)
+  const envWithCnb =
+    hasCnbGitCredentialEnv(baseEnv) || !needsCnbGitCredentialPolicy(args, baseEnv)
+      ? baseEnv
+      : applyCnbGitCredentialEnv(
+          baseEnv,
+          peekCnbGitCredentialPolicy({
+            platform: process.platform,
+            ...(resolved.wsl?.distro ? { wslDistro: resolved.wsl.distro } : {})
+          }),
+          process.platform
+        )
   return spawnNativeProcess(
     resolved.binary,
     resolved.args,
     {
       ...spawnOptions,
-      env: untranslatedGitOutputEnv(spawnOptions.env ?? process.env),
+      env: envWithCnb,
       windowsHide: true,
       cwd: resolved.cwd
     },

@@ -56,6 +56,7 @@ export function buildManagedWorktreeCreateArgs(
     linkedGitLabIssue: params.linkedGitLabIssue,
     linkedBitbucketPR: params.linkedBitbucketPR,
     linkedAzureDevOpsPR: params.linkedAzureDevOpsPR,
+    linkedGongfengMR: params.linkedGongfengMR,
     linkedGiteaPR: params.linkedGiteaPR,
     linkedWorkItem: params.linkedWorkItem,
     linkedItems: params.linkedItems,

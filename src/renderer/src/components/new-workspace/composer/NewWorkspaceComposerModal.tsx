@@ -57,11 +57,9 @@ export default function NewWorkspaceComposerModal(): React.JSX.Element | null {
   const visible = useAppStore((s) => s.activeModal === 'new-workspace-composer')
   const modalData = useAppStore((s) => s.modalData as ComposerModalData | undefined)
   const closeModal = useAppStore((s) => s.closeModal)
-
   if (!visible) {
     return null
   }
-
   if (modalData?.directSetup) {
     return (
       <Suspense fallback={null}>
@@ -69,7 +67,6 @@ export default function NewWorkspaceComposerModal(): React.JSX.Element | null {
       </Suspense>
     )
   }
-
   return <ComposerModalBody modalData={modalData ?? {}} onClose={closeModal} />
 }
 
@@ -87,7 +84,6 @@ function ComposerModalBody({
     onClose()
   }, [onClose])
   const isSubmissionCancelled = useCallback(() => submitCancelledRef.current, [])
-
   return (
     <Dialog open onOpenChange={(open) => !open && handleDismiss()}>
       <DialogContent
@@ -140,7 +136,6 @@ function QuickTabBody({
     selectAddedProjectGroup
   } = useComposerState({
     initialName: modalData.prefilledName ?? '',
-    // Quick create ignores legacy prompt-prefill payloads.
     initialPrompt: '',
     initialNote: modalData.recovery?.note,
     initialLinkedWorkItem: modalData.linkedWorkItem ?? null,
@@ -153,13 +148,13 @@ function QuickTabBody({
     initialWorkspaceStatus: modalData.initialWorkspaceStatus,
     initialParentWorktreeId: modalData.initialParentWorktreeId,
     ...(modalData.initialBaseBranch ? { initialBaseBranch: modalData.initialBaseBranch } : {}),
+    initialForgeReviewStartPoint: modalData.initialForgeReviewStartPoint,
     persistDraft: false,
     onCreated: onClose,
     isSubmissionCancelled,
     ...(modalData.telemetrySource ? { telemetrySource: modalData.telemetrySource } : {}),
     enableIssueAutomation: modalData.enableIssueAutomation === true
   })
-  // Layer agent settings over the composer so edits retain the typed workspace/repo selection.
   const [agentSettingsOpen, setAgentSettingsOpen] = useState(false)
   const agentSettingsMounted = useLatchedOpen(agentSettingsOpen)
   const agentSettingsInvoker = useRef<HTMLButtonElement | null>(null)

@@ -95,6 +95,7 @@ export function useComposerSubmitOrchestration(
     smartNameMode: target.workspaceIdentityState.smartNameMode
   })
   const quickCreationExecution = useQuickCreationExecution({
+    initialForgeReviewStartPoint: target.composerTargetStore.initialForgeReviewStartPoint,
     clearNewWorkspaceDraft: target.composerTargetStore.clearNewWorkspaceDraft,
     createMultiple: target.asyncComposerState.createMultiple,
     effectivePresetId: target.derivedComposerState.effectivePresetId,
@@ -112,6 +113,7 @@ export function useComposerSubmitOrchestration(
     resetForNextCreate: multipleCreateReset.resetForNextCreate,
     resolvedInitialWorkspaceStatus: target.initialTargetState.resolvedInitialWorkspaceStatus,
     selectedEphemeralVmRecipeId: target.runtimeTargetSelection.selectedEphemeralVmRecipeId,
+    selectedRepo: target.runtimeTargetSelection.selectedRepo,
     selectedRepoAgentLaunchFact: target.runtimeTargetSelection.selectedRepoAgentLaunchFact,
     selectedRepoExecutionHostId: target.runtimeTargetSelection.selectedRepoExecutionHostId,
     selectedRepoIsGit: target.runtimeTargetSelection.selectedRepoIsGit,
@@ -120,6 +122,7 @@ export function useComposerSubmitOrchestration(
     selectedRepoStartupShell: target.runtimeTargetSelection.selectedRepoStartupShell,
     selectedWorkspaceTarget: target.runtimeTargetSelection.selectedWorkspaceTarget,
     settings: target.composerTargetStore.settings,
+    smartSourceSelectionRef: target.asyncComposerState.smartSourceSelectionRef,
     sparseEnabled: target.asyncComposerState.sparseEnabled,
     taskSourceContext: target.sourceContextState.taskSourceContext,
     telemetrySource: target.composerTargetStore.telemetrySource
@@ -148,6 +151,7 @@ export function useComposerSubmitOrchestration(
     setCreating: target.asyncComposerState.setCreating,
     setupDecision: target.asyncComposerState.setupDecision,
     showProjectRequiredError: source.branchStartPointActions.showProjectRequiredError,
+    smartSourceSelectionRef: target.asyncComposerState.smartSourceSelectionRef,
     sourceIntentBlocksCreate: target.workspaceIdentityState.sourceIntentBlocksCreate,
     sparseError: target.derivedComposerState.sparseError,
     submitFolderTarget: folderSubmitOrchestration.submitFolderTarget,

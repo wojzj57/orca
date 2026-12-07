@@ -1,3 +1,4 @@
+import { isGongfengChecksWorkspace } from '../review-state/checks-panel-review'
 import { selectWorktreesByRepo } from '../../../../store/workspaces/catalog/workspace-record-fields'
 import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import type { AppState } from '../../../../store/types'
@@ -102,6 +103,12 @@ function computeActiveChecksStatus(state: ActiveChecksStatusState): CheckStatus 
     true
   )
   const hostedReview = state.hostedReviewCache?.[hostedReviewCacheKey]?.data ?? null
+  if (
+    hostedReview?.provider === 'gongfeng' ||
+    isGongfengChecksWorkspace(activeRepo, activeWorktree)
+  ) {
+    return null
+  }
   if (hostedReview && hostedReview.provider !== 'github') {
     return getProviderChecksOutcome(hostedReview.checksSummary, hostedReview.status)
   }

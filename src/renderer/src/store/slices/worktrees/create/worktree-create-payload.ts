@@ -23,6 +23,7 @@ export type CreateWorktreeCallOptions = {
   /** Captured before background preparation so navigation cannot retarget creation. */
   executionHostId?: ExecutionHostId
   linkedWorkItem?: WorkspaceLinkedItem | null
+  linkedGongfengMR?: CreateWorktreeArgs['linkedGongfengMR']
   linkedTaskSourceContext?: TaskSourceContext | null
   /** Lets the owning runtime launch and prefill a task agent without first creating an idle shell. */
   startupDraft?: string
@@ -140,6 +141,9 @@ function sharedCreateFields(
       : {}),
     ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
     ...(options?.linkedWorkItem !== undefined ? { linkedWorkItem: options.linkedWorkItem } : {}),
+    ...(options?.linkedGongfengMR !== undefined
+      ? { linkedGongfengMR: options.linkedGongfengMR }
+      : {}),
     ...(options?.linkedTaskSourceContext !== undefined
       ? { linkedTaskSourceContext: options.linkedTaskSourceContext }
       : {})

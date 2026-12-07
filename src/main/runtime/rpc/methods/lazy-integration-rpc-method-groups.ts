@@ -38,6 +38,21 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
   ),
   prefixRpcMethodGroup(['speech.'], async () => (await import('./speech/speech')).SPEECH_METHODS),
   prefixRpcMethodGroup(
+    ['gongfeng.'],
+    async () => (await import('./source-control/gongfeng/gongfeng')).GONGFENG_METHODS
+  ),
+  prefixRpcMethodGroup(
+    ['cnb.'],
+    async () => {
+      const [{ CNB_METHODS }, { CNB_GLOBAL_METHODS }] = await Promise.all([
+        import('./source-control/cnb/cnb-methods'),
+        import('./source-control/cnb/cnb-global-methods')
+      ])
+      return [...CNB_METHODS, ...CNB_GLOBAL_METHODS]
+    },
+    { streamingNames: ['cnb.login', 'cnb.loginScope'] }
+  ),
+  prefixRpcMethodGroup(
     ['gitlab.'],
     async () => (await import('./source-control/gitlab/gitlab')).GITLAB_METHODS
   ),

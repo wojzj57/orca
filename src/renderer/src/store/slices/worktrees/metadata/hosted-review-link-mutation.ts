@@ -1,3 +1,4 @@
+import { sameStoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../../types'
 import type { WorktreeSlice } from '../worktree-slice-contract'
@@ -60,7 +61,13 @@ export function hasChangedHostedReviewLinkUpdates(
   updates: Partial<WorktreeMeta>,
   worktree: Worktree
 ): boolean {
-  return HOSTED_REVIEW_LINK_KEYS.some((key) => key in updates && updates[key] !== worktree[key])
+  return HOSTED_REVIEW_LINK_KEYS.some(
+    (key) =>
+      key in updates &&
+      (key === 'linkedGongfengMR'
+        ? !sameStoredGongfengReview(updates[key], worktree[key])
+        : updates[key] !== worktree[key])
+  )
 }
 
 export function getHostedReviewLinkMutationGeneration(worktreeId: string): number {
@@ -185,6 +192,7 @@ export function getHostedReviewLinkUpdates(
     linkedGitLabMR: worktree.linkedGitLabMR ?? null,
     linkedBitbucketPR: worktree.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR ?? null,
+    linkedGongfengMR: worktree.linkedGongfengMR ?? null,
     linkedGiteaPR: worktree.linkedGiteaPR ?? null,
     pushTarget: worktree.pushTarget
   }

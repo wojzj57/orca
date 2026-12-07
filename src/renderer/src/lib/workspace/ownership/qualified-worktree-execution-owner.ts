@@ -49,9 +49,12 @@ export function isExecutionHostForWorktree(
 }
 
 /** Qualify legacy repo proof without changing the raw index's absent-host compatibility rule. */
-export function resolveQualifiedWorktreeExecutionOwner<W extends WorktreeOwnerRow>(
+export function resolveQualifiedWorktreeExecutionOwner<
+  W extends WorktreeOwnerRow,
+  R extends ExecutionHostOwnerRow
+>(
   worktreesByRepo: Record<string, readonly W[]> | undefined,
-  repos: readonly ExecutionHostOwnerRow[] | undefined,
+  repos: readonly R[] | undefined,
   worktreeId: string,
   hostId?: ExecutionHostId | null
 ) {

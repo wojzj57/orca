@@ -4,6 +4,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { supportsHostedReviewCreation } from '../../../../../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import {
+  hostedReviewHostUpdateMessage,
   localizedHostedReviewCopy,
   resolveSupportedHostedReviewCopyProvider
 } from '@/i18n/hosted-review-localized-copy'
@@ -29,6 +30,8 @@ export function buildHostedReviewDropdownItems(
 
   const createBlockedHint = ((): string => {
     switch (hostedReviewCreation?.blockedReason) {
+      case 'host_update_required':
+        return hostedReviewHostUpdateMessage(t)
       case 'dirty':
         return t(
           'auto.components.right.sidebar.source.control.dropdown.items.blockedCommitFirst',
@@ -64,6 +67,8 @@ export function buildHostedReviewDropdownItems(
               'auto.components.right.sidebar.source.control.dropdown.items.blockedSyncFirst',
               'Sync first'
             )
+      case 'forbidden':
+        return t('sourceControl.gongfengReview04.permission', 'Project permission required')
       case 'auth_required':
         return hostedReviewSignInHint(hostedReviewCreation?.provider, t)
       case 'unsupported_provider':
@@ -103,6 +108,8 @@ export function buildHostedReviewDropdownItems(
 
   const createBlockedStatus = ((): string | undefined => {
     switch (hostedReviewCreation?.blockedReason) {
+      case 'host_update_required':
+        return t('gongfengIntegration.oldHost', 'Host update required')
       case 'dirty':
         return t(
           'auto.components.right.sidebar.source.control.dropdown.items.statusCommitFirst',
@@ -126,6 +133,8 @@ export function buildHostedReviewDropdownItems(
           'auto.components.right.sidebar.source.control.dropdown.items.statusNotPublished',
           'Not published'
         )
+      case 'forbidden':
+        return t('sourceControl.gongfengReview04.permission', 'Project permission required')
       case 'auth_required':
         return t(
           'auto.components.right.sidebar.source.control.dropdown.items.statusSignIn',
@@ -197,6 +206,7 @@ export function buildHostedReviewDropdownItems(
 
   const canPushAndCreate =
     !globalBusy &&
+    hostedReviewCreation?.provider !== 'gongfeng' &&
     !upstreamLoading &&
     supportsHostedReviewCreation(hostedReviewCreation?.provider) &&
     (hostedReviewCreation.blockedReason === 'needs_push' ||

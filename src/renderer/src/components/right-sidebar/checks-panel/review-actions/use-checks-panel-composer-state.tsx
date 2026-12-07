@@ -18,7 +18,13 @@ import {
 
 type ChecksPanelComposerStateInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  | 'activeCnbReview'
+  | 'activeGitLabReview'
+  | 'activeReview'
+  | 'hostedReviewCacheKey'
+  | 'pr'
+  | 'prCacheKey'
+  | 'prNumber'
 > &
   Pick<
     ChecksPanelReviewState,
@@ -60,7 +66,9 @@ type ChecksPanelComposerStateInput = Pick<
 
 export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput) {
   const {
+    activeCnbReview,
     activeGitLabReview,
+    activeReview,
     activePullRequestGenerationKey,
     activePullRequestGenerationRecord,
     activePullRequestGenerationSeedRestoreKey,
@@ -138,7 +146,8 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     target: ownerTarget,
     submitting: isCreatingPr,
     prCreationDefaults,
-    sourceControlAiActionsVisible,
+    sourceControlAiActionsVisible:
+      hostedReviewCreateProvider !== 'gongfeng' && sourceControlAiActionsVisible,
     // Preserve the draft when a hard refresh error hides the composer so title/body/base survive recovery for the same context.
     retainDraftWhenClosed: true,
     generation: {
@@ -224,15 +233,19 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
     },
     [setPrTitle, setCreatePrError]
   )
+  const activeNonGitHubReview =
+    activeCnbReview ??
+    activeGitLabReview ??
+    (activeReview?.provider === 'gongfeng' ? activeReview : null)
   const stateRequestKey =
     repo && branch
-      ? activeGitLabReview
+      ? activeNonGitHubReview
         ? checksPanelHostedReviewAsyncResultKey(
             hostedReviewCacheKey,
             branch,
-            activeGitLabReview.provider,
-            activeGitLabReview.number,
-            activeGitLabReview.headSha
+            activeNonGitHubReview.provider,
+            activeNonGitHubReview.number,
+            activeNonGitHubReview.headSha
           )
         : checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
       : ''

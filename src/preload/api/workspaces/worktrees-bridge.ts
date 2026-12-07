@@ -45,6 +45,7 @@ export const worktreesApi = {
   resolvePrBase: (args) => ipcRenderer.invoke('worktrees:resolvePrBase', args),
 
   resolveMrBase: (args) => ipcRenderer.invoke('worktrees:resolveMrBase', args),
+  resolveForgeReviewBase: (args) => ipcRenderer.invoke('worktrees:resolveForgeReviewBase', args),
 
   previewNestedRemoval: (args) => ipcRenderer.invoke('worktrees:previewNestedRemoval', args),
 

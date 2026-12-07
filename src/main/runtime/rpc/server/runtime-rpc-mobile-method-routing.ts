@@ -307,6 +307,7 @@ export const EXECUTION_HOST_METHODS = [
   'worktree.prefetchCreateBase',
   'worktree.ps',
   'worktree.resolveMrBase',
+  'worktree.resolveForgeReviewBase',
   'worktree.resolvePrBase',
   'worktree.rm',
   'worktree.runApprovedSetup',

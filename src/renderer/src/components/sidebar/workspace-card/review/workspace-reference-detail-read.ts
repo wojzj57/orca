@@ -1,3 +1,4 @@
+import { gongfengAttachmentLink } from '../../../../../../shared/workspace-attachments/gongfeng-review-attachment'
 import type { LinearIssue } from '../../../../../../shared/linear/issue-types'
 import '@/store/slices/linear/linear-issue-read'
 import { consumeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
@@ -70,6 +71,7 @@ export function getWorkspaceReferenceLookup(request: WorkspaceReferenceRequest, 
           linkedGitLabMR: item.provider === 'gitlab' ? item.number : null,
           linkedBitbucketPR: item.provider === 'bitbucket' ? item.number : null,
           linkedAzureDevOpsPR: item.provider === 'azure-devops' ? item.number : null,
+          linkedGongfengMR: item.provider === 'gongfeng' ? gongfengAttachmentLink(item) : null,
           linkedGiteaPR: item.provider === 'gitea' ? item.number : null
         }),
       (review) =>

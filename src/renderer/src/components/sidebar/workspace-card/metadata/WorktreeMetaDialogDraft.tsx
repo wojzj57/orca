@@ -1,3 +1,4 @@
+import { verifyGongfengAttachments } from './verify-gongfeng-attachments'
 import React, { useCallback, useRef, useState } from 'react'
 import { getWorktreeMetaDialogOwner } from './worktree-meta-dialog-owner'
 import { Plus } from 'lucide-react'
@@ -63,7 +64,12 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
       : typeof modalData.currentPR === 'number'
         ? modalData.currentPR
         : null
-  const suggestedReviewProvider = modalData.reviewProvider === 'gitlab' ? 'gitlab' : 'github'
+  const suggestedReviewProvider =
+    modalData.reviewProvider === 'gongfeng'
+      ? 'gongfeng'
+      : modalData.reviewProvider === 'gitlab'
+        ? 'gitlab'
+        : 'github'
   const { worktree, isFolderWorkspace } = useWorktreeMetaWorkspace({
     worktreeId,
     ownerRepoId,
@@ -117,6 +123,28 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     setSaveError(null)
     await runWithFinally(
       async () => {
+        const verified = await verifyGongfengAttachments(
+          initial.items,
+          items,
+          repo,
+          executionHostId ?? getWorktreeExecutionHostId(worktree, undefined),
+          useAppStore.getState()
+        )
+        if (
+          !mountedRef.current ||
+          getWorktreeMetaDialogOwner(useAppStore.getState()) !== dialogOwner
+        ) {
+          return
+        }
+        if (!verified) {
+          setSaveError(
+            t(
+              'sourceControl.gongfengReview04.verifyLink',
+              'Could not verify the original Gongfeng MR URL in its repository. Check the repository and try again.'
+            )
+          )
+          return
+        }
         const updates = {
           ...(displayNameEdited || displayNameInput.trim() !== initial.displayName
             ? { displayName: displayNameInput.trim() }
@@ -124,7 +152,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
           ...(commentInput.trim() !== initial.comment ? { comment: commentInput.trim() } : {}),
           ...buildWorkspaceAttachmentEdits({
             initial: initial.items,
-            draft: items
+            draft: verified
           })
         }
         const result =
@@ -243,21 +271,25 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
             isFolderWorkspace={isFolderWorkspace}
             inputRef={linkInputRef}
             initialInput={
-              suggestedReviewNumber !== null &&
-              !items.some(
-                (item) =>
-                  item.provider === suggestedReviewProvider &&
-                  item.type !== 'issue' &&
-                  item.number === suggestedReviewNumber
-              )
-                ? String(suggestedReviewNumber)
-                : ''
+              suggestedReviewProvider === 'gongfeng'
+                ? ''
+                : suggestedReviewNumber !== null &&
+                    !items.some(
+                      (item) =>
+                        item.provider === suggestedReviewProvider &&
+                        item.type !== 'issue' &&
+                        item.number === suggestedReviewNumber
+                    )
+                  ? String(suggestedReviewNumber)
+                  : ''
             }
             initialKind={
               focusField === 'pr'
-                ? modalData.reviewProvider === 'gitlab'
-                  ? 'gitlab-mr'
-                  : 'github-pr'
+                ? suggestedReviewProvider === 'gongfeng'
+                  ? 'gongfeng-mr'
+                  : modalData.reviewProvider === 'gitlab'
+                    ? 'gitlab-mr'
+                    : 'github-pr'
                 : 'github-issue'
             }
             disabled={saving}

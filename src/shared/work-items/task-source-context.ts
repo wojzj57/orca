@@ -13,13 +13,13 @@ import {
   taskProviderIdentityCachePart,
   type TaskProviderIdentity
 } from './task-provider-identity'
-import { isTaskProvider, type TaskProvider } from './task-providers'
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
+import type { TaskProvider } from './task-providers'
 
 export type TaskSourceContext = {
   kind: 'task-source'
-  provider: TaskProvider
+  provider: TaskProviderIdentity['provider']
   projectId: string
   hostId: ExecutionHostId
   projectHostSetupId?: string | null
@@ -37,7 +37,8 @@ export type WorkspaceRunContext = {
   path: string
 }
 
-export type TaskSourceContextInput = Omit<TaskSourceContext, 'kind' | 'hostId'> & {
+export type TaskSourceContextInput = Omit<TaskSourceContext, 'kind' | 'hostId' | 'provider'> & {
+  provider: TaskProvider
   kind?: 'task-source'
   hostId?: string | null
 }
@@ -188,7 +189,7 @@ export function taskSourceCacheScopeHostId(scope: string): ExecutionHostId | nul
     parts.length === TASK_SOURCE_CACHE_SCOPE_FIXED_PARTS ||
     (parts.length === TASK_SOURCE_CACHE_SCOPE_FIXED_PARTS + 1 && parts.at(-1) !== '')
   const [provider, encodedHostId] = parts
-  if (!whole || !isTaskProvider(provider) || !encodedHostId) {
+  if (!whole || !normalizeTaskProvider(provider) || !encodedHostId) {
     return null
   }
   try {
@@ -222,12 +223,14 @@ export function buildWorkspaceRunContext(args: {
   }
 }
 
-function normalizeTaskProvider(value: unknown): TaskProvider | null {
+function normalizeTaskProvider(value: unknown): TaskProviderIdentity['provider'] | null {
   switch (value) {
     case 'github':
     case 'gitlab':
     case 'linear':
     case 'jira':
+    case 'gongfeng':
+    case 'cnb':
       return value
     default:
       return null

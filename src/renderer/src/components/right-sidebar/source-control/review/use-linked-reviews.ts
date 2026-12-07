@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import {
+  forgeReviewPublishProvider,
+  hasVerifiedForgeReviewPublishTarget
+} from '../../../../../../shared/source-control/hosted-review/forge-review-publish-target'
+import {
   hasPositiveHostedReviewNumberLink,
   hasResolvableHostedReviewPushTargetLink,
   resolveHostedReviewPushTargetForActions
@@ -29,23 +33,35 @@ export function useSourceControlLinkedReviews({
   const linkedGitLabMR = activeWorktree?.linkedGitLabMR ?? null
   const linkedBitbucketPR = activeWorktree?.linkedBitbucketPR ?? null
   const linkedAzureDevOpsPR = activeWorktree?.linkedAzureDevOpsPR ?? null
+  const linkedGongfengMR = activeWorktree?.linkedGongfengMR ?? null
   const linkedGiteaPR = activeWorktree?.linkedGiteaPR ?? null
-  const hasHostedReviewLink = hasPositiveHostedReviewNumberLink({
-    linkedGitHubPR,
-    fallbackGitHubPR: fallbackGitHubPRNumber,
-    linkedGitLabMR,
-    linkedBitbucketPR,
-    linkedAzureDevOpsPR,
-    linkedGiteaPR
-  })
+  const forgeReviewLinked = forgeReviewPublishProvider(activeWorktree) !== null
+  const forgeReviewTargetUnavailable =
+    forgeReviewLinked && !hasVerifiedForgeReviewPublishTarget(activeWorktree)
+  const hasHostedReviewLink =
+    forgeReviewLinked ||
+    hasPositiveHostedReviewNumberLink({
+      linkedGitHubPR,
+      fallbackGitHubPR: fallbackGitHubPRNumber,
+      linkedGitLabMR,
+      linkedBitbucketPR,
+      linkedAzureDevOpsPR,
+      linkedGongfengMR,
+      linkedGiteaPR
+    })
   // SSH repos never fetch live reviews; treating them as loading would permanently block Publish Branch.
   const isHostedReviewStateLoading =
-    !activeRepo?.connectionId && hasHostedReviewLink && hostedReviewEntry === undefined
-  const hasResolvableReviewPushTargetLink = hasResolvableHostedReviewPushTargetLink({
-    linkedGitHubPR,
-    fallbackGitHubPR: fallbackGitHubPRNumber,
-    linkedGitLabMR
-  })
+    !forgeReviewTargetUnavailable &&
+    !activeRepo?.connectionId &&
+    hasHostedReviewLink &&
+    hostedReviewEntry === undefined
+  const hasResolvableReviewPushTargetLink =
+    forgeReviewLinked ||
+    hasResolvableHostedReviewPushTargetLink({
+      linkedGitHubPR,
+      fallbackGitHubPR: fallbackGitHubPRNumber,
+      linkedGitLabMR
+    })
   const {
     canUseHostedReviewPushTarget,
     hostedReviewStateForActions,
@@ -55,15 +71,18 @@ export function useSourceControlLinkedReviews({
       resolveHostedReviewPushTargetForActions({
         hasHostedReviewLink,
         hasResolvableHostedReviewPushTargetLink: hasResolvableReviewPushTargetLink,
-        hostedReviewState: hostedReview?.state ?? null,
+        hostedReviewState: forgeReviewTargetUnavailable ? 'open' : (hostedReview?.state ?? null),
         isHostedReviewStateLoading,
-        pushTarget: activeWorktree?.pushTarget,
-        upstreamStatus: remoteStatus,
+        pushTarget: forgeReviewTargetUnavailable ? undefined : activeWorktree?.pushTarget,
+        upstreamStatus: forgeReviewTargetUnavailable
+          ? { hasUpstream: false, ahead: 0, behind: 0 }
+          : remoteStatus,
         branchName
       }),
     [
       activeWorktree?.pushTarget,
       branchName,
+      forgeReviewTargetUnavailable,
       hasHostedReviewLink,
       hasResolvableReviewPushTargetLink,
       hostedReview?.state,
@@ -83,6 +102,7 @@ export function useSourceControlLinkedReviews({
     linkedBitbucketPR,
     linkedGitHubPR,
     linkedGitLabMR,
+    linkedGongfengMR,
     linkedGiteaPR,
     remoteStatusForActions
   }

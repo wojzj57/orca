@@ -7,6 +7,7 @@ import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-re
 export type ChecksPanelManualRefreshInput = Pick<
   ChecksPanelControllerState,
   | 'activeConnectionId'
+  | 'activeWorktree'
   | 'activeWorktreeId'
   | 'activeWorktreePath'
   | 'activeWorktreePushTarget'
@@ -45,10 +46,13 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'hostedReview'
     | 'hostedReviewCacheKey'
     | 'isFolder'
+    | 'isCnbReviewContext'
     | 'isGitLabReviewContext'
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'isGongfengReviewContext'
+    | 'linkedGongfengMR'
     | 'linkedGitLabMR'
     | 'linkedPR'
     | 'pr'
@@ -56,5 +60,5 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'prNumber'
   > &
   Pick<ChecksPanelReviewState, 'hostedReviewCreateProvider'> &
-  Pick<ChecksPanelPollingState, 'fetchGitLabDetails'> &
+  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails'> &
   Pick<ChecksPanelComposerState, 'isCurrentAsyncResult'>

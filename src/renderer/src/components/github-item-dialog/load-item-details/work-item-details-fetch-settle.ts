@@ -17,6 +17,7 @@ import type {
 import type { GitHubTaskRecordCache } from '@/store/github/task-records/task-record-cache'
 import type { TaskBinding } from '@/store/github/task-records/task-record-model'
 import { lookupGitHubWorkItemDetailsForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
+import { settleTaskDetailRead } from '@/lib/work-items/task-detail-read-settlement'
 import {
   type WorkItemDetailsCacheEntry,
   WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE,
@@ -96,36 +97,37 @@ export async function settleWorkItemDetailsFetch(
   }
 ) {
   const { detailsCacheKey, inflight } = args
-  let result: GitHubWorkItemDetails | null = null
-  let error: string | undefined
-  let targetError = false
-  try {
-    result = await inflight
-  } catch (err) {
-    error = err instanceof Error ? err.message : 'Failed to load details'
-    targetError = err instanceof GitHubWorkItemTargetError
-  }
+  const settled = await settleTaskDetailRead(inflight, {
+    ownsRequest: () => workItemDetailsCache.get(detailsCacheKey)?.pending === inflight,
+    isCurrent: () => args.isCurrent?.() !== false,
+    accepts: (read) => {
+      const result = 'data' in read ? read.data : null
+      if (args.target && 'data' in read) {
+        requireGitHubWorkItemTargetDetails(result, args.target)
+      }
+      return args.accepts?.(result) !== false
+    }
+  })
   const prev = workItemDetailsCache.get(detailsCacheKey)
-  if (prev?.pending !== inflight) {
-    return { status: 'superseded' } as const
-  }
-  if (args.isCurrent?.() === false) {
-    touchWorkItemDetailsCache(detailsCacheKey, { ...prev, pending: undefined })
-    return { status: 'superseded' } as const
-  }
-  try {
-    if (args.target && !error) {
-      requireGitHubWorkItemTargetDetails(result, args.target)
-    }
-    if (args.accepts?.(result) === false) {
+  if (settled.status === 'superseded' || prev?.pending !== inflight) {
+    if (
+      settled.status === 'superseded' &&
+      settled.reason === 'invalidated' &&
+      prev?.pending === inflight
+    ) {
       touchWorkItemDetailsCache(detailsCacheKey, { ...prev, pending: undefined })
-      return { status: 'superseded' } as const
     }
-  } catch (err) {
-    error = err instanceof Error ? err.message : 'Failed to load details'
-    targetError = err instanceof GitHubWorkItemTargetError
-    result = null
+    return { status: 'superseded' } as const
   }
+  const result = settled.status === 'accepted' ? settled.data : null
+  const failure = settled.status === 'failed' ? settled.error : undefined
+  const error =
+    settled.status === 'failed'
+      ? failure instanceof Error
+        ? failure.message
+        : 'Failed to load details'
+      : undefined
+  const targetError = failure instanceof GitHubWorkItemTargetError
   if (error || result === null) {
     // An ordinary unavailable response keeps existing detail without introducing an error.
     touchWorkItemDetailsCache(detailsCacheKey, {

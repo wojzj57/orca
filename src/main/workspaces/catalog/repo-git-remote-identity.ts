@@ -3,6 +3,7 @@ import {
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../shared/repository/repo-types'
+import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import {
   deriveGitRemoteIdentity,
   type GitRemoteIdentity
@@ -21,8 +22,8 @@ export type GitRemoteIdentityProbeOptions = {
   wslDistro?: string
   /** Before the project exists: its remote is read with the host's Git. */
   hostGit?: true
-  /** A sweep's read waits for a stopped distro rather than booting it. */
-  admissionTier?: 'background'
+  /** Background reads wait for a stopped distro rather than booting it. */
+  admissionTier?: GitAdmissionTier
 }
 
 /** no-remote proves absence; unavailable leaves the repo identity unknown. */

@@ -1,4 +1,148 @@
 {
+  "gongfeng": {
+    "status": {
+      "open": "已打开",
+      "closed": "已关闭",
+      "merged": "已合并",
+      "draft": "草稿",
+      "success": "已通过",
+      "failure": "失败",
+      "running": "运行中",
+      "pending": "等待中",
+      "cancelled": "已取消",
+      "skipped": "已跳过",
+      "unknown": "未知",
+      "noMr": "此分支没有合并请求。"
+    },
+    "checks": {
+      "missingBranch": "找不到远端源分支。",
+      "missingHead": "无法确认远端源分支的提交。",
+      "changed": "合并请求或源提交已变更，请刷新检查结果。",
+      "forbidden": "当前账号无权读取源项目的检查结果。",
+      "signedOut": "请在仓库所属主机登录工蜂 CLI，然后刷新。",
+      "notFound": "无法访问此合并请求或其源分支。",
+      "disconnected": "仓库所属主机已断开连接。",
+      "network": "无法连接工蜂，请检查网络并刷新。",
+      "timeout": "读取工蜂检查结果超时。",
+      "unsupported": "仓库所属主机暂不支持读取工蜂检查结果。",
+      "cli": "请在仓库所属主机安装兼容版本的工蜂 CLI。",
+      "unavailable": "无法读取工蜂检查结果。",
+      "heading": "检查",
+      "loading": "正在读取检查结果…",
+      "none": "此提交暂无检查结果。",
+      "noLog": "暂无可用日志。",
+      "unresolvedMR": "无法读取合并请求详情。"
+    },
+    "review": {
+      "number": "工蜂 MR !{{iid}}",
+      "forbidden": "当前账号无权读取此项目的合并请求。",
+      "signedOut": "请在仓库所属主机登录工蜂 CLI，然后刷新。",
+      "network": "无法连接工蜂，请检查网络并刷新。",
+      "timeout": "查找工蜂合并请求超时。",
+      "unconfirmed": "无法确认此项目中与当前分支关联的合并请求。",
+      "unavailable": "无法读取工蜂合并请求，请刷新重试。"
+    },
+    "folder": {
+      "hide": "收起 {{name}} 的 MR 检查详情",
+      "show": "展开 {{name}} 的 MR 检查详情"
+    },
+    "create": {
+      "forbiddenTitle": "无权访问项目",
+      "forbiddenBody": "当前账号缺少操作此合并请求所需的项目权限。"
+    }
+  },
+  "forgeTasks": {
+    "query": {
+      "unsupported": "此来源不支持这些筛选条件：{{filters}}",
+      "pageSearch": "文本搜索仅检查已加载的当前页。"
+    },
+    "search": "按标题或编号搜索",
+    "refresh": "刷新任务",
+    "loading": "正在加载…",
+    "noSource": "未检测到 {{project}} 的 {{provider}} 来源。",
+    "loadFailed": "无法加载 {{project}}。{{reason}}",
+    "state": {
+      "label": "状态",
+      "open": "开放",
+      "closed": "已关闭",
+      "merged": "已合并"
+    },
+    "empty": {
+      "noProjects": "选择一个 {{provider}} 仓库以查看任务。",
+      "searchMore": "已加载的页面没有匹配项。前往下一页继续搜索。",
+      "noMatch": "没有符合当前搜索或筛选条件的任务。"
+    },
+    "errors": {
+      "forbidden": "当前账号无权执行此操作。",
+      "account": "请在「设置 → 集成」检查连接。",
+      "connection": "请重新连接宿主或检查网络后重试。",
+      "changed": "任务来源已变化，请刷新后重试。",
+      "unavailable": "平台无法完成此请求。",
+      "start": "无法从此任务启动工作区。",
+      "update": "无法更新此任务。",
+      "openAttached": "无法打开关联的工作区。",
+      "unsupportedId": "此任务的编号不受支持。",
+      "hostUnavailable": "项目宿主不可用，请刷新项目后重试。",
+      "repoUnavailable": "项目仓库不可用，请刷新项目后重试。",
+      "reviewIdentityIncomplete": "评审身份信息不完整，请刷新任务后重试。",
+      "reviewRepositoryMismatch": "此宿主没有所选评审对应的仓库，请选择另一台项目宿主。",
+      "reviewSourceIncomplete": "评审来源信息不完整，请刷新任务后重试。",
+      "prepareReview": "无法准备评审来源。"
+    }
+  },
+  "gongfengTasks": {
+    "name": "工蜂",
+    "description": "使用各项目所属宿主上的 CLI 账号浏览 Issue 和合并请求。",
+    "perProject": "按项目检查",
+    "perProjectHelp": "选择工蜂项目以检查访问权限，或打开「集成」检查宿主上的 CLI 账号。",
+    "projectAccess": "检查所属宿主上 CLI 账号对 {{project}} 的访问权限。"
+  },
+  "gongfengIntegration": {
+    "powerShell": "PowerShell 7",
+    "bash": "Bash",
+    "keywordGongfeng": "工蜂",
+    "keywordSite": "git.woa.com",
+    "keywordCli": "studyzy/gongfeng-cli",
+    "keywordWsl": "WSL",
+    "name": "工蜂",
+    "searchTitle": "工蜂集成",
+    "description": "通过工蜂 CLI 查看 git.woa.com 上的 Issue、合并请求和检查。",
+    "desktop": "在 Orca 桌面端的「集成」中检查工蜂 CLI 账号。",
+    "desktopOnly": "仅桌面端",
+    "checking": "正在检查连接…",
+    "scopeLabel": "账户范围",
+    "scopeWsl": "WSL：{{distro}}",
+    "scopeWslDescription": "工蜂 CLI 以此发行版的 Linux 用户身份运行。",
+    "wslStopped": "WSL 已停止",
+    "wslStoppedHint": "选择「重新检查」以启动此发行版并检查连接。",
+    "scopeServerDescription": "工蜂 CLI 以此服务器的执行用户身份运行。",
+    "scopeNativeDescription": "工蜂 CLI 以本机当前系统用户身份运行。",
+    "learnMore": "了解更多",
+    "recheck": "重新检查",
+    "reconnectAction": "重新连接",
+    "identity": "工蜂账号：{{account}} · 系统用户：{{user}} · CLI {{version}}",
+    "cliMissing": "未找到 CLI",
+    "install": "请在此环境中安装工蜂 CLI，并确保能通过 PATH 找到 gongfeng。",
+    "cliIncompatible": "CLI 版本不兼容",
+    "upgradeCli": "请更新此环境中的工蜂 CLI，然后重新检查。",
+    "signedOut": "未登录",
+    "login": "在此账户范围的终端运行登录命令，在隐藏输入提示下输入私有令牌，然后重新检查。",
+    "forbidden": "无访问权限",
+    "checkAccess": "确认此 CLI 账号可以访问 git.woa.com。如果使用配对主机，也请检查配对权限是否允许查看账号。",
+    "disconnected": "主机已断开",
+    "reconnect": "重新连接此服务器，然后重新检查账户。",
+    "scopeUnavailable": "执行环境不可用",
+    "selectScope": "打开「远程服务器」查看此账户范围，然后重新检查。",
+    "oldHost": "需要更新主机",
+    "updateHost": "更新所选主机上的 Orca，重新连接主机后再次检查。",
+    "timeout": "检查超时",
+    "network": "网络错误",
+    "retryNetwork": "确认所选主机可以访问 git.woa.com，然后重试。",
+    "unverified": "无法确认连接",
+    "retry": "在所选主机上检查 CLI 版本和登录状态，然后重试。",
+    "copyLogin": "复制登录命令",
+    "releases": "获取工蜂 CLI"
+  },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",
@@ -9935,7 +10079,8 @@
           "integrationsLink": "集成",
           "skillHint": " 中管理，连接 Linear 后，可到设置 → Linear 查看使用示例",
           "incompleteBannerBodyWithLinear": "隐藏不用的提供商，或展开卡片完成其中的步骤，Linear 需要 API 访问权限、代理技能，并在任务中显示",
-          "30255b39dc": "任务提供者"
+          "30255b39dc": "任务提供者",
+          "cnbLabel": "CNB"
         },
         "TerminalAppearanceSection": {
           "a14a427ae4": "窗格分隔线的厚度",
@@ -11239,7 +11384,12 @@
             "86a08aa60c": "Gitea 集成",
             "cd74b2f587": "GitLab 集成",
             "d905b3ecee": "Linear 集成",
-            "b3efe7ab71": "Azure DevOps 集成"
+            "b3efe7ab71": "Azure DevOps 集成",
+            "cnbTitle": "CNB 集成",
+            "cnbDescription": "使用官方 CLI 登录 cnb.cool，以读取 Issue、PR、检查并使用 Git。",
+            "cnb": "cnb",
+            "cnbCool": "cnb.cool",
+            "cnbLogin": "cnb 登录"
           }
         },
         "jira": {
@@ -14412,6 +14562,11 @@
           "cancel": "取消",
           "confirm": "移除",
           "unknownHost": "未知主机"
+        },
+        "cnbAccountEnvironments": {
+          "title": "CNB 账户",
+          "description": "每个执行环境分别保存 CNB CLI 登录状态。选择配对服务器后，可查看它的 WSL 发行版。",
+          "scopeLabel": "执行环境"
         }
       },
       "right": {
@@ -14443,9 +14598,6 @@
             "71026ca2cb": "刷新中…",
             "889cdfba04": "创建 {{value0}}",
             "98f4c37b33": "推送并创建 {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} 已打开",
-            "cf9e69f3be": "{{value0}} 已打开",
-            "192e686e57": "打开于 {{value0}}",
             "6633c7a1fb": "发布分支",
             "fdb27637f2": "出版…",
             "786e3c143f": "删除",
@@ -15929,7 +16081,7 @@
             "525259fa17": "堆栈详细信息暂时不可用"
           },
           "CreateHostedReviewBasePicker": {
-            "205ef284fa": "基地支部",
+            "205ef284fa": "目标分支",
             "bb4b41d563": "来自 {{value0}}",
             "5a9315b61a": "没有分支匹配“{{value0}}”，无论如何，按 Enter 键即可使用它",
             "da4d57c9c2": "留空以使用 {{value0}}"
@@ -20127,6 +20279,74 @@
         "noWslDistros": "没有找到 WSL 发行版",
         "wslDistro": "WSL 发行版",
         "wslDistroHint": "这台电脑上的 Linux 发行版"
+      },
+      "integrations": {
+        "cnb": {
+          "statusUnavailable": "不可用",
+          "descriptionPrefix": "Issue、PR、检查与 Git 支持",
+          "descriptionSuffix": "，使用官方",
+          "descriptionCli": "CLI。",
+          "recheck": "重新检查",
+          "scopeLabel": "账户范围",
+          "starting": "正在启动 CNB 登录…",
+          "browserOpenFailed": "未能打开浏览器。点击「打开授权页面」继续。",
+          "waiting": "请在浏览器中完成 CNB 授权。",
+          "openAuthorization": "打开授权页面",
+          "cancel": "取消",
+          "signedInAs": "已登录为 {{value0}}",
+          "install": "安装 CNB CLI",
+          "signIn": "登录 CNB",
+          "statusConnected": "已连接",
+          "statusSignedOut": "未登录",
+          "statusCliMissing": "未安装 CLI",
+          "statusCliIncompatible": "CLI 不兼容",
+          "statusQueryFailed": "检查失败",
+          "connectedDetail": "此范围的 CLI 登录态可供同一执行环境的项目和 Git 使用。",
+          "cliMissingDetail": "请在此范围安装官方 CNB CLI 1.25.0，然后重新检查。",
+          "cliIncompatibleDetail": "无法验证此范围的 CNB CLI。请安装受支持的官方版本。",
+          "scopeUnavailableDetail": "此范围不可用或无法运行 CNB CLI。请重新连接主机或选择其他范围。",
+          "reconnect": "重新连接",
+          "runtimeUpdateRequired": "请更新此服务器上的 Orca，再检查 CNB 账户。",
+          "queryFailedDetail": "无法读取此范围的 CNB 登录状态。网络或权限问题不代表已退出登录。",
+          "signedOutDetail": "在此范围登录一次，同一执行环境的项目和终端将复用此会话。",
+          "checking": "正在检查 CNB 账户…",
+          "scopeNativeDescription": "官方 CLI 与 Git 以本机当前系统用户身份运行。",
+          "scopeWsl": "WSL：{{value0}}",
+          "scopeWslDescription": "CLI 与 Git 以该发行版的 Linux 用户身份运行。",
+          "scopeServerDescription": "CLI 会话保存在该服务器自身的执行用户下。",
+          "scopeIdentityChanged": "默认 Linux 用户已变更。请重新检查此范围以使用当前用户。",
+          "loginInProgress": "该用户正在进行 CNB 登录。请在完成后重试。"
+        }
+      },
+      "taskPage": {
+        "forge": {
+          "searchPeople": "搜索用户名",
+          "useUsername": "使用用户名 {{username}}",
+          "noPeople": "找不到匹配用户",
+          "changeIssueState": "更改议题状态",
+          "reopenIssue": "重新打开议题",
+          "closeIssue": "关闭议题",
+          "checksUnavailable": "无法读取检查项",
+          "openChecks": "查看检查项",
+          "merged": "已合并",
+          "backToTasks": "返回任务",
+          "openInBrowser": "在浏览器中打开",
+          "browser": "浏览器",
+          "overview": "概览",
+          "description": "描述",
+          "noDescription": "暂无描述",
+          "discussion": "讨论",
+          "noComments": "暂无评论",
+          "discussionUnavailable": "无法读取讨论",
+          "openCheck": "打开检查项",
+          "openAttachedWorkspace": "打开关联工作区",
+          "mergeOnProvider": "在平台中打开合并请求",
+          "mergeInBrowserReason": "请在平台上确认当前源提交后合并。"
+        },
+        "cnb": {
+          "sourceLabel": "CNB",
+          "noRepositoryDetail": "请选择一个 CNB 仓库以浏览 Issue 和 PR。"
+        }
       }
     },
     "i18n": {
@@ -24655,9 +24875,31 @@
     },
     "commentsUnavailable": "无法加载评论",
     "linkedReviewUnavailable": "无法加载关联的拉取请求",
-    "loadingReviewDetails": "正在加载评审详情…"
+    "loadingReviewDetails": "正在加载评审详情…",
+    "cnb": {
+      "lookup": "正在查找 CNB PR…",
+      "empty": "此分支没有 CNB PR"
+    }
   },
   "sourceControl": {
+    "gongfengReview04": {
+      "hostUnavailable": "工蜂仓库的宿主不可用。",
+      "refreshBeforeCreate": "请先刷新工蜂分支和项目，再创建合并请求。",
+      "linkKind": "工蜂 MR 链接",
+      "verifyLink": "无法在该仓库中确认原工蜂 MR 链接。请核对仓库后重试。",
+      "creationUnconfirmed": "MR 可能已创建。请重新连接原仓库宿主，刷新当前分支的评审以确认结果。",
+      "relink": "无法确认此项目的合并请求。如果是已保存的关联，请用原工蜂 MR 链接重新关联。",
+      "formHostChanged": "仓库宿主已变化。请刷新表单，确认宿主后再创建 MR。",
+      "confirmHost": "请核对已刷新的表单，并确认运行实例 {{runtimeId}}。",
+      "confirmHostButton": "确认宿主",
+      "formChanged": "工蜂项目、推送分支或提交已变化。请刷新并确认表单后再创建 MR。",
+      "project": "源和目标项目 · {{project}}",
+      "fields": "标题必填，最长 512 个字符。描述最长 32768 个字符。",
+      "provider": "工蜂",
+      "signIn": "请在设置 → 集成中检查工蜂 CLI 的登录状态。",
+      "forbidden": "工蜂拒绝访问此项目。请检查你的项目权限。",
+      "permission": "需要项目权限"
+    },
     "sectionAgentStarted": "已在 {{value0}} 中启动",
     "actionSaveFailed": "无法保存此操作。请在设置中重试保存",
     "unlinkedPr": {

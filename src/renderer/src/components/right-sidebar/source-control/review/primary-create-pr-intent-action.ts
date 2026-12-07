@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
+  hostedReviewHostUpdateMessage,
   localizedHostedReviewCopy,
   resolveSupportedHostedReviewCopyProvider
 } from '@/i18n/hosted-review-localized-copy'
@@ -82,6 +83,9 @@ export function resolveDisabledCreatePrHeaderAction(
     )
   } else {
     switch (hostedReviewCreation.blockedReason) {
+      case 'host_update_required':
+        title = hostedReviewHostUpdateMessage(t)
+        break
       case 'default_branch':
         title = t(
           'auto.components.right.sidebar.source.control.primary.action.e3b9d5f814',
@@ -131,6 +135,7 @@ export function resolveDisabledCreatePrHeaderAction(
           { value0: copy.reviewLabel }
         )
         break
+      case 'forbidden':
       case 'existing_review':
       case 'fork_head_unsupported':
       case 'unsupported_provider':

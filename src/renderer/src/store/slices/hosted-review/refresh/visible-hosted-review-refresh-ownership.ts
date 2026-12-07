@@ -46,6 +46,7 @@ export function hasNonGitHubReview(
     worktree.linkedGitLabMR != null ||
     worktree.linkedBitbucketPR != null ||
     worktree.linkedAzureDevOpsPR != null ||
+    worktree.linkedGongfengMR != null ||
     worktree.linkedGiteaPR != null
   ) {
     return true

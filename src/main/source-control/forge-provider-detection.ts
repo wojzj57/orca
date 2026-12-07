@@ -11,14 +11,18 @@ import {
 
 /** First provider, in precedence order, that recognizes the repository's remote. */
 export async function getForgeProviderForRepository(
-  context: ForgeProviderRepositoryContext
+  context: ForgeProviderRepositoryContext,
+  options?: { excludeCnb?: boolean }
 ): Promise<ForgeProvider | null> {
   // Every provider probes the same remote; one detection pass reads it once.
   return withSharedRemoteUrlReads(async () => {
     // GitLab only resolves origin, and its check starts by asking glab for signed-in hosts.
     const skipGitLab = await isOriginKnownMissing(context)
     for (const provider of FORGE_PROVIDERS) {
-      if (provider.id === 'gitlab' && skipGitLab) {
+      if (
+        (provider.id === 'cnb' && options?.excludeCnb) ||
+        (provider.id === 'gitlab' && skipGitLab)
+      ) {
         continue
       }
       if (await provider.resolveRepository(context)) {

@@ -53,6 +53,7 @@ export async function executeWorktreeCreation(
   }
 
   const structuredLaunch = preparedRequest.agentLaunchRoute === 'structured-native-chat'
+  const { linkedGongfengMR } = preparedRequest
   const creationHostId =
     preparedRequest.workspaceRunContext?.hostId ?? preparedRequest.executionHostId
   const onCreationHost = creationHostId ? { executionHostId: creationHostId } : {}
@@ -103,6 +104,7 @@ export async function executeWorktreeCreation(
           ...(preparedRequest.linkedWorkItem !== undefined
             ? { linkedWorkItem: preparedRequest.linkedWorkItem }
             : {}),
+          ...(linkedGongfengMR && { linkedGongfengMR }),
           ...(preparedRequest.linkedTaskSourceContext !== undefined
             ? { linkedTaskSourceContext: preparedRequest.linkedTaskSourceContext }
             : {}),

@@ -58,6 +58,7 @@ type ChecksPanelGitStatusEffectsInput = Pick<
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'linkedGongfengMR'
     | 'linkedGitLabMR'
     | 'linkedPR'
     | 'fallbackGitHubPRNumber'
@@ -92,6 +93,7 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedGongfengMR,
     linkedGitLabMR,
     linkedPR,
     fallbackGitHubPRNumber,
@@ -324,6 +326,7 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
       behind: remoteStatus?.behind,
       linkedGitHubPR: linkedPR,
       fallbackGitHubPR: fallbackGitHubPRNumber,
+      linkedGongfengMR,
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
@@ -368,6 +371,7 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     isPanelVisible,
     linkedPR,
     fallbackGitHubPRNumber,
+    linkedGongfengMR,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,

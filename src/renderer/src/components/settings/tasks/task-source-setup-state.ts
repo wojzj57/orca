@@ -5,6 +5,8 @@ export type TaskProviderReadiness = {
   connected: boolean
   checking: boolean
   unavailable?: boolean
+  perProject?: boolean
+  scopeRequired?: boolean
   /** Linear only — agent skill install. Other providers leave this undefined. */
   skillInstalled?: boolean
   skillChecking?: boolean
@@ -19,18 +21,22 @@ export type TaskProviderSetupStatus =
   | 'connect-required'
   | 'skill-required'
   | 'skill-unverified'
+  | 'scope-required'
   | 'unavailable'
   | 'hidden'
   | 'incomplete'
+  | 'per-project'
 
 export const TASK_PROVIDER_SETUP_STATUS_TONE: Record<
   TaskProviderSetupStatus,
   IntegrationStatusTone
 > = {
   checking: 'neutral',
+  'per-project': 'neutral',
   ready: 'connected',
   // Hiding a provider is deliberate; suppress setup warnings.
   hidden: 'neutral',
+  'scope-required': 'neutral',
   'connect-required': 'attention',
   'skill-required': 'attention',
   'skill-unverified': 'attention',
@@ -62,7 +68,7 @@ export function getTaskProviderCompletedSteps(readiness: TaskProviderReadiness):
 }
 
 export function isTaskProviderReady(readiness: TaskProviderReadiness): boolean {
-  if (isTaskProviderChecking(readiness) || readiness.unavailable) {
+  if (isTaskProviderChecking(readiness) || readiness.unavailable || readiness.scopeRequired) {
     return false
   }
   const { completed, total } = getTaskProviderCompletedSteps(readiness)
@@ -75,11 +81,17 @@ export function getTaskProviderSetupStatus(
   if (!readiness.visible) {
     return 'hidden'
   }
+  if (readiness.perProject) {
+    return 'per-project'
+  }
   if (isTaskProviderChecking(readiness)) {
     return 'checking'
   }
   if (readiness.unavailable) {
     return 'unavailable'
+  }
+  if (readiness.scopeRequired) {
+    return 'scope-required'
   }
   if (isTaskProviderReady(readiness)) {
     return 'ready'
@@ -104,7 +116,12 @@ export function getIncompleteVisibleTaskProviders(
 ): TaskProvider[] {
   return providers.filter((provider) => {
     const readiness = readinessByProvider[provider]
-    if (!readiness.visible || isTaskProviderChecking(readiness)) {
+    if (
+      !readiness.visible ||
+      readiness.perProject ||
+      readiness.scopeRequired ||
+      isTaskProviderChecking(readiness)
+    ) {
       return false
     }
     return !isTaskProviderReady(readiness)

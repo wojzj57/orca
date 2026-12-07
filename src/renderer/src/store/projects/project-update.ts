@@ -36,7 +36,9 @@ export function createProjectUpdateActions(
         }
         // Why: the merge spreads updatedProject.sourceRepoIds, which throws if the host sent a non-array.
         const normalizedProject = normalizeProjectRow(updatedProject)
-        const runtimePreferenceChanged = 'localWindowsRuntimePreference' in updates
+        const updatedOnLocalHost = target.kind === 'local'
+        const runtimePreferenceChanged =
+          updatedOnLocalHost && 'localWindowsRuntimePreference' in updates
         set((state) => ({
           projects: state.projects.map((project) =>
             project.id === projectId
@@ -44,7 +46,8 @@ export function createProjectUpdateActions(
                   project,
                   normalizedProject,
                   updates,
-                  getReposById(state.repos)
+                  getReposById(state.repos),
+                  updatedOnLocalHost
                 )
               : project
           ),

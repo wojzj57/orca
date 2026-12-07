@@ -8,7 +8,6 @@ import {
 import { translate } from '@/i18n/i18n'
 import { resolveCreatedHostedReviewLink } from './source-control-created-review-link'
 import type { SourceControlStoreActions } from '../listing/use-store-actions'
-import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 import type { SourceControlStatusRefresh } from '../sync/use-status-refresh'
 import type { SourceControlLinkedReviews } from './use-linked-reviews'
 import type {
@@ -16,11 +15,9 @@ import type {
   HostedReviewCreatedContext
 } from './hosted-review-creation-state'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { linkCreatedGongfengReview } from '../../hosted-review/creation/link-created-gongfeng-review'
 
 export function useSourceControlHostedReviewCreated({
-  activeRepo,
-  activeWorktreeId,
-  branchName,
   fallbackGitHubPRNumber,
   fetchHostedReviewForBranch,
   fetchPRForBranch,
@@ -28,15 +25,13 @@ export function useSourceControlHostedReviewCreated({
   linkedBitbucketPR,
   linkedGitHubPR,
   linkedGitLabMR,
+  linkedGongfengMR,
   linkedGiteaPR,
   refreshActiveGitStatusAfterMutation,
   setRightSidebarOpen,
   setRightSidebarTab,
   updateWorktreeMeta
 }: {
-  activeRepo: SourceControlWorktreeContext['activeRepo']
-  activeWorktreeId: string | null
-  branchName: string
   fallbackGitHubPRNumber: SourceControlLinkedReviews['fallbackGitHubPRNumber']
   fetchHostedReviewForBranch: SourceControlStoreActions['fetchHostedReviewForBranch']
   fetchPRForBranch: SourceControlStoreActions['fetchPRForBranch']
@@ -44,6 +39,7 @@ export function useSourceControlHostedReviewCreated({
   linkedBitbucketPR: SourceControlLinkedReviews['linkedBitbucketPR']
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
+  linkedGongfengMR: SourceControlLinkedReviews['linkedGongfengMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
   refreshActiveGitStatusAfterMutation: SourceControlStatusRefresh['refreshActiveGitStatusAfterMutation']
   setRightSidebarOpen: SourceControlStoreActions['setRightSidebarOpen']
@@ -53,26 +49,51 @@ export function useSourceControlHostedReviewCreated({
   const scope = useSourceControlScope()
   const checksTab = scope ? 'pr-checks' : 'checks'
   const handlePullRequestCreated = useCallback(
-    async (result: CreatedHostedReview, context?: HostedReviewCreatedContext): Promise<void> => {
-      const repoPath = context?.repoPath ?? activeRepo?.path
-      const repoId = context?.repoId ?? activeRepo?.id
-      const branch = context?.branch ?? branchName
-      const worktreeId = context?.worktreeId ?? activeWorktreeId ?? null
-      const openChecks = context?.openChecks ?? true
-      if (!repoPath || !repoId || !branch) {
+    async (
+      result: CreatedHostedReview,
+      { target, openChecks, openAfterCreate, existing }: HostedReviewCreatedContext
+    ): Promise<void> => {
+      const { repoPath, repoId, branch, worktreeId, executionHostId } = target
+      const openInChecks = () => {
+        setRightSidebarOpen(true)
+        setRightSidebarTab(checksTab)
+        if (openAfterCreate) {
+          openAppHttpLink(result.url, { worktreeId })
+        }
+      }
+      if (result.provider === 'gongfeng') {
+        return linkCreatedGongfengReview(target, result, {
+          updateWorktreeMeta,
+          fetchHostedReviewForBranch,
+          existing,
+          isForeground: () => openChecks && target.isForeground('source-control'),
+          onForeground: openInChecks
+        })
+      }
+      if (!target.isCurrent()) {
         return
       }
       const copy = localizedHostedReviewCopy(
         resolveSupportedHostedReviewCopyProvider(result.provider)
       )
       if (openChecks) {
-        setRightSidebarOpen(true)
-        setRightSidebarTab(checksTab)
+        openInChecks()
       }
       try {
-        const createdLink = resolveCreatedHostedReviewLink(result.provider, result.number)
-        if (worktreeId && result.provider !== 'unsupported') {
-          await updateWorktreeMeta(worktreeId, createdLink.worktree)
+        const createdLink = resolveCreatedHostedReviewLink(
+          result.provider,
+          result.number,
+          result.url,
+          result.gongfeng
+        )
+        if (result.provider !== 'unsupported') {
+          await updateWorktreeMeta(worktreeId, createdLink.worktree, {
+            executionHostId,
+            shouldApply: target.shouldApply
+          })
+          if (!target.isCurrent()) {
+            return
+          }
         }
         const linkedReviewNumbers = {
           linkedGitHubPR,
@@ -80,21 +101,15 @@ export function useSourceControlHostedReviewCreated({
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
+          linkedGongfengMR,
           linkedGiteaPR,
           ...createdLink.lookup
-        }
-        if (result.provider === 'gitlab') {
-          await fetchHostedReviewForBranch(repoPath, branch, {
-            force: true,
-            repoId,
-            ...linkedReviewNumbers
-          })
-          return
         }
         if (result.provider !== 'github') {
           await fetchHostedReviewForBranch(repoPath, branch, {
             force: true,
             repoId,
+            repoOwnerExecutionHostId: executionHostId,
             ...linkedReviewNumbers
           })
           return
@@ -103,11 +118,13 @@ export function useSourceControlHostedReviewCreated({
           fetchHostedReviewForBranch(repoPath, branch, {
             force: true,
             repoId,
+            repoOwnerExecutionHostId: executionHostId,
             ...linkedReviewNumbers
           }),
           fetchPRForBranch(repoPath, branch, {
             force: true,
             repoId,
+            repoOwnerExecutionHostId: executionHostId,
             worktreeId: worktreeId ?? undefined,
             linkedPRNumber: result.number,
             reason: 'post-push'
@@ -135,14 +152,12 @@ export function useSourceControlHostedReviewCreated({
     },
     [
       checksTab,
-      activeRepo,
-      activeWorktreeId,
-      branchName,
       fallbackGitHubPRNumber,
       fetchHostedReviewForBranch,
       fetchPRForBranch,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
+      linkedGongfengMR,
       linkedGiteaPR,
       linkedGitHubPR,
       linkedGitLabMR,

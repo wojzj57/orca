@@ -1,3 +1,5 @@
+import type { StoredGongfengReview } from '../../shared/gongfeng/gongfeng-review-binding'
+import { gongfengForgeProvider } from './gongfeng-forge-provider'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   CreateHostedReviewInput,
@@ -22,6 +24,7 @@ import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
+import { cnbForgeProvider } from './cnb-forge-provider'
 
 export type ForgeProviderId = Exclude<HostedReviewProvider, 'unsupported'>
 
@@ -34,6 +37,7 @@ export type ForgeProviderRepositoryContext = HostedReviewExecutionOptions & {
 export type ForgeReviewForBranchInput = ForgeProviderRepositoryContext & {
   branch: string
   creationBaseBranch?: string
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedReviewNumber?: number | null
   fallbackReviewNumber?: number | null
   // The inspected checkout HEAD scopes implicit merged-review visibility.
@@ -302,8 +306,11 @@ const giteaForgeProvider = {
     )
 } satisfies ForgeProvider
 
-// Preserve precedence when multiple providers can interpret a remote.
+// Preserve precedence when multiple providers can interpret a remote. CNB goes first so a
+// cnb.cool remote is never claimed by a provider that probes its own CLI first.
 export const FORGE_PROVIDERS = [
+  cnbForgeProvider,
+  gongfengForgeProvider,
   gitLabForgeProvider,
   gitHubForgeProvider,
   bitbucketForgeProvider,
@@ -312,5 +319,9 @@ export const FORGE_PROVIDERS = [
 ] as const satisfies readonly ForgeProvider[]
 
 export function getForgeProviderById(id: ForgeProviderId): ForgeProvider {
-  return FORGE_PROVIDERS.find((provider) => provider.id === id) ?? gitHubForgeProvider
+  const provider = FORGE_PROVIDERS.find((entry) => entry.id === id)
+  if (!provider) {
+    throw new Error('Unknown hosted review provider')
+  }
+  return provider
 }

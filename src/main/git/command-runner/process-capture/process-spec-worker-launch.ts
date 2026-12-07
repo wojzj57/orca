@@ -170,10 +170,10 @@ function launchProcessSpecOnWorker(
       Boolean(spec.onStderr) ||
       (typeof spec.terminationBarrier === 'object' &&
         Boolean(spec.terminationBarrier.observeStderr))
-    const discardableStreams: readonly ('stdout' | 'stderr')[] = hasStderrObserver
-      ? ['stdout']
-      : ['stdout', 'stderr']
-    for (const stream of discardableStreams) {
+    for (const stream of ['stdout', 'stderr'] as const) {
+      if (stream === 'stdout' ? spec.onStdout : hasStderrObserver) {
+        continue
+      }
       let received = 0
       const onData = (chunk: Buffer): void => {
         received += chunk.byteLength

@@ -10,6 +10,7 @@ import { isStackedReviewFailureReason } from '../../../../../../shared/source-co
 import { stackedFailureMessage } from './stacked-review-create-failure-copy'
 import { authRequiredDetail } from './hosted-review-sign-in-copy'
 import {
+  hostedReviewHostUpdateMessage,
   localizedHostedReviewCopy,
   resolveSupportedHostedReviewCopyProvider,
   type LocalizedHostedReviewCopy,
@@ -44,6 +45,15 @@ function createFailureCopy(
   const detail = (text: string): CreateFailureCopy => ({ kind: 'detail', text })
   const message = (text: string): CreateFailureCopy => ({ kind: 'message', text })
   switch (reason) {
+    case 'host_update_required':
+      return message(hostedReviewHostUpdateMessage(t))
+    case 'forbidden':
+      return message(
+        t(
+          'sourceControl.gongfengReview04.forbidden',
+          'Gongfeng denied access to this project. Check your project permissions.'
+        )
+      )
     case 'auth_required':
       return detail(authRequiredDetail(provider, copy, t))
     case 'dirty':
@@ -145,6 +155,20 @@ function createFailureCopy(
           vars
         )
       )
+    case 'gongfeng_form_changed':
+      return message(
+        t(
+          'sourceControl.gongfengReview04.formChanged',
+          'The Gongfeng project, push branch, or commit changed. Refresh the form and confirm the project and branches before creating the MR.'
+        )
+      )
+    case 'gongfeng_fields_invalid':
+      return detail(
+        t(
+          'sourceControl.gongfengReview04.fields',
+          'Use a nonempty title of up to 512 characters and a description of up to 32768 characters.'
+        )
+      )
     case 'base_head_title_required':
       return detail(
         t(
@@ -200,6 +224,14 @@ function createFailureCopy(
         )
       )
     case 'creation_unconfirmed':
+      if (provider === 'gongfeng') {
+        return message(
+          t(
+            'sourceControl.gongfengReview04.creationUnconfirmed',
+            'The MR may have been created. Reconnect to the original repository host and refresh the branch review to confirm.'
+          )
+        )
+      }
       return message(
         t(
           'sourceControl.createReviewFailure.creationUnconfirmed',
@@ -232,11 +264,8 @@ export function hostedReviewCreateFailureMessage(
   t: Translate = translate
 ): string | null {
   const resolved = failureCopyFor(reason, provider, base, head, t)
-  if (!resolved) {
-    return null
-  }
-  if (resolved.copy.kind === 'message') {
-    return resolved.copy.text
+  if (!resolved || resolved.copy.kind === 'message') {
+    return resolved?.copy.text ?? null
   }
   return t(
     'sourceControl.createReviewFailure.withDetail',

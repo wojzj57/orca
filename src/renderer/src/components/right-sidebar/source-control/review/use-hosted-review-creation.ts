@@ -1,7 +1,9 @@
+import { hostedReviewProviderSupportsDraft } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { useAppStore } from '@/store'
 import { resolveSourceControlAiPrCreationDefaults } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
+import { useSourceControlScope } from '../panel/worktree-scope'
 import { translate } from '@/i18n/i18n'
 import {
   hostedReviewBaseMatchesHead,
@@ -24,8 +26,8 @@ import type { SourceControlHostedReviewState } from './use-hosted-review-state'
 import type { SourceControlPullRequestGeneration } from './use-pull-request-generation'
 import type { PullRequestGenerationFields } from '@/store/slices/hosted-review/generation/pull-request-generation-state'
 import { useGenerateBeforeCreatePullRequest } from '../../hosted-review/creation/use-generate-before-create-pull-request'
-import { createdReviewIsForeground } from '../../hosted-review/creation/created-review-foreground'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { captureCreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
+import { showHostedReviewReceipt } from '../../hosted-review/creation/hosted-review-receipt'
 import { runWithFinally } from '@/lib/run-with-finally'
 
 /** Already-open and partial-stack failures can leave a real review that still needs linking. */
@@ -80,6 +82,7 @@ export function useSourceControlHostedReviewCreation({
   prGenerating: boolean
   worktreePath: string | null
 }) {
+  const placementWorkspaceId = useSourceControlScope()?.placementWorkspaceId ?? activeWorktreeId
   const createPullRequest = useCallback(
     async (stacked = false, generated?: PullRequestGenerationFields): Promise<void> => {
       if (
@@ -126,7 +129,10 @@ export function useSourceControlHostedReviewCreation({
         return
       }
 
-      if (!baseBranch || hostedReviewBaseMatchesHead(base, branchName)) {
+      if (
+        !baseBranch ||
+        hostedReviewBaseMatchesHead(base, hostedReviewCreation?.head ?? branchName)
+      ) {
         setCreatePrIntentNotice(operationStore, {
           tone: 'destructive',
           message: translate(
@@ -139,22 +145,39 @@ export function useSourceControlHostedReviewCreation({
       }
 
       setCreatePrIntentNotice(operationStore, null)
+      const target = captureCreatedReviewTarget(
+        activeRepo,
+        activeWorktreeId,
+        branchName,
+        hostedReviewCreation
+      )
+      const showCreateError = (message: string): void => {
+        if (target.isCurrent()) {
+          setCreatePrIntentNotice(operationStore, { tone: 'destructive', message })
+        } else {
+          toast.error(message)
+        }
+      }
       const createdContext = (): HostedReviewCreatedContext => ({
-        repoPath: activeRepo.path,
-        repoId: activeRepo.id,
-        branch: branchName,
-        worktreeId: activeWorktreeId,
-        openChecks: createdReviewIsForeground(activeWorktreeId)
+        target,
+        openChecks:
+          useAppStore.getState().activeWorktreeId === placementWorkspaceId &&
+          target.isForeground('source-control')
       })
       try {
         const createInput = {
           repoId: activeRepo.id,
+          repoOwnerExecutionHostId: target.executionHostId,
           provider: hostedReviewCreateProvider,
+          ...(hostedReviewCreateProvider === 'gongfeng' && {
+            expectedGongfeng: hostedReviewCreation?.gongfengCreateIdentity,
+            gongfengFormOwner: hostedReviewCreation?.gongfengFormOwner
+          }),
           base,
           head: normalizeHostedReviewHeadRef(branchName),
           title,
           body: fields.body,
-          draft: fields.draft,
+          draft: fields.draft && hostedReviewProviderSupportsDraft(hostedReviewCreateProvider),
           worktreePath,
           useTemplate: currentDefaults.useTemplate
         }
@@ -163,57 +186,39 @@ export function useSourceControlHostedReviewCreation({
           : await createHostedReview(activeRepo.path, createInput)
 
         if (result.ok) {
-          setCreatePrIntentNotice(operationStore, null)
           const context = createdContext()
+          if (!context.openChecks && hostedReviewCreateProvider !== 'gongfeng') {
+            showHostedReviewReceipt(hostedReviewCreateProvider, result, activeWorktreeId)
+          }
           await handlePullRequestCreated(
             {
               provider: hostedReviewCreateProvider,
               number: result.number,
+              ...('gongfeng' in result && { gongfeng: result.gongfeng }),
               url: result.url
             },
-            context
+            { ...context, openAfterCreate: currentDefaults.openAfterCreate }
           )
-          if (context.openChecks && currentDefaults.openAfterCreate) {
-            openAppHttpLink(result.url, { worktreeId: activeWorktreeId })
-          }
           return
         }
 
         if ('existingReview' in result && result.existingReview?.url) {
           const number = result.existingReview.number
-          toast.success(
-            number
-              ? translate(
-                  'auto.components.right.sidebar.SourceControl.eef5446523',
-                  '{{value0}} #{{value1}} is already open',
-                  { value0: hostedReviewCreateCopy.titleLabel, value1: number }
-                )
-              : translate(
-                  'auto.components.right.sidebar.SourceControl.d6fb1df5fe',
-                  '{{value0}} is already open',
-                  { value0: hostedReviewCreateCopy.titleLabel }
-                ),
-            {
-              action: {
-                label: translate(
-                  'auto.components.right.sidebar.SourceControl.812cb992ee',
-                  'Open on {{value0}}',
-                  { value0: hostedReviewCreateCopy.providerName }
-                ),
-                onClick: () =>
-                  openAppHttpLink(result.existingReview!.url, { worktreeId: activeWorktreeId })
-              }
-            }
+          showHostedReviewReceipt(
+            hostedReviewCreateProvider,
+            result.existingReview,
+            activeWorktreeId,
+            true
           )
           if (number) {
-            setCreatePrIntentNotice(operationStore, null)
             await handlePullRequestCreated(
               {
                 provider: hostedReviewCreateProvider,
                 number,
+                gongfeng: result.existingReview.gongfeng,
                 url: result.existingReview.url
               },
-              createdContext()
+              { ...createdContext(), existing: true }
             )
             return
           }
@@ -234,15 +239,9 @@ export function useSourceControlHostedReviewCreation({
           }
         }
 
-        setCreatePrIntentNotice(operationStore, {
-          tone: 'destructive',
-          message: localizedCreateFailure(result, hostedReviewCreateProvider)
-        })
+        showCreateError(localizedCreateFailure(result, hostedReviewCreateProvider))
       } catch (error) {
-        setCreatePrIntentNotice(operationStore, {
-          tone: 'destructive',
-          message: localizedCreateException(error, hostedReviewCreateCopy.reviewLabel)
-        })
+        showCreateError(localizedCreateException(error, hostedReviewCreateCopy.reviewLabel))
       }
     },
     [
@@ -253,9 +252,7 @@ export function useSourceControlHostedReviewCreation({
       createStackedHostedReview,
       handlePullRequestCreated,
       hostedReviewCreation,
-      hostedReviewCreateCopy.providerName,
       hostedReviewCreateCopy.reviewLabel,
-      hostedReviewCreateCopy.titleLabel,
       hostedReviewCreateProvider,
       prBase,
       prImageUploadPendingRef,
@@ -264,6 +261,7 @@ export function useSourceControlHostedReviewCreation({
       prGenerating,
       prTitle,
       operationStore,
+      placementWorkspaceId,
       worktreePath
     ]
   )

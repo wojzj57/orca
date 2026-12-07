@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import * as localBaseBranch from '../../../../shared/worktree/base-refs/local-base-branch-fast-forward'
 import * as gitRunner from '../../command-runner/git-exec-file'
 import {
   fastForwardCheckedOutLocalBaseAfterCreate,
@@ -75,14 +76,27 @@ function countWorktreeListings(): () => number {
   return () => listings
 }
 
+async function waitForCheckedOutBaseFollowUp(repoPath: string): Promise<void> {
+  const followUp = vi.spyOn(localBaseBranch, 'fastForwardCheckedOutLocalBaseBranch')
+  fastForwardCheckedOutLocalBaseAfterCreate(repoPath, 'origin/main', 'refs/remotes/origin/main', {})
+  // Git children hold the fixture directory until the detached follow-up finishes.
+  await vi.waitUntil(
+    async () => {
+      const operation = followUp.mock.results[0]
+      if (operation?.type !== 'return') {
+        return false
+      }
+      await operation.value
+      return true
+    },
+    { timeout: 25_000 }
+  )
+}
+
 async function refreshAndFollowUp(repoPath: string, owner: string, remoteOid: string) {
   await refreshLocalBaseRefForWorktreeCreate(repoPath, 'origin/main', 'refs/remotes/origin/main')
-  fastForwardCheckedOutLocalBaseAfterCreate(repoPath, 'origin/main', 'refs/remotes/origin/main', {})
-  // The follow-up runs detached; Windows Git takes seconds.
-  await vi.waitFor(() => expect(git(owner, ['rev-parse', 'HEAD'])).toBe(remoteOid), {
-    timeout: 25_000,
-    interval: 250
-  })
+  await waitForCheckedOutBaseFollowUp(repoPath)
+  expect(git(owner, ['rev-parse', 'HEAD'])).toBe(remoteOid)
 }
 
 beforeEach(() => {
@@ -216,14 +230,9 @@ it.each([3, 30])(
     const listings = countWorktreeListings()
     refOpens.count = 0
 
-    fastForwardCheckedOutLocalBaseAfterCreate(
-      repoPath,
-      'origin/main',
-      'refs/remotes/origin/main',
-      {}
-    )
+    await waitForCheckedOutBaseFollowUp(repoPath)
 
-    await vi.waitFor(() => expect(listings()).toBe(1), { timeout: 25_000, interval: 50 })
+    expect(listings()).toBe(1)
     // Only main's own ref, never the other checkouts' branches.
     expect(refOpens.count).toBe(1)
   }

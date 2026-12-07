@@ -37,6 +37,7 @@ export type ProvisionedRootRequest = Pick<
   | 'linkedGitLabMR'
   | 'linkedBitbucketPR'
   | 'linkedAzureDevOpsPR'
+  | 'linkedGongfengMR'
   | 'linkedGiteaPR'
   | 'linkedWorkItem'
   | 'linkedItems'
@@ -172,6 +173,7 @@ export function buildProvisionedRootMeta(
     ...(args.linkedAzureDevOpsPR !== undefined
       ? { linkedAzureDevOpsPR: args.linkedAzureDevOpsPR }
       : {}),
+    ...(args.linkedGongfengMR !== undefined ? { linkedGongfengMR: args.linkedGongfengMR } : {}),
     ...(args.linkedGiteaPR !== undefined ? { linkedGiteaPR: args.linkedGiteaPR } : {}),
     ...(args.linkedWorkItem !== undefined ? { linkedWorkItem: args.linkedWorkItem } : {}),
     ...(args.linkedItems !== undefined ? { linkedItems: args.linkedItems } : {}),

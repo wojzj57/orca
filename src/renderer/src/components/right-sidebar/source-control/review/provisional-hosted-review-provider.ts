@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import { supportsHostedReviewCreation } from '../../../../../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import type {
   HostedReviewCreationEligibility,
@@ -17,10 +18,14 @@ export function resolveProvisionalHostedReviewProvider(input: {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
   // Infer the remote provider before defaulting to GitHub so loading/failed probes retain provider-specific copy.
   remoteInferredProvider?: HostedReviewProvider | null
 }): HostedReviewProvider {
+  if (input.remoteInferredProvider === 'gongfeng') {
+    return 'gongfeng'
+  }
   if (input.hostedReview?.provider && supportsHostedReviewCreation(input.hostedReview.provider)) {
     return input.hostedReview.provider
   }
@@ -30,6 +35,9 @@ export function resolveProvisionalHostedReviewProvider(input: {
     supportsHostedReviewCreation(input.hostedReviewCreationState.data.provider)
   ) {
     return input.hostedReviewCreationState.data.provider
+  }
+  if (input.linkedGongfengMR != null) {
+    return 'gongfeng'
   }
   if (input.linkedGitLabMR != null) {
     return 'gitlab'

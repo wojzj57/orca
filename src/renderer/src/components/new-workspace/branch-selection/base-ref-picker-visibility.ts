@@ -18,6 +18,8 @@ export function shouldShowComposerBaseRefPicker(args: {
   return (
     args.smartNameSelectionKind !== 'github-pr' &&
     args.smartNameSelectionKind !== 'gitlab-mr' &&
+    args.smartNameSelectionKind !== 'gongfeng-mr' &&
+    args.smartNameSelectionKind !== 'cnb-pr' &&
     args.smartNameSelectionKind !== 'branch'
   )
 }

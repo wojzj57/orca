@@ -1,3 +1,8 @@
+import {
+  gongfengReviewNumber,
+  matchesGongfengReviewLink
+} from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -27,6 +32,7 @@ type LinkedReviewNumbers = {
   linkedGitLabMR: number | null
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
+  linkedGongfengMR: StoredGongfengReview | null
   linkedGiteaPR: number | null
 }
 
@@ -43,6 +49,7 @@ export type WorktreeCardPrDisplay =
     }
 
 type WorktreeCardPrDisplayOptions = {
+  linkedGongfengMR?: StoredGongfengReview | null
   reviewHintKey?: string
   /** GitHub PR number proven by a branch-scoped lookup. */
   branchLookupGitHubPRNumber?: number | null
@@ -62,8 +69,13 @@ function getLinkedReviewNumber(
       return links.linkedBitbucketPR
     case 'azure-devops':
       return links.linkedAzureDevOpsPR
+    case 'gongfeng':
+      return gongfengReviewNumber(links.linkedGongfengMR)
     case 'gitea':
       return links.linkedGiteaPR
+    // CNB PR links are carried by the hosted-review path, not worktree metadata yet.
+    case 'cnb':
+      return null
   }
 }
 
@@ -73,7 +85,7 @@ function makeLinkedReviewFallback(
   review: HostedReviewInfo | null | undefined,
   t: Translate = translate
 ): WorktreeCardPrDisplay {
-  const isMergeRequest = provider === 'gitlab'
+  const isMergeRequest = provider === 'gitlab' || provider === 'gongfeng'
   const unavailable = isMergeRequest
     ? t(
         'auto.components.sidebar.worktreeCardPrDisplay.mrDetailsUnavailable',
@@ -109,6 +121,7 @@ export function getWorktreeCardPrDisplay(
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
+    linkedGongfengMR: options.linkedGongfengMR ?? null,
     linkedGiteaPR
   }
   const hasLinkedReview =
@@ -116,6 +129,7 @@ export function getWorktreeCardPrDisplay(
     linkedGitLabMR !== null ||
     linkedBitbucketPR !== null ||
     linkedAzureDevOpsPR !== null ||
+    links.linkedGongfengMR !== null ||
     linkedGiteaPR !== null
   if (
     review?.provider === 'github' &&
@@ -125,6 +139,15 @@ export function getWorktreeCardPrDisplay(
     )
   ) {
     return null
+  }
+  const linkedGongfengNumber = gongfengReviewNumber(links.linkedGongfengMR)
+  if (
+    linkedGongfengNumber !== null &&
+    (!review ||
+      review.provider !== 'gongfeng' ||
+      !matchesGongfengReviewLink(links.linkedGongfengMR, review))
+  ) {
+    return makeLinkedReviewFallback('gongfeng', linkedGongfengNumber, null, t)
   }
   if (review) {
     if (review.provider === 'unsupported') {

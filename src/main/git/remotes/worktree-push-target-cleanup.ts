@@ -4,6 +4,9 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { GitPushTarget } from '../../../shared/worktree/types'
 import { parseGitHubOwnerRepo } from '../../github/repositories/github-remote-identity-parsing'
+import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
+import { parseGongfengRemote } from '../../../shared/gongfeng/gongfeng-remote'
+import { isSafePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
 
@@ -14,9 +17,21 @@ export type GitRemoteExec = (
 export type WorktreePushTargetStore = Pick<Store, 'getAllWorktreeMeta'> &
   Partial<Pick<Store, 'setWorktreeMeta' | 'getRepos' | 'getAllWorktreeMetaForHost'>>
 
-export function sameGitHubRemoteUrl(left: string, right: string): boolean {
+export function sameHostedReviewRemoteUrl(left: string, right: string): boolean {
   if (left === right) {
     return true
+  }
+  if (isSafePushTargetRemoteUrl(left) && isSafePushTargetRemoteUrl(right)) {
+    const leftCnb = parseCnbRepository(left)
+    const rightCnb = parseCnbRepository(right)
+    if (leftCnb && rightCnb) {
+      return leftCnb.path === rightCnb.path
+    }
+    const leftGongfeng = parseGongfengRemote(left)
+    const rightGongfeng = parseGongfengRemote(right)
+    if (leftGongfeng && rightGongfeng) {
+      return leftGongfeng === rightGongfeng
+    }
   }
   const parsedLeft = parseGitHubOwnerRepo(left)
   const parsedRight = parseGitHubOwnerRepo(right)
@@ -27,6 +42,8 @@ export function sameGitHubRemoteUrl(left: string, right: string): boolean {
     parsedLeft.repo.toLowerCase() === parsedRight.repo.toLowerCase()
   )
 }
+
+export const sameGitHubRemoteUrl = sameHostedReviewRemoteUrl
 
 export type WorktreeMetaReferencingRemote = { worktreeId: string; meta: WorktreeMeta }
 
@@ -47,7 +64,7 @@ export function findWorktreeMetaReferencingRemote(
         meta.pushTarget.remoteName === target.remoteName ||
         (typeof otherRemoteUrl === 'string' &&
           typeof targetRemoteUrl === 'string' &&
-          sameGitHubRemoteUrl(otherRemoteUrl, targetRemoteUrl))
+          sameHostedReviewRemoteUrl(otherRemoteUrl, targetRemoteUrl))
       )
     })
     .map(([worktreeId, meta]) => ({ worktreeId, meta }))
@@ -218,7 +235,7 @@ export async function cleanupUnusedWorktreePushTargetRemoteWithExec(
   } catch {
     return
   }
-  if (!sameGitHubRemoteUrl(configuredRemoteUrl, target.remoteUrl)) {
+  if (!sameHostedReviewRemoteUrl(configuredRemoteUrl, target.remoteUrl)) {
     return
   }
 

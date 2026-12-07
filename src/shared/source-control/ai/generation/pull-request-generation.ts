@@ -47,10 +47,12 @@ function limitSection(value: string, maxChars: number): string {
 
 const PROVIDER_LABELS: Record<HostedReviewProvider, string> = {
   github: 'GitHub',
+  gongfeng: 'Gongfeng',
   gitlab: 'GitLab',
   bitbucket: 'Bitbucket',
   'azure-devops': 'Azure DevOps',
   gitea: 'Gitea',
+  cnb: 'CNB',
   unsupported: 'hosted-review'
 }
 

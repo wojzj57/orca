@@ -7,6 +7,8 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { Bot } from '../../../../../shared/bot-types'
+import type { GongfengScope } from '../../../../../shared/gongfeng/gongfeng-contracts'
+import { GongfengStatusParams } from '../../../../../shared/rpc-contract/source-control/gongfeng-params'
 
 export type SettingsNavIcon = ComponentType<LucideProps>
 export type SettingsNavInstallStatus =
@@ -83,6 +85,14 @@ export const CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID =
   'agents-codex-terminal-server-isolation'
 export const GLOBAL_WORKTREE_VISIBILITY_SETTINGS_TARGET_ID = 'general-global-worktree-visibility'
 export const NODE_DIST_MIRROR_SETTINGS_TARGET_ID = 'advanced-node-dist-mirror'
+export const CNB_ACCOUNT_ENVIRONMENTS_SETTINGS_TARGET_ID = 'cnb-accounts'
+
+export type GongfengAccountTarget = {
+  hostId: ExecutionHostId
+  scope?: GongfengScope
+  repoId?: string
+  repoPath?: string
+}
 
 export type SettingsNavigationTarget = {
   pane: SettingsNavTarget
@@ -90,6 +100,7 @@ export type SettingsNavigationTarget = {
   hostId?: ExecutionHostId
   /** Host to select in the page-level Host picker; the project-host `hostId` does not move it. */
   hostScope?: RuntimeClientTarget
+  gongfengAccount?: GongfengAccountTarget
   /** With pane `bots`, the bot whose page opens; with `mcp-servers`, the server's. */
   sectionId?: string
   intent?: (typeof SETTINGS_NAV_INTENTS)[number]
@@ -109,6 +120,20 @@ function isRuntimeClientTarget(value: unknown): value is RuntimeClientTarget {
   )
 }
 
+function isGongfengAccountTarget(value: unknown): value is GongfengAccountTarget {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'hostId' in value &&
+    typeof value.hostId === 'string' &&
+    parseExecutionHostId(value.hostId) !== null &&
+    (!('scope' in value) || GongfengStatusParams.safeParse({ scope: value.scope }).success) &&
+    'repoId' in value === 'repoPath' in value &&
+    (!('repoId' in value) || (typeof value.repoId === 'string' && !!value.repoId.trim())) &&
+    (!('repoPath' in value) || (typeof value.repoPath === 'string' && !!value.repoPath.trim()))
+  )
+}
+
 export function isSettingsNavigationTarget(value: unknown): value is SettingsNavigationTarget {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -121,6 +146,8 @@ export function isSettingsNavigationTarget(value: unknown): value is SettingsNav
     (target.hostId === undefined ||
       (typeof target.hostId === 'string' && parseExecutionHostId(target.hostId) !== null)) &&
     (target.hostScope === undefined || isRuntimeClientTarget(target.hostScope)) &&
+    (target.gongfengAccount === undefined ||
+      (target.pane === 'integrations' && isGongfengAccountTarget(target.gongfengAccount))) &&
     (target.sectionId === undefined || typeof target.sectionId === 'string') &&
     (target.intent === undefined ||
       (typeof target.intent === 'string' && SETTINGS_NAV_INTENT_SET.has(target.intent))) &&

@@ -36,6 +36,8 @@ import {
   getGitHubSourceTarget,
   getGitHubWorkItemRequestContext
 } from '../work-items/work-item-routing'
+import { readCnbChecksForRepository } from './cnb-check-reads'
+import { githubPRChecksReply } from './github-pr-checks-reply'
 
 export const createCheckActions = (
   set: Parameters<StateCreator<AppState>>[0],
@@ -56,6 +58,16 @@ export const createCheckActions = (
       options?.repoOwnerExecutionHostId
     )
     const repoId = options?.repoId ?? repo?.id
+    const cnbRead = readCnbChecksForRepository(get, repo, {
+      repoId,
+      repoPath,
+      ownerHostId: options?.repoOwnerExecutionHostId,
+      prNumber,
+      throwOnError: options?.throwOnError
+    })
+    if (cnbRead) {
+      return cnbRead
+    }
     const checkContract = capturePRCheckContract(
       readAppRuntimeStatuses,
       getGitHubSourceTarget(get(), repo, options?.sourceContext)
@@ -159,41 +171,18 @@ export const createCheckActions = (
     const replaced = inflightChecksRequests.get(inflightKey)
     let reply: Promise<PRCheckDetail[]> | undefined
     const request = (async () => {
-      const requestContext = getGitHubWorkItemRequestContext(
-        get(),
-        getGitHubSourceTarget(get(), repo, options?.sourceContext),
-        repoId ?? repoPath,
+      reply = githubPRChecksReply({
+        get,
+        repo,
+        repoId,
         repoPath,
-        options?.sourceContext
-      )
-      reply =
-        requestContext.target.kind === 'environment'
-          ? callRuntimeRpc<PRCheckDetail[]>(
-              { kind: 'environment', environmentId: requestContext.target.environmentId },
-              'github.prChecks',
-              {
-                repo: requestContext.target.runtimeRepoId,
-                prNumber,
-                headSha,
-                prRepo: prRepo ?? null,
-                noCache,
-                ...(userRefresh ? { userRefresh: true } : {}),
-                // A timer tick is budgeted background work the host paces by its own cadence.
-                ...(options?.background && !noCache ? { reason: 'swr' } : {})
-              },
-              { timeoutMs: 30_000 }
-            )
-          : window.api.gh.prChecks({
-              repoPath,
-              repoId,
-              prNumber,
-              headSha,
-              prRepo: prRepo ?? null,
-              noCache,
-              ...hostedReviewOwnerIpcArgs(options),
-              sourceContext: options?.sourceContext,
-              ...(userRefresh ? { userRefresh: true } : {})
-            })
+        prNumber,
+        headSha: headSha ?? undefined,
+        prRepo,
+        noCache,
+        userRefresh,
+        options
+      })
       // If this read fails, the read it replaced still lands its answer, which is newer than the cache.
       const checks = await reply.catch(async (err: unknown) => {
         if (!replaced?.reply) {

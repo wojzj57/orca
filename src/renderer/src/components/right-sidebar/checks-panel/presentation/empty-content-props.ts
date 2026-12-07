@@ -10,7 +10,12 @@ import type { ChecksPanelCheckAndReviewActionsState } from '../review-actions/us
 export type ChecksPanelEmptyContentModel = Pick<
   ChecksPanelContextState,
   | 'activeReview'
+  | 'cnbReviewLookupPending'
+  | 'cnbReviewLookupError'
+  | 'hostedReviewFetchedAt'
+  | 'isCnbReviewContext'
   | 'isFolder'
+  | 'gongfengLookupError'
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'linkedReviewNumber'
@@ -32,6 +37,7 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'gitStatusProbeErrorContextKey'
     | 'hardRefreshError'
     | 'isCreatingPr'
+    | 'isRefreshing'
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
     | 'isSyncingBranch'

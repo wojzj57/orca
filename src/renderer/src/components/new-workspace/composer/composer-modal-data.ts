@@ -9,8 +9,14 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
 import type { WorkspaceStatus } from '../../../../../shared/worktree/types'
+import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
+import type {
+  ForgeReviewBaseArgs,
+  ForgeReviewStartPoint
+} from '../../../../../shared/work-items/forge-review-start-point'
 import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 export type ComposerModalData = {
   recovery?: {
@@ -31,6 +37,7 @@ export type ComposerModalData = {
   taskSourceContext?: TaskSourceContext | null
   initialWorkspaceTarget?: WorkspaceCreationTargetHint | null
   initialBaseBranch?: string
+  initialForgeReviewStartPoint?: ForgeComposerStartPoint
   initialParentWorktreeId?: string
   initialWorkspaceStatus?: WorkspaceStatus
   enableIssueAutomation?: boolean
@@ -38,6 +45,16 @@ export type ComposerModalData = {
   telemetrySource?: WorkspaceCreateTelemetrySource
   contextualTourSource?: string
   setupGuideTourRequestId?: string
+}
+
+export type ForgeComposerStartPoint = ForgeReviewStartPoint & {
+  request: ForgeReviewBaseArgs
+  repositoryPath: string
+  repoId: string
+  hostId: ExecutionHostId
+  reviewUrl: string
+  reviewNumber: number
+  gongfengReview?: GongfengReviewLink
 }
 
 export function hasComposerModalUnsavedDraft(

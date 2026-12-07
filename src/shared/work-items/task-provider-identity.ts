@@ -1,5 +1,4 @@
 import { githubRepoIdentityKey } from '../github/repositories/repository-identity-key'
-import type { TaskProvider } from './task-providers'
 import type { ProjectProviderIdentity } from '../project/project-types'
 
 export type GitHubTaskProviderIdentity = ProjectProviderIdentity & {
@@ -29,14 +28,27 @@ export type JiraTaskProviderIdentity = {
   projectKey?: string | null
 }
 
+/** CNB identity is the target repository's full nested path; PR numbers are repo-scoped. */
+export type CnbTaskProviderIdentity = {
+  provider: 'cnb'
+  repositoryPath?: string | null
+}
+
+export type GongfengTaskProviderIdentity = {
+  provider: 'gongfeng'
+  projectPath?: string | null
+}
+
 export type TaskProviderIdentity =
   | GitHubTaskProviderIdentity
   | GitLabTaskProviderIdentity
   | LinearTaskProviderIdentity
   | JiraTaskProviderIdentity
+  | GongfengTaskProviderIdentity
+  | CnbTaskProviderIdentity
 
 export function normalizeTaskProviderIdentity(
-  provider: TaskProvider,
+  provider: TaskProviderIdentity['provider'],
   identity: unknown
 ): TaskProviderIdentity | null {
   if (!identity || typeof identity !== 'object') {
@@ -79,10 +91,17 @@ export function normalizeTaskProviderIdentity(
         siteUrl: normalizeNonEmptyString(raw.siteUrl),
         projectKey: normalizeNonEmptyString(raw.projectKey)
       }
+    case 'cnb':
+      return { provider, repositoryPath: normalizeNonEmptyString(raw.repositoryPath) }
+    case 'gongfeng':
+      return { provider, projectPath: normalizeNonEmptyString(raw.projectPath) }
   }
 }
 
-export function isStoredTaskProviderIdentity(provider: TaskProvider, identity: unknown): boolean {
+export function isStoredTaskProviderIdentity(
+  provider: TaskProviderIdentity['provider'],
+  identity: unknown
+): boolean {
   if (identity === undefined || identity === null) {
     return true
   }
@@ -112,14 +131,20 @@ export function isStoredTaskProviderIdentity(provider: TaskProvider, identity: u
       )
     case 'jira':
       return ['siteId', 'siteUrl', 'projectKey'].every((key) => isNullableOptionalString(raw[key]))
+    case 'cnb':
+      return isNullableOptionalString(raw.repositoryPath)
+    case 'gongfeng':
+      return isNullableOptionalString(raw.projectPath)
   }
 }
 
-const TASK_PROVIDER_IDENTITY_FIELDS: Record<TaskProvider, readonly string[]> = {
+const TASK_PROVIDER_IDENTITY_FIELDS: Record<TaskProviderIdentity['provider'], readonly string[]> = {
   github: ['owner', 'repo', 'host'],
   gitlab: ['projectId', 'namespace', 'project', 'webUrl'],
   linear: ['workspaceId', 'workspaceName', 'teamId', 'teamKey'],
-  jira: ['siteId', 'siteUrl', 'projectKey']
+  jira: ['siteId', 'siteUrl', 'projectKey'],
+  gongfeng: ['projectPath'],
+  cnb: ['repositoryPath']
 }
 
 export function areTaskProviderIdentitiesEqual(
@@ -157,6 +182,10 @@ export function taskProviderIdentityCachePart(
       return [identity.workspaceId, identity.teamId ?? identity.teamKey].filter(Boolean).join('/')
     case 'jira':
       return [identity.siteId ?? identity.siteUrl, identity.projectKey].filter(Boolean).join('/')
+    case 'cnb':
+      return identity.repositoryPath ?? ''
+    case 'gongfeng':
+      return identity.projectPath ?? ''
   }
 }
 

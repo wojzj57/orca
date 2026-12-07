@@ -122,6 +122,9 @@ export async function materializeRuntimeLocalWorktree<T>(args: {
       ...(request.linkedAzureDevOpsPR !== undefined
         ? { linkedAzureDevOpsPR: request.linkedAzureDevOpsPR }
         : {}),
+      ...(request.linkedGongfengMR !== undefined
+        ? { linkedGongfengMR: request.linkedGongfengMR }
+        : {}),
       ...(request.linkedGiteaPR !== undefined ? { linkedGiteaPR: request.linkedGiteaPR } : {}),
       ...(request.linkedWorkItem !== undefined ? { linkedWorkItem: request.linkedWorkItem } : {}),
       ...(request.linkedItems !== undefined ? { linkedItems: request.linkedItems } : {}),

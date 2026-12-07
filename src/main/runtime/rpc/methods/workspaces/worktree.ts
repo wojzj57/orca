@@ -39,6 +39,7 @@ import { queueWorkspaceDelete } from '../../../workspaces/lifecycle/workspace-li
 import { WORKTREE_SLEEP_METHOD } from './worktree-sleep-method'
 import { WORKTREE_SHOW_METHOD } from './worktree-show-method'
 import { WORKTREE_SET_METHOD } from './worktree-set-method'
+import { WORKTREE_FORGE_REVIEW_BASE_METHOD } from './worktree-forge-review-base-method'
 import { runApprovedCreatedWorktreeSetup } from '../../../workspaces/creation/created-worktree-approved-setup'
 import { worktreeCreateDedupeOptions } from '../../../workspaces/creation/worktree-create-idempotency'
 
@@ -181,6 +182,7 @@ export const WORKTREE_METHODS = [
     handler: async (params, { runtime }) =>
       runtime.persistManagedWorktreeSortOrder(params.orderedIds, params.hostIds)
   }),
+  WORKTREE_FORGE_REVIEW_BASE_METHOD,
   defineMethod({
     name: 'worktree.resolvePrBase',
     permission: 'workspace',

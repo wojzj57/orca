@@ -19,7 +19,10 @@ export type WslProcessGroupTermination = ProcessTerminationBarrier & {
   stripControlOutput: (stderr: string) => string
 }
 
-export function createWslProcessGroupTermination(distro: string): WslProcessGroupTermination {
+export function createWslProcessGroupTermination(
+  distro: string,
+  expectedGuestUid?: string
+): WslProcessGroupTermination {
   const marker = `__ORCA_WSL_PROCESS_GROUP_${randomUUID()}__=`
   let processGroupId: number | null = null
   // When the guest proved it ran; a 'stopped' read probed before then cannot prove the group ended.
@@ -54,6 +57,7 @@ export function createWslProcessGroupTermination(distro: string): WslProcessGrou
     }
     const script = [
       '_orca_group=$1',
+      'if [ -n "$2" ] && [ "$(PATH=/usr/bin:/bin id -u)" != "$2" ]; then exit 1; fi',
       `kill -${signal} "-$_orca_group" 2>/dev/null || :`,
       '_orca_attempt=0',
       'while kill -0 "-$_orca_group" 2>/dev/null; do',
@@ -65,7 +69,7 @@ export function createWslProcessGroupTermination(distro: string): WslProcessGrou
     // Builtins/coreutils use the default PATH; a login probe only delays termination.
     const result = await runWslProcess({
       script,
-      args: [String(processGroupId)],
+      args: [String(processGroupId), expectedGuestUid ?? ''],
       distro,
       loginPath: 'none',
       timeoutMs: GUEST_TERMINATION_COMMAND_TIMEOUT_MS,

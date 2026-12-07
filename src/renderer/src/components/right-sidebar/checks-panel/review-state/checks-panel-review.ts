@@ -1,3 +1,8 @@
+import { matchesGongfengReviewLink } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import { catalogGongfengProject } from '@/store/slices/hosted-review/gongfeng-review-scope'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type {
   HostedReviewInfo,
@@ -6,11 +11,20 @@ import type {
 import { hostedReviewInfoFromGitHubPRInfo as gitHubPRToChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-github'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 
+export function isGongfengChecksWorkspace(
+  repo: Repo | null | undefined,
+  worktree: Worktree | null | undefined
+): boolean {
+  return worktree?.linkedGongfengMR != null || Boolean(catalogGongfengProject(repo))
+}
+
 export type ChecksPanelReviewSelectionInput = {
   hostedReview: HostedReviewInfo | null | undefined
   pr: PRInfo | null | undefined
   linkedPR: number | null
   suppressedGitHubPR: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
+  isGongfengReviewContext?: boolean
   linkedGitLabMR: number | null
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
@@ -22,11 +36,26 @@ export function selectChecksPanelReview({
   pr,
   linkedPR,
   suppressedGitHubPR,
+  linkedGongfengMR,
+  isGongfengReviewContext,
   linkedGitLabMR,
   linkedBitbucketPR,
   linkedAzureDevOpsPR,
   linkedGiteaPR
 }: ChecksPanelReviewSelectionInput): ChecksPanelReview | null {
+  if (
+    isGongfengReviewContext ||
+    linkedGongfengMR != null ||
+    hostedReview?.provider === 'gongfeng'
+  ) {
+    return hostedReview?.provider === 'gongfeng' &&
+      (linkedGongfengMR == null || matchesGongfengReviewLink(linkedGongfengMR, hostedReview))
+      ? hostedReview
+      : null
+  }
+  if (hostedReview?.provider === 'cnb') {
+    return hostedReview
+  }
   const gitLabHostedReview = hostedReview?.provider === 'gitlab' ? hostedReview : null
   if (gitLabHostedReview) {
     return gitLabHostedReview

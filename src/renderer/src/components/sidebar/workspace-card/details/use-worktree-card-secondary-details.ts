@@ -155,12 +155,14 @@ export function useWorktreeCardSecondaryDetails({
   const handleOpenReviewInBrowser = openLinkedUrlInBrowser
   const hoverReviewProvider = hoverReview?.provider
   const canUnlinkReview =
+    (hoverReviewProvider === 'gongfeng' && worktree.linkedGongfengMR != null) ||
     hoverReviewProvider === 'github' ||
     (hoverReviewProvider === 'gitlab' && linkedGitLabMR !== null) ||
     (hoverReviewProvider === 'bitbucket' && linkedBitbucketPR !== null) ||
     (hoverReviewProvider === 'azure-devops' && linkedAzureDevOpsPR !== null) ||
     (hoverReviewProvider === 'gitea' && linkedGiteaPR !== null)
   const hasExplicitLinkedReview =
+    (hoverReviewProvider === 'gongfeng' && worktree.linkedGongfengMR != null) ||
     (hoverReviewProvider === 'github' && worktree.linkedPR !== null) ||
     (hoverReviewProvider === 'gitlab' && linkedGitLabMR !== null) ||
     (hoverReviewProvider === 'bitbucket' && linkedBitbucketPR !== null) ||
@@ -204,6 +206,9 @@ export function useWorktreeCardSecondaryDetails({
             }
           }
           return
+        case 'gongfeng':
+          void updateWorktreeMeta(worktree.id, { linkedGongfengMR: null }, options)
+          return
         case 'gitlab':
           void updateWorktreeMeta(worktree.id, { linkedGitLabMR: null }, options)
           return
@@ -216,6 +221,7 @@ export function useWorktreeCardSecondaryDetails({
         case 'gitea':
           void updateWorktreeMeta(worktree.id, { linkedGiteaPR: null }, options)
           break
+        case 'cnb':
         case 'unsupported':
         case undefined:
           break

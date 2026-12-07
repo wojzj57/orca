@@ -233,3 +233,18 @@ export function registerInflightHostedReviewRequest(
     startedAt: entry.startedAt
   })
 }
+
+export function releaseHostedReviewRequest(
+  requestKey: string,
+  cacheKey: string,
+  generation: number
+): void {
+  const activeRequest = inflightHostedReviewRequests.get(requestKey)
+  if (activeRequest?.generation !== generation) {
+    return
+  }
+  inflightHostedReviewRequests.delete(requestKey)
+  if (hostedReviewRequestGenerations.get(cacheKey) === generation) {
+    hostedReviewRequestGenerations.delete(cacheKey)
+  }
+}

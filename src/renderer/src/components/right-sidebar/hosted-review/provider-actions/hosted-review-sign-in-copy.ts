@@ -16,6 +16,9 @@ export function authRequiredDetail(
   copy: LocalizedHostedReviewCopy,
   t: Translate = translate
 ): string {
+  if (provider === 'gongfeng') {
+    return hostedReviewSignInHint(provider, t)
+  }
   if (provider === 'bitbucket') {
     return t(
       'sourceControl.createReviewFailure.authRequiredBitbucket',
@@ -49,6 +52,12 @@ export function hostedReviewSignInHint(
   t: Translate = translate
 ): string {
   const supported = resolveSupportedHostedReviewCopyProvider(provider)
+  if (supported === 'gongfeng') {
+    return t(
+      'sourceControl.gongfengReview04.signIn',
+      'Check your Gongfeng CLI login in Settings > Integrations.'
+    )
+  }
   if (supported === 'bitbucket') {
     return t(
       'sourceControl.createReviewFailure.signInHintBitbucket',

@@ -5120,6 +5120,8 @@
       "allStates": "All"
     },
     "taskViewOptions": {
+      "cnbDesktop": "Open CNB tasks in the desktop app",
+      "gongfengDesktop": "Open Gongfeng tasks in the desktop app",
       "noGitHubTasks": "No GitHub tasks",
       "noGitLabTasks": "No GitLab tasks",
       "noLinearTasks": "No Linear tasks",

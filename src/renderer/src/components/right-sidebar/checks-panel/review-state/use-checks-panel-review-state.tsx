@@ -46,10 +46,12 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     hardRefreshError,
     hostedReview,
     hostedReviewCreationSnapshot,
+    isCnbReviewContext,
     isFolder,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedGongfengMR,
     linkedGitLabMR,
     linkedPR,
     linkedReviewNumber,
@@ -133,6 +135,7 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
               : null,
           linkedGitHubPR: linkedPR,
           fallbackGitHubPR: fallbackGitHubPRNumber,
+          linkedGongfengMR,
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
@@ -174,21 +177,23 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     publishActionGitStatusInputs.hasUncommittedChanges ?? true
   const publishActionRemoteStatus = publishActionGitStatusInputs.remoteStatus
   const hostedReviewCreation =
-    hostedReviewCreationSnapshot?.requestKey === hostedReviewCreationRequestKey
+    hostedReviewCreationSnapshot?.requestKey === hostedReviewCreationRequestKey &&
+    hostedReviewCreationSnapshot.contextKey === panelContextKey
       ? hostedReviewCreationSnapshot.data
       : null
   const hostedReviewCreateProvider = resolveHostedReviewCreationProvider(
-    hostedReviewCreation?.provider
+    hostedReviewCreation?.provider ?? (model.isGongfengReviewContext ? 'gongfeng' : undefined)
   )
   // Only GitHub uses its refresh coordinator; linked reviews disambiguate the provider resolver's null-to-GitHub default.
   const hasNonGitHubLinkedReview =
+    model.isGongfengReviewContext ||
     activeWorktree?.linkedGitLabMR != null ||
     activeWorktree?.linkedBitbucketPR != null ||
     activeWorktree?.linkedAzureDevOpsPR != null ||
     activeWorktree?.linkedGiteaPR != null
-  const isGitHubReviewContext = hostedReviewCreation
-    ? hostedReviewCreation.provider === 'github'
-    : !hasNonGitHubLinkedReview
+  const isGitHubReviewContext =
+    !isCnbReviewContext &&
+    (hostedReviewCreation ? hostedReviewCreation.provider === 'github' : !hasNonGitHubLinkedReview)
   const hostedReviewCreateCopy = localizedHostedReviewCopy(hostedReviewCreateProvider, t)
   // Demote cached absence to unknown across eligibility contexts; PR cache keys omit push targets.
   const prCachedHasPRForContext =
@@ -225,12 +230,15 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
   // Retries cannot clear sticky hard errors without a qualifying eligibility result.
   const checksPanelHasHardRefreshError =
     hardErrorObservedAt !== undefined && !isChecksPanelHardErrorCleared(confirmedReadinessInput)
-  const activePullRequestGenerationKey = getPullRequestGenerationRecordKey({
-    worktreeId: activeWorktreeId,
-    worktreePath: activeWorktreePath,
-    repoId: repo?.id,
-    branch
-  })
+  const activePullRequestGenerationKey =
+    hostedReviewCreateProvider === 'gongfeng'
+      ? null
+      : getPullRequestGenerationRecordKey({
+          worktreeId: activeWorktreeId,
+          worktreePath: activeWorktreePath,
+          repoId: repo?.id,
+          branch
+        })
   const activePullRequestGenerationRecordCandidate = activePullRequestGenerationKey
     ? (prGenerationRecords[activePullRequestGenerationKey] ?? null)
     : null
@@ -303,7 +311,11 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
   )
   // Transient failures preserve confirmed composers but cannot open unconfirmed ones.
   const createComposerOpen =
-    !isFolder && !activeReview && Boolean(branch) && confirmedReadiness.confirmed
+    !isFolder &&
+    !isCnbReviewContext &&
+    !activeReview &&
+    Boolean(branch) &&
+    confirmedReadiness.confirmed
   return {
     prFetchedAt,
     checksCacheKey,

@@ -1,3 +1,5 @@
+import { gongfengReviewNumber } from '../../gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '../../gongfeng/gongfeng-review-binding'
 import type { GitUpstreamStatus } from '../../git/status/git-status-types'
 import type { GitPushTarget } from '../../worktree/types'
 import type { HostedReviewState } from './hosted-review-contracts'
@@ -47,6 +49,7 @@ export function hasPositiveHostedReviewNumberLink(args: {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
 }): boolean {
   // Build on resolvable links so every resolvable provider also blocks unsafe pushes.
@@ -54,6 +57,7 @@ export function hasPositiveHostedReviewNumberLink(args: {
     hasResolvableHostedReviewPushTargetLink(args) ||
     isPositiveHostedReviewNumber(args.linkedBitbucketPR) ||
     isPositiveHostedReviewNumber(args.linkedAzureDevOpsPR) ||
+    isPositiveHostedReviewNumber(gongfengReviewNumber(args.linkedGongfengMR)) ||
     isPositiveHostedReviewNumber(args.linkedGiteaPR)
   )
 }

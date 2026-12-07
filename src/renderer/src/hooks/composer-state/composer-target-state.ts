@@ -94,6 +94,7 @@ export function useComposerTargetState(
       selectedProjectGroup: initialTargetState.selectedProjectGroup
     })?.target.workspace,
     initialBaseBranch: composerTargetStore.initialBaseBranch,
+    initialForgeReviewStartPoint: composerTargetStore.initialForgeReviewStartPoint,
     initialParentWorktreeId: composerTargetStore.initialParentWorktreeId,
     initialLinearBranchName: sourceContextState.initialLinearBranchName,
     initialLinkedWorkItem: composerTargetStore.initialLinkedWorkItem,
@@ -112,6 +113,7 @@ export function useComposerTargetState(
     decisions: composerTargetStore.decisions,
     draftLinkedWorkItemSeed: sourceContextState.draftLinkedWorkItemSeed,
     enableIssueAutomation: composerTargetStore.enableIssueAutomation,
+    initialForgeReviewStartPoint: composerTargetStore.initialForgeReviewStartPoint,
     initialGitHubWorkItem: composerTargetStore.initialGitHubWorkItem,
     initialLinkedWorkItemSeed: sourceContextState.initialLinkedWorkItemSeed,
     initialName: composerTargetStore.initialName,

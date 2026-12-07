@@ -47,10 +47,11 @@ export type RuntimeGitCommandHost = {
     worktree: Pick<Worktree, 'id' | 'hostId' | 'repoId'>,
     detached?: boolean
   ): void
-  /** Persist lazily created push remotes for orphan cleanup (#17842); sync materialization skips Store to avoid ownership/refspec side effects (#17828). */
+  /** Record the actual remote without overwriting a newer review binding. */
   persistMaterializedPushTarget?(
     worktree: Pick<Worktree, 'id' | 'hostId'>,
-    pushTarget: GitPushTarget
+    pushTarget: GitPushTarget,
+    previousForgeTarget?: GitPushTarget
   ): void
 }
 

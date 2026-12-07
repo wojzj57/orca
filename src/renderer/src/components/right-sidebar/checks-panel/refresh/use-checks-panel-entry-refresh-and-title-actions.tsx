@@ -20,7 +20,10 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   | 'clearTitleInputFocusTimer'
   | 'fallbackGitHubPRNumber'
   | 'hostedReviewCacheKey'
+  | 'isCnbReviewContext'
   | 'isFolder'
+  | 'isGongfengReviewContext'
+  | 'linkedGongfengMR'
   | 'isGitLabReviewContext'
   | 'linkedAzureDevOpsPR'
   | 'linkedBitbucketPR'
@@ -40,6 +43,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
     | 'fetchHostedReviewForBranch'
     | 'fetchPRForBranch'
     | 'isPanelVisible'
+    | 'reviewScope'
     | 'mountedRef'
     | 'panelContextKey'
     | 'panelContextKeyRef'
@@ -53,7 +57,10 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
     | 'titleInputFocusTimerRef'
     | 'titleInputRef'
   > &
-  Pick<ChecksPanelReviewState, 'checksFetchedAt' | 'commentsFetchedAt' | 'prFetchedAt'> &
+  Pick<
+    ChecksPanelReviewState,
+    'hostedReviewCreation' | 'checksFetchedAt' | 'commentsFetchedAt' | 'prFetchedAt'
+  > &
   Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails'> &
   Pick<ChecksPanelReviewDataState, 'fetchComments'>
 
@@ -77,7 +84,11 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     hostedReviewCacheKey,
+    hostedReviewCreation,
+    isCnbReviewContext,
     isFolder,
+    linkedGongfengMR,
+    isGongfengReviewContext,
     isGitLabReviewContext,
     isPanelVisible,
     linkedAzureDevOpsPR,
@@ -102,13 +113,22 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     titleInputFocusTimerRef,
     titleInputRef
   } = model
+  // Old catalog rows can lack remote identity; wait for provider discovery before using gh.
+  const readGongfeng = isGongfengReviewContext || hostedReviewCreation?.provider === 'gongfeng'
+  const githubConfirmed =
+    linkedPR || (activeReview?.provider ?? hostedReviewCreation?.provider) === 'github'
+  const mixedWithoutGitHub = repo?.gitRemoteIdentity?.remoteName === 'upstream' && !githubConfirmed
+  const readHosted = readGongfeng || isGitLabReviewContext || mixedWithoutGitHub
+  const providerKnown = Boolean(
+    readHosted || hostedReviewCreation || activeReview || linkedPR || repo?.gitRemoteIdentity
+  )
   const handleEntryRefresh = useCallback(
     (options: { refreshChecks: boolean; refreshComments: boolean }) => {
       if (!repo || !branch || !activeWorktreeId) {
         return
       }
       // Tab entry is automatic: preserve rate-limit guards and force only panes already known stale.
-      if (isGitLabReviewContext) {
+      if (readHosted) {
         void fetchHostedReviewForBranch(repo.path, branch, {
           force: true,
           repoId: repo.id,
@@ -116,6 +136,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           linkedGitHubPR: linkedPR,
           fallbackGitHubPR: fallbackGitHubPRNumber,
           currentHeadOid: activeWorktree?.head ?? null,
+          linkedGongfengMR,
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
@@ -146,7 +167,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       fetchComments,
       fetchGitLabDetails,
       fetchHostedReviewForBranch,
-      isGitLabReviewContext,
+      linkedGongfengMR,
+      readHosted,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
@@ -158,8 +180,18 @@ export function useChecksPanelEntryRefreshAndTitleActions(
 
   // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
-    isPanelVisible && repo && !isFolder && branch
-      ? `${activeWorktreeId ?? ''}::${activeGitLabReview ? hostedReviewCacheKey : prCacheKey}`
+    isPanelVisible &&
+    providerKnown &&
+    repo &&
+    !isFolder &&
+    !isCnbReviewContext &&
+    branch &&
+    (!readGongfeng || model.reviewScope !== null)
+      ? JSON.stringify([
+          activeWorktreeId,
+          readHosted ? hostedReviewCacheKey : prCacheKey,
+          readGongfeng && model.reviewScope
+        ])
       : ''
   const lastEntryKeyRef = useRef<string>('')
   useEffect(() => {
@@ -174,15 +206,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     lastEntryKeyRef.current = entryKey
 
     const now = Date.now()
-    const stale = shouldEntryRefresh({
-      prFetchedAt,
-      checksFetchedAt,
-      commentsFetchedAt,
-      prNumber,
-      now,
-      graceMs: ENTRY_REFRESH_GRACE_MS
-    })
-    if (!stale) {
+    const freshness = { prFetchedAt, checksFetchedAt, commentsFetchedAt, prNumber, now }
+    if (!readGongfeng && !shouldEntryRefresh(freshness)) {
       return
     }
     const cutoff = now - ENTRY_REFRESH_GRACE_MS
@@ -197,6 +222,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     handleEntryRefresh({ refreshChecks, refreshComments })
   }, [
     entryKey,
+    readGongfeng,
     prFetchedAt,
     checksFetchedAt,
     commentsFetchedAt,
@@ -283,7 +309,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   ])
 
   const handleStartEdit = useCallback(() => {
-    if (!activeReview) {
+    if (!activeReview || activeReview.provider === 'gongfeng') {
       return
     }
     setTitleDraft(activeReview.title)
@@ -299,7 +325,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     setEditingTitle,
     titleInputFocusTimerRef,
     setTitleDraft,
-    titleInputRef.current
+    titleInputRef
   ])
 
   const handleCancelEdit = useCallback(() => {
@@ -310,7 +336,13 @@ export function useChecksPanelEntryRefreshAndTitleActions(
 
   const handleSaveTitle = useCallback(async () => {
     const nextTitle = titleDraft.trim()
-    if (!repo || !activeReview || !nextTitle || nextTitle === activeReview.title) {
+    if (
+      !repo ||
+      !activeReview ||
+      activeReview.provider === 'gongfeng' ||
+      !nextTitle ||
+      nextTitle === activeReview.title
+    ) {
       clearTitleInputFocusTimer()
       setEditingTitle(false)
       return

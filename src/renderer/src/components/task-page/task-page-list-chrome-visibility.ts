@@ -21,6 +21,8 @@ export function shouldHideTaskPageListChrome({
 }: TaskPageListChromeVisibilityState): boolean {
   // Selections survive provider switches; another provider’s retained detail must not hide the active list chrome.
   switch (taskSource) {
+    case 'gongfeng':
+      return false
     case 'github':
       return hasGitHubDetail
     case 'gitlab':
@@ -29,5 +31,8 @@ export function shouldHideTaskPageListChrome({
       return hasJiraDetail
     case 'linear':
       return hasLinearIssueDetail || hasLinearProjectContext || hasLinearViewContext
+    // CNB uses a flat list; no detail surface hides its list chrome.
+    case 'cnb':
+      return false
   }
 }

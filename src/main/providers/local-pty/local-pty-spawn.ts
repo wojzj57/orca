@@ -5,6 +5,7 @@ import { mkdir } from 'node:fs/promises'
 import { JCODE_RUNTIME_DIR_ENV_KEY } from '../../../shared/agent-launch/startup/jcode-runtime-dir'
 import { SessionNotFoundError } from '../../daemon/protocol/daemon-errors'
 import { prepareMacosTccLoginShell } from '../shell-launch/macos/tcc-login-shell'
+import { preparePtyCnbGitCredentialEnvironment } from '../../pty/environment/cnb-git-credential-environment'
 import { finalizeLocalPtySpawnEnvironment } from './local-pty-finalize-environment'
 import { normalizeLocalCallerSessionId } from './local-pty-launch-context'
 import { createLocalPtyLaunchPlan, DeferredLocalPtyLaunchPlan } from './local-pty-launch-plan'
@@ -100,7 +101,12 @@ export async function spawnLocalPty(
     })
 
     const fallbackHistory = historyResult?.historyDir ? historyResult : undefined
-    const [spawn] = await Promise.all([loadLocalPtyRuntimeSpawn(), prepareMacosTccLoginShell()])
+    const signal = args.signal ? AbortSignal.any([args.signal, cancellation]) : cancellation
+    const [spawn] = await Promise.all([
+      loadLocalPtyRuntimeSpawn(),
+      prepareMacosTccLoginShell(),
+      preparePtyCnbGitCredentialEnvironment(finalEnv, plan, signal)
+    ])
     return reserveLocalPtySpawn(id, async () => {
       const checkCanceled = (): void => {
         throwIfCanceled()
@@ -122,7 +128,7 @@ export async function spawnLocalPty(
         cwd: plan.effectiveCwd,
         env: finalEnv,
         termName: finalEnv.TERM,
-        signal: args.signal ? AbortSignal.any([args.signal, cancellation]) : cancellation,
+        signal,
         getShellReadyConfig: plan.getFallbackShellReadyConfig,
         preLaunchEnv: plan.primaryPreLaunchEnv,
         // Correct fallback HISTFILE before spawn; zsh_history cannot serve a bash fallback.

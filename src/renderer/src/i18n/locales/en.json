@@ -1,4 +1,148 @@
 {
+  "gongfeng": {
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged",
+      "draft": "Draft",
+      "success": "Passed",
+      "failure": "Failed",
+      "running": "Running",
+      "pending": "Pending",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped",
+      "unknown": "Unknown",
+      "noMr": "No merge request for this branch."
+    },
+    "checks": {
+      "missingBranch": "The remote source branch could not be found.",
+      "missingHead": "The remote source commit could not be verified.",
+      "changed": "The merge request or source commit changed. Refresh to read its checks.",
+      "forbidden": "This account cannot read checks for the source project.",
+      "signedOut": "Sign in with the Gongfeng CLI on the repository host, then refresh.",
+      "notFound": "The merge request or its source branch is unavailable.",
+      "disconnected": "The repository host is disconnected.",
+      "network": "Could not reach Gongfeng. Check the connection and refresh.",
+      "timeout": "The Gongfeng checks request timed out.",
+      "unsupported": "This repository host does not support Gongfeng checks.",
+      "cli": "A compatible Gongfeng CLI is required on the repository host.",
+      "unavailable": "Could not read Gongfeng checks.",
+      "heading": "Checks",
+      "loading": "Loading checks…",
+      "none": "No checks reported for this commit.",
+      "noLog": "No log available.",
+      "unresolvedMR": "Merge request details are unavailable."
+    },
+    "review": {
+      "number": "Gongfeng MR !{{iid}}",
+      "forbidden": "This account cannot read merge requests in this project.",
+      "signedOut": "Sign in with the Gongfeng CLI on the repository host, then refresh.",
+      "network": "Could not reach Gongfeng. Check the connection and refresh.",
+      "timeout": "The Gongfeng merge request lookup timed out.",
+      "unconfirmed": "Could not confirm a merge request for this branch and project.",
+      "unavailable": "Could not load the Gongfeng merge request. Refresh to try again."
+    },
+    "folder": {
+      "hide": "Hide {{name}} MR check details",
+      "show": "Show {{name}} MR check details"
+    },
+    "create": {
+      "forbiddenTitle": "Project access denied",
+      "forbiddenBody": "This account lacks the project permission needed for this merge request."
+    }
+  },
+  "forgeTasks": {
+    "search": "Search by title or number",
+    "refresh": "Refresh tasks",
+    "loading": "Loading…",
+    "query": {
+      "unsupported": "Unsupported filters for this provider: {{filters}}",
+      "pageSearch": "Text search checks only the loaded page."
+    },
+    "noSource": "No {{provider}} source detected for {{project}}.",
+    "loadFailed": "Could not load {{project}}. {{reason}}",
+    "state": {
+      "label": "State",
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged"
+    },
+    "empty": {
+      "noProjects": "Select a {{provider}} repository to see its tasks.",
+      "searchMore": "No matches on loaded pages. Continue to the next page to search more tasks.",
+      "noMatch": "No tasks match your search or filters."
+    },
+    "errors": {
+      "forbidden": "Your account does not have permission for this action.",
+      "account": "Check the connection under Settings → Integrations.",
+      "connection": "Reconnect the host or check the network and retry.",
+      "changed": "The source changed. Refresh the task before retrying.",
+      "unavailable": "The provider could not complete the request.",
+      "start": "Could not start a workspace for this task.",
+      "update": "Could not update the task.",
+      "openAttached": "Unable to open the attached workspace.",
+      "unsupportedId": "This task has an unsupported identifier.",
+      "hostUnavailable": "The project host is unavailable. Refresh the project and retry.",
+      "repoUnavailable": "The project repository is unavailable. Refresh the project and retry.",
+      "reviewIdentityIncomplete": "The review identity is incomplete. Refresh the task and retry.",
+      "reviewRepositoryMismatch": "This host does not have the repository for the selected review. Choose another project host.",
+      "reviewSourceIncomplete": "The review source is incomplete. Refresh the task and retry.",
+      "prepareReview": "Unable to prepare the review source."
+    }
+  },
+  "gongfengTasks": {
+    "name": "Gongfeng",
+    "description": "Browse issues and merge requests using the CLI account on each project’s host.",
+    "perProject": "Per project",
+    "perProjectHelp": "Select a Gongfeng project to check access, or open Integrations to check a host’s CLI account.",
+    "projectAccess": "Check CLI access to {{project}} on its host."
+  },
+  "gongfengIntegration": {
+    "powerShell": "PowerShell 7",
+    "bash": "Bash",
+    "keywordGongfeng": "gongfeng",
+    "keywordSite": "git.woa.com",
+    "keywordCli": "studyzy/gongfeng-cli",
+    "keywordWsl": "WSL",
+    "name": "Gongfeng",
+    "searchTitle": "Gongfeng integration",
+    "description": "Issues, merge requests, and checks on git.woa.com via the Gongfeng CLI.",
+    "desktop": "Open Integrations in Orca desktop to check a Gongfeng CLI account.",
+    "desktopOnly": "Desktop only",
+    "checking": "Checking connection…",
+    "scopeLabel": "Account scope",
+    "scopeWsl": "WSL: {{distro}}",
+    "scopeWslDescription": "The Gongfeng CLI runs as this distribution’s Linux user.",
+    "wslStopped": "WSL is stopped",
+    "wslStoppedHint": "Select Re-check to start this distribution and check the connection.",
+    "scopeServerDescription": "The Gongfeng CLI runs as this server’s execution user.",
+    "scopeNativeDescription": "The Gongfeng CLI runs as this computer’s current OS user.",
+    "learnMore": "Learn more",
+    "recheck": "Re-check",
+    "reconnectAction": "Reconnect",
+    "identity": "Gongfeng account: {{account}} · OS user: {{user}} · CLI {{version}}",
+    "cliMissing": "CLI not found",
+    "install": "Install the Gongfeng CLI in this environment and make sure gongfeng is on PATH.",
+    "cliIncompatible": "Incompatible CLI",
+    "upgradeCli": "Update the Gongfeng CLI in this environment, then check again.",
+    "signedOut": "Signed out",
+    "login": "Run the login command in this account scope’s terminal. Enter your private token at the hidden prompt, then re-check.",
+    "forbidden": "Access denied",
+    "checkAccess": "Verify that this CLI account can access git.woa.com. For a paired host, also check that the pairing permits account checks.",
+    "disconnected": "Host disconnected",
+    "reconnect": "Reconnect this server, then re-check its account.",
+    "scopeUnavailable": "Environment unavailable",
+    "selectScope": "Open Remote Servers to inspect this account scope, then re-check.",
+    "oldHost": "Host update required",
+    "updateHost": "Update Orca on the selected host, reconnect it, then check again.",
+    "timeout": "Check timed out",
+    "network": "Network error",
+    "retryNetwork": "Check that the selected host can reach git.woa.com, then try again.",
+    "unverified": "Unable to verify",
+    "retry": "Verify the CLI version and sign-in on the selected host, then try again.",
+    "copyLogin": "Copy login command",
+    "releases": "Get Gongfeng CLI"
+  },
   "agentLaunch": {
     "connectSsh": "Connect to this workspace’s SSH host, then try again.",
     "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
@@ -11191,7 +11335,8 @@
           "integrationsLink": "Integrations",
           "skillHint": ". After Linear is connected, usage examples stay under Settings → Linear.",
           "incompleteBannerBodyWithLinear": "Hide providers you do not use, or expand a card and finish its steps. For Linear: API access, the agent skill, and Show in Tasks.",
-          "30255b39dc": "Task providers"
+          "30255b39dc": "Task providers",
+          "cnbLabel": "CNB"
         },
         "TerminalAppearanceSection": {
           "a14a427ae4": "Thickness of the pane divider line.",
@@ -12499,7 +12644,12 @@
             "86a08aa60c": "Gitea integration",
             "cd74b2f587": "GitLab integration",
             "d905b3ecee": "Linear integration",
-            "b3efe7ab71": "Azure DevOps integration"
+            "b3efe7ab71": "Azure DevOps integration",
+            "cnbTitle": "CNB integration",
+            "cnbDescription": "Sign in to cnb.cool with the official CLI for issues, pull requests, checks, and Git.",
+            "cnb": "cnb",
+            "cnbCool": "cnb.cool",
+            "cnbLogin": "cnb login"
           }
         },
         "jira": {
@@ -15630,6 +15780,11 @@
           "cancel": "Cancel",
           "confirm": "Remove",
           "unknownHost": "Unknown host"
+        },
+        "cnbAccountEnvironments": {
+          "title": "CNB accounts",
+          "description": "Each environment keeps its own CNB CLI login. Select a paired server to see its WSL distributions.",
+          "scopeLabel": "Execution environment"
         }
       },
       "right": {
@@ -15662,9 +15817,6 @@
             "71026ca2cb": "Refreshing…",
             "889cdfba04": "Create {{value0}}",
             "98f4c37b33": "Push & Create {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} is already open",
-            "cf9e69f3be": "{{value0}} is already open",
-            "192e686e57": "Open on {{value0}}",
             "6633c7a1fb": "Publish Branch",
             "fdb27637f2": "Publishing…",
             "786e3c143f": "Delete",
@@ -21449,6 +21601,74 @@
         "orgSwitchDescription": "Your active organization is not approved for this device. Switch to an approved organization to continue.",
         "switchToNamedOrg": "Switch to {{org}}",
         "switchOrg": "Switch organization"
+      },
+      "integrations": {
+        "cnb": {
+          "statusUnavailable": "Unavailable",
+          "descriptionPrefix": "Issues, pull requests, checks, and Git for",
+          "descriptionSuffix": "via the official",
+          "descriptionCli": "CLI.",
+          "recheck": "Re-check",
+          "scopeLabel": "Account scope",
+          "starting": "Starting CNB sign-in…",
+          "browserOpenFailed": "Could not open the browser. Open the authorization page to continue.",
+          "waiting": "Complete CNB authorization in your browser.",
+          "openAuthorization": "Open authorization page",
+          "cancel": "Cancel",
+          "signedInAs": "Signed in as {{value0}}",
+          "install": "Install CNB CLI",
+          "signIn": "Sign in to CNB",
+          "statusConnected": "Connected",
+          "statusSignedOut": "Not signed in",
+          "statusCliMissing": "CLI not installed",
+          "statusCliIncompatible": "CLI incompatible",
+          "statusQueryFailed": "Check failed",
+          "connectedDetail": "This scope’s CLI session is available to projects and Git in the same environment.",
+          "cliMissingDetail": "Install the official CNB CLI 1.25.0 in this scope, then re-check.",
+          "cliIncompatibleDetail": "The CNB CLI in this scope could not be verified. Install the official supported version.",
+          "scopeUnavailableDetail": "This scope is unreachable or cannot run the CNB CLI. Reconnect the host or choose another scope.",
+          "reconnect": "Reconnect",
+          "runtimeUpdateRequired": "Update Orca on this server to check its CNB account.",
+          "queryFailedDetail": "Could not read the CNB sign-in state here. Network or permission problems do not mean you are signed out.",
+          "signedOutDetail": "Sign in once in this scope. Projects and terminals in the same environment reuse this session.",
+          "checking": "Checking CNB account…",
+          "scopeNativeDescription": "The official CLI and Git run as this computer’s current OS user.",
+          "scopeWsl": "WSL: {{value0}}",
+          "scopeWslDescription": "The CLI and Git run as this distribution’s Linux user.",
+          "scopeServerDescription": "The CLI saves the session under this server’s own execution user.",
+          "scopeIdentityChanged": "The default Linux user changed. Re-check this scope to use the current user.",
+          "loginInProgress": "A CNB sign-in is already running for this user. Try again after it finishes."
+        }
+      },
+      "taskPage": {
+        "forge": {
+          "searchPeople": "Search people",
+          "useUsername": "Use username {{username}}",
+          "noPeople": "No people found",
+          "changeIssueState": "Change issue status",
+          "reopenIssue": "Reopen issue",
+          "closeIssue": "Close issue",
+          "checksUnavailable": "Checks unavailable",
+          "openChecks": "Open checks",
+          "merged": "Merged",
+          "backToTasks": "Back to tasks",
+          "openInBrowser": "Open in browser",
+          "browser": "Browser",
+          "overview": "Overview",
+          "description": "Description",
+          "noDescription": "No description",
+          "discussion": "Discussion",
+          "noComments": "No comments",
+          "discussionUnavailable": "Discussion unavailable",
+          "openCheck": "Open check",
+          "openAttachedWorkspace": "Open attached workspace",
+          "mergeOnProvider": "Open merge request on the provider",
+          "mergeInBrowserReason": "Confirm the current source commit on the provider before merging."
+        },
+        "cnb": {
+          "sourceLabel": "CNB",
+          "noRepositoryDetail": "Select a CNB repository to browse issues and pull requests."
+        }
       }
     },
     "i18n": {
@@ -25443,9 +25663,31 @@
       "title": "Pull request unlinked",
       "description": "PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.",
       "relink": "Link PR #{{number}}"
+    },
+    "cnb": {
+      "lookup": "Looking for a CNB pull request…",
+      "empty": "No CNB pull request for this branch"
     }
   },
   "sourceControl": {
+    "gongfengReview04": {
+      "hostUnavailable": "The Gongfeng repository host is unavailable.",
+      "refreshBeforeCreate": "Refresh the Gongfeng branch and project before creating the merge request.",
+      "linkKind": "Gongfeng MR (URL)",
+      "verifyLink": "Could not verify the original Gongfeng MR URL in its repository. Check the repository and try again.",
+      "creationUnconfirmed": "The MR may have been created. Reconnect to the original repository host and refresh the branch review to confirm.",
+      "relink": "Could not verify the merge request for this project. For a saved review, link its original Gongfeng URL again.",
+      "formHostChanged": "The repository host changed. Refresh the form and confirm the host before creating the MR.",
+      "confirmHost": "Review the refreshed form for runtime {{runtimeId}} and confirm the host.",
+      "confirmHostButton": "Confirm host",
+      "formChanged": "The Gongfeng project, push branch, or commit changed. Refresh the form and confirm the project and branches before creating the MR.",
+      "project": "Source and target project · {{project}}",
+      "fields": "Use a nonempty title of up to 512 characters and a description of up to 32768 characters.",
+      "provider": "Gongfeng",
+      "signIn": "Check your Gongfeng CLI login in Settings > Integrations.",
+      "forbidden": "Gongfeng denied access to this project. Check your project permissions.",
+      "permission": "Project permission required"
+    },
     "sectionAgentStarted": "Started in {{value0}}",
     "actionSaveFailed": "Could not save this action. Try saving it again in Settings.",
     "discard": {

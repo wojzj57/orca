@@ -42,20 +42,28 @@ export function sanitizeGitRemoteIdentity(value: unknown): GitRemoteIdentity | n
   if (value === null) {
     return null
   }
-  if (!value || typeof value !== 'object') {
+  if (
+    typeof value !== 'object' ||
+    !('canonicalKey' in value) ||
+    !('remoteName' in value) ||
+    !('remoteUrl' in value)
+  ) {
     return undefined
   }
-  const candidate = value as {
-    canonicalKey?: unknown
-    remoteName?: unknown
-    remoteUrl?: unknown
-  }
-  const canonicalKey =
-    typeof candidate.canonicalKey === 'string' ? candidate.canonicalKey.trim() : ''
-  const remoteName = typeof candidate.remoteName === 'string' ? candidate.remoteName.trim() : ''
-  const remoteUrl = typeof candidate.remoteUrl === 'string' ? candidate.remoteUrl.trim() : ''
+  const canonicalKey = typeof value.canonicalKey === 'string' ? value.canonicalKey.trim() : ''
+  const remoteName = typeof value.remoteName === 'string' ? value.remoteName.trim() : ''
+  const remoteUrl = typeof value.remoteUrl === 'string' ? value.remoteUrl.trim() : ''
+  const originCanonicalKey = 'originCanonicalKey' in value ? value.originCanonicalKey : undefined
   return canonicalKey && remoteName && remoteUrl
-    ? { canonicalKey, remoteName, remoteUrl }
+    ? {
+        canonicalKey,
+        remoteName,
+        remoteUrl,
+        ...(remoteName !== 'origin' &&
+          (originCanonicalKey === null || typeof originCanonicalKey === 'string') && {
+            originCanonicalKey
+          })
+      }
     : undefined
 }
 

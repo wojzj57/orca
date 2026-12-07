@@ -3,6 +3,8 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 
 export const getTasksPaneSearchKeywords = createLocalizedCatalog(() => [
+  ...translateSearchKeyword('gongfengTasks.name', 'Gongfeng'),
+  ...translateSearchKeyword('auto.components.taskPage.cnb.sourceLabel', 'CNB'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.2ec54bee51', 'tasks'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.cf0e3e0c2f', 'provider'),
   ...translateSearchKeyword('auto.components.settings.tasks.search.3d81c26d78', 'source'),

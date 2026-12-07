@@ -249,7 +249,16 @@ function trackedCodeSources(root) {
     stdout
       .split('\0')
       .filter((file) => CODE_FILE.test(file) && !file.split('/').includes('node_modules'))
-      .map((file) => [file, readFileSync(path.join(root, file), 'utf8')])
+      .flatMap((file) => {
+        try {
+          return [[file, readFileSync(path.join(root, file), 'utf8')]]
+        } catch (error) {
+          if (error?.code === 'ENOENT') {
+            return []
+          }
+          throw error
+        }
+      })
   )
 }
 

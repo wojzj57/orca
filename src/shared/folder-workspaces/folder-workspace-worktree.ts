@@ -116,6 +116,7 @@ export function folderWorkspaceToWorktree(folderWorkspace: FolderWorkspace): Wor
         : null,
     linkedBitbucketPR: null,
     linkedAzureDevOpsPR: null,
+    linkedGongfengMR: null,
     linkedGiteaPR: null,
     linkedWorkItem: linkedTask,
     ...(folderWorkspace.linkedItems !== undefined

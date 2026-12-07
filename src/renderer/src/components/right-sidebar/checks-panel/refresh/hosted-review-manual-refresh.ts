@@ -5,11 +5,18 @@ import { useAppStore } from '@/store/index'
 import { latestLookupGeneration } from '@/store/slices/hosted-review/refresh/lookup-generation-sequence'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import type { ChecksPanelManualRefreshInput } from './manual-refresh-dependencies'
+import { cnbLinkedReviewNumber } from './cnb-linked-review-number'
 
 /** Reviews and links name the provider first; an unlinked branch falls back to the remote's provider, not GitHub. */
 export function checksPanelManualRefreshProvider(
   model: ChecksPanelManualRefreshInput
 ): HostedReviewProvider {
+  if (model.isGongfengReviewContext) {
+    return 'gongfeng'
+  }
+  if (model.isCnbReviewContext) {
+    return 'cnb'
+  }
   return (
     model.activeReview?.provider ??
     model.hostedReview?.provider ??
@@ -68,28 +75,33 @@ export function refreshHostedReviewForClick(
   model: ChecksPanelManualRefreshInput,
   repo: NonNullable<ChecksPanelManualRefreshInput['repo']>,
   branch: string,
-  fallbackGitHubPR: number | null
+  fallbackGitHubPR: number | null,
+  currentHeadOid?: string | null
 ) {
   return refreshHostedReviewCard(model.fetchHostedReviewForBranch, {
     repoPath: repo.path,
     repoId: repo.id,
     repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
     branch,
+    currentHeadOid,
     admissionTier: 'interactive',
     userRefresh: true,
     linkedGitHubPR: model.linkedPR,
     fallbackGitHubPR,
+    linkedGongfengMR: model.linkedGongfengMR,
     linkedGitLabMR: model.linkedGitLabMR,
     linkedBitbucketPR: model.linkedBitbucketPR,
     linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
-    linkedGiteaPR: model.linkedGiteaPR
+    linkedGiteaPR: model.linkedGiteaPR,
+    linkedCnbPR: cnbLinkedReviewNumber(repo, model.activeWorktree)
   })
 }
 
 export async function refreshChecksPanelHostedReview(
   model: ChecksPanelManualRefreshInput,
   provider: HostedReviewProvider,
-  isCurrentRequest: () => boolean
+  isCurrentRequest: () => boolean,
+  currentHeadOid?: string | null
 ): Promise<'review' | 'no-review' | 'superseded'> {
   const { repo, branch, activeGitLabReview, fetchGitLabDetails } = model
   if (!repo || !branch) {
@@ -99,12 +111,13 @@ export async function refreshChecksPanelHostedReview(
     model,
     repo,
     branch,
-    model.fallbackGitHubPRNumber
+    model.fallbackGitHubPRNumber,
+    provider === 'gongfeng' || provider === 'cnb' ? currentHeadOid : undefined
   )
   if (!isCurrentRequest()) {
     return 'superseded'
   }
-  if (provider !== 'gitlab') {
+  if (provider !== 'gitlab' && provider !== 'cnb' && provider !== 'gongfeng') {
     return 'review'
   }
   // The published card is the panel's selection. A newer lookup (a title save, say) can publish a
@@ -113,6 +126,35 @@ export async function refreshChecksPanelHostedReview(
   const published = model.hostedReviewCacheKey
     ? useAppStore.getState().hostedReviewCache[model.hostedReviewCacheKey]
     : undefined
+  if (provider === 'gongfeng') {
+    const review = published ? published.data : refreshedReview
+    if (review?.provider !== 'gongfeng') {
+      return 'no-review'
+    }
+    if (
+      model.activeReview?.provider === 'gongfeng' &&
+      review.number === model.activeReview.number &&
+      review.headSha === model.activeReview.headSha &&
+      JSON.stringify(review.gongfeng) === JSON.stringify(model.activeReview.gongfeng)
+    ) {
+      await model.fetchChecks({ force: true, wakeWslDistro: true })
+    }
+    return 'review'
+  }
+  if (provider === 'cnb') {
+    const review = published ? published.data : refreshedReview
+    if (review?.provider !== 'cnb') {
+      return 'no-review'
+    }
+    if (
+      review.number === model.activeReview?.number &&
+      review.headSha === model.activeReview.headSha
+    ) {
+      await model.fetchChecks({ force: true, wakeWslDistro: true })
+    }
+    // A new selection is read by the details timer after its identity is published.
+    return 'review'
+  }
   const refreshedGitLabReview = published
     ? published.data?.provider === 'gitlab'
       ? published.data

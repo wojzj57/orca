@@ -123,12 +123,17 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
         setSelectedProjectHostSetupOverrideId(null)
         setSelectedProjectHostSetupOverrideHostId(null)
       }
-      // Why: only a GitHub PR re-resolves on the new host; other review bases are kept as before.
-      if (options.preserveStartFrom && smartSourceSelectionRef.current?.kind === 'github-pr') {
-        smartSourceSelectionRef.current = retargetGitHubPrStartPointSelection(
-          smartSourceSelectionRef.current,
-          value
-        )
+      const reviewSelection = smartSourceSelectionRef.current
+      if (
+        options.preserveStartFrom &&
+        (reviewSelection?.kind === 'github-pr' || reviewSelection?.kind === 'forge-review')
+      ) {
+        if (reviewSelection.kind === 'github-pr') {
+          smartSourceSelectionRef.current = retargetGitHubPrStartPointSelection(
+            reviewSelection,
+            value
+          )
+        }
         setBaseBranch(undefined)
         setCompareBaseRef(undefined)
         setPushTarget(undefined)

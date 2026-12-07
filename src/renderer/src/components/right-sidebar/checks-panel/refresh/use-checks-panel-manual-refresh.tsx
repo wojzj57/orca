@@ -7,8 +7,7 @@ import { getRuntimeGitUpstreamStatus } from '@/runtime/source-control/git/runtim
 import { resolveWorktreeGitCopyNow } from '@/lib/workspace/ownership/worktree-git-copy'
 import {
   hasChecksPanelGitStatusBranchChanged,
-  readChecksPanelRefreshGitIdentitySnapshot,
-  shouldCommitChecksPanelGitStatusSnapshot
+  readChecksPanelRefreshGitIdentitySnapshot
 } from './checks-panel-git-status-snapshot'
 
 import { checksPanelAsyncResultKey } from './checks-panel-async-result-key'
@@ -113,6 +112,7 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
     await runWithFinally(
       async () => {
         try {
+          let currentHeadOid = model.activeWorktree?.head ?? null
           if (activeWorktreeId && activeWorktreePath && !isFolder && ownerTarget) {
             // Why one resolution: a same-path twin must not get this copy's transport, SSH target or answer.
             const copy = resolveWorktreeGitCopyNow(activeWorktreeId, ownerCopyHostId)
@@ -157,6 +157,7 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
                 refreshOutcome = 'branch-changed'
                 return
               }
+              currentHeadOid = status.head ?? currentHeadOid
               let freshRemoteStatus = status.upstreamStatus
               if (activeWorktreePushTarget) {
                 freshRemoteStatus = await getRuntimeGitUpstreamStatus(
@@ -171,13 +172,7 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
               ) {
                 freshRemoteStatus = await getRuntimeGitUpstreamStatus(statusContext)
               }
-              if (
-                isCurrentRequest() &&
-                shouldCommitChecksPanelGitStatusSnapshot(
-                  panelContextKeyRef.current,
-                  panelContextKey
-                )
-              ) {
+              if (isCurrentRequest()) {
                 // Reuse this click's status read to refresh Publish/Create eligibility.
                 setGitStatusSnapshot({
                   contextKey: panelContextKey,
@@ -194,7 +189,8 @@ export function useChecksPanelManualRefresh(model: ChecksPanelManualRefreshInput
             refreshOutcome = await refreshChecksPanelHostedReview(
               model,
               refreshProvider,
-              isCurrentRequest
+              isCurrentRequest,
+              currentHeadOid
             )
             return
           }

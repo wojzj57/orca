@@ -10,6 +10,7 @@ export const WORKTREE_META_PERSISTED_DEFAULTS = {
   linkedGitLabIssue: null,
   linkedBitbucketPR: null,
   linkedAzureDevOpsPR: null,
+  linkedGongfengMR: null,
   linkedGiteaPR: null,
   linkedWorkItem: null,
   linkedTaskSourceContext: null,

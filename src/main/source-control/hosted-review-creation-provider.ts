@@ -1,3 +1,6 @@
+import type { ForgeProviderRepositoryContext } from './forge-provider'
+import { getRepoSlug } from '../github/client/fetch/repo-slug-upstream'
+import { isDefaultGitHubHost } from '../../shared/github/repositories/repository-identity-key'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type { HostedReviewProvider } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { HostedReviewCreationProvider } from '../../shared/source-control/hosted-review/hosted-review-creation-providers'
@@ -75,6 +78,14 @@ export function reviewCopy(provider: HostedReviewProvider): {
   providerName: string
   authInstruction: string
 } {
+  if (provider === 'gongfeng') {
+    return {
+      shortLabel: 'MR',
+      reviewLabel: 'merge request',
+      providerName: 'Gongfeng',
+      authInstruction: 'Check Gongfeng in Settings > Integrations'
+    }
+  }
   if (provider === 'gitlab') {
     return {
       shortLabel: 'MR',
@@ -120,7 +131,21 @@ export async function isProviderAuthenticated(
   repoPath: string,
   executionHostId: ExecutionHostId,
   options: HostedReviewExecutionOptions = {}
-): Promise<boolean> {
+): Promise<boolean | 'forbidden' | 'unavailable'> {
+  if (provider === 'gongfeng') {
+    const { getGongfengProject, GongfengError } = await import('../gongfeng/gongfeng-client')
+    try {
+      await getGongfengProject({ repoPath, executionHostId, ...options })
+      return true
+    } catch (error) {
+      if (error instanceof GongfengError && error.code === 'signed-out') {
+        return false
+      }
+      return error instanceof GongfengError && error.code === 'forbidden'
+        ? 'forbidden'
+        : 'unavailable'
+    }
+  }
   if (provider === 'azure-devops') {
     return (
       await import('../azure-devops/pull-request-creation')
@@ -141,4 +166,19 @@ export async function isProviderAuthenticated(
     return isGitLabAuthenticated(repoPath, connectionId, options)
   }
   return isGitHubAuthenticated(repoPath, connectionId, options)
+}
+
+export async function supportsStackedCreation(
+  provider: HostedReviewProvider,
+  args: ForgeProviderRepositoryContext
+) {
+  if (provider !== 'github') {
+    return false
+  }
+  const repository = await getRepoSlug(
+    args.repoPath,
+    hostedReviewSshConnectionId(args.executionHostId),
+    args
+  ).catch(() => null)
+  return Boolean(repository && isDefaultGitHubHost(repository.host))
 }

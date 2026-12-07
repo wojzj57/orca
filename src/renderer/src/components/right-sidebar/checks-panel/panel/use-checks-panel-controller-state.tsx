@@ -2,7 +2,8 @@ import { useCallback, useMemo, useRef, useState, type SetStateAction } from 'rea
 import { useWorktreeGitOwnerTarget } from '../../source-control/sync/worktree-git-owner-target'
 import { useWorktreeGitCopyHostId } from '@/lib/workspace/ownership/worktree-git-copy'
 import { useAppStore } from '@/store/index'
-import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
+import { repoGongfengReviewScope } from '@/store/slices/hosted-review/gongfeng-review-scope'
+import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import type { AppState } from '@/store/types'
 import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { selectReviewRepositoryForWorkspace } from '@/store/slices/hosted-review/workspace-review-repository'
@@ -222,20 +223,15 @@ export function useChecksPanelControllerState() {
   const refreshContextKeyRef = useRef<string | null>(null)
   const gitStatusSnapshotRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const gitIdentityDisplay = activeWorktree ? getWorktreeGitIdentityDisplay(activeWorktree) : null
-  const detachedHeadDisplay = gitIdentityDisplay?.kind === 'detached' ? gitIdentityDisplay : null
   const branch = gitIdentityDisplay?.kind === 'branch' ? gitIdentityDisplay.branchName : ''
   const activeWorktreePath = activeWorktree?.path ?? null
   const activeWorktreePushTarget = activeWorktree?.pushTarget ?? null
   // Quote for the workspace owner's OS, where the agent actually runs (#27971).
-  const activeSourceControlLaunchPlatform =
+  const activeSourceControlLaunchPlatform = useAppStoreWithHostStatuses((state, statuses) =>
     activeWorktree && repo
-      ? resolveRepoWorktreeLaunchPlatform(
-          useAppStore.getState(),
-          readRuntimeStatuses(),
-          repo,
-          activeWorktree
-        )
+      ? resolveRepoWorktreeLaunchPlatform(state, statuses, repo, activeWorktree)
       : undefined
+  )
   const runtimeEnvironmentId = useAppStore((s) =>
     runtimeEnvironmentIdOrLocalUnlessTwin(s, activeWorktreeId)
   )
@@ -243,16 +239,13 @@ export function useChecksPanelControllerState() {
     () =>
       !settings
         ? settings
-        : runtimeEnvironmentId
-          ? { ...settings, activeRuntimeEnvironmentId: runtimeEnvironmentId }
-          : { ...settings, activeRuntimeEnvironmentId: null },
+        : { ...settings, activeRuntimeEnvironmentId: runtimeEnvironmentId || null },
     [runtimeEnvironmentId, settings]
   )
   // Route Git by workspace ownership rather than focused server.
   const ownerTarget = useWorktreeGitOwnerTarget(activeWorktreeId)
   const ownerCopyHostId = useWorktreeGitCopyHostId(activeWorktreeId)
   const repoConnectionId = repo?.connectionId?.trim() || null
-  // Separate local host/WSL distros; remote IDs already scope SSH/runtime contexts.
   const localExecutionScope = useMemo<string | null>(() => {
     if (runtimeEnvironmentId != null || repoConnectionId != null) {
       return null
@@ -263,12 +256,17 @@ export function useChecksPanelControllerState() {
   const sshConnectionStatus = useAppStore((s) =>
     repoConnectionId ? s.sshConnectionStates.get(repoConnectionId)?.status : undefined
   )
+  const reviewScope = useAppStoreWithHostStatuses((s, statuses) =>
+    repoGongfengReviewScope(repo, s.runtimeEnvironments, statuses)
+  )
   const panelContextKey = buildChecksPanelGitStatusContextKey({
+    reviewScope,
     repoId: repo?.id,
     worktreeId: activeWorktreeId,
     worktreePath: activeWorktreePath,
     branch,
     linkedGitHubPR: activeWorktree?.linkedPR ?? null,
+    linkedGongfengMR: activeWorktree?.linkedGongfengMR ?? null,
     linkedGitLabMR: activeWorktree?.linkedGitLabMR ?? null,
     linkedBitbucketPR: activeWorktree?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: activeWorktree?.linkedAzureDevOpsPR ?? null,
@@ -401,7 +399,7 @@ export function useChecksPanelControllerState() {
     refreshContextKeyRef,
     gitStatusSnapshotRetryTimerRef,
     gitIdentityDisplay,
-    detachedHeadDisplay,
+    detachedHeadDisplay: gitIdentityDisplay?.kind === 'detached' ? gitIdentityDisplay : null,
     branch,
     activeWorktreePath,
     activeWorktreePushTarget,
@@ -413,6 +411,7 @@ export function useChecksPanelControllerState() {
     repoConnectionId,
     localExecutionScope,
     sshConnectionStatus,
+    reviewScope,
     panelContextKey,
     panelContextKeyRef
   }

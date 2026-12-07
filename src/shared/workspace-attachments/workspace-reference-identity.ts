@@ -3,6 +3,8 @@ import { parseLinearIssueInput, parseLinearIssueUrlIntent } from '../linear/link
 import { getTaskSourceCacheScope } from '../work-items/task-source-context'
 import type { WorkspaceAttachment } from '../worktree/types'
 import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
+import { parseForgeReferenceRoute } from './forge-reference-route'
+import { numberedReference } from './workspace-numbered-reference'
 
 export type WorkspaceReferenceQuery =
   | { kind: 'url'; identity: string }
@@ -23,9 +25,14 @@ function referenceHostProvider(host: string): WorkspaceAttachment['provider'] | 
   if (host === 'linear.app') {
     return 'linear'
   }
-  return PUBLIC_REFERENCE_HOSTS.has(host)
-    ? (getPublicForgeProviderForHost(host) ?? undefined)
-    : undefined
+  if (host === 'cnb.cool') {
+    return 'cnb'
+  }
+  if (host === 'git.woa.com') {
+    return 'gongfeng'
+  }
+  const provider = PUBLIC_REFERENCE_HOSTS.has(host) ? getPublicForgeProviderForHost(host) : null
+  return provider ?? undefined
 }
 
 const CASE_INSENSITIVE_PATH_PROVIDERS: ReadonlySet<WorkspaceAttachment['provider']> = new Set([
@@ -53,21 +60,6 @@ function referenceUrl(input: string): URL {
   return url
 }
 
-function numberedReference(
-  url: URL,
-  provider: WorkspaceAttachment['provider'],
-  type: WorkspaceAttachment['type'],
-  path: string,
-  rawNumber: string
-): WorkspaceAttachment {
-  const number = Number(rawNumber)
-  if (!Number.isSafeInteger(number) || number <= 0) {
-    throw new Error('Reference numbers must be positive safe integers.')
-  }
-  url.pathname = `${path}/${number}`
-  return { provider, type, number, url: url.href }
-}
-
 export function parseWorkspaceReferenceUrl(
   input: string,
   providerHint?: WorkspaceAttachment['provider']
@@ -88,6 +80,10 @@ function parseReferenceRoute(
   url: URL,
   providerHint?: WorkspaceAttachment['provider']
 ): WorkspaceAttachment {
+  const forgeReference = parseForgeReferenceRoute(url)
+  if (forgeReference) {
+    return forgeReference
+  }
   const linear = parseLinearIssueUrlIntent(url.href)
   if (linear) {
     url.pathname = `/${linear.organizationUrlKey.toLowerCase()}/issue/${linear.identifier}`
@@ -203,6 +199,14 @@ function externalUrl(item: WorkspaceAttachment): string | undefined {
         : undefined
     case 'linear':
       return undefined
+    case 'cnb':
+      return identity.repositoryPath
+        ? `https://cnb.cool/${identity.repositoryPath}/-/${item.type === 'pr' ? 'pulls' : 'issues'}/${item.number}`
+        : undefined
+    case 'gongfeng':
+      return identity.projectPath
+        ? `https://git.woa.com/${identity.projectPath}/${item.type === 'mr' ? 'merge_requests' : 'issues'}/${item.number}`
+        : undefined
   }
 }
 

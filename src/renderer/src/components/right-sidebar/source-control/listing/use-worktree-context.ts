@@ -10,6 +10,10 @@ import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { resolveRepoWorktreeLaunchPlatform } from '@/runtime/hosts/platform/execution-host-facts'
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import {
+  currentGongfengReviewEntry,
+  repoGongfengReviewScope
+} from '@/store/slices/hosted-review/gongfeng-review-scope'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import type { AppState } from '@/store/types'
 import { getIndexedWorktreeMap } from '@/store/slices/worktrees/listing/worktree-catalog-index'
@@ -193,9 +197,16 @@ export function useSourceControlWorktreeContext() {
         )
       : null
   // Subscribe only to active repo/branch entries because background refresh replaces whole cache maps.
-  const hostedReviewEntry = useSourceControlState((s) =>
-    selectReviewCacheEntry(s.hostedReviewCache, hostedReviewCacheKey)
-  )
+  const hostedReviewEntry = useAppStateValueWithHostStatuses((s, statuses) => {
+    const entry = selectReviewCacheEntry(s.hostedReviewCache, hostedReviewCacheKey)
+    return entry?.data?.provider === 'gongfeng' || entry?.gongfengError
+      ? currentGongfengReviewEntry(
+          entry,
+          repoGongfengReviewScope(activeRepo, s.runtimeEnvironments, statuses),
+          activeWorktree?.head
+        )
+      : entry
+  })
   const hostedReviewEntryData = hostedReviewEntry?.data ?? null
   const activePrFromQueue = useSourceControlState((s) =>
     selectReviewCacheData(s.prCache, activePrCacheKey)

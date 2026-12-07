@@ -33,10 +33,11 @@ async function admittedDefaultWslCliDistro(): Promise<string | null> {
 /** The default distro's gh/glab for a cwd-less call whose host CLI is missing. */
 export async function resolveDefaultWslCliFallback(
   command: 'gh' | 'glab',
-  args: string[]
+  args: string[],
+  options?: { wslShellCommand?: string }
 ): Promise<ResolvedCommand | null> {
   const distro = await admittedDefaultWslCliDistro()
-  return distro ? resolveCommand(command, args, undefined, distro) : null
+  return distro ? resolveCommand(command, args, undefined, distro, options) : null
 }
 
 /**

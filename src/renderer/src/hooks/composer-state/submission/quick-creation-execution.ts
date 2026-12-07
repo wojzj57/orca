@@ -14,6 +14,7 @@ import { prepareQuickComposerStartup } from './quick-startup-plan'
 import { buildQuickCreationRequest, type QuickSubmitOptions } from './quick-creation-request'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
 import { resolveAgentSessionLaunchRoute } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
+import { prepareReviewLinkedWorkspaceSource } from './forge-review-creation-source'
 
 export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
   const {
@@ -23,6 +24,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
     ephemeralVmRecipes,
     ephemeralVmsEnabled,
     isSubmissionCancelled,
+    initialForgeReviewStartPoint,
     linkedGitLabIssue,
     linkedGitLabMR,
     normalizedSparseDirectories,
@@ -34,6 +36,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
     resetForNextCreate,
     resolvedInitialWorkspaceStatus,
     selectedEphemeralVmRecipeId,
+    selectedRepo,
     selectedRepoAgentLaunchFact,
     selectedRepoExecutionHostId,
     selectedRepoIsGit,
@@ -42,6 +45,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
     selectedRepoStartupShell,
     selectedWorkspaceTarget,
     settings,
+    smartSourceSelectionRef,
     sparseEnabled,
     taskSourceContext,
     telemetrySource
@@ -90,7 +94,27 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         trimmedNote
       } = prepared
 
-      const promptLinkedWorkItem = agent === null ? null : submitLinkedWorkItem
+      const creationSource = await prepareReviewLinkedWorkspaceSource({
+        source: {
+          taskSourceContext,
+          linkedWorkItem: submitLinkedWorkItem,
+          baseBranch: submitBaseBranch,
+          compareBaseRef: submitCompareBaseRef,
+          pushTarget: submitPushTarget,
+          branchNameOverride: effectiveBranchNameOverride,
+          branchIntent
+        },
+        initialSelection: initialForgeReviewStartPoint,
+        currentSelection: () => smartSourceSelectionRef.current,
+        isCancelled: isSubmissionCancelled,
+        repo: selectedRepo,
+        runContext: workspaceRunContext
+      })
+      if (!creationSource) {
+        return
+      }
+
+      const promptLinkedWorkItem = agent === null ? null : creationSource.linkedWorkItem
 
       const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } =
         resolveQuickCreateLinkedWorkItemPrompt(promptLinkedWorkItem, trimmedNote)
@@ -150,7 +174,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
 
       const quickStartup = await prepareQuickComposerStartup({
         agent,
-        linkedWorkItem: submitLinkedWorkItem,
+        linkedWorkItem: creationSource.linkedWorkItem,
         note: trimmedNote,
         repoId,
         executionHostId: selectedRepoExecutionHostId,
@@ -177,23 +201,19 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         ephemeralVmRecipe,
         indeterminateProgress:
           Boolean(activeEphemeralVmRecipeId) || selectedRepoTarget?.kind === 'environment',
-        taskSourceContext,
-        linkedWorkItem: submitLinkedWorkItem,
+        ...creationSource,
         workspaceRunContext,
         workspaceName,
         nameWasGenerated,
         displayName: createDisplayName,
         displayNameKind: createDisplayName ? (nameIsAutoManaged ? 'generated' : 'user') : undefined,
         selectedRepoIsGit,
-        baseBranch: submitBaseBranch,
-        compareBaseRef: submitCompareBaseRef,
         setupDecision: effectiveSetupDecision,
         sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,
         sparsePresetId: effectivePresetId,
         telemetrySource,
         linkedIssue: submitLinkedIssueNumber,
         linkedPR: submitLinkedPR,
-        pushTarget: submitPushTarget,
         agent,
         agentLaunchRoute,
         launchInputs: options?.launchInputs,
@@ -202,8 +222,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         linkedLinearIssue,
         linkedLinearIssueWorkspaceId,
         linkedLinearIssueOrganizationUrlKey,
-        branchNameOverride: effectiveBranchNameOverride,
-        branchIntent,
         parentWorktreeId,
         // A lane's host-only column applies only when creating on that host.
         workspaceStatus:
@@ -272,6 +290,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       effectivePresetId,
       ephemeralVmRecipes,
       ephemeralVmsEnabled,
+      initialForgeReviewStartPoint,
       isSubmissionCancelled,
       linkedGitLabIssue,
       linkedGitLabMR,
@@ -284,6 +303,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       resetForNextCreate,
       resolvedInitialWorkspaceStatus,
       selectedEphemeralVmRecipeId,
+      selectedRepo,
       selectedRepoAgentLaunchFact,
       selectedRepoExecutionHostId,
       selectedRepoIsGit,
@@ -292,6 +312,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       selectedRepoStartupShell,
       selectedWorkspaceTarget,
       settings,
+      smartSourceSelectionRef,
       sparseEnabled,
       taskSourceContext,
       telemetrySource

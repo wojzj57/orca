@@ -6,6 +6,7 @@ import type { TaskSourceContext } from '../../../../../shared/work-items/task-so
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchChoice } from '@/lib/agent-session/launch/routing/agent-menu-selection'
 import type { GitPushTarget } from '../../../../../shared/worktree/types'
+import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { SetupDecision } from '../../../../../shared/worktree/create-types'
 import '@/components/sidebar/workspace-creation/folder/folder-workspace-source-repos'
 import { toFolderWorkspaceLinkedTask } from '@/components/sidebar/workspace-creation/folder/folder-workspace-source-selection'
@@ -16,6 +17,7 @@ export type QuickCreationRequestInput = {
   indeterminateProgress: boolean
   taskSourceContext: TaskSourceContext | null
   linkedWorkItem: LinkedWorkItemSummary | null
+  linkedGongfengMR?: GongfengReviewLink
   workspaceRunContext: WorktreeCreationRequest['workspaceRunContext']
   workspaceName: string
   nameWasGenerated: boolean
@@ -77,6 +79,7 @@ export function buildQuickCreationRequest(
     worktreeCreateProgressMode: input.indeterminateProgress ? 'indeterminate' : 'stepped',
     ...(input.taskSourceContext ? { taskSourceContext: input.taskSourceContext } : {}),
     linkedWorkItem: toFolderWorkspaceLinkedTask(input.linkedWorkItem),
+    ...(input.linkedGongfengMR ? { linkedGongfengMR: input.linkedGongfengMR } : {}),
     linkedTaskSourceContext: input.taskSourceContext,
     ...(input.workspaceRunContext ? { workspaceRunContext: input.workspaceRunContext } : {}),
     name: input.workspaceName,

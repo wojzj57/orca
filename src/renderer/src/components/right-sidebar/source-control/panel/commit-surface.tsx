@@ -96,8 +96,14 @@ export function SourceControlCommitSurface({
           hostedReviewCreateProvider,
           model.onPrImageUploadPending
         )}
+        gongfengProjectPath={model.hostedReviewCreation?.gongfengProjectPath}
+        gongfengFormOwner={model.hostedReviewCreation?.gongfengFormOwner}
         provider={hostedReviewCreateProvider}
-        branch={branchName}
+        branch={
+          hostedReviewCreateProvider === 'gongfeng'
+            ? (model.hostedReviewCreation?.head ?? branchName)
+            : branchName
+        }
         base={prBase}
         repoDefaultBase={prRepoDefaultBaseRef}
         setBase={setPrBase}

@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../../shared/gongfeng/gongfeng-review-binding'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type { HostedReviewInfo } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 
@@ -19,6 +20,7 @@ export type HostedReviewBranchCacheIdentity = {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
   localGitExecOptions?: unknown
 }

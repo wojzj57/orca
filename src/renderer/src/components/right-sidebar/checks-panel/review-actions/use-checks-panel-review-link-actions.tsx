@@ -119,6 +119,16 @@ export function useChecksPanelReviewLinkActions(
       openLinkPullRequestModal(activeWorktree.linkedPR ?? activeReview.number)
       return
     }
+    if (activeReview.provider === 'gongfeng') {
+      openModal('edit-meta', {
+        worktreeId: activeWorktreeId,
+        repoId: activeWorktree.repoId,
+        executionHostId: activeWorktree.hostId,
+        reviewProvider: 'gongfeng',
+        focus: 'pr'
+      })
+      return
+    }
     const openedScopeKey = reviewLinkScopeKey
     openModal('edit-meta', {
       worktreeId: activeWorktreeId,

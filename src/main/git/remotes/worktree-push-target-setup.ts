@@ -1,29 +1,76 @@
 import type { GitPushTarget } from '../../../shared/worktree/types'
-import { findGitRemoteNameByFetchUrl } from '../../../shared/git/remotes/git-remote-url-index'
+import { createHash } from 'node:crypto'
+import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
+import { parseGongfengRemote } from '../../../shared/gongfeng/gongfeng-remote'
+import {
+  findGitRemoteNameByFetchUrl,
+  parseGitRemoteVerboseLine
+} from '../../../shared/git/remotes/git-remote-url-index'
+import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
+import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
 import { getGitCurrentBranchName } from '../../../shared/git/refs/git-current-branch'
-import { sameGitHubRemoteUrl, type GitRemoteExec } from './worktree-push-target-cleanup'
+import { sourceRefsForTarget } from '../../../shared/git/branches/git-branch-cleanup-fetch'
+import {
+  sameGitHubRemoteUrl,
+  sameHostedReviewRemoteUrl,
+  type GitRemoteExec
+} from './worktree-push-target-cleanup'
 import {
   buildNarrowForkFetchRefspec,
-  ensureRemoteTracksBranchNarrowly
+  ensureRemoteTracksBranchNarrowly,
+  getRemoteFetchRefspecs
 } from '../refs/fork-remotes/fork-remote-refspec'
 
-// One remote -v avoids a subprocess per configured remote (#17914).
+async function expectedEffectiveUrl(
+  execGit: GitRemoteExec,
+  repoPath: string,
+  remoteUrl: string
+): Promise<string> {
+  return (await execGit(['ls-remote', '--get-url', remoteUrl], repoPath)).stdout.trim()
+}
+
+function matchingRemoteNames(stdout: string, expectedUrl: string): string[] {
+  const remotes = new Map<string, { fetch: string[]; push: string[] }>()
+  for (const line of iterateProcessOutputLines(stdout)) {
+    const entry = parseGitRemoteVerboseLine(line)
+    if (!entry) {
+      continue
+    }
+    const urls = remotes.get(entry.name) ?? { fetch: [], push: [] }
+    urls[entry.direction].push(entry.url)
+    remotes.set(entry.name, urls)
+  }
+  return [...remotes]
+    .filter(
+      ([, urls]) =>
+        urls.fetch.length > 0 &&
+        urls.push.length === 1 &&
+        [...urls.fetch, ...urls.push].every((url) => sameHostedReviewRemoteUrl(url, expectedUrl))
+    )
+    .map(([name]) => name)
+}
+
+// Inspect effective fetch and push URLs together so a reused remote cannot publish elsewhere.
 export async function findRemoteForUrl(
   execGit: GitRemoteExec,
   repoPath: string,
   remoteUrl: string
 ): Promise<string | null> {
   try {
+    if (!isSafeForgePushTargetRemoteUrl(remoteUrl)) {
+      const { stdout } = await execGit(['remote', '-v'], repoPath)
+      return findGitRemoteNameByFetchUrl(stdout, (candidateUrl) =>
+        sameGitHubRemoteUrl(candidateUrl, remoteUrl)
+      )
+    }
+    const expectedUrl = await expectedEffectiveUrl(execGit, repoPath, remoteUrl)
     const { stdout } = await execGit(['remote', '-v'], repoPath)
-    return findGitRemoteNameByFetchUrl(stdout, (candidateUrl) =>
-      sameGitHubRemoteUrl(candidateUrl, remoteUrl)
-    )
+    return matchingRemoteNames(stdout, expectedUrl)[0] ?? null
   } catch {
     return null
   }
 }
 
-// Named-remote probes keep repeated materialization independent of remote-table size.
 export async function remoteAlreadyMatchesUrl(
   execGit: GitRemoteExec,
   repoPath: string,
@@ -31,8 +78,22 @@ export async function remoteAlreadyMatchesUrl(
   remoteUrl: string
 ): Promise<boolean> {
   try {
-    const { stdout } = await execGit(['remote', 'get-url', remoteName], repoPath)
-    return sameGitHubRemoteUrl(stdout.trim(), remoteUrl)
+    if (!isSafeForgePushTargetRemoteUrl(remoteUrl)) {
+      const { stdout } = await execGit(['remote', 'get-url', remoteName], repoPath)
+      return sameGitHubRemoteUrl(stdout.trim(), remoteUrl)
+    }
+    const expectedUrl = await expectedEffectiveUrl(execGit, repoPath, remoteUrl)
+    const [fetch, push] = await Promise.all([
+      execGit(['remote', 'get-url', '--all', remoteName], repoPath),
+      execGit(['remote', 'get-url', '--push', '--all', remoteName], repoPath)
+    ])
+    const fetchUrls = [...iterateProcessOutputLines(fetch.stdout)].filter(Boolean)
+    const pushUrls = [...iterateProcessOutputLines(push.stdout)].filter(Boolean)
+    return (
+      fetchUrls.length > 0 &&
+      pushUrls.length === 1 &&
+      [...fetchUrls, ...pushUrls].every((url) => sameHostedReviewRemoteUrl(url, expectedUrl))
+    )
   } catch {
     return false
   }
@@ -70,6 +131,49 @@ export async function ensureUniqueRemoteName(
   throw new Error(`Could not find an available remote name for ${preferred}.`)
 }
 
+export async function isOrcaCreatedForgeReviewRemote(
+  execGit: GitRemoteExec,
+  repoPath: string,
+  remoteName: string
+): Promise<boolean> {
+  if (!/^pr-(?:cnb|gongfeng)-[a-f0-9]{12}(?:-[0-9]{1,2})?$/.test(remoteName)) {
+    return false
+  }
+  try {
+    const { stdout } = await execGit(
+      ['config', '--get', `remote.${remoteName}.orca-created`],
+      repoPath
+    )
+    return stdout.trim() === 'true'
+  } catch {
+    return false
+  }
+}
+
+export async function remoteTracksReviewBranch(
+  execGit: GitRemoteExec,
+  repoPath: string,
+  remoteName: string,
+  branchName: string
+): Promise<boolean> {
+  const refspecs = await getRemoteFetchRefspecs(execGit, repoPath, remoteName)
+  return sourceRefsForTarget(refspecs, `refs/remotes/${remoteName}/${branchName}`).includes(
+    `refs/heads/${branchName}`
+  )
+}
+
+export function getDedicatedForgeReviewRemoteName(remoteUrl: string): string {
+  if (!isSafeForgePushTargetRemoteUrl(remoteUrl)) {
+    throw new Error('The review source repository URL is invalid.')
+  }
+  const cnb = parseCnbRepository(remoteUrl)
+  const provider = cnb ? 'cnb' : 'gongfeng'
+  const path = cnb?.path ?? parseGongfengRemote(remoteUrl)!
+  const canonicalUrl = `https://${cnb ? 'cnb.cool' : 'git.woa.com'}/${path}.git`
+  const key = createHash('sha256').update(canonicalUrl).digest('hex').slice(0, 12)
+  return `pr-${provider}-${key}`
+}
+
 export async function prepareWorktreePushTargetWithExec(
   execGit: GitRemoteExec,
   repoPath: string,
@@ -83,14 +187,31 @@ export async function prepareWorktreePushTargetWithExec(
   let remoteAddedHere = false
   if (target.remoteUrl) {
     const existingRemote = await findRemoteForUrl(execGit, repoPath, target.remoteUrl)
-    if (existingRemote) {
+    const forgeTarget = isSafeForgePushTargetRemoteUrl(target.remoteUrl)
+    const ownedForgeRemote =
+      forgeTarget &&
+      existingRemote !== null &&
+      (await isOrcaCreatedForgeReviewRemote(execGit, repoPath, existingRemote))
+    const reusableUserRemote =
+      existingRemote !== null &&
+      (!forgeTarget ||
+        ownedForgeRemote ||
+        (await remoteTracksReviewBranch(execGit, repoPath, existingRemote, target.branchName)))
+    if (existingRemote && reusableUserRemote) {
       remoteName = existingRemote
       // Reused Orca remotes retain ownership so removing the final worktree can reclaim them.
-      remoteCreated = isRemoteCreatedByKnownWorktree(existingRemote)
-      // Reused remotes may still track every fork branch; keep this branch within the bounded refspec.
-      await ensureRemoteTracksBranchNarrowly(execGit, repoPath, remoteName, target.branchName)
+      remoteCreated = forgeTarget
+        ? ownedForgeRemote
+        : isRemoteCreatedByKnownWorktree(existingRemote)
+      if (!forgeTarget || ownedForgeRemote) {
+        await ensureRemoteTracksBranchNarrowly(execGit, repoPath, remoteName, target.branchName)
+      }
     } else {
-      remoteName = await ensureUniqueRemoteName(execGit, repoPath, target.remoteName)
+      const preferredName =
+        forgeTarget && existingRemote && !reusableUserRemote
+          ? getDedicatedForgeReviewRemoteName(target.remoteUrl)
+          : target.remoteName
+      remoteName = await ensureUniqueRemoteName(execGit, repoPath, preferredName)
       // Restrict branches and tags at creation so even transient config cannot import the whole fork.
       await execGit(
         ['remote', 'add', '-t', target.branchName, '--no-tags', remoteName, target.remoteUrl],
@@ -98,6 +219,9 @@ export async function prepareWorktreePushTargetWithExec(
       )
       remoteAddedHere = true
       try {
+        if (!(await remoteAlreadyMatchesUrl(execGit, repoPath, remoteName, target.remoteUrl))) {
+          throw new Error('The review push remote resolves to another repository.')
+        }
         // Rewrite -t's literal refspec to the trailing-* form that tolerates deleted branches.
         await ensureRemoteTracksBranchNarrowly(execGit, repoPath, remoteName, target.branchName)
         // Git config provenance survives store purge and is removed with the remote.
@@ -113,7 +237,14 @@ export async function prepareWorktreePushTargetWithExec(
 
   try {
     await execGit(
-      ['fetch', remoteName, buildNarrowForkFetchRefspec(remoteName, target.branchName)],
+      [
+        'fetch',
+        ...(target.remoteUrl && isSafeForgePushTargetRemoteUrl(target.remoteUrl)
+          ? ['--no-tags']
+          : []),
+        remoteName,
+        buildNarrowForkFetchRefspec(remoteName, target.branchName)
+      ],
       repoPath
     )
   } catch (error) {

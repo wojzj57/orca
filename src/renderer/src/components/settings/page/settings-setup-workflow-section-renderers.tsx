@@ -140,7 +140,13 @@ export function renderIntegrationsSettingsSection(
       )}
       searchEntries={navigation.getSectionSearchEntries('integrations')}
     >
-      {view.isSectionMounted('integrations') ? <IntegrationsPane /> : null}
+      {view.isSectionMounted('integrations') ? (
+        <IntegrationsPane
+          gongfengAccount={context.model.gongfengAccount}
+          settingsHostScope={context.model.settingsHostScope.target}
+          defaultRuntimeEnvironmentId={context.model.defaultRuntimeEnvironmentId}
+        />
+      ) : null}
     </SettingsSection>
   )
 }

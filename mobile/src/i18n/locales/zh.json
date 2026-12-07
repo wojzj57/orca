@@ -5375,6 +5375,7 @@
       "repoRelativeDirectoriesRequired": "使用仓库相对目录，而不是根目录、绝对路径或父段"
     },
     "taskViewOptions": {
+      "gongfengDesktop": "在桌面应用中查看工蜂任务",
       "allSubtitle": "所选站点中未解决的议题",
       "assignedSubtitle": "分配给你的未解决议题",
       "doneSubtitle": "分配给你且最近已解决的议题",
