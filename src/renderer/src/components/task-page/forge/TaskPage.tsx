@@ -39,6 +39,78 @@ import { useForgeTaskSources } from './use-forge-task-sources'
 import { useForgeTaskWorkspace } from './use-forge-task-workspace'
 import { forgeTaskViewQuery, readForgeTaskQuery } from './forge-task-query'
 
+
+type ForgeTaskRowStart = {
+  row: ForgeTaskRowItem
+  reuseExisting: boolean
+  start: ReturnType<typeof useForgeTaskWorkspace>['start']
+  startInProgress: { current: boolean }
+  setStarting: (key: string | null) => void
+  t: ReturnType<typeof useTranslate>
+}
+
+async function startForgeTaskRow({
+  row,
+  reuseExisting,
+  start,
+  startInProgress,
+  setStarting,
+  t
+}: ForgeTaskRowStart): Promise<void> {
+  startInProgress.current = true
+  setStarting(forgeTaskRowKey(row))
+  try {
+    const fresh =
+      row.item.kind === 'review'
+        ? await row.source.readDetail(row.item, undefined, false, true)
+        : undefined
+    await start(row.source.repo, taskWithDetail(row.item, fresh), { reuseExisting })
+  } catch (error) {
+    toast.error(t('forgeTasks.errors.start', 'Could not start a workspace for this task.'), {
+      description: taskError(t, forgeTaskErrorCode(error))
+    })
+  } finally {
+    startInProgress.current = false
+    setStarting(null)
+  }
+}
+
+type ForgeTaskRowUpdate = {
+  row: ForgeTaskRowItem
+  key: string
+  intent: ForgeTaskAction
+  writes: { current: Set<string> }
+  setUpdating: (keys: ReadonlySet<string>) => void
+  refresh: () => void
+  t: ReturnType<typeof useTranslate>
+}
+
+async function updateForgeTaskRow({
+  row,
+  key,
+  intent,
+  writes,
+  setUpdating,
+  refresh,
+  t
+}: ForgeTaskRowUpdate): Promise<void> {
+  writes.current.add(key)
+  setUpdating(new Set(writes.current))
+  try {
+    await row.source.update(row.item, intent)
+    refresh()
+  } catch (error) {
+    const reason = taskError(t, forgeTaskErrorCode(error))
+    toast.error(t('forgeTasks.errors.update', 'Could not update the task.'), {
+      description: reason
+    })
+    throw new Error(reason)
+  } finally {
+    writes.current.delete(key)
+    setUpdating(new Set(writes.current))
+  }
+}
+
 export function ForgeTaskPage({
   model,
   provider
@@ -169,48 +241,34 @@ export function ForgeTaskPage({
     }
   }
 
-  async function startRow(row: ForgeTaskRowItem, reuseExisting = true): Promise<void> {
+  function startRow(row: ForgeTaskRowItem, reuseExisting = true): Promise<void> {
     if (startInProgress.current) {
-      return
+      return Promise.resolve()
     }
-    startInProgress.current = true
-    setStarting(forgeTaskRowKey(row))
-    try {
-      const fresh =
-        row.item.kind === 'review'
-          ? await row.source.readDetail(row.item, undefined, false, true)
-          : undefined
-      await workspace.start(row.source.repo, taskWithDetail(row.item, fresh), { reuseExisting })
-    } catch (error) {
-      toast.error(t('forgeTasks.errors.start', 'Could not start a workspace for this task.'), {
-        description: taskError(t, forgeTaskErrorCode(error))
-      })
-    } finally {
-      startInProgress.current = false
-      setStarting(null)
-    }
+    return startForgeTaskRow({
+      row,
+      reuseExisting,
+      start: workspace.start,
+      startInProgress,
+      setStarting,
+      t
+    })
   }
 
-  async function updateRow(row: ForgeTaskRowItem, intent: ForgeTaskAction): Promise<void> {
+  function updateRow(row: ForgeTaskRowItem, intent: ForgeTaskAction): Promise<void> {
     const key = forgeTaskRowKey(row)
     if (writes.current.has(key)) {
-      return
+      return Promise.resolve()
     }
-    writes.current.add(key)
-    setUpdating(new Set(writes.current))
-    try {
-      await row.source.update(row.item, intent)
-      list.refresh(false)
-    } catch (error) {
-      const reason = taskError(t, forgeTaskErrorCode(error))
-      toast.error(t('forgeTasks.errors.update', 'Could not update the task.'), {
-        description: reason
-      })
-      throw new Error(reason)
-    } finally {
-      writes.current.delete(key)
-      setUpdating(new Set(writes.current))
-    }
+    return updateForgeTaskRow({
+      row,
+      key,
+      intent,
+      writes,
+      setUpdating,
+      refresh: () => list.refresh(false),
+      t
+    })
   }
 
   async function changePage(next: number): Promise<void> {

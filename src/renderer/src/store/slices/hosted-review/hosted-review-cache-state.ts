@@ -1,4 +1,5 @@
 import { getHostedReviewCacheKey, type LinkedReviewHints } from './hosted-review-cache-identity'
+import { findHostedReviewRepoByPath } from './hosted-review-repo-by-path'
 import type { GongfengFormOwner } from './gongfeng-form-owner'
 import { cnbOutcome, type CnbHostedReviewCacheScope } from './cnb-hosted-review-cache-scope'
 import type {
@@ -126,24 +127,7 @@ export function isFreshHostedReview<T>(
   return entry !== undefined && Date.now() - entry.fetchedAt < CACHE_TTL_MS
 }
 
-export function findHostedReviewRepoByPath(
-  repos: readonly Repo[] | undefined,
-  repoPath: string,
-  repoId?: string | null,
-  repoOwnerExecutionHostId?: string
-): Repo | undefined {
-  const matches = repos?.filter(
-    (candidate) =>
-      (repoId ? candidate.id === repoId : candidate.path === repoPath) &&
-      (!repoOwnerExecutionHostId || candidate.path === repoPath)
-  )
-  if (repoOwnerExecutionHostId) {
-    return matches?.find(
-      (candidate) => getRepoExecutionHostId(candidate) === repoOwnerExecutionHostId
-    )
-  }
-  return matches?.find((candidate) => candidate.path === repoPath) ?? matches?.[0]
-}
+export { findHostedReviewRepoByPath }
 
 export function findHostedReviewRepoForFetch(
   repos: readonly Repo[] | undefined,

@@ -31,7 +31,7 @@ export function classifyGongfengFailure(message: string): GongfengError {
     return new GongfengError('forbidden')
   }
   if (
-    /\b401\b|unauthenticated|unauthorized|gongfeng auth login|token.*(?:required|missing|not (?:set|found))|未(?:配置|登录)|缺少.*token/i.test(
+    /\b401\b|unauthenticated|unauthorized|gongfeng auth login|token.*(?:required|missing|not (?:set|found))|\u672a(?:\u914d\u7f6e|\u767b\u5f55)|\u7f3a\u5c11.*token/i.test(
       message
     )
   ) {

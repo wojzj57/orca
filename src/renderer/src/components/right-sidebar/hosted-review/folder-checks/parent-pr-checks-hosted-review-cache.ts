@@ -7,11 +7,15 @@ import {
   canUseParentPrChecksGitHubPRCacheEntry,
   getParentPrChecksGitHubPRCacheEntry
 } from './parent-pr-checks-github-pr-cache'
-import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
+import {
+  getHostedReviewCacheKey,
+  type linkedReviewHintKey
+} from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import type {
   ParentPrChecksRow,
   BuildParentPrChecksRowsArgs,
-  ParentPrChecksRefreshOutcome
+  ParentPrChecksRefreshOutcome,
+  ParentPrChecksCacheEntry
 } from './parent-pr-checks-row-types'
 import {
   gongfengReviewNumber,
@@ -24,8 +28,6 @@ import {
   getWorktreeCardPrDisplay,
   isCachedMergedBranchPRCurrentForWorktree
 } from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
-import type { ParentPrChecksCacheEntry } from './parent-pr-checks-row-types'
-import type { linkedReviewHintKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import type { Translate } from '@/i18n/use-translate'
 import { cnbLinkedReviewNumber } from '../../checks-panel/refresh/cnb-linked-review-number'
 

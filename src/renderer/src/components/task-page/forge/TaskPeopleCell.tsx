@@ -18,6 +18,35 @@ type TaskPeopleCellProps = {
   onSearchPeople?: (query: string) => Promise<ForgeTaskPerson[]>
 }
 
+
+type ForgeTaskPersonToggle = {
+  onUpdate: (action: ForgeTaskAction) => Promise<void>
+  personRole: 'assignee' | 'reviewer'
+  person: ForgeTaskPerson
+  remove: boolean
+  setError: (error: string | null) => void
+  setUpdatingId: (id: string | null) => void
+}
+
+async function toggleForgeTaskPerson({
+  onUpdate,
+  personRole,
+  person,
+  remove,
+  setError,
+  setUpdatingId
+}: ForgeTaskPersonToggle): Promise<void> {
+  setUpdatingId(person.id)
+  setError(null)
+  try {
+    await onUpdate({ kind: personRole, personId: person.id, remove })
+  } catch (reason) {
+    setError(reason instanceof Error ? reason.message : String(reason))
+  } finally {
+    setUpdatingId(null)
+  }
+}
+
 export function ForgeTaskPeopleCell({
   item,
   personRole,
@@ -79,19 +108,18 @@ export function ForgeTaskPeopleCell({
       ? currentPeople.map((person) => person.name || person.login).join(', ')
       : '–'
 
-  const toggle = async (person: ForgeTaskPerson, remove: boolean): Promise<void> => {
+  const toggle = (person: ForgeTaskPerson, remove: boolean): Promise<void> => {
     if (pending || updatingId || (remove && !canRemove)) {
-      return
+      return Promise.resolve()
     }
-    setUpdatingId(person.id)
-    setError(null)
-    try {
-      await onUpdate({ kind: personRole, personId: person.id, remove })
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason))
-    } finally {
-      setUpdatingId(null)
-    }
+    return toggleForgeTaskPerson({
+      onUpdate,
+      personRole,
+      person,
+      remove,
+      setError,
+      setUpdatingId
+    })
   }
 
   if (!canEdit) {

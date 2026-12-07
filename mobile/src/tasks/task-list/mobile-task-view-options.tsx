@@ -5,6 +5,7 @@ import type { Translate } from '../../i18n/mobile-i18n'
 import { JIRA_FILTER_LABELS } from '../providers/jira/mobile-jira-issue-filters'
 
 export const PROVIDER_LABELS: Record<TaskProvider, string> = {
+  cnb: 'CNB',
   gongfeng: 'Gongfeng',
   github: 'GitHub',
   gitlab: 'GitLab',
@@ -14,6 +15,8 @@ export const PROVIDER_LABELS: Record<TaskProvider, string> = {
 
 export function providerEmptyLabel(t: Translate, provider: TaskProvider): string {
   switch (provider) {
+    case 'cnb':
+      return t('tasks.taskViewOptions.cnbDesktop', 'Open CNB tasks in the desktop app')
     case 'gongfeng':
       return t('tasks.taskViewOptions.gongfengDesktop', 'Open Gongfeng tasks in the desktop app')
     case 'github':

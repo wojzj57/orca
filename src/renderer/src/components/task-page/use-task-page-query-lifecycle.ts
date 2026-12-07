@@ -1,5 +1,54 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
+type PageLoadState<Result> = {
+  page: number
+  read: (signal: AbortSignal) => Promise<Result>
+  commit: (result: Result) => void
+  onError?: (error: unknown) => void
+  generation: number
+  session: AbortController
+  inFlight: { current: AbortController | null }
+  paginationGenerationRef: { current: number }
+  setPaginationLoading: (loading: boolean) => void
+  setLoadingTargetPage: (page: number | null) => void
+}
+
+async function runPageLoad<Result>({
+  page,
+  read,
+  commit,
+  onError,
+  generation,
+  session,
+  inFlight,
+  paginationGenerationRef,
+  setPaginationLoading,
+  setLoadingTargetPage
+}: PageLoadState<Result>): Promise<boolean> {
+  inFlight.current = session
+  setPaginationLoading(true)
+  setLoadingTargetPage(page)
+  try {
+    const result = await read(session.signal)
+    if (session.signal.aborted || generation !== paginationGenerationRef.current) {
+      return false
+    }
+    commit(result)
+    return true
+  } catch (error) {
+    if (!session.signal.aborted && generation === paginationGenerationRef.current) {
+      onError?.(error)
+    }
+    return false
+  } finally {
+    if (inFlight.current === session) {
+      inFlight.current = null
+      setPaginationLoading(false)
+      setLoadingTargetPage(null)
+    }
+  }
+}
+
 export function useTaskPageQueryLifecycle(scopeKey: string) {
   const paginationGenerationRef = useRef(0)
   const inFlight = useRef<AbortController | null>(null)
@@ -24,39 +73,27 @@ export function useTaskPageQueryLifecycle(scopeKey: string) {
   }, [scopeKey, invalidate])
 
   const loadPage = useCallback(
-    async <Result>(
+    <Result>(
       page: number,
       read: (signal: AbortSignal) => Promise<Result>,
       commit: (result: Result) => void,
       onError?: (error: unknown) => void
     ): Promise<boolean> => {
       if (inFlight.current) {
-        return false
+        return Promise.resolve(false)
       }
-      const generation = paginationGenerationRef.current
-      const session = new AbortController()
-      inFlight.current = session
-      setPaginationLoading(true)
-      setLoadingTargetPage(page)
-      try {
-        const result = await read(session.signal)
-        if (session.signal.aborted || generation !== paginationGenerationRef.current) {
-          return false
-        }
-        commit(result)
-        return true
-      } catch (error) {
-        if (!session.signal.aborted && generation === paginationGenerationRef.current) {
-          onError?.(error)
-        }
-        return false
-      } finally {
-        if (inFlight.current === session) {
-          inFlight.current = null
-          setPaginationLoading(false)
-          setLoadingTargetPage(null)
-        }
-      }
+      return runPageLoad({
+        page,
+        read,
+        commit,
+        onError,
+        generation: paginationGenerationRef.current,
+        session: new AbortController(),
+        inFlight,
+        paginationGenerationRef,
+        setPaginationLoading,
+        setLoadingTargetPage
+      })
     },
     []
   )

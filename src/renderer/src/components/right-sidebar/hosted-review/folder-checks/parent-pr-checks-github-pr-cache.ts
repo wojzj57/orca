@@ -1,6 +1,10 @@
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import { prChecksCacheSuffix } from '@/store/github/cache/cache-identity'
-import { getGitHubRepoCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
+import {
+  getGitHubRepoCacheKey,
+  getGitHubPRCacheKey,
+  getLegacyGitHubPRCacheKey
+} from '../../../../../../shared/github/cache/github-cache-key'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -12,10 +16,6 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { isCachedMergedBranchPRCurrentForWorktree } from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
 import type { AppState } from '@/store/types'
-import {
-  getGitHubPRCacheKey,
-  getLegacyGitHubPRCacheKey
-} from '../../../../../../shared/github/cache/github-cache-key'
 import type {
   BuildParentPrChecksRowsArgs,
   ParentPrChecksCacheEntry

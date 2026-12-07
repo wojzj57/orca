@@ -11,7 +11,8 @@ import {
 import { isRuntimeHostContactRevoked } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { cnbRepoReadScopeKey, cnbTargetForRepo } from '@/runtime/repository-cnb/cnb-repo-location'
 import type { AppState } from '../../types'
-import { findHostedReviewRepoByPath, type HostedReviewCache } from './hosted-review-cache-state'
+import { findHostedReviewRepoByPath } from './hosted-review-repo-by-path'
+import type { HostedReviewCache } from './hosted-review-cache-state'
 
 type CnbScopeState = Pick<AppState, 'projects' | 'settings' | 'runtimeStatusByEnvironmentId'>
 type CnbScopeInputs = CnbScopeState & Pick<AppState, 'repos'>
