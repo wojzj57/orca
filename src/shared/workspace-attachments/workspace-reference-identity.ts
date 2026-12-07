@@ -3,6 +3,7 @@ import { parseLinearIssueInput, parseLinearIssueUrlIntent } from '../linear/link
 import { getTaskSourceCacheScope } from '../work-items/task-source-context'
 import type { WorkspaceAttachment } from '../worktree/types'
 import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
+import { toGitLabIssueRoutePath } from '../new-workspace/gitlab-links'
 import { parseForgeReferenceRoute } from './forge-reference-route'
 import { numberedReference } from './workspace-numbered-reference'
 
@@ -115,7 +116,7 @@ function parseReferenceRoute(
   }
   // /-/work_items/N is GitLab's newer route for issues.
   const gitlab = /^(\/.+)\/-\/(merge_requests|issues|work_items)\/(\d+)(?:\/.*)?$/.exec(
-    url.pathname
+    toGitLabIssueRoutePath(url.pathname)
   )
   if (gitlab && url.hostname !== 'github.com' && url.hostname !== 'linear.app') {
     return numberedReference(
