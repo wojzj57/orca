@@ -1,0 +1,71 @@
+{
+  "linkDestinations": [
+    "https://ci.example.invalid/jobs/12",
+    "https://git.woa.com/example/sample/merge_requests/7"
+  ],
+  "folderTargets": [
+    ["id:sample", 11, 107, 7, 12, "feature"],
+    ["id:sibling", 33, 307, 7, 33, "feature"],
+    ["id:sibling", 33, 307, 7, 33, "feature"]
+  ],
+  "pairings": [
+    {
+      "method": "status.get",
+      "selector": "checks-host"
+    },
+    {
+      "method": "gongfeng.checks",
+      "selector": "checks-host",
+      "pairingRevision": 1,
+      "runtimeId": "sample-runtime"
+    },
+    {
+      "method": "gongfeng.checks",
+      "selector": "checks-host",
+      "pairingRevision": 2,
+      "runtimeId": "sample-runtime"
+    }
+  ],
+  "calls": [
+    "gongfeng.checks",
+    "git.status",
+    "hostedReview.forBranch",
+    "runtime.getStatus",
+    "gongfeng.checks",
+    "hostedReview.getCreationEligibility",
+    "shell.openUrl",
+    "shell.openUrl",
+    "git.status",
+    "hostedReview.forBranch",
+    "gongfeng.checks",
+    "hostedReview.getCreationEligibility",
+    "gongfeng.checks",
+    "gongfeng.checks",
+    "gongfeng.checks",
+    "git.status",
+    "hostedReview.getCreationEligibility",
+    "hostedReview.forBranch",
+    "gongfeng.checks",
+    "hostedReview.forBranch",
+    "hostedReview.forBranch",
+    "gongfeng.checks",
+    "gongfeng.checks",
+    "hostedReview.forBranch",
+    "hostedReview.forBranch",
+    "gongfeng.checks"
+  ],
+  "checkTargets": [
+    ["id:sample", 11, 107, 7, 12, "feature"],
+    ["id:sample", 11, 107, 7, 12, "feature"],
+    ["id:sample", 11, 107, 7, 12, "feature"],
+    ["id:sample", 11, 207, 7, 22, "next"],
+    ["id:sample", 11, 207, 7, 22, "next"],
+    ["id:sample", 11, 207, 7, 22, "next"],
+    ["id:sample", 11, 107, 7, 12, "feature"],
+    ["id:sample", 11, 107, 7, 12, "feature"],
+    ["id:sibling", 33, 307, 7, 33, "feature"],
+    ["id:sibling", 33, 307, 7, 33, "feature"]
+  ],
+  "hidden": true,
+  "viewport": [1365, 862]
+}

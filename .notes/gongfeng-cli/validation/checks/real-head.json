@@ -1,0 +1,12 @@
+{
+  "observedAt": "2026-12-04T20:22:38.4686157Z",
+  "scope": "Windows native",
+  "cliVersion": "0.5.0",
+  "project": "grimeszhang/light-peak",
+  "baseUrl": "https://git.woa.com",
+  "branch": "main",
+  "shaPrefix": "f6de7174ad6a",
+  "queriedShaCharacters": 40,
+  "commands": ["branch show main", "commit-status list <verified 40-character remote head>"],
+  "commitStatusCount": 0
+}
