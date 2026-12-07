@@ -9,6 +9,7 @@ import type { ChecksPanelRefreshState } from '../refresh/use-checks-panel-manual
 import type { ChecksPanelAiQueueState } from '../review-actions/use-checks-panel-ai-queue'
 import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
 import type { ChecksPanelComposerState } from '../review-actions/use-checks-panel-composer-state'
+import type { ChecksPanelPollingState } from '../refresh/use-checks-panel-polling'
 
 export type ChecksPanelActiveContentModel = Pick<
   ChecksPanelControllerState,
@@ -32,6 +33,7 @@ export type ChecksPanelActiveContentModel = Pick<
   | 'editingTitle'
   | 'gitLabPipelineCheck'
   | 'isFixingChecksWithAI'
+  | 'isPanelVisible'
   | 'isRefreshing'
   | 'isResolvingConflictsWithAI'
   | 'pendingCommentResolutionRef'
@@ -90,4 +92,5 @@ export type ChecksPanelActiveContentModel = Pick<
   Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
   Pick<ChecksPanelAiQueueState, 'handleResolveCommentsWithAI' | 'handleResolveConflictsWithAI'> &
   Pick<ChecksPanelReviewState, 'sourceControlAiActionsVisible'> &
-  Pick<ChecksPanelComposerState, 'stateRequestKey'>
+  Pick<ChecksPanelComposerState, 'stateRequestKey'> &
+  Pick<ChecksPanelPollingState, 'gongfengChecksRead'>

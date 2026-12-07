@@ -32,6 +32,10 @@ export type ChecksListProps = {
   detailsStickySurface?: CheckDetailsStickySurface
   getGitLabProjectRef?: () => GitLabProjectRef | null
   githubRepository?: GitHubRepositoryIdentity | null
+  /** Provider-owned rows are read-only: never request or persist GitHub/GitLab details for them. */
+  readOnlyDisplay?: boolean
+  /** Optional provider-supplied stable row identity; falls back to the shared check key. */
+  getProviderRowKey?: (check: PRCheckDetail) => string | undefined
 }
 
 export function useChecksListState({
@@ -40,7 +44,9 @@ export function useChecksListState({
   onLoadCheckDetails,
   worktreeId: worktreeIdOverride,
   getGitLabProjectRef,
-  githubRepository
+  githubRepository,
+  readOnlyDisplay = false,
+  getProviderRowKey
 }: ChecksListProps) {
   const activeWorktree = useActiveWorktree()
   const resolvedWorktreeId = worktreeIdOverride ?? activeWorktree?.id ?? null
@@ -60,11 +66,16 @@ export function useChecksListState({
   const sorted = React.useMemo(() => sortChecksBySeverity(checks), [checks])
   const rows = React.useMemo(
     () =>
-      sorted.map((check, index) => ({
-        check,
-        key: getCheckDetailsKey(checkDetailsContextKey, check, index)
-      })),
-    [checkDetailsContextKey, sorted]
+      sorted.map((check, index) => {
+        const providerRowKey = getProviderRowKey?.(check)
+        return {
+          check,
+          key: providerRowKey
+            ? `${checkDetailsContextKey}::${providerRowKey}`
+            : getCheckDetailsKey(checkDetailsContextKey, check, index)
+        }
+      }),
+    [checkDetailsContextKey, getProviderRowKey, sorted]
   )
   // Share the pill's classifier for skipped passes and completed-without-verdict unresolved checks.
   const {
@@ -103,10 +114,11 @@ export function useChecksListState({
         return
       }
       if (
-        !row.check.checkRunId &&
-        !row.check.workflowRunId &&
-        !row.check.url &&
-        !row.check.gitlabJobId
+        readOnlyDisplay ||
+        (!row.check.checkRunId &&
+          !row.check.workflowRunId &&
+          !row.check.url &&
+          !row.check.gitlabJobId)
       ) {
         setDetailsByCheckKey((current) => ({
           ...current,
@@ -242,6 +254,7 @@ export function useChecksListState({
       githubRepository,
       onLoadCheckDetails,
       patchOpenCheckRunDetails,
+      readOnlyDisplay,
       resolvedWorktreeId
     ]
   )
@@ -258,7 +271,7 @@ export function useChecksListState({
   }, [checksExpanded, detailsByCheckKey, expandedCheckKeys, requestCheckDetails, rows])
 
   useEffect(() => {
-    if (!resolvedWorktreeId) {
+    if (!resolvedWorktreeId || readOnlyDisplay) {
       return
     }
     for (const row of rows) {
@@ -281,6 +294,7 @@ export function useChecksListState({
     getGitLabProjectRef,
     githubRepository,
     patchOpenCheckRunDetails,
+    readOnlyDisplay,
     resolvedWorktreeId,
     rows
   ])

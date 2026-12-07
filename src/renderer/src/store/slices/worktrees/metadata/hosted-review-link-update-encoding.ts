@@ -3,11 +3,11 @@ import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { RuntimeWorktreeMetaUpdates } from '../listing/worktree-slice-types'
 import type { HostedReviewLinkKey } from '../../../../../../shared/worktree/hosted-review/hosted-review-links'
 
-export function getHostedReviewLinkForMetaRefresh(
+export function getHostedReviewLinkForMetaRefresh<K extends HostedReviewLinkKey>(
   updates: Partial<WorktreeMeta>,
   existingWorktree: Worktree | undefined,
-  key: HostedReviewLinkKey
-): number | null {
+  key: K
+): NonNullable<WorktreeMeta[K]> | null {
   return Object.hasOwn(updates, key) ? (updates[key] ?? null) : (existingWorktree?.[key] ?? null)
 }
 

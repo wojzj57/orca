@@ -38,6 +38,8 @@ import type {
   DropdownEntry
 } from '../../../../../../shared/source-control/dropdown/source-control-dropdown-item-types'
 import { CreateHostedReviewComposerFields } from './CreateHostedReviewComposerFields'
+import type { GongfengFormOwner } from '@/store/slices/hosted-review/gongfeng-form-owner'
+import { useGongfengFormConfirmation } from './use-gongfeng-form-confirmation'
 import { getCreateButtonLabel } from './create-hosted-review-button-label'
 import {
   RIGHT_SIDEBAR_MORPHING_PRIMARY_BUTTON_CLASS,
@@ -56,6 +58,8 @@ export type CreateHostedReviewComposerProps = {
   imageUpload?: GitHubImageIntake
   imageUploadPending?: boolean
   className?: string
+  gongfengProjectPath?: string
+  gongfengFormOwner?: GongfengFormOwner
   provider: HostedReviewProvider
   branch: string
   base: string
@@ -95,6 +99,8 @@ export function CreateHostedReviewComposer({
   imageUpload,
   imageUploadPending,
   className,
+  gongfengProjectPath,
+  gongfengFormOwner,
   provider,
   branch,
   base,
@@ -130,11 +136,13 @@ export function CreateHostedReviewComposer({
   onDropdownAction
 }: CreateHostedReviewComposerProps): React.JSX.Element {
   const t = useTranslate()
+  const hostConfirmation = useGongfengFormConfirmation(provider === 'gongfeng', gongfengFormOwner)
   const copy = localizedHostedReviewCopy(resolveSupportedHostedReviewCopyProvider(provider), t)
   // Providers without draft reviews must not carry a stale draft flag into submit.
   const supportsDraft = hostedReviewProviderSupportsDraft(provider)
   const effectiveDraft = supportsDraft && draft
-  const ReviewIcon = provider === 'gitlab' ? GitMerge : GitPullRequestArrow
+  const ReviewIcon =
+    provider === 'gitlab' || provider === 'gongfeng' ? GitMerge : GitPullRequestArrow
   const stackedModeAvailable = provider === 'github' && stackedCreationSupported
   const normalizedBase = hostedReviewBaseLabel(base)
   const stackSelectionKey = stackParentReview
@@ -263,6 +271,15 @@ export function CreateHostedReviewComposer({
           ) : null}
         </div>
 
+        {provider === 'gongfeng' && gongfengProjectPath && (
+          <p className="break-all text-xs text-muted-foreground">
+            {t(
+              'sourceControl.gongfengReview04.project',
+              'Source and target project · {{project}}',
+              { project: gongfengProjectPath }
+            )}
+          </p>
+        )}
         <CreateHostedReviewComposerFields
           imageUpload={imageUpload}
           copy={copy}
@@ -286,7 +303,7 @@ export function CreateHostedReviewComposer({
           baseSearchPending={baseSearchPending}
           baseSearchError={baseSearchError}
           generateError={generateError}
-          createError={createError}
+          createError={hostConfirmation?.message ?? createError}
           fieldsLocked={fieldsLocked}
           generating={generating}
           normalizedBase={normalizedBase}
@@ -299,7 +316,7 @@ export function CreateHostedReviewComposer({
             type="button"
             size="xs"
             disabled={createDisabled}
-            onClick={() => onPrimaryAction(effectiveStacked)}
+            onClick={hostConfirmation?.confirm ?? (() => onPrimaryAction(effectiveStacked))}
             className={cn(
               'h-8 px-3 text-xs',
               showDropdown && 'rounded-r-none',
@@ -313,16 +330,17 @@ export function CreateHostedReviewComposer({
               <ReviewIcon className="size-3.5" />
             )}
             <span className={RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS}>
-              {getCreateButtonLabel(
-                {
-                  isCreating: showCreatingProgress,
-                  pushBeforeCreate,
-                  draft: effectiveDraft,
-                  stacked: effectiveStacked,
-                  shortLabel: copy.shortLabel
-                },
-                t
-              )}
+              {hostConfirmation?.label ??
+                getCreateButtonLabel(
+                  {
+                    isCreating: showCreatingProgress,
+                    pushBeforeCreate,
+                    draft: effectiveDraft,
+                    stacked: effectiveStacked,
+                    shortLabel: copy.shortLabel
+                  },
+                  t
+                )}
             </span>
           </Button>
           {showDropdown ? (

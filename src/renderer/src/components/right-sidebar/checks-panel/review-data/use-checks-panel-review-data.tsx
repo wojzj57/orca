@@ -13,7 +13,7 @@ import type { ChecksPanelComposerState } from '../review-actions/use-checks-pane
 
 type ChecksPanelReviewDataInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'pr' | 'prCacheKey' | 'prNumber'
+  'activeGitLabReview' | 'activeReview' | 'pr' | 'prCacheKey' | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -33,6 +33,7 @@ type ChecksPanelReviewDataInput = Pick<
 export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const {
     activeGitLabReview,
+    activeReview,
     branch,
     fetchPRCheckDetails,
     fetchPRComments,
@@ -48,6 +49,8 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
     setCommentsError,
     setCommentsLoading
   } = model
+  // Gongfeng and CNB reviews have no GitHub comments path; keep the panel's review summary and checks.
+  const skipComments = activeReview?.provider === 'cnb' || activeReview?.provider === 'gongfeng'
   const fetchComments = useCallback(
     async ({
       force = false,
@@ -63,7 +66,9 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
     } = {}) => {
       const targetPRNumber = prNumberOverride ?? prNumber
       const targetPRRepo = prRepoOverride ?? pr?.prRepo
-      if (!repo || !targetPRNumber) {
+      if (!repo || !targetPRNumber || skipComments) {
+        setComments([])
+        setCommentsLoading(false)
         return
       }
       setCommentsLoading(true)
@@ -118,7 +123,8 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       isCurrentAsyncResult,
       setCommentsLoading,
       setComments,
-      setCommentsError
+      setCommentsError,
+      skipComments
     ]
   )
 
@@ -155,14 +161,19 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   // reruns that read, so a reset never outlives it. GitLab comments belong to the checks timer.
   const commentsReadIdentity = activeGitLabReview
     ? 'gitlab'
-    : JSON.stringify([
-        repo ? getRepoExecutionHostId(repo) : null,
-        checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
-      ])
+    : skipComments
+      ? (activeReview?.provider ?? 'hosted')
+      : JSON.stringify([
+          repo ? getRepoExecutionHostId(repo) : null,
+          checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
+        ])
   const [readCommentsIdentity, setReadCommentsIdentity] = useState(commentsReadIdentity)
   if (readCommentsIdentity !== commentsReadIdentity) {
     setReadCommentsIdentity(commentsReadIdentity)
-    if (!activeGitLabReview) {
+    if (skipComments) {
+      setComments([])
+      setCommentsLoading(false)
+    } else if (!activeGitLabReview) {
       setComments(undefined)
       setCommentsLoading(false)
     }
@@ -173,6 +184,11 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
 
   useEffect(() => {
     if (activeGitLabReview) {
+      return
+    }
+    if (skipComments) {
+      setComments([])
+      setCommentsLoading(false)
       return
     }
     if (!repo || !prNumber) {
@@ -215,6 +231,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
     }
   }, [
     activeGitLabReview,
+    skipComments,
     repo,
     prNumber,
     pr?.headSha,
@@ -229,7 +246,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   ])
 
   useEffect(() => {
-    if (activeGitLabReview || !repo || !prNumber || !isPanelVisible) {
+    if (activeGitLabReview || skipComments || !repo || !prNumber || !isPanelVisible) {
       return undefined
     }
     return window.api.gh.onWorkItemMutated((payload) => {
@@ -240,7 +257,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       }
       void fetchComments({ force: true, userRefresh: true })
     })
-  }, [activeGitLabReview, fetchComments, isPanelVisible, prNumber, repo])
+  }, [activeGitLabReview, skipComments, fetchComments, isPanelVisible, prNumber, repo])
   return { fetchComments, handleLoadCheckDetails, getGitLabProjectRef }
 }
 

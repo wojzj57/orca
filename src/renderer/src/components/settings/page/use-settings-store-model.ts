@@ -182,9 +182,10 @@ export function useSettingsStoreModel() {
   const optInOnlyExperimentRows = useOptInOnlyExperimentRows(settings, hiddenExperimentalUnlocked)
   const {
     settingsHostChoice,
+    gongfengAccount,
     setSettingsHostChoice,
     nativeAccounts,
-    releaseNativeAccounts,
+    releaseAccountNavigation,
     consumeSettingsNavigation
   } = useSettingsHostNavigation(settingsNavigationTarget)
   const defaultScope = defaultScopeHost(settings)
@@ -294,8 +295,10 @@ export function useSettingsStoreModel() {
     optInOnlyExperimentRows,
     runtimeEnvironments,
     settingsHostScope,
+    defaultRuntimeEnvironmentId,
+    gongfengAccount,
     nativeAccounts,
-    releaseNativeAccounts,
+    releaseAccountNavigation,
     consumeSettingsNavigation,
     setSettingsHostChoice
   }

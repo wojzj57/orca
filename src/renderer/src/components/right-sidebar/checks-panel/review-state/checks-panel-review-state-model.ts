@@ -80,6 +80,7 @@ export const ELIGIBILITY_SAFETY_BLOCKERS = new Set<NonNullable<HostedReviewCreat
   'existing_review',
   'fork_head_unsupported',
   'base_not_on_remote',
+  'host_update_required',
   'unsupported_provider'
 ])
 
@@ -122,6 +123,7 @@ export function isBranchBlocker(reason: HostedReviewCreationBlockedReason | unde
   return (
     reason === 'no_upstream' ||
     reason === 'needs_sync' ||
+    reason === 'forbidden' ||
     reason === 'auth_required' ||
     reason === 'needs_push'
   )

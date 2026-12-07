@@ -1,3 +1,6 @@
+import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import { prChecksCacheSuffix } from '@/store/github/cache/cache-identity'
+import { getGitHubRepoCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -13,7 +16,10 @@ import {
   getGitHubPRCacheKey,
   getLegacyGitHubPRCacheKey
 } from '../../../../../../shared/github/cache/github-cache-key'
-import type { ParentPrChecksCacheEntry } from './parent-pr-checks-row-types'
+import type {
+  BuildParentPrChecksRowsArgs,
+  ParentPrChecksCacheEntry
+} from './parent-pr-checks-row-types'
 
 export function canUseParentPrChecksGitHubPRCacheEntry(
   worktree: Worktree,
@@ -90,9 +96,47 @@ export function getParentPrChecksGitHubPRCacheEntry({
 
 function hasNonGitHubLinkedReview(worktree: Worktree): boolean {
   return (
+    worktree.linkedGongfengMR != null ||
     worktree.linkedGitLabMR != null ||
     worktree.linkedBitbucketPR != null ||
     worktree.linkedAzureDevOpsPR != null ||
     worktree.linkedGiteaPR != null
   )
+}
+
+export function getParentGitHubCheckDetails(
+  args: Pick<BuildParentPrChecksRowsArgs, 'settings' | 'checksCache'> & { repo: Repo | null },
+  review: HostedReviewInfo | null | undefined,
+  branch: string | null
+): PRCheckDetail[] {
+  if (!args.repo || !branch || review?.provider !== 'github') {
+    return []
+  }
+  return getGitHubChecksEntry({ ...args, repo: args.repo }, review)?.data ?? []
+}
+
+function getGitHubChecksEntry(
+  args: Pick<BuildParentPrChecksRowsArgs, 'settings' | 'checksCache'> & { repo: Repo },
+  review: HostedReviewInfo
+): ParentPrChecksCacheEntry<PRCheckDetail[]> | undefined {
+  const prRepo = review.githubRepository ?? null
+  const withHead = getGitHubRepoCacheKey(
+    args.repo.path,
+    args.repo.id,
+    prChecksCacheSuffix(review.number, prRepo, review.headSha),
+    args.settings,
+    args.repo.connectionId,
+    args.repo.executionHostId,
+    true
+  )
+  const withoutHead = getGitHubRepoCacheKey(
+    args.repo.path,
+    args.repo.id,
+    prChecksCacheSuffix(review.number, prRepo),
+    args.settings,
+    args.repo.connectionId,
+    args.repo.executionHostId,
+    true
+  )
+  return args.checksCache[withHead] ?? args.checksCache[withoutHead]
 }

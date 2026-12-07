@@ -6,6 +6,7 @@ import type { QuickSubmitOptions } from './composer-state/submission/quick-creat
 import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../shared/workspace/creation/workspace-source'
 import type { WorkspaceStatus } from '../../../shared/worktree/types'
+import type { ForgeComposerStartPoint } from '@/components/new-workspace/composer/composer-modal-data'
 import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
 import { buildComposerCardProps } from './composer-state/card-projection/composer-card-props'
 import {
@@ -42,6 +43,7 @@ export type UseComposerStateOptions = {
   initialWorkspaceTarget?: WorkspaceCreationTargetHint | null
   initialWorkspaceStatus?: WorkspaceStatus
   initialBaseBranch?: string
+  initialForgeReviewStartPoint?: ForgeComposerStartPoint
   initialParentWorktreeId?: string
   persistDraft: boolean
   onCreated?: () => void

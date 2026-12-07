@@ -14,7 +14,9 @@ import {
 } from '../refs/fork-remotes/fork-remote-refspec'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
+import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
 import type { GitRemoteExec, WorktreePushTargetStore } from './worktree-push-target-cleanup'
+import { isOrcaCreatedForgeReviewRemote } from './worktree-push-target-setup'
 
 const NEVER_MIGRATE_REMOTE_NAMES = new Set(['origin', 'upstream'])
 // Prefix narrows metadata-free candidates; untouched wide refspec is the stronger migration gate.
@@ -27,6 +29,25 @@ async function listRemoteNames(execGit: GitRemoteExec, repoPath: string): Promis
   } catch {
     return []
   }
+}
+
+async function isUnownedForgeRemote(
+  execGit: GitRemoteExec,
+  repoPath: string,
+  remoteName: string
+): Promise<boolean> {
+  const forgeName = /^pr-(?:cnb|gongfeng)-/.test(remoteName)
+  let forgeUrl = false
+  try {
+    const { stdout } = await execGit(['config', '--get-all', `remote.${remoteName}.url`], repoPath)
+    forgeUrl = [...iterateProcessOutputLines(stdout)].some(isSafeForgePushTargetRemoteUrl)
+  } catch {
+    // An absent URL is handled by the existing remoteHasUrl check.
+  }
+  return (
+    (forgeName || forgeUrl) &&
+    !(await isOrcaCreatedForgeReviewRemote(execGit, repoPath, remoteName))
+  )
 }
 
 function collectProvenBranchesByRemote(
@@ -98,6 +119,9 @@ export async function migrateForkRemoteRefspecsWithExec(
   const migrated: string[] = []
   for (const remoteName of candidateNames) {
     if (NEVER_MIGRATE_REMOTE_NAMES.has(remoteName)) {
+      continue
+    }
+    if (await isUnownedForgeRemote(execGit, repoPath, remoteName)) {
       continue
     }
     const branches = new Set(branchesByRemote.get(remoteName) ?? [])

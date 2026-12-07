@@ -30,6 +30,7 @@ export function useSourceControlHostedReviewProviderHint({
   linkedBitbucketPR,
   linkedGitHubPR,
   linkedGitLabMR,
+  linkedGongfengMR,
   linkedGiteaPR
 }: {
   activeRepo: SourceControlWorktreeContext['activeRepo']
@@ -47,6 +48,7 @@ export function useSourceControlHostedReviewProviderHint({
   linkedBitbucketPR: SourceControlLinkedReviews['linkedBitbucketPR']
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
+  linkedGongfengMR: SourceControlLinkedReviews['linkedGongfengMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
 }) {
   const shouldResolveHostedReviewCreation =
@@ -67,8 +69,11 @@ export function useSourceControlHostedReviewProviderHint({
     hostedReviewCreationRequestState.status === 'loading' &&
     hostedReview === null
   const remoteInferredHostedReviewProvider = useMemo(
-    () => parseRemoteRepo(activeRepo?.gitRemoteIdentity?.remoteUrl ?? '')?.provider ?? null,
-    [activeRepo?.gitRemoteIdentity?.remoteUrl]
+    () =>
+      activeRepo?.gitRemoteIdentity?.remoteName === 'origin'
+        ? (parseRemoteRepo(activeRepo.gitRemoteIdentity.remoteUrl)?.provider ?? null)
+        : null,
+    [activeRepo?.gitRemoteIdentity]
   )
   const provisionalHostedReviewProvider = useMemo(
     () =>
@@ -86,6 +91,7 @@ export function useSourceControlHostedReviewProviderHint({
         linkedGitLabMR,
         linkedBitbucketPR,
         linkedAzureDevOpsPR,
+        linkedGongfengMR,
         linkedGiteaPR,
         remoteInferredProvider: remoteInferredHostedReviewProvider
       }),
@@ -98,6 +104,7 @@ export function useSourceControlHostedReviewProviderHint({
       linkedBitbucketPR,
       linkedGitHubPR,
       linkedGitLabMR,
+      linkedGongfengMR,
       linkedGiteaPR,
       remoteInferredHostedReviewProvider
     ]
@@ -110,6 +117,7 @@ export function useSourceControlHostedReviewProviderHint({
       fallbackGitHubPRNumber !== null ||
       linkedGitLabMR !== null ||
       linkedAzureDevOpsPR !== null ||
+      linkedGongfengMR !== null ||
       linkedGiteaPR !== null
 
     if (!hasConcreteProviderHint) {
@@ -131,6 +139,7 @@ export function useSourceControlHostedReviewProviderHint({
     hostedReviewCreation,
     hostedReviewCreationProviderHintRef,
     linkedAzureDevOpsPR,
+    linkedGongfengMR,
     linkedGiteaPR,
     linkedGitHubPR,
     linkedGitLabMR,

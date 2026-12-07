@@ -9,7 +9,7 @@ import {
 } from '../../../../../shared/execution-host/worktree-execution-host-resolution'
 
 type RepoOwnerRecord = Pick<Repo, 'id' | 'connectionId' | 'executionHostId' | 'kind'>
-const EMPTY_ROWS: readonly RepoOwnerRecord[] = []
+const EMPTY_ROWS: readonly never[] = []
 const EMPTY_EXECUTION_HOST_LOOKUP = createRepoExecutionHostLookup(() => EMPTY_ROWS)
 const repoExecutionHostLookupCache = new WeakMap<
   readonly RepoOwnerRecord[],
@@ -89,14 +89,16 @@ export function resolveIndexedRepoOwner(
   return index.get(repoId) ?? { kind: 'missing' }
 }
 
-export function getIndexedRepoExecutionHostLookup(
-  repos: readonly RepoOwnerRecord[] | undefined
-): ExecutionHostOwnerLookup<RepoOwnerRecord> {
+export function getIndexedRepoExecutionHostLookup<T extends RepoOwnerRecord>(
+  repos: readonly T[] | undefined
+): ExecutionHostOwnerLookup<T> {
   if (!repos) {
     return EMPTY_EXECUTION_HOST_LOOKUP
   }
   resolveIndexedRepoOwner(repos, '')
-  return repoExecutionHostLookupCache.get(repos) ?? EMPTY_EXECUTION_HOST_LOOKUP
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the cached lookup returns rows from this exact array.
+  const lookup = repoExecutionHostLookupCache.get(repos) as ExecutionHostOwnerLookup<T> | undefined
+  return lookup ?? EMPTY_EXECUTION_HOST_LOOKUP
 }
 
 export function resolveQualifiedIndexedRepoOwnerForHost(

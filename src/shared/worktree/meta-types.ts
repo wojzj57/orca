@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../gongfeng/gongfeng-review-binding'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { EphemeralVmCheckoutMode } from '../workspace-setup/orca-yaml-hook-types'
@@ -56,6 +57,7 @@ export type WorktreeMeta = {
   /** Optional for backward compatibility — see Worktree.linkedAzureDevOpsPR. */
   linkedAzureDevOpsPR?: number | null
   /** Optional for backward compatibility — see Worktree.linkedGiteaPR. */
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
   linkedWorkItem?: WorkspaceLinkedItem | null
   linkedItems?: WorkspaceAttachment[]

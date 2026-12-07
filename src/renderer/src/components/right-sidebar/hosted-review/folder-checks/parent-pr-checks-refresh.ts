@@ -1,3 +1,8 @@
+import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import { isGongfengChecksWorkspace } from '../../checks-panel/review-state/checks-panel-review'
+import { resolveReviewRepository } from '@/lib/source-control/review/review-owner'
+import { folderGongfengReviewScope } from '@/store/slices/hosted-review/gongfeng-review-scope'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/repositories/repository-identity'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -6,21 +11,29 @@ import type { HostedReviewInfo } from '../../../../../../shared/source-control/h
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { compareWorktreeDisplayName } from '../../../../../../shared/worktree/display-name-order'
+import { getLinkedReviewHints, hasLinkedReview } from './parent-pr-checks-hosted-review-cache'
 import { getParentPrChecksRefreshIdentity } from './parent-pr-checks-rows'
 import type { ParentPrChecksRefreshOutcome } from './parent-pr-checks-row-types'
+import { derivePRCheckStatus } from '../../../../../../shared/source-control/checks/pr-check-status'
+import { summarizeProviderChecks } from '../../../../../../shared/source-control/checks/provider-check-summary'
 
 type FetchHostedReview = (
   repoPath: string,
   branch: string,
   options: {
+    userRefresh?: boolean
+    wakeWslDistro?: boolean
     force?: boolean
     repoId?: string
+    repoOwnerExecutionHostId?: string
+    linkedGongfengMR?: StoredGongfengReview | null
     staleWhileRevalidate?: boolean
     linkedGitHubPR?: number | null
     linkedGitLabMR?: number | null
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
+    linkedCnbPR?: number | null
     currentHeadOid?: string | null
   }
 ) => Promise<HostedReviewInfo | null>
@@ -31,7 +44,7 @@ type FetchPRChecks = (
   branch?: string,
   headSha?: string,
   prRepo?: GitHubRepositoryIdentity | null,
-  options?: { repoId?: string; force?: boolean }
+  options?: { repoId?: string; force?: boolean; throwOnError?: boolean; wakeWslDistro?: boolean }
 ) => Promise<PRCheckDetail[]>
 
 export type ParentPrChecksRefreshCandidate = {
@@ -49,33 +62,39 @@ export type RunLimitedParentPrChecksRefreshesArgs = {
   force?: boolean
   fetchHostedReviewForBranch: FetchHostedReview
   fetchPRChecks?: FetchPRChecks
+  isConfirmedAbsent?: (candidate: ParentPrChecksRefreshCandidate) => boolean
   onOutcome?: (identity: string, outcome: ParentPrChecksRefreshOutcome) => void
 }
 
 export function getParentPrChecksRefreshCandidates({
   worktrees,
   repos,
+  reviewScopes,
   knownReviewIdentities = new Set()
 }: {
   worktrees: readonly Worktree[]
   repos: readonly Repo[]
+  reviewScopes?: ReadonlyMap<string, string | null>
   knownReviewIdentities?: ReadonlySet<string>
 }): ParentPrChecksRefreshCandidate[] {
-  const repoById = new Map(repos.map((repo) => [repo.id, repo]))
   return worktrees
     .map((worktree) => {
-      const repo = repoById.get(worktree.repoId)
+      const repo = resolveReviewRepository(repos, worktree)
       const branch = getBranchName(worktree)
       if (!repo || isFolderRepo(repo) || worktree.isBare || !branch) {
         return null
       }
-      const identity = getParentPrChecksRefreshIdentity(worktree, repo, branch)
+      const scope = folderGongfengReviewScope(repo, reviewScopes)
+      if (scope === null && isGongfengChecksWorkspace(repo, worktree)) {
+        return null
+      }
+      const identity = getParentPrChecksRefreshIdentity(worktree, repo, branch, scope)
       return {
         identity,
         worktree,
         repo,
         branch,
-        linkedReview: hasLinkedReview(worktree),
+        linkedReview: hasLinkedReview(worktree, repo),
         knownReview: knownReviewIdentities.has(identity)
       }
     })
@@ -89,6 +108,7 @@ export async function runLimitedParentPrChecksRefreshes({
   force = false,
   fetchHostedReviewForBranch,
   fetchPRChecks,
+  isConfirmedAbsent,
   onOutcome
 }: RunLimitedParentPrChecksRefreshesArgs): Promise<Map<string, ParentPrChecksRefreshOutcome>> {
   const outcomes = new Map<string, ParentPrChecksRefreshOutcome>()
@@ -106,7 +126,8 @@ export async function runLimitedParentPrChecksRefreshes({
         candidate,
         fetchHostedReviewForBranch,
         fetchPRChecks,
-        force
+        force,
+        isConfirmedAbsent
       )
       outcomes.set(candidate.identity, outcome)
       onOutcome?.(candidate.identity, outcome)
@@ -121,25 +142,46 @@ async function refreshParentPrChecksCandidate(
   candidate: ParentPrChecksRefreshCandidate,
   fetchHostedReviewForBranch: FetchHostedReview,
   fetchPRChecks: FetchPRChecks | undefined,
-  force: boolean
+  force: boolean,
+  isConfirmedAbsent: RunLimitedParentPrChecksRefreshesArgs['isConfirmedAbsent']
 ): Promise<ParentPrChecksRefreshOutcome> {
   try {
     const review = await fetchHostedReviewForBranch(candidate.repo.path, candidate.branch, {
       force,
       repoId: candidate.repo.id,
-      linkedGitHubPR: candidate.worktree.linkedPR ?? null,
-      linkedGitLabMR: candidate.worktree.linkedGitLabMR ?? null,
-      linkedBitbucketPR: candidate.worktree.linkedBitbucketPR ?? null,
-      linkedAzureDevOpsPR: candidate.worktree.linkedAzureDevOpsPR ?? null,
-      linkedGiteaPR: candidate.worktree.linkedGiteaPR ?? null,
+      repoOwnerExecutionHostId: getRepoExecutionHostId(candidate.repo),
+      ...getLinkedReviewHints(candidate.worktree, candidate.repo),
+      userRefresh: force,
+      ...(force && { wakeWslDistro: true }),
       currentHeadOid: candidate.worktree.head ?? null,
-      staleWhileRevalidate: true
+      staleWhileRevalidate: !force
     })
     if (!review) {
-      // This API conflates misses and provider errors as null; keep it neutral rather than claiming absence or failure.
-      return { kind: 'unavailable' }
+      return { kind: isConfirmedAbsent?.(candidate) ? 'no-review' : 'unavailable' }
     }
-    if (review.provider === 'github') {
+    if (review.provider === 'cnb' && fetchPRChecks) {
+      const checks = await fetchPRChecks(
+        candidate.repo.path,
+        review.number,
+        candidate.branch,
+        review.headSha,
+        null,
+        { repoId: candidate.repo.id, force, throwOnError: true, wakeWslDistro: force }
+      )
+      return {
+        kind: 'found',
+        review: {
+          ...review,
+          status: derivePRCheckStatus(checks),
+          checksSummary: summarizeProviderChecks(checks)
+        },
+        checks
+      }
+    }
+    if (
+      review.provider === 'github' &&
+      !isGongfengChecksWorkspace(candidate.repo, candidate.worktree)
+    ) {
       await fetchPRChecks?.(
         candidate.repo.path,
         review.number,
@@ -181,15 +223,4 @@ function getRefreshPriority(candidate: ParentPrChecksRefreshCandidate): number {
 function getBranchName(worktree: Worktree): string | null {
   const identity = getWorktreeGitIdentityDisplay(worktree)
   return identity?.kind === 'branch' ? identity.branchName : null
-}
-
-function hasLinkedReview(worktree: Worktree): boolean {
-  return Boolean(
-    worktree.linkedPR ??
-    worktree.linkedGitLabMR ??
-    worktree.linkedBitbucketPR ??
-    worktree.linkedAzureDevOpsPR ??
-    worktree.linkedGiteaPR ??
-    null
-  )
 }

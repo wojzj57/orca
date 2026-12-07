@@ -2,21 +2,25 @@ import { useCallback, useState } from 'react'
 import type { SettingsNavigationTarget } from '@/components/settings/navigation/settings-navigation-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
-/** A chat-scoped account view lasts only for this Settings visit. */
+/** An account deep link lasts only for this Settings visit. */
 export function useSettingsHostNavigation(target: SettingsNavigationTarget | null) {
   const [visit, setVisit] = useState<{
     choice: RuntimeClientTarget | null
     nativeAccounts: boolean
+    gongfengAccount?: SettingsNavigationTarget['gongfengAccount']
   }>({ choice: null, nativeAccounts: false })
   const consumeSettingsNavigation = useCallback((next: SettingsNavigationTarget) => {
     setVisit((previous) => ({
       choice: next.hostScope ?? previous.choice,
+      gongfengAccount: next.gongfengAccount,
       nativeAccounts: next.pane === 'accounts' && next.intent === 'native-accounts'
     }))
   }, [])
-  const releaseNativeAccounts = useCallback(() => {
-    // An earlier location write cannot clear a later chat-scoped visit.
-    setVisit((previous) => (previous === visit ? { ...previous, nativeAccounts: false } : previous))
+  const releaseAccountNavigation = useCallback(() => {
+    // An earlier location write cannot clear a later scoped visit.
+    setVisit((previous) =>
+      previous === visit ? { choice: previous.choice, nativeAccounts: false } : previous
+    )
   }, [visit])
   const setSettingsHostChoice = useCallback((choice: RuntimeClientTarget) => {
     setVisit({ choice, nativeAccounts: false })
@@ -24,11 +28,12 @@ export function useSettingsHostNavigation(target: SettingsNavigationTarget | nul
   // Pending navigation owns the first frame, before its effect clears the target.
   return {
     settingsHostChoice: target?.hostScope ?? visit.choice,
+    gongfengAccount: target ? target.gongfengAccount : visit.gongfengAccount,
     nativeAccounts: target
       ? target.pane === 'accounts' && target.intent === 'native-accounts'
       : visit.nativeAccounts,
     consumeSettingsNavigation,
-    releaseNativeAccounts,
+    releaseAccountNavigation,
     setSettingsHostChoice
   }
 }

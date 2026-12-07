@@ -37,6 +37,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedBitbucketPR,
     linkedGitHubPR,
     linkedGitLabMR,
+    linkedGongfengMR,
     linkedGiteaPR,
     openPullRequestGenerationDialog,
     operationStore,
@@ -58,9 +59,6 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
   } = foundation
 
   const hostedReviewCreated = useSourceControlHostedReviewCreated({
-    activeRepo,
-    activeWorktreeId,
-    branchName,
     fallbackGitHubPRNumber,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
@@ -68,6 +66,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedBitbucketPR,
     linkedGitHubPR,
     linkedGitLabMR,
+    linkedGongfengMR,
     linkedGiteaPR,
     refreshActiveGitStatusAfterMutation,
     setRightSidebarOpen,
@@ -138,6 +137,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     linkedBitbucketPR,
     linkedGitHubPR,
     linkedGitLabMR,
+    linkedGongfengMR,
     linkedGiteaPR,
     prGenerating,
     provisionalHostedReviewProvider,

@@ -1,4 +1,5 @@
 import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
+import { checksPanelRefreshErrorText } from '../review-data/gongfeng-review-error'
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
@@ -9,13 +10,13 @@ import {
   shouldShowChecksPanelPublishBranchAction
 } from './checks-panel-empty-state'
 import { openChecksPanelHostedReviewUrl } from '../review-actions/checks-panel-hosted-review-click-routing'
-import { isRateLimitRefresh } from '../review-state/checks-panel-review-state-model'
 import { isMacPlatform } from '../../../terminal-pane/links/terminal-link-open-hints'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import type { ChecksPanelEmptyContentModel } from './empty-content-props'
 import { useNow } from '@/lib/window-activity/use-now'
+import { CnbChecksPanelEmptyContent } from './cnb-empty-content'
 
 export function ChecksPanelEmptyContent({
   model
@@ -69,18 +70,14 @@ export function ChecksPanelEmptyContent({
     linkedGitLabMR,
     linkedPR,
     linkedReviewNumber,
-    manualRefreshError,
     panelContextKey,
     prAiGenerationEnabled,
     prBase,
     prBaseQuery,
     prBaseResults,
-    prBaseSearchError,
-    prBaseSearchPending,
     prBody,
     prDraft,
     prGenerateDisabled,
-    prGenerateDisabledReason,
     prGenerateError,
     prGenerating,
     prNumber,
@@ -99,35 +96,30 @@ export function ChecksPanelEmptyContent({
     stackParentReview,
     suppressedGitHubPR
   } = model
-  if (!activeWorktree) {
+  if (!activeWorktree || isFolder) {
     return (
       <div className="px-4 py-6">
         <div className="text-sm font-medium text-foreground">
-          {t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')}
+          {!activeWorktree
+            ? t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')
+            : t('auto.components.right.sidebar.ChecksPanel.976cefd02f', 'Checks unavailable')}
         </div>
         <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.ChecksPanel.b5dd73a105',
-            'Select a workspace to view checks'
-          )}
+          {!activeWorktree
+            ? t(
+                'auto.components.right.sidebar.ChecksPanel.b5dd73a105',
+                'Select a workspace to view checks'
+              )
+            : t(
+                'auto.components.right.sidebar.ChecksPanel.dda5924a40',
+                'Checks require a Git branch and hosted review context'
+              )}
         </div>
       </div>
     )
   }
-  if (isFolder) {
-    return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('auto.components.right.sidebar.ChecksPanel.976cefd02f', 'Checks unavailable')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.ChecksPanel.dda5924a40',
-            'Checks require a Git branch and hosted review context'
-          )}
-        </div>
-      </div>
-    )
+  if (model.isCnbReviewContext && branch) {
+    return <CnbChecksPanelEmptyContent model={model} />
   }
 
   const currentGitHubPRIsSuppressed =
@@ -160,17 +152,21 @@ export function ChecksPanelEmptyContent({
     const operationLabel = checksPanelOperationLabel(conflictOperation, t)
     const emptyReviewIsGitLab =
       linkedGitLabMR !== null || hostedReviewCreation?.provider === 'gitlab'
-    const emptyReviewCopy = localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'github', t)
+    const gongfeng = hostedReviewCreateProvider === 'gongfeng'
+    const emptyReviewCopy = gongfeng
+      ? hostedReviewCreateCopy
+      : localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'github', t)
     const canPushCreate = hostedReviewCreation?.blockedReason === 'needs_push'
-    const shouldPushBeforeCreateReview = createPrPushFirst || canPushCreate
+    const shouldPushBeforeCreateReview = !gongfeng && (createPrPushFirst || canPushCreate)
     const canPublishBranch =
-      isPublishingBranch ||
-      (!publishActionHasUncommittedChanges &&
-        shouldShowChecksPanelPublishBranchAction({
-          hostedReviewBlockedReason: hostedReviewCreation?.blockedReason,
-          hasUpstream: publishActionRemoteStatus?.hasUpstream,
-          hasCurrentBranch: Boolean(branch)
-        }))
+      !gongfeng &&
+      (isPublishingBranch ||
+        (!publishActionHasUncommittedChanges &&
+          shouldShowChecksPanelPublishBranchAction({
+            hostedReviewBlockedReason: hostedReviewCreation?.blockedReason,
+            hasUpstream: publishActionRemoteStatus?.hasUpstream,
+            hasCurrentBranch: Boolean(branch)
+          })))
     // Keep GitHub hard errors sticky so retry state cannot briefly restore the composer.
     const emptyRefreshInput = !isGitHubReviewContext
       ? undefined
@@ -191,6 +187,9 @@ export function ChecksPanelEmptyContent({
         : gitStatusProbeErrorContextKey === panelContextKey
           ? 'error'
           : 'loading'
+    const hostUpdateRequired =
+      model.gongfengLookupError === 'unsupported-runtime' ||
+      hostedReviewCreation?.blockedReason === 'host_update_required'
     const reviewState = getChecksPanelReviewState(
       {
         operationLabel,
@@ -200,7 +199,9 @@ export function ChecksPanelEmptyContent({
         isGitHubProvider: hostedReviewCreateProvider === 'github',
         reviewLookup: checksPanelReviewLookup,
         openReviewUrl: checksPanelReviewLookupResult.openReviewUrl,
-        eligibilityBlockedReason: hostedReviewCreation?.blockedReason,
+        eligibilityBlockedReason: hostUpdateRequired
+          ? 'host_update_required'
+          : hostedReviewCreation?.blockedReason,
         // Preserved-composer mode uses confirmed readiness rather than the live create gate.
         confirmedReadiness: confirmedReadiness.confirmed,
         confirmedNeedsPush: confirmedReadiness.needsPush,
@@ -211,11 +212,9 @@ export function ChecksPanelEmptyContent({
       },
       t
     )
-    // Classified GitHub states carry the next step (sign in, or wait for the limit), so they win.
-    const refreshFailure =
-      emptyRefreshInput?.status === 'error' || isRateLimitRefresh(emptyRefreshInput)
-        ? null
-        : manualRefreshError
+    const refreshFailure = hostUpdateRequired
+      ? null
+      : checksPanelRefreshErrorText(model, emptyRefreshInput, t)
     const emptyStateCopy = refreshFailure
       ? {
           title: t('auto.components.status.bar.tooltip.e740f92596', 'Refresh failed'),
@@ -238,14 +237,13 @@ export function ChecksPanelEmptyContent({
       reviewState.recovery.includes('retry') ||
       reviewRecoveryLabelIsRefresh
     const reviewShowOpenReview =
-      reviewState.recovery.includes('open_review') && Boolean(reviewState.openReviewUrl)
-    const reviewShowSyncBranch = reviewState.workflowAction === 'sync_branch'
+      !model.gongfengLookupError &&
+      reviewState.recovery.includes('open_review') &&
+      Boolean(reviewState.openReviewUrl)
+    const reviewShowSyncBranch = !gongfeng && reviewState.workflowAction === 'sync_branch'
     // Keep recovery actions independent so preserved composers still expose Retry after transient failures.
     const reviewShowActionRow =
-      canPublishBranch ||
-      reviewShowSyncBranch ||
-      (reviewShowOpenReview && Boolean(reviewState.openReviewUrl)) ||
-      reviewShowRetryOrRefresh
+      canPublishBranch || reviewShowSyncBranch || reviewShowOpenReview || reviewShowRetryOrRefresh
     return (
       <div className="px-4 py-6">
         {detachedHeadDisplay && (
@@ -261,7 +259,11 @@ export function ChecksPanelEmptyContent({
         {!refreshFailure && reviewStateAutoRetryText ? (
           <div className="mt-1 text-xs text-muted-foreground">{reviewStateAutoRetryText}</div>
         ) : null}
-        {!operationInProgress && createComposerOpen ? (
+        {!operationInProgress &&
+        !model.gongfengLookupError &&
+        !hostUpdateRequired &&
+        createComposerOpen &&
+        (!gongfeng || hostedReviewCreation?.canCreate) ? (
           <div className="mt-4 border-t border-border pt-3">
             <CreateHostedReviewComposer
               key={panelContextKey}
@@ -274,7 +276,9 @@ export function ChecksPanelEmptyContent({
                 model.onPrImageUploadPending
               )}
               provider={hostedReviewCreateProvider}
-              branch={branch}
+              gongfengProjectPath={hostedReviewCreation?.gongfengProjectPath}
+              gongfengFormOwner={hostedReviewCreation?.gongfengFormOwner}
+              branch={gongfeng ? (hostedReviewCreation?.head ?? branch) : branch}
               base={prBase}
               repoDefaultBase={prRepoDefaultBaseRef}
               setBase={handlePrBaseChange}
@@ -290,12 +294,14 @@ export function ChecksPanelEmptyContent({
               setBaseQuery={setPrBaseQuery}
               baseResults={prBaseResults}
               setBaseResults={setPrBaseResults}
-              baseSearchPending={prBaseSearchPending}
-              baseSearchError={prBaseSearchError}
-              aiGenerationEnabled={sourceControlAiActionsVisible && prAiGenerationEnabled}
+              baseSearchPending={model.prBaseSearchPending}
+              baseSearchError={model.prBaseSearchError}
+              aiGenerationEnabled={
+                !gongfeng && sourceControlAiActionsVisible && prAiGenerationEnabled
+              }
               generating={prGenerating}
               generateDisabled={prGenerateDisabled}
-              generateDisabledReason={prGenerateDisabledReason}
+              generateDisabledReason={model.prGenerateDisabledReason}
               generateError={prGenerateError}
               createError={createPrError}
               isCreating={isCreatingPr}

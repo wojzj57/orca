@@ -35,6 +35,7 @@ import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-proje
 import { applyWorkspaceCreatePluginHook } from '../../../plugins/hooks/workspace-create-plugin-hook'
 import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
 import { createdWorktreeLifecycleIdentity } from '../../../runtime/workspaces/lifecycle/worktree-lifecycle-event'
+import { assertGongfengReviewCreateBinding } from '../../../workspaces/creation/gongfeng-review-create-binding'
 
 export function registerWorktreeCreateHandlers(
   context: WorktreeIpcContext,
@@ -55,6 +56,11 @@ export function registerWorktreeCreateHandlers(
         assertWslMoveRepoWritable(store, repo)
         return withProjectWorktreeCreate(repo, async () => {
           const createArgs = await applyWorkspaceCreatePluginHook(args, repo)
+          assertGongfengReviewCreateBinding(
+            repo,
+            createArgs.linkedGongfengMR,
+            createArgs.linkedWorkItem
+          )
 
           let result: CreateWorktreeResult
           // Keep failure telemetry in the handler so rejected creates retain their stage.

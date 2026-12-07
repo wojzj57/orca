@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   buildLocalBlockerHostedReviewCreationEligibility,
   resolveHostedReviewCreationProviderForTarget
@@ -30,6 +31,7 @@ export function useSourceControlHostedReviewEligibility({
   linkedBitbucketPR,
   linkedGitHubPR,
   linkedGitLabMR,
+  linkedGongfengMR,
   linkedGiteaPR,
   prGenerating,
   provisionalHostedReviewProvider,
@@ -58,6 +60,7 @@ export function useSourceControlHostedReviewEligibility({
   linkedBitbucketPR: SourceControlLinkedReviews['linkedBitbucketPR']
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
+  linkedGongfengMR: SourceControlLinkedReviews['linkedGongfengMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
   prGenerating: boolean
   provisionalHostedReviewProvider: SourceControlHostedReviewProviderHint['provisionalHostedReviewProvider']
@@ -113,6 +116,10 @@ export function useSourceControlHostedReviewEligibility({
     void getHostedReviewCreationEligibility({
       repoPath: activeRepoPath,
       repoId: activeRepoId,
+      repoOwnerExecutionHostId: getRepoExecutionHostId({
+        executionHostId: activeRepoExecutionHostId,
+        connectionId: activeRepoConnectionId
+      }),
       ...(worktreePath ? { worktreePath } : {}),
       branch: branchName,
       base: effectiveBaseRef ?? null,
@@ -125,6 +132,7 @@ export function useSourceControlHostedReviewEligibility({
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
+      linkedGongfengMR,
       linkedGiteaPR,
       currentHeadOid: currentHeadOidRef.current
     })
@@ -198,6 +206,7 @@ export function useSourceControlHostedReviewEligibility({
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
+    linkedGongfengMR,
     linkedGiteaPR,
     prGenerating,
     remoteStatus?.ahead,

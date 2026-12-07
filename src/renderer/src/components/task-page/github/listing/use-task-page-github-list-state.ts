@@ -11,6 +11,7 @@ import { taskPageGitHubResumeCache } from '@/components/task-page/github/cache/t
 import { githubTaskBinding } from '@/lib/work-items/github/github-task-observation'
 import { useAppStore } from '@/store/index'
 import type { GitHubListRestoreWrite } from './task-page-github-list-scroll-restore'
+import { useTaskPageQueryLifecycle } from '../../use-task-page-query-lifecycle'
 export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   const {
     pageData,
@@ -59,7 +60,6 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   const lastFetchedNonceRef = useRef(-1)
   // Why: invalidation-nonce analog of lastFetchedNonceRef; a preference flip must force past fetch-dedupe or the fan-out collapses onto a stale in-flight request from the pre-flip source.
   const lastFetchedInvalidationNonceRef = useRef(0)
-  const paginationGenerationRef = useRef(0)
   // Why: entering Tasks with fresh cache still verifies remote status once, reconciled into existing rows to avoid a full table shuffle.
   const landingGitHubRefreshKeysRef = useRef<ReadonlySet<string>>(new Set())
   // Why: split the display budget across repos so one provider page maps to one UI page without truncating rows later pages can't return.
@@ -69,6 +69,24 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     CROSS_REPO_DISPLAY_LIMIT
   )
   const githubPageSize = githubPerRepoPageLimit * Math.max(1, selectedRepos.length)
+  const queryLifecycle = useTaskPageQueryLifecycle(
+    JSON.stringify([
+      selectedReposKey,
+      appliedTaskSearch,
+      workItemsInvalidationNonce,
+      taskRefreshNonce,
+      taskSource,
+      githubMode,
+      taskResumeApplied
+    ])
+  )
+  const {
+    paginationGenerationRef,
+    paginationLoading,
+    setPaginationLoading,
+    loadingTargetPage,
+    setLoadingTargetPage
+  } = queryLifecycle
   const { githubResumeContextKey, pages, setPages, countedTotalPages, setCountedTotalPages } =
     useTaskPageGitHubCollectionState({
       collections,
@@ -94,8 +112,6 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
   const githubListScrollTopRef = useRef(0)
   const pendingGithubScrollRestoreRef = useRef<number | null>(null)
   const githubListRestoreWriteRef = useRef<GitHubListRestoreWrite | null>(null)
-  const [paginationLoading, setPaginationLoading] = useState(false)
-  const [loadingTargetPage, setLoadingTargetPage] = useState<number | null>(null)
   // Keep proven 422 limits separate so late counts replace speculation without resurrecting unreachable pages.
   const [provenPageLimit, setProvenPageLimit] = useState<number | null>(null)
   // Mirror committed counts synchronously so empty-page handling cannot use a stale click-time closure.
@@ -164,21 +180,6 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     []
   )
 
-  // Key generations by request fields rather than fresh repo arrays so background refreshes cannot discard page navigation.
-  useEffect(() => {
-    paginationGenerationRef.current += 1
-    setPaginationLoading(false)
-    setLoadingTargetPage(null)
-  }, [
-    selectedReposKey,
-    appliedTaskSearch,
-    workItemsInvalidationNonce,
-    taskRefreshNonce,
-    taskSource,
-    githubMode,
-    taskResumeApplied
-  ])
-
   // Why: the dialog's "Use" button routes through the same direct-launch flow as the row-level "Use" CTA so behavior is consistent regardless of entry point.
   return Object.assign(model, {
     selectedReposKey,
@@ -214,6 +215,8 @@ export function useTaskPageGitHubListState(model: TaskPageProviderStateModel) {
     lastFetchedNonceRef,
     lastFetchedInvalidationNonceRef,
     paginationGenerationRef,
+    runTaskPageQueryPage: queryLifecycle.loadPage,
+    invalidateTaskPageQuery: queryLifecycle.invalidate,
     landingGitHubRefreshKeysRef,
     githubPerRepoPageLimit,
     githubPageSize,

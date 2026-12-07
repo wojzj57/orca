@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { WorkspaceAttachmentsSchema } from '../../workspace-attachments/workspace-attachment-schema'
+import { StoredGongfengReviewSchema } from '../../gongfeng/gongfeng-review-binding-schema'
 import { WorkspaceLinkedItemSchema } from '../../workspace-attachments/workspace-linked-item-schema'
 import { TaskSourceContextSchema } from '../../work-items/task-source-context-schema'
 import { workspaceSourceSchema } from '../../telemetry/schemas/telemetry-property-schemas'
@@ -52,6 +53,10 @@ export const WorktreeCreate = lazyZodSchema(() =>
       linkedGitLabIssue: TriStateLinkedIssue,
       linkedBitbucketPR: TriStateLinkedIssue,
       linkedAzureDevOpsPR: TriStateLinkedIssue,
+      linkedGongfengMR: StoredGongfengReviewSchema.refine(
+        (link) =>
+          typeof link === 'number' || (link.projectId !== undefined && link.globalId !== undefined)
+      ).optional(),
       linkedGiteaPR: TriStateLinkedIssue,
       linkedWorkItem: WorkspaceLinkedItemSchema.nullable().optional(),
       linkedItems: WorkspaceAttachmentsSchema.optional(),

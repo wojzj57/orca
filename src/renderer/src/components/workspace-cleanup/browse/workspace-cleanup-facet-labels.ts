@@ -101,6 +101,8 @@ export function getWorkspaceCleanupReviewProviderLabel(provider: HostedReviewPro
   switch (provider) {
     case 'github':
       return 'GitHub'
+    case 'gongfeng':
+      return translate('sourceControl.gongfengReview04.provider', 'Gongfeng')
     case 'gitlab':
       return 'GitLab'
     case 'bitbucket':
@@ -109,6 +111,8 @@ export function getWorkspaceCleanupReviewProviderLabel(provider: HostedReviewPro
       return 'Azure DevOps'
     case 'gitea':
       return 'Gitea'
+    case 'cnb':
+      return 'CNB'
     case 'unsupported':
       return translate('components.workspace.cleanup.browse.review.otherProvider', 'Other')
   }

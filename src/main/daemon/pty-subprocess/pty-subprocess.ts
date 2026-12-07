@@ -16,6 +16,7 @@ import { createDaemonPtySubprocessHandle } from './subprocess-handle'
 import { noteTerminalRuntimeReleaseUser } from '../../node-runtime/managed-runtime-release-users'
 import type { StartupCommandDelivery } from '../../../shared/agent-launch/startup/codex-startup-delivery'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import { preparePtyCnbGitCredentialEnvironment } from '../../pty/environment/cnb-git-credential-environment'
 
 const PTY_SPAWN_HEALTH_RETRY_ATTEMPTS = 2
 
@@ -78,6 +79,7 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
       sessionId: opts.sessionId,
       ...(opts.cancelSignal ? { signal: opts.cancelSignal } : {})
     })
+    await preparePtyCnbGitCredentialEnvironment(env, launch, opts.cancelSignal)
     if (opts.isCanceled?.()) {
       throw new TerminalAttachCanceledError(opts.sessionId)
     }

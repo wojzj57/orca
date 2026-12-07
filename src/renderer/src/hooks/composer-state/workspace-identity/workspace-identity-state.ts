@@ -4,6 +4,7 @@ import type { ComposerAgentRows } from '../card-projection/composer-agent-rows-t
 type WorkspaceIdentityStateInput = Pick<
   ComposerModel,
   | 'initialBaseBranch'
+  | 'initialForgeReviewStartPoint'
   | 'initialParentWorktreeId'
   | 'initialLinearBranchName'
   | 'initialLinkedWorkItem'
@@ -50,6 +51,7 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   const {
     agentLaunchWorkspace,
     initialBaseBranch,
+    initialForgeReviewStartPoint,
     initialParentWorktreeId,
     initialLinearBranchName,
     initialLinkedWorkItem,
@@ -89,7 +91,10 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     if (persistDraft && newWorkspaceDraft?.linkedPR !== undefined) {
       return newWorkspaceDraft.linkedPR
     }
-    return initialLinkedWorkItem?.type === 'pr' ? initialLinkedWorkItem.number : null
+    return initialLinkedWorkItem?.type === 'pr' &&
+      getWorkspaceSourceProvider(initialLinkedWorkItem) === 'github'
+      ? initialLinkedWorkItem.number
+      : null
   })
 
   const [linkedGitLabIssue, setLinkedGitLabIssue] = useState<number | null>(() => {
@@ -105,26 +110,33 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     if (persistDraft && newWorkspaceDraft?.linkedGitLabMR !== undefined) {
       return newWorkspaceDraft.linkedGitLabMR
     }
-    return initialLinkedWorkItem?.type === 'mr' ? initialLinkedWorkItem.number : null
+    return initialLinkedWorkItem?.type === 'mr' &&
+      getWorkspaceSourceProvider(initialLinkedWorkItem) === 'gitlab'
+      ? initialLinkedWorkItem.number
+      : null
   })
 
   const [baseBranch, setBaseBranch] = useState<string | undefined>(
-    persistDraft ? newWorkspaceDraft?.baseBranch : initialBaseBranch
+    persistDraft
+      ? newWorkspaceDraft?.baseBranch
+      : (initialForgeReviewStartPoint?.baseBranch ?? initialBaseBranch)
   )
   // Branch-as-name selections get source pills; checkout-base picks must not hide the typed name.
-  const [baseBranchNamesWorkspace, setBaseBranchNamesWorkspace] = useState(() =>
-    resolveDraftBaseBranchNamesWorkspace({
-      persistDraft,
-      draftValue: newWorkspaceDraft?.baseBranchNamesWorkspace
-    })
+  const [baseBranchNamesWorkspace, setBaseBranchNamesWorkspace] = useState(
+    () =>
+      Boolean(initialForgeReviewStartPoint) ||
+      resolveDraftBaseBranchNamesWorkspace({
+        persistDraft,
+        draftValue: newWorkspaceDraft?.baseBranchNamesWorkspace
+      })
   )
 
   const [compareBaseRef, setCompareBaseRef] = useState<string | undefined>(
-    persistDraft ? newWorkspaceDraft?.compareBaseRef : undefined
+    persistDraft ? newWorkspaceDraft?.compareBaseRef : initialForgeReviewStartPoint?.compareBaseRef
   )
 
   const [branchNameOverride, updateBranchNameOverride] = useState<string | undefined>(
-    initialLinearBranchName
+    initialForgeReviewStartPoint?.branchNameOverride ?? initialLinearBranchName
   )
   const [branchIntent, setBranchIntent] = useState<CreateWorktreeArgs['branchIntent']>()
   const setBranchNameOverride = useCallback((value: SetStateAction<string | undefined>) => {
@@ -137,7 +149,7 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   )
 
   const [branchNameOverridePreservesNameEdits, setBranchNameOverridePreservesNameEdits] = useState(
-    Boolean(initialLinearBranchName)
+    Boolean(initialForgeReviewStartPoint?.branchNameOverride ?? initialLinearBranchName)
   )
 
   const [smartNameMode, setSmartNameMode] = useState<SmartNameMode>('smart')
@@ -149,7 +161,9 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
 
   const [reuseSelectedBranch, setReuseSelectedBranch] = useState(false)
 
-  const [pushTarget, setPushTarget] = useState<GitPushTarget | undefined>(undefined)
+  const [pushTarget, setPushTarget] = useState<GitPushTarget | undefined>(
+    initialForgeReviewStartPoint?.pushTarget
+  )
 
   // Show invalidated checkout-source labels inline so repo-switch resets remain visible.
   const [startFromResetHint, setStartFromResetHint] = useState<string | null>(null)

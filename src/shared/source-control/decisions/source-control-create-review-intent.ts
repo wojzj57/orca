@@ -48,6 +48,7 @@ export function resolveCreateReviewIntentEligibility({
     hasUnresolvedConflicts ||
     !hasCurrentBranch ||
     !hostedReviewCreation ||
+    hostedReviewCreation.provider === 'gongfeng' ||
     hostedReviewCreation.canCreate ||
     !supportsHostedReviewCreation(hostedReviewCreation.provider)
   ) {

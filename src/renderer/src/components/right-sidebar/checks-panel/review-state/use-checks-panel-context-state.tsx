@@ -1,12 +1,17 @@
+import { gongfengReviewNumber } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import { useCallback, useEffect, useState } from 'react'
 import { useAppStore } from '@/store/index'
+import { currentGongfengReviewEntry } from '@/store/slices/hosted-review/gongfeng-review-scope'
 import { useNow } from '@/lib/window-activity/use-now'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { getGitHubPRCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
 import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import { isStaleMergedGitHubReviewForHead } from '@/store/slices/hosted-review/hosted-review-cache-state'
 import { selectReviewCacheEntry } from '../../source-control/review/review-cache-entry-selection'
-import { selectChecksPanelReview } from './checks-panel-review'
+import { isGongfengChecksWorkspace, selectChecksPanelReview } from './checks-panel-review'
+import { parseCnbRepository } from '../../../../../../shared/cnb/identity/cnb-repository'
+import { getCnbHostedReviewScopeKey } from '@/store/slices/hosted-review/cnb-hosted-review-cache-scope'
+import { useCnbChecksPanelReviewLookup } from '../refresh/use-cnb-checks-panel-review-lookup'
 import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { isGitLabChecksPanelReview } from '../review-data/gitlab-review-client'
 import { clearPendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
@@ -24,11 +29,15 @@ type ChecksPanelContextStateInput = Pick<
   ChecksPanelControllerState,
   | 'activeWorktree'
   | 'activeWorktreeId'
+  | 'reviewScope'
+  | 'hostedReviewCreationSnapshot'
   | 'branch'
   | 'claimedCommentResolutionRef'
   | 'commentResolutionLaunchAcceptedRef'
   | 'conflictSummaryRefreshKeyRef'
   | 'createPrInFlightRef'
+  | 'fetchHostedReviewForBranch'
+  | 'isPanelVisible'
   | 'panelContextKey'
   | 'panelContextKeyRef'
   | 'pendingCommentResolutionRef'
@@ -193,21 +202,58 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
   }
   // Background refresh replaces the whole cache map; subscribe only to this repo/branch entry.
   const prCacheEntry = useAppStore((s) => selectReviewCacheEntry(s.prCache, prCacheKey || null))
-  const pr: PRInfo | null = isStaleMergedGitHubReviewForHead(prCacheEntry, activeWorktree?.head)
-    ? null
-    : (prCacheEntry?.data ?? null)
-  const prCachedHasPR = prCacheEntry ? pr !== null : null
-  const hostedReviewEntryData = useAppStore((s) =>
-    hostedReviewCacheKey ? (s.hostedReviewCache[hostedReviewCacheKey]?.data ?? null) : null
-  )
-  // A merged review cached before HEAD moved is not this branch's review; it would block Create as "already exists".
-  const hostedReview = isStaleMergedGitHubReviewForHead(
-    { data: hostedReviewEntryData },
+  const cachedPR: PRInfo | null = isStaleMergedGitHubReviewForHead(
+    prCacheEntry,
     activeWorktree?.head
   )
     ? null
-    : hostedReviewEntryData
+    : (prCacheEntry?.data ?? null)
+  const hostedReviewEntry = useAppStore((s) =>
+    hostedReviewCacheKey ? s.hostedReviewCache[hostedReviewCacheKey] : undefined
+  )
+  const gongfengContext =
+    isGongfengChecksWorkspace(repo, activeWorktree) ||
+    hostedReviewEntry?.data?.provider === 'gongfeng' ||
+    Boolean(hostedReviewEntry?.gongfengError)
+  const visibleEntry = gongfengContext
+    ? currentGongfengReviewEntry(hostedReviewEntry, model.reviewScope, activeWorktree?.head)
+    : hostedReviewEntry
+  const hostedReviewEntryData = visibleEntry?.data ?? null
+  const remoteUrl = repo?.gitRemoteIdentity?.remoteUrl
+  const isCnbReviewContext = remoteUrl
+    ? Boolean(parseCnbRepository(remoteUrl))
+    : hostedReviewEntryData?.provider === 'cnb'
+  const cnbReviewScopeKey = useAppStore((state) =>
+    isCnbReviewContext && repo ? (getCnbHostedReviewScopeKey(repo, state) ?? '') : ''
+  )
+  const cnbLookup = useCnbChecksPanelReviewLookup({
+    ...model,
+    isCnbReviewContext,
+    cnbReviewScopeKey,
+    isFolder
+  })
+  const gongfengLookupError =
+    gongfengContext && model.reviewScope === null ? 'disconnected' : visibleEntry?.gongfengError
+  // A merged review cached before HEAD moved is not this branch's review; it would block Create as "already exists".
+  const hostedReview =
+    hostedReviewEntryData &&
+    !cnbLookup.cnbReviewLookupPending &&
+    isCnbReviewContext === (hostedReviewEntryData.provider === 'cnb') &&
+    !isStaleMergedGitHubReviewForHead({ data: hostedReviewEntryData }, activeWorktree?.head)
+      ? hostedReviewEntryData
+      : null
+  const linkedGongfengMR = activeWorktree?.linkedGongfengMR ?? null
+  const isGongfengReviewContext =
+    gongfengContext ||
+    Boolean(gongfengLookupError) ||
+    (model.hostedReviewCreationSnapshot?.contextKey === panelContextKey &&
+      model.hostedReviewCreationSnapshot.data.provider === 'gongfeng') ||
+    hostedReview?.provider === 'gongfeng'
+  const pr = isGongfengReviewContext || isCnbReviewContext ? null : cachedPR
+  const prCachedHasPR =
+    isGongfengReviewContext || isCnbReviewContext || !prCacheEntry ? null : pr !== null
   const linkedReviewNumber =
+    gongfengReviewNumber(linkedGongfengMR) ??
     activeWorktree?.linkedPR ??
     activeWorktree?.linkedGitLabMR ??
     activeWorktree?.linkedBitbucketPR ??
@@ -227,14 +273,18 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     pr,
     linkedPR,
     suppressedGitHubPR,
+    linkedGongfengMR,
+    isGongfengReviewContext,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR
   })
   const activeGitLabReview = isGitLabChecksPanelReview(activeReview) ? activeReview : null
+  const activeCnbReview = activeReview?.provider === 'cnb' ? activeReview : null
   const isGitLabReviewContext = Boolean(activeGitLabReview || linkedGitLabMR !== null)
-  const activeConflictReview = activeReview?.mergeable === 'CONFLICTING' ? activeReview : null
+  const activeConflictReview =
+    !isGongfengReviewContext && activeReview?.mergeable === 'CONFLICTING' ? activeReview : null
   const prRefreshState = useAppStore((s) =>
     prCacheKey
       ? s.getEffectiveGitHubPRRefreshState(prCacheKey, Math.max(prRefreshStateNow, panelClockNow))
@@ -322,9 +372,11 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     })
   }, [prRefreshState, setHardRefreshError, panelContextKeyRef])
   return {
+    ...cnbLookup,
     clearTitleInputFocusTimer,
     setChecksPanelContentRef,
     prevPanelContextKey,
+    gongfengLookupError,
     prRefreshStateNow: Math.max(prRefreshStateNow, panelClockNow),
     isFolder,
     prCacheKey,
@@ -334,17 +386,23 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     pr,
     prCachedHasPR,
     hostedReview,
+    hostedReviewFetchedAt: hostedReviewEntry?.fetchedAt,
     linkedReviewNumber,
     linkedPR,
     suppressedGitHubPR,
     fallbackGitHubPRNumber,
+    linkedGongfengMR,
+    isGongfengReviewContext,
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
     activeReview,
     activeGitLabReview,
+    activeCnbReview,
     isGitLabReviewContext,
+    isCnbReviewContext,
+    cnbReviewScopeKey,
     activeConflictReview,
     prRefreshState,
     rawPRRefreshState,

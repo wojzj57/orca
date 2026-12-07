@@ -25,7 +25,7 @@ function mrCopy(t: Translate): HostedReviewCopy {
 }
 
 export function hostedReviewCopy(provider: string | undefined, t: Translate): HostedReviewCopy {
-  return provider === 'gitlab' ? mrCopy(t) : prCopy(t)
+  return provider === 'gitlab' || provider === 'gongfeng' ? mrCopy(t) : prCopy(t)
 }
 
 export function mobileHostedReviewCreateIntentProgressMessage(

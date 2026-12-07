@@ -44,14 +44,11 @@ import { RepositoryJiraProjectSection } from './RepositoryJiraProjectSection'
 import { RepositoryWorkspaceCleanupSection } from './workspace-cleanup/RepositoryWorkspaceCleanupSection'
 import { getProjectRuntimeSessionSummary } from './runtime/repository-runtime-session-summary'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
-import {
-  RepositoryFormatterSection,
-  getRepositoryFormatterSearchEntry
-} from './RepositoryFormatterSection'
+// oxfmt-ignore
+import { RepositoryFormatterSection, getRepositoryFormatterSearchEntry } from './RepositoryFormatterSection'
 
-const EMPTY_WSL_DISTROS: string[] = []
-const EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
-
+const EMPTY_WSL_DISTROS: string[] = [],
+  EMPTY_REMOVAL_SETUPS: ProjectHostSetup[] = []
 type RepositoryPaneProps = {
   repo: Repo
   yamlHooks: OrcaHooks | null
@@ -336,7 +333,6 @@ export function RepositoryPane({
               updateRepo={updateSelectedRepo}
               forceVisible={forceFullPaneForRepoMatch}
             />
-
             <RepositoryGitCommitIdentitySection
               repo={repo}
               forceVisible={forceFullPaneForRepoMatch}

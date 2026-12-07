@@ -14,6 +14,12 @@ function blockedCreateResultForReason(
   const copy = reviewCopy(provider)
   const baseLabel = submittedBase?.trim() ? `"${submittedBase.trim()}" ` : ''
   const blockedCreateResultByReason = {
+    forbidden: {
+      ok: false,
+      code: 'forbidden',
+      error: 'Gongfeng denied access to this project.',
+      reason: 'forbidden'
+    },
     auth_required: {
       ok: false,
       code: 'auth_required',

@@ -28,6 +28,7 @@ import { useRuntimeEnvironmentCatalog } from './use-runtime-environment-catalog'
 import { useRuntimeEnvironmentConnectionActions } from './use-runtime-environment-connection-actions'
 import { useRuntimeEnvironmentMutationActions } from './use-runtime-environment-mutation-actions'
 import { LOCAL_RUNTIME_VALUE, NO_RUNTIME_VALUE } from './runtime-environment-selection'
+import { CnbAccountEnvironmentsSection } from './cnb-account-environments-section'
 
 type RuntimeEnvironmentsPaneProps = {
   settings: GlobalSettings
@@ -250,6 +251,8 @@ export function RuntimeEnvironmentsPane({
 
       {/* Why gated on the managed API: WSL hosts, like managed servers, need the desktop. */}
       {managedCatalog.api ? <WslHostsSection onChanged={reloadAll} /> : null}
+
+      <CnbAccountEnvironmentsSection allowLocal={allowLocalRuntime} />
 
       <EphemeralVmRuntimesSection />
 

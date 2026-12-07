@@ -8,12 +8,14 @@ type ProviderHostScopeControlProps = {
   labelPrefix: string
   scope: ProviderHostScope
   className?: string
+  serverSectionId?: string
 }
 
 export function ProviderHostScopeControl({
   labelPrefix,
   scope,
-  className
+  className,
+  serverSectionId = 'default-runtime'
 }: ProviderHostScopeControlProps): React.JSX.Element {
   const t = useTranslate()
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
@@ -21,7 +23,7 @@ export function ProviderHostScopeControl({
 
   const openHostsSettings = (): void => {
     openSettingsPage()
-    openSettingsTarget({ pane: 'servers', repoId: null, sectionId: 'default-runtime' })
+    openSettingsTarget({ pane: 'servers', repoId: null, sectionId: serverSectionId })
   }
 
   return (

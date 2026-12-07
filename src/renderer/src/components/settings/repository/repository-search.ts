@@ -13,6 +13,7 @@ import { getRepositoryGitAuthorSearchEntries } from './source-control/repository
 import { getRepositoryGitCommitIdentitySearchEntry } from './source-control/RepositoryGitCommitIdentitySection'
 import { getRepositoryMcpConfigSearchEntries } from './mcp/mcp-config-search'
 import { getRepositoryGitHooksSearchEntries } from './hooks/repository-git-hooks-search-entries'
+import { getRepositoryGitHubAccountSearchEntry } from './source-control/repository-account-search-entries'
 import {
   getRepositoryGitWorktreeSearchEntries,
   getRepositoryGitWorktreeSearchMetadata
@@ -102,32 +103,7 @@ function getRepositorySearchParts(
       ...translateSearchKeyword('auto.components.settings.repository.search.27733eb6c1', 'favicon')
     ]
   }
-  const github = !isFolder
-    ? {
-        title: t('auto.components.settings.repository.search.eefc3e51ef', 'GitHub account'),
-        description: t(
-          'auto.components.settings.repository.search.githubAccountDescription',
-          'Bind a keyring gh login for this project’s GitHub API calls.'
-        ),
-        keywords: [
-          repo.displayName,
-          ...translateSearchKeyword(
-            'auto.components.settings.repository.search.9dc60d7f6d',
-            'github'
-          ),
-          ...translateSearchKeyword(
-            'auto.components.settings.repository.search.githubAccountKeyword',
-            'github account'
-          ),
-          ...translateSearchKeyword(
-            'auto.components.settings.repository.search.ghAccount',
-            'gh account'
-          ),
-          ...translateSearchKeyword('auto.components.settings.repository.search.login', 'login'),
-          ...translateSearchKeyword('auto.components.settings.repository.search.token', 'token')
-        ]
-      }
-    : undefined
+  const github = isFolder ? undefined : getRepositoryGitHubAccountSearchEntry(repo, t)
   const fork =
     repo.upstream && !isFolder
       ? {

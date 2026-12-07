@@ -1,21 +1,20 @@
+import { sameGongfengCreateIdentity } from '../../shared/gongfeng/gongfeng-review-binding'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult,
   HostedReviewCreationEligibility,
-  HostedReviewCreationEligibilityArgs,
-  HostedReviewLookupOutcome
+  HostedReviewCreationEligibilityArgs
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { supportsHostedReviewCreation } from '../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import { normalizeHostedReviewBaseRef } from '../../shared/source-control/hosted-review/hosted-review-refs'
-import { getRepoSlug } from '../github/client/fetch/repo-slug-upstream'
-import { isDefaultGitHubHost } from '../../shared/github/repositories/repository-identity-key'
 import {
   detectHostedReviewProvider,
   getForgeProviderForRepository
 } from './forge-provider-detection'
 import { invalidateHostedReviewBranchCache } from './hosted-review-branch-cache'
-import { getHostedReviewForBranch } from './hosted-review'
+import { gongfengFormChanged } from './gongfeng-forge-provider'
+import { lookupHostedReviewForCreation } from './hosted-review-creation-lookup'
 import { blockedEligibilityToCreateResult } from './hosted-review-creation-blocking'
 import {
   getCurrentBranchAndHead,
@@ -27,15 +26,18 @@ import {
   stripRefPrefix,
   type HostedReviewBaseProbe
 } from './hosted-review-creation-git-state'
-import { isProviderAuthenticated, reviewCopy } from './hosted-review-creation-provider'
-import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
+import {
+  isProviderAuthenticated,
+  reviewCopy,
+  supportsStackedCreation
+} from './hosted-review-creation-provider'
 import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
 
 // Ignore legacy wire connectionId; only the resolved execution host authorizes routing.
-type HostedReviewCreationEligibilityInput = Omit<
+export type HostedReviewCreationEligibilityInput = Omit<
   HostedReviewCreationEligibilityArgs,
   'connectionId'
 > & {
@@ -93,8 +95,19 @@ async function prepareHostedReviewBase(
     // Recheck stale renderer eligibility in main before submission.
     const blocked = blockedEligibilityToCreateResult(eligibility, submittedBase)
     // Missing auth is the actionable root cause; retrying an unauthenticated lookup never succeeds.
-    if (blocked && !blocked.ok && blocked.code === 'auth_required') {
+    if (
+      blocked &&
+      !blocked.ok &&
+      (blocked.code === 'auth_required' || blocked.code === 'forbidden')
+    ) {
       return blocked
+    }
+    if (
+      input.provider === 'gongfeng' &&
+      eligibility.gongfengCreateIdentity &&
+      !sameGongfengCreateIdentity(input.expectedGongfeng, eligibility.gongfengCreateIdentity)
+    ) {
+      return gongfengFormChanged()
     }
     // Unavailable lookup can hide a real review; refuse duplicate creation (invariant 8).
     if (eligibility.reviewLookupOutcome === 'unavailable') {
@@ -143,55 +156,22 @@ export async function getHostedReviewCreationEligibility(
     defaultBaseRef = repoDefaultBaseRef ?? candidateBase
   }
   const baseBranch = defaultBaseRef ? normalizeHostedReviewBaseRef(defaultBaseRef) : null
-  let review: Awaited<ReturnType<typeof getHostedReviewForBranch>> = null
-  // Preserve lookup uncertainty separately from authoritative absence.
-  let lookupFailed = false
-  try {
-    review = await getHostedReviewForBranch({
-      repoPath: args.repoPath,
-      branch,
-      ...(provider === 'gitea' && baseBranch ? { creationBaseBranch: baseBranch } : {}),
-      linkedGitHubPR: args.linkedGitHubPR ?? null,
-      fallbackGitHubPR: args.linkedGitHubPR == null ? (args.fallbackGitHubPR ?? null) : null,
-      linkedGitLabMR: args.linkedGitLabMR ?? null,
-      linkedBitbucketPR: args.linkedBitbucketPR ?? null,
-      linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
-      linkedGiteaPR: args.linkedGiteaPR ?? null,
-      currentHeadOid: args.currentHeadOid ?? null,
-      executionHostId: args.executionHostId,
-      // The acted-on worktree earns active pacing so external review creation promptly blocks duplicates (#11532).
-      active: true,
-      requireFreshAbsence: true,
-      ...hostedReviewExecutionContext(args)
-    })
-  } catch (error) {
-    // Record unavailable and continue eligibility; do not turn failed lookup into no review.
-    lookupFailed = true
-    console.warn('Hosted review lookup failed; treating existing-review as unavailable:', error)
-  }
-
-  const reviewLookupOutcome: HostedReviewLookupOutcome = review
-    ? 'found'
-    : lookupFailed
-      ? 'unavailable'
-      : 'not_found'
-  const githubRepository =
-    provider === 'github'
-      ? await getRepoSlug(
-          args.repoPath,
-          hostedReviewSshConnectionId(args.executionHostId),
-          args
-        ).catch(() => null)
-      : null
+  const { review, lookupFailed, sourceBranch, gongfengBlocked, gongfengForm, reviewLookupOutcome } =
+    await lookupHostedReviewForCreation(args, provider, branch, baseBranch, requestedBase)
   const baseResult = {
     provider,
-    review: review ? { number: review.number, url: review.url } : null,
+    review: review
+      ? {
+          number: review.number,
+          url: review.url,
+          ...(review.gongfeng && { gongfeng: review.gongfeng })
+        }
+      : null,
     reviewLookupOutcome,
     defaultBaseRef,
-    head: branch || null,
-    ...(githubRepository && isDefaultGitHubHost(githubRepository.host)
-      ? { stackedCreationSupported: true }
-      : {})
+    ...gongfengForm,
+    head: sourceBranch || null,
+    ...((await supportsStackedCreation(provider, args)) ? { stackedCreationSupported: true } : {})
   }
 
   if (!branch || branch === 'HEAD') {
@@ -205,6 +185,21 @@ export async function getHostedReviewCreationEligibility(
       nextAction: 'open_existing_review'
     }
   }
+  if (gongfengBlocked) {
+    return {
+      ...baseResult,
+      canCreate: false,
+      blockedReason: gongfengBlocked,
+      nextAction:
+        gongfengBlocked === 'auth_required'
+          ? 'authenticate'
+          : gongfengBlocked === 'needs_push'
+            ? 'push'
+            : gongfengBlocked === 'needs_sync'
+              ? 'sync'
+              : null
+    }
+  }
   if (!supportsHostedReviewCreation(provider)) {
     return {
       ...baseResult,
@@ -213,7 +208,7 @@ export async function getHostedReviewCreationEligibility(
       nextAction: null
     }
   }
-  if (baseBranch && branch === baseBranch) {
+  if (baseBranch && sourceBranch === baseBranch) {
     return { ...baseResult, canCreate: false, blockedReason: 'default_branch', nextAction: null }
   }
   if (args.hasUncommittedChanges) {
@@ -228,12 +223,18 @@ export async function getHostedReviewCreationEligibility(
   if ((args.behind ?? 0) > 0) {
     return { ...baseResult, canCreate: false, blockedReason: 'needs_sync', nextAction: 'sync' }
   }
-  const authenticated = await isProviderAuthenticated(
-    provider,
-    args.repoPath,
-    args.executionHostId,
-    args
-  )
+  const authenticated =
+    (provider === 'gongfeng' && !lookupFailed) ||
+    (await isProviderAuthenticated(provider, args.repoPath, args.executionHostId, args))
+  if (authenticated === 'forbidden' || authenticated === 'unavailable') {
+    return {
+      ...baseResult,
+      canCreate: false,
+      reviewLookupOutcome: 'unavailable',
+      blockedReason: authenticated === 'forbidden' ? 'forbidden' : null,
+      nextAction: null
+    }
+  }
   if (!authenticated) {
     return {
       ...baseResult,
@@ -298,7 +299,7 @@ export async function createHostedReview(
   if (typeof base !== 'string') {
     return base
   }
-  const resolvedInput = { ...input, base }
+  const resolvedInput = { ...input, base: provider.id === 'gongfeng' ? input.base : base }
   const localGitOptions = getHostedReviewLocalGitOptions(options)
   const result =
     Object.keys(localGitOptions).length > 0

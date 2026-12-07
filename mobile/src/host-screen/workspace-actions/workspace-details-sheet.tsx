@@ -37,6 +37,7 @@ const ICON_SIZE = 16
 const PROVIDER_LABELS: Record<WorkspaceDetailLink['provider'], string> = {
   github: 'GitHub',
   gitlab: 'GitLab',
+  gongfeng: 'Gongfeng',
   linear: 'Linear',
   jira: 'Jira',
   bitbucket: 'Bitbucket',

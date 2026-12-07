@@ -1,3 +1,8 @@
+import { isPositiveReviewLink } from '../gongfeng/gongfeng-review-binding'
+import {
+  gongfengAttachmentLink,
+  selectedWorkspaceReviewMatches
+} from './gongfeng-review-attachment'
 import { getWorkspaceReferenceIdentity } from './workspace-reference-identity'
 import {
   WORKSPACE_ATTACHMENT_NUMBER_SLOTS,
@@ -24,7 +29,8 @@ export function matchesLegacyWorkspaceAttachment(
   legacy: WorkspaceAttachment
 ): boolean {
   return (
-    getWorkspaceReferenceIdentity(item) === getWorkspaceReferenceIdentity(legacy) ||
+    (!legacy.gongfengReview?.globalId &&
+      getWorkspaceReferenceIdentity(item) === getWorkspaceReferenceIdentity(legacy)) ||
     matchesWorkspaceAttachmentIdentity(item, legacy)
   )
 }
@@ -72,7 +78,7 @@ export function hasWorkspaceAttachments(
   }
   for (let i = 0; i < WORKSPACE_ATTACHMENT_NUMBER_SLOTS.length; i += 1) {
     const number = meta[WORKSPACE_ATTACHMENT_NUMBER_SLOTS[i][0]]
-    if (typeof number === 'number' && Number.isSafeInteger(number) && number > 0) {
+    if (isPositiveReviewLink(number)) {
       return true
     }
   }
@@ -127,7 +133,7 @@ function synchronizeSelection(
             type !== 'issue' &&
             item.provider === provider &&
             item.type === type &&
-            updates[slot] === item.number
+            selectedWorkspaceReviewMatches(updates[slot], item)
         )
       ) ??
       reviews.find((item) =>
@@ -136,7 +142,7 @@ function synchronizeSelection(
             type !== 'issue' &&
             item.provider === provider &&
             item.type === type &&
-            meta[slot] === item.number
+            selectedWorkspaceReviewMatches(meta[slot], item)
         )
       ) ??
       reviews[0])
@@ -149,6 +155,14 @@ function synchronizeSelection(
           ) ?? items.find((item) => item.provider === provider && item.type === type))
     result[slot] =
       selected?.provider === provider && selected.type === type ? selected.number : null
+    if (slot === 'linkedGongfengMR' && selected?.provider === 'gongfeng') {
+      const ambiguousLegacy =
+        typeof meta[slot] === 'number' &&
+        meta[slot] === selected.number &&
+        reviews.filter((item) => item.provider === provider && item.number === selected.number)
+          .length > 1
+      result[slot] = ambiguousLegacy ? selected.number : gongfengAttachmentLink(selected)
+    }
   }
   const linear =
     items.find(
@@ -268,7 +282,7 @@ export function normalizeWorkspaceAttachmentUpdate(
     linkedItems: normalizeWorkspaceAttachments(items)
   }
   const selectedReviewSlot = WORKSPACE_ATTACHMENT_NUMBER_SLOTS.find(
-    ([slot, , type]) => type !== 'issue' && typeof updates[slot] === 'number'
+    ([slot, , type]) => type !== 'issue' && updates[slot] != null
   )?.[0]
   if (selectedReviewSlot) {
     for (const [slot, , type] of WORKSPACE_ATTACHMENT_NUMBER_SLOTS) {

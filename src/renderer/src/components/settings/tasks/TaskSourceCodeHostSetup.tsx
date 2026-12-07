@@ -7,38 +7,45 @@ import { getConnectStepState, type ConnectStepProps } from './task-source-setup-
 export function CodeHostSetupSteps(
   props: ConnectStepProps & {
     providerLabel: string
+    description?: string
     unavailable?: boolean
+    connectionScope?: string
+    connectionDetail?: string
+    scopeRequired?: boolean
     onOpenIntegrations: () => void
     onRetryConnection: () => void
   }
 ): React.JSX.Element {
   const t = useTranslate()
-  const connectionDescription = props.unavailable
-    ? t(
-        'auto.components.settings.TasksPane.connectionCheckUnavailable',
-        "Orca couldn't check this connection. Try again, or open Integrations for setup details."
-      )
-    : t(
-        'auto.components.settings.TasksPane.connectCodeHostDescription',
-        'Install and authenticate the CLI under Integrations so Orca can load issues.'
-      )
+  const connectionDescription =
+    props.connectionDetail ??
+    (props.unavailable
+      ? t(
+          'auto.components.settings.TasksPane.connectionCheckUnavailable',
+          "Orca couldn't check this connection. Try again, or open Integrations for setup details."
+        )
+      : t(
+          'auto.components.settings.TasksPane.connectCodeHostDescription',
+          'Install and authenticate the CLI under Integrations so Orca can load issues.'
+        ))
 
   return (
     <ol className="divide-y divide-border/50">
       <TaskSourceStepRow
         index={1}
         state={getConnectStepState(props)}
-        title={t(
-          'auto.components.settings.TasksPane.connectProviderTitle',
-          'Connect {{provider}}',
-          { provider: props.providerLabel }
-        )}
-        description={connectionDescription}
+        title={
+          props.connectionScope ??
+          t('auto.components.settings.TasksPane.connectProviderTitle', 'Connect {{provider}}', {
+            provider: props.providerLabel
+          })
+        }
+        description={props.description ?? connectionDescription}
         action={
           <Button
             type="button"
             size="sm"
-            variant={props.connected ? 'outline' : 'default'}
+            variant={props.connected || props.scopeRequired ? 'outline' : 'default'}
             onClick={props.unavailable ? props.onRetryConnection : props.onOpenIntegrations}
           >
             {props.unavailable

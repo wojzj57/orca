@@ -7,7 +7,13 @@ import type { Translate } from '../../../../i18n/use-translate'
 
 type ClickableBlockedCreateReviewReason = Extract<
   HostedReviewCreationBlockedReason,
-  'dirty' | 'default_branch' | 'no_upstream' | 'needs_push' | 'needs_sync' | 'auth_required'
+  | 'dirty'
+  | 'default_branch'
+  | 'no_upstream'
+  | 'needs_push'
+  | 'needs_sync'
+  | 'auth_required'
+  | 'forbidden'
 >
 
 export function canClickBlockedCreateReviewReason(
@@ -20,6 +26,7 @@ export function canClickBlockedCreateReviewReason(
     reason === 'no_upstream' ||
     reason === 'needs_push' ||
     reason === 'needs_sync' ||
+    reason === 'forbidden' ||
     reason === 'auth_required'
   )
 }

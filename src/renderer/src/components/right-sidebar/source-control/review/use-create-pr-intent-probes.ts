@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { requireGitOwnerTarget } from '../sync/worktree-git-owner-target'
@@ -26,6 +27,7 @@ export function useSourceControlCreatePrIntentProbes({
   linkedBitbucketPR,
   linkedGitHubPR,
   linkedGitLabMR,
+  linkedGongfengMR,
   linkedGiteaPR,
   setGitBranchCompareResult,
   setGitStatus,
@@ -43,6 +45,7 @@ export function useSourceControlCreatePrIntentProbes({
   linkedBitbucketPR: SourceControlLinkedReviews['linkedBitbucketPR']
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
+  linkedGongfengMR: SourceControlLinkedReviews['linkedGongfengMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
   setGitBranchCompareResult: SourceControlStoreActions['setGitBranchCompareResult']
   setGitStatus: SourceControlStoreActions['setGitStatus']
@@ -89,6 +92,7 @@ export function useSourceControlCreatePrIntentProbes({
           wakeWslDistro: true,
           repoPath: activeRepo.path,
           repoId: activeRepo.id,
+          repoOwnerExecutionHostId: getRepoExecutionHostId(activeRepo),
           worktreePath: token.worktreePath,
           branch: token.branch,
           base: token.baseRef ?? null,
@@ -101,6 +105,7 @@ export function useSourceControlCreatePrIntentProbes({
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
+          linkedGongfengMR,
           linkedGiteaPR,
           // Read after the run's git refresh so a merged review from before the new commits cannot block.
           currentHeadOid:
@@ -140,6 +145,7 @@ export function useSourceControlCreatePrIntentProbes({
       getHostedReviewCreationEligibility,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
+      linkedGongfengMR,
       linkedGiteaPR,
       linkedGitHubPR,
       linkedGitLabMR,

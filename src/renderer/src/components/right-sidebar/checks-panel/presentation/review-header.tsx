@@ -1,3 +1,4 @@
+import { gongfengMrStateLabel } from './gongfeng-status'
 import React from 'react'
 import { Ellipsis, GitMerge, Link, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -25,8 +26,8 @@ type ChecksPanelReviewHeaderProps = {
   modifierHintDestination: ChecksPanelHostedReviewModifierDestination
   onRefresh: () => void
   onOpenReview: (event: React.MouseEvent<HTMLButtonElement>) => void
-  onUnlinkReview: () => void
-  onLinkAnotherReview: () => void
+  onUnlinkReview?: () => void
+  onLinkAnotherReview?: () => void
 }
 
 export function ChecksPanelReviewHeader({
@@ -40,9 +41,17 @@ export function ChecksPanelReviewHeader({
   onLinkAnotherReview
 }: ChecksPanelReviewHeaderProps): React.JSX.Element {
   const t = useTranslate()
-  const reviewNumberLabel = review.provider === 'gitlab' ? `!${review.number}` : `#${review.number}`
-  const ReviewIcon = review.provider === 'gitlab' ? GitMerge : PullRequestIcon
-  const reviewHostLabel = review.provider === 'gitlab' ? 'GitLab' : 'GitHub'
+  const mergeRequest = review.provider === 'gitlab' || review.provider === 'gongfeng'
+  const reviewNumberLabel = mergeRequest ? `!${review.number}` : `#${review.number}`
+  const ReviewIcon = mergeRequest ? GitMerge : PullRequestIcon
+  const reviewHostLabel =
+    review.provider === 'gongfeng'
+      ? 'Gongfeng'
+      : review.provider === 'cnb'
+        ? 'CNB'
+        : review.provider === 'gitlab'
+          ? 'GitLab'
+          : 'GitHub'
   const moreActionsLabel =
     review.provider === 'gitlab'
       ? t('auto.components.right.sidebar.ChecksPanel.gitlabMoreActions', 'More MR actions')
@@ -69,7 +78,9 @@ export function ChecksPanelReviewHeader({
         title={title}
         onClick={onOpenReview}
       >
-        {reviewNumberLabel}
+        {review.provider === 'gongfeng'
+          ? t('gongfeng.review.number', 'Gongfeng MR !{{iid}}', { iid: review.number })
+          : reviewNumberLabel}
       </button>
       <span
         className={cn(
@@ -77,7 +88,7 @@ export function ChecksPanelReviewHeader({
           prStateColor(review.state)
         )}
       >
-        {review.state}
+        {review.provider === 'gongfeng' ? gongfengMrStateLabel(review.state, t) : review.state}
       </span>
       <div className="flex-1" />
       <button
@@ -88,35 +99,43 @@ export function ChecksPanelReviewHeader({
       >
         <RefreshCw className={cn('size-3.5', isRefreshing && 'animate-spin')} />
       </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            aria-label={moreActionsLabel}
-            title={moreActionsLabel}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <Ellipsis className="size-3.5" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
-          <HostedReviewUnlinkMenuItem
-            reviewLabel={review.provider === 'gitlab' ? 'MR' : 'PR'}
-            reviewIdentifier={reviewNumberLabel}
-            providerLabel={reviewHostLabel}
-            disabled={!canUnlinkReview}
-            onSelect={onUnlinkReview}
-          />
-          <DropdownMenuItem onSelect={onLinkAnotherReview}>
-            <Link className="size-3.5" />
-            {review.provider === 'gitlab'
-              ? t('auto.components.right.sidebar.ChecksPanel.gitlabLinkAnother', 'Link another MR')
-              : t('auto.components.right.sidebar.ChecksPanel.07871c0589', 'Link another PR')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {review.provider !== 'gongfeng' &&
+        review.provider !== 'cnb' &&
+        onUnlinkReview &&
+        onLinkAnotherReview && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={moreActionsLabel}
+                title={moreActionsLabel}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <Ellipsis className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <HostedReviewUnlinkMenuItem
+                reviewLabel={review.provider === 'gitlab' ? 'MR' : 'PR'}
+                reviewIdentifier={reviewNumberLabel}
+                providerLabel={reviewHostLabel}
+                disabled={!canUnlinkReview}
+                onSelect={onUnlinkReview}
+              />
+              <DropdownMenuItem onSelect={onLinkAnotherReview}>
+                <Link className="size-3.5" />
+                {review.provider === 'gitlab'
+                  ? t(
+                      'auto.components.right.sidebar.ChecksPanel.gitlabLinkAnother',
+                      'Link another MR'
+                    )
+                  : t('auto.components.right.sidebar.ChecksPanel.07871c0589', 'Link another PR')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
     </div>
   )
 }

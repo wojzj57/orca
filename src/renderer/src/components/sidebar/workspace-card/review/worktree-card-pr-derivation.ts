@@ -73,6 +73,7 @@ export function deriveWorktreeCardPrDisplay(
     linkedGitLabMR !== null ||
     linkedBitbucketPR !== null ||
     linkedAzureDevOpsPR !== null ||
+    worktree.linkedGongfengMR != null ||
     linkedGiteaPR !== null
   const hasLinkedReview = linkedGitHubPR !== null || hasNonGitHubLinkedReview
   // Why: a newer hosted-review miss trusts the merged-PR cache only when the stored head proves it still describes the current commit.
@@ -139,6 +140,7 @@ export function deriveWorktreeCardPrDisplay(
     linkedAzureDevOpsPR,
     linkedGiteaPR,
     {
+      linkedGongfengMR: worktree.linkedGongfengMR,
       reviewHintKey:
         (useCachedBranchReview || cachedMergedBranchPRMatchesCurrentHead) && !hasLinkedReview
           ? ''

@@ -35,6 +35,7 @@ export const WORKTREE_SET_METHOD = defineMethod({
       linkedGitLabIssue: params.linkedGitLabIssue,
       linkedBitbucketPR: params.linkedBitbucketPR,
       linkedAzureDevOpsPR: params.linkedAzureDevOpsPR,
+      linkedGongfengMR: params.linkedGongfengMR,
       linkedGiteaPR: params.linkedGiteaPR,
       linkedWorkItem: params.linkedWorkItem,
       linkedItems: params.linkedItems,

@@ -27,7 +27,9 @@ export function useChecksDetailTimer({
   fetchGitLabDetails: ChecksPanelPollingState['fetchGitLabDetails']
 }): void {
   const {
+    activeCnbReview,
     activeGitLabReview,
+    activeReview,
     pr,
     prNumber,
     isPanelVisible,
@@ -39,6 +41,9 @@ export function useChecksDetailTimer({
     prevChecksRef
   } = model
   const isGitLabReview = activeGitLabReview !== null
+  const hasCnbReview = Boolean(activeCnbReview)
+  const activeGongfengReview = activeReview?.provider === 'gongfeng' ? activeReview : null
+  const hasGongfengReview = Boolean(activeGongfengReview)
   // A new identity always schedules this timer's wake read, which settles what it resets. GitHub
   // comments have their own read (review data), so only a GitLab read owns comments here.
   const [readIdentity, setReadIdentity] = useState(requestIdentity)
@@ -70,7 +75,7 @@ export function useChecksDetailTimer({
       pollIntervalRef.current = 60_000
       prevChecksRef.current = ''
     }
-    if (!isPanelVisible || (!isGitLabReview && !prNumber)) {
+    if (!isPanelVisible || (!isGitLabReview && !hasCnbReview && !hasGongfengReview && !prNumber)) {
       wakeNextReadRef.current = true
       return
     }
@@ -87,8 +92,18 @@ export function useChecksDetailTimer({
     const policyDelay = (cadence: PRAutoRefreshCadence = ownerCadence()): number | null => {
       const current = modelRef.current
       return policyRef.current.delayMs(
-        current.activeGitLabReview?.state ?? current.pr?.state,
-        current.activeGitLabReview?.status ?? current.pr?.checksStatus,
+        current.activeCnbReview?.state ??
+          current.activeGitLabReview?.state ??
+          (current.activeReview?.provider === 'gongfeng'
+            ? current.activeReview.state
+            : undefined) ??
+          current.pr?.state,
+        current.activeCnbReview?.status ??
+          current.activeGitLabReview?.status ??
+          (current.activeReview?.provider === 'gongfeng'
+            ? current.activeReview.status
+            : undefined) ??
+          current.pr?.checksStatus,
         current.pollIntervalRef.current,
         cadence
       )
@@ -218,6 +233,8 @@ export function useChecksDetailTimer({
     policyRef,
     fetchChecks,
     fetchGitLabDetails,
+    hasCnbReview,
+    hasGongfengReview,
     isPanelVisible,
     isGitLabReview,
     prNumber,
@@ -225,8 +242,13 @@ export function useChecksDetailTimer({
     prevChecksRef
   ])
 
-  const aggregatePending = (activeGitLabReview?.status ?? pr?.checksStatus) === 'pending'
-  const reviewState = activeGitLabReview?.state ?? pr?.state
+  const aggregatePending =
+    (activeCnbReview?.status ??
+      activeGitLabReview?.status ??
+      activeGongfengReview?.status ??
+      pr?.checksStatus) === 'pending'
+  const reviewState =
+    activeCnbReview?.state ?? activeGitLabReview?.state ?? activeGongfengReview?.state ?? pr?.state
   const previousPendingRef = useRef(aggregatePending)
   useEffect(() => {
     if (previousPendingRef.current !== aggregatePending) {

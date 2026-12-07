@@ -1,5 +1,5 @@
 import type { SourceControlAgentActionDialogProps } from '../../source-control/ai/SourceControlAgentActionDialog'
-import type { HostedReviewCreationEligibility } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { RendererReviewEligibility } from '@/store/slices/hosted-review/gongfeng-form-owner'
 import type { PendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
 import type { SourceControlLaunchActionId } from '../../../../../../shared/source-control/ai/recipes/source-control-ai-actions'
 
@@ -12,7 +12,7 @@ export type HostedReviewCreationSnapshot = {
   requestStartedAt: number
   completedAt: number
   gitFingerprint: string
-  data: HostedReviewCreationEligibility
+  data: RendererReviewEligibility
 }
 
 export type ChecksAgentComposerState = {

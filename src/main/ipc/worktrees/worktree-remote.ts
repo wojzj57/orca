@@ -125,10 +125,13 @@ import {
 import { reconcileOrphanedPrRemotes } from '../../git/remotes/worktree-push-target-reconciliation'
 import {
   configureCreatedWorktreePushTargetWithExec,
+  isOrcaCreatedForgeReviewRemote,
   prepareWorktreePushTargetWithExec,
   remoteAlreadyMatchesUrl,
+  remoteTracksReviewBranch,
   restoreUpstreamAfterMaterialize
 } from '../../git/remotes/worktree-push-target-setup'
+import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
 import {
   buildNarrowForkFetchRefspec,
   ensureRemoteTracksBranchNarrowly,
@@ -711,7 +714,7 @@ export async function prepareWorktreePushTarget(
         : false
   )
   // Narrow legacy fork remotes opportunistically without adding migration latency to creation.
-  if (store && repoId) {
+  if (store && repoId && !isSafeForgePushTargetRemoteUrl(target.remoteUrl ?? '')) {
     void migrateForkRemoteRefspecs(repoPath, repoId, store, gitOptions)
   }
   return prepared
@@ -742,7 +745,19 @@ export async function materializeWorktreePushTargetRemote(
     return target
   }
   const execGit: GitRemoteExec = (args, cwd) => gitExecFileAsync(args, { cwd, ...gitOptions })
-  if (await remoteAlreadyMatchesUrl(execGit, repoPath, target.remoteName, target.remoteUrl)) {
+  const forgeTarget = isSafeForgePushTargetRemoteUrl(target.remoteUrl)
+  const matchesRemote = await remoteAlreadyMatchesUrl(
+    execGit,
+    repoPath,
+    target.remoteName,
+    target.remoteUrl
+  )
+  const canAdopt =
+    matchesRemote &&
+    (!forgeTarget ||
+      (await isOrcaCreatedForgeReviewRemote(execGit, repoPath, target.remoteName)) ||
+      (await remoteTracksReviewBranch(execGit, repoPath, target.remoteName, target.branchName)))
+  if (canAdopt) {
     return runForkRemoteAdoption(repoPath, target, () =>
       adoptExistingForkRemoteForBranch(
         execGit,
@@ -759,16 +774,28 @@ export async function materializeWorktreePushTargetRemote(
   const existing = worktreePushTargetMaterializeInflight.get(key)
   if (existing) {
     // Join the remote mint, then adopt this caller's branch; failed mints roll back, so propagate rather than writing ghost config.
-    await existing
-    return runForkRemoteAdoption(repoPath, target, () =>
+    const prepared = await existing
+    const adoptedTarget = { ...target, remoteName: prepared.remoteName }
+    if (
+      !(await remoteAlreadyMatchesUrl(
+        execGit,
+        repoPath,
+        adoptedTarget.remoteName,
+        target.remoteUrl
+      ))
+    ) {
+      throw new Error('The review push remote changed while preparing the worktree.')
+    }
+    return runForkRemoteAdoption(repoPath, adoptedTarget, () =>
       adoptExistingForkRemoteForBranch(
         execGit,
         repoPath,
-        target,
+        adoptedTarget,
         gitOptions,
         store,
         repoId,
-        worktree
+        worktree,
+        target
       )
     )
   }
@@ -782,7 +809,7 @@ export async function materializeWorktreePushTargetRemote(
   )
     .then((prepared) => restoreUpstreamAfterMaterialize(execGit, repoPath, prepared))
     .then((prepared) => {
-      persistMaterializedPushTargetIfCreated(store, worktree, prepared)
+      persistMaterializedPushTarget(store, worktree, target, prepared)
       return prepared
     })
     .finally(() => {
@@ -802,9 +829,16 @@ async function adoptExistingForkRemoteForBranch(
   gitOptions: { wslDistro?: string },
   store: WorktreePushTargetStore | null | undefined,
   repoId: string | undefined,
-  worktree: HostWorktreeTarget | undefined
+  worktree: HostWorktreeTarget | undefined,
+  initialTarget: GitPushTarget = target
 ): Promise<GitPushTarget> {
-  await ensureRemoteTracksBranchNarrowly(execGit, repoPath, target.remoteName, target.branchName)
+  const forgeTarget =
+    target.remoteUrl !== undefined && isSafeForgePushTargetRemoteUrl(target.remoteUrl)
+  const ownedForgeRemote =
+    forgeTarget && (await isOrcaCreatedForgeReviewRemote(execGit, repoPath, target.remoteName))
+  if (!forgeTarget || ownedForgeRemote) {
+    await ensureRemoteTracksBranchNarrowly(execGit, repoPath, target.remoteName, target.branchName)
+  }
   // Config widening imports no refs; fetch missing tracking refs before upstream assignment while repeat calls stay local.
   if (
     !(await forkRemoteTrackingRefExists(execGit, repoPath, target.remoteName, target.branchName))
@@ -813,6 +847,7 @@ async function adoptExistingForkRemoteForBranch(
     await gitExecFileAsync(
       [
         'fetch',
+        ...(forgeTarget ? ['--no-tags'] : []),
         target.remoteName,
         buildNarrowForkFetchRefspec(target.remoteName, target.branchName)
       ],
@@ -822,13 +857,14 @@ async function adoptExistingForkRemoteForBranch(
   const restored = await restoreUpstreamAfterMaterialize(execGit, repoPath, target)
   // Persist inherited Orca ownership for orphan cleanup; derive repo ID because IPC and runtime callers supply different context.
   const ownerRepoId = repoId ?? (worktree ? getRepoIdFromWorktreeId(worktree.id) : undefined)
-  const owned =
-    store !== undefined &&
-    ownerRepoId !== undefined &&
-    // SAFETY: Legacy null keeps this branch's original failure rather than introducing a fallback.
-    isPushTargetRemoteCreatedByKnownWorktree(store!, restored, ownerRepoId, worktree?.hostId)
+  const owned = forgeTarget
+    ? ownedForgeRemote
+    : store !== undefined &&
+      ownerRepoId !== undefined &&
+      // SAFETY: Legacy null keeps this branch's original failure rather than introducing a fallback.
+      isPushTargetRemoteCreatedByKnownWorktree(store!, restored, ownerRepoId, worktree?.hostId)
   const adopted = owned ? { ...restored, remoteCreated: true } : restored
-  persistMaterializedPushTargetIfCreated(store, worktree, adopted)
+  persistMaterializedPushTarget(store, worktree, initialTarget, adopted)
   return adopted
 }
 
@@ -857,12 +893,26 @@ function runForkRemoteAdoption<T>(
 }
 
 // Deferred creation bypasses create-time metadata writes; persist ownership for orphan cleanup and older SSH hosts.
-function persistMaterializedPushTargetIfCreated(
+function persistMaterializedPushTarget(
   store: WorktreePushTargetStore | null | undefined,
   worktree: HostWorktreeTarget | undefined,
+  initialTarget: GitPushTarget,
   target: GitPushTarget
 ): void {
-  if (!target.remoteCreated || !worktree || !store?.setWorktreeMeta) {
+  const forgeNameChanged =
+    target.remoteUrl !== undefined &&
+    isSafeForgePushTargetRemoteUrl(target.remoteUrl) &&
+    target.remoteName !== initialTarget.remoteName
+  if ((!target.remoteCreated && !forgeNameChanged) || !worktree || !store?.setWorktreeMeta) {
+    return
+  }
+  const current = readAllWorktreeMetaForHost(store, worktree.hostId)[worktree.id]?.pushTarget
+  if (
+    !current ||
+    current.remoteName !== initialTarget.remoteName ||
+    current.remoteUrl !== initialTarget.remoteUrl ||
+    current.branchName !== initialTarget.branchName
+  ) {
     return
   }
   const repoId = getRepoIdFromWorktreeId(worktree.id)
@@ -1751,6 +1801,7 @@ async function performLocalWorktreeCreate(
     ...(args.linkedAzureDevOpsPR !== undefined
       ? { linkedAzureDevOpsPR: args.linkedAzureDevOpsPR }
       : {}),
+    ...(args.linkedGongfengMR !== undefined ? { linkedGongfengMR: args.linkedGongfengMR } : {}),
     ...(args.linkedGiteaPR !== undefined ? { linkedGiteaPR: args.linkedGiteaPR } : {}),
     ...(args.linkedWorkItem !== undefined ? { linkedWorkItem: args.linkedWorkItem } : {}),
     ...(args.linkedItems !== undefined ? { linkedItems: args.linkedItems } : {}),

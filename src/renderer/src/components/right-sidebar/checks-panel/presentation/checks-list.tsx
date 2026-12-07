@@ -25,11 +25,24 @@ import {
 } from '@/lib/browser/navigation/app-http-link-open'
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 
+export type ChecksListDisplayInput = {
+  showTruncationNotice?: boolean
+  /** Provider wording for a settled empty list, e.g. a commit with no reported checks. */
+  emptyCopy?: string
+  /** Provider-owned stable row identity; the prefixed context keeps it isolated per list. */
+  getProviderRowKey?: (check: PRCheckDetail) => string | undefined
+  /** Provider-owned detail shown under a row; the row keeps its shared icon, name and link. */
+  renderRowDetail?: (check: PRCheckDetail, key: string) => React.ReactNode
+}
+
 export function ChecksList(
   props: ChecksListProps & {
     loadingSkeleton?: boolean
     /** False until a read settles: an unread list must not claim no checks are configured. */
     checksRead?: boolean
+    showInlineDetails?: boolean
+    /** Narrow presentation input for providers whose checks carry different fields. */
+    display?: ChecksListDisplayInput
   }
 ): React.JSX.Element {
   const t = useTranslate()
@@ -40,10 +53,13 @@ export function ChecksList(
     checksLoading,
     loadingSkeleton,
     checksRead = true,
+    showInlineDetails = true,
+    display,
     checkDetailsContextKey,
     detailsStickySurface = 'sidebar',
     getGitLabProjectRef,
-    githubRepository
+    githubRepository,
+    worktreeId
   } = props
   const {
     resolvedWorktreeId,
@@ -62,7 +78,11 @@ export function ChecksList(
     neutralCount,
     toggleCheckExpanded,
     requestCheckDetails
-  } = useChecksListState(props)
+  } = useChecksListState({
+    ...props,
+    readOnlyDisplay: Boolean(display),
+    getProviderRowKey: display?.getProviderRowKey
+  })
   const emptyLoading = checks.length === 0 && !checksError && (loadingSkeleton ?? checksLoading)
   return (
     <>
@@ -146,10 +166,11 @@ export function ChecksList(
       ) : checks.length === 0 ? (
         checksRead && (
           <div className="px-4 py-8 text-[11px] text-muted-foreground">
-            {t(
-              'auto.components.right.sidebar.checks.panel.content.991f50c7e4',
-              'No checks configured'
-            )}
+            {display?.emptyCopy ??
+              t(
+                'auto.components.right.sidebar.checks.panel.content.991f50c7e4',
+                'No checks configured'
+              )}
           </div>
         )
       ) : !checksExpanded ? null : (
@@ -160,16 +181,17 @@ export function ChecksList(
           >
             {rows.map((row) => {
               const check = row.check
-              const expanded = expandedCheckKeys.has(row.key)
+              const expanded = showInlineDetails && expandedCheckKeys.has(row.key)
               const openUrl = check.url
               return (
                 <div key={row.key} className="min-w-0">
                   <div
                     className={cn(
-                      'group/check-row @container flex min-w-0 cursor-pointer items-center gap-2 px-3 py-1.5 transition-colors hover:bg-accent/40',
+                      'group/check-row @container flex min-w-0 items-center gap-2 px-3 py-1.5',
+                      showInlineDetails && 'cursor-pointer transition-colors hover:bg-accent/40',
                       expanded && 'bg-accent/25'
                     )}
-                    onClick={() => toggleCheckExpanded(row)}
+                    onClick={showInlineDetails ? () => toggleCheckExpanded(row) : undefined}
                   >
                     <CheckStatusIcon check={check} />
                     <span className="flex-1 truncate @[19rem]:min-w-9 text-[12px] text-foreground">
@@ -191,7 +213,7 @@ export function ChecksList(
                               )}
                               onClick={(event) => {
                                 event.stopPropagation()
-                                openAppHttpLink(openUrl, { event })
+                                openAppHttpLink(openUrl, { event, worktreeId })
                               }}
                             >
                               <ExternalLink className="size-3" />
@@ -205,14 +227,17 @@ export function ChecksList(
                           </TooltipContent>
                         </Tooltip>
                       )}
-                      <ChevronRight
-                        className={cn(
-                          'size-3 shrink-0 text-muted-foreground transition-transform',
-                          expanded && 'rotate-90'
-                        )}
-                      />
+                      {showInlineDetails && (
+                        <ChevronRight
+                          className={cn(
+                            'size-3 shrink-0 text-muted-foreground transition-transform',
+                            expanded && 'rotate-90'
+                          )}
+                        />
+                      )}
                     </span>
                   </div>
+                  {display?.renderRowDetail?.(check, row.key)}
                   {expanded && (
                     <CheckRunDetails
                       check={check}
@@ -243,7 +268,7 @@ export function ChecksList(
               <div className="h-px w-full bg-transparent transition-colors group-hover:bg-ring/40" />
             </div>
           )}
-          {checks.length >= 100 && (
+          {checks.length >= 100 && display?.showTruncationNotice !== false && (
             <div className="border-b border-border px-3 py-1.5 text-[10px] text-muted-foreground">
               {t(
                 'auto.components.right.sidebar.checks.panel.content.cbcc4ab3db',

@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import type {
   GitStatusEntry,
   GitUpstreamStatus
@@ -10,6 +11,7 @@ export type ChecksPanelGitStatusContextInput = {
   worktreePath: string | null | undefined
   branch: string
   linkedGitHubPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
@@ -19,6 +21,7 @@ export type ChecksPanelGitStatusContextInput = {
   pushTarget: GitPushTarget | null | undefined
   // Separate local host/WSL distro contexts; SSH/runtime scopes already use host IDs.
   localExecutionScope?: string | null
+  reviewScope?: string | null
 }
 
 export type ChecksPanelGitStatusSnapshot = {
@@ -83,12 +86,14 @@ export function buildChecksPanelGitStatusContextKey(
     branch: input.branch,
     // Link/unlink must stale pending PR refreshes even when repo and branch stay unchanged.
     linkedGitHubPR: input.linkedGitHubPR ?? null,
+    linkedGongfengMR: input.linkedGongfengMR ?? null,
     linkedGitLabMR: input.linkedGitLabMR ?? null,
     linkedBitbucketPR: input.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: input.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: input.linkedGiteaPR ?? null,
     runtimeEnvironmentId: input.runtimeEnvironmentId ?? '',
     repoConnectionId: input.repoConnectionId ?? '',
+    reviewScope: input.reviewScope,
     localExecutionScope: input.localExecutionScope ?? null,
     pushTarget: input.pushTarget
       ? {

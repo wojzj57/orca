@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { LinkedReviewHints } from './hosted-review-cache-identity'
 import type { HostedReviewFetchOptions } from './hosted-review-cache-state'
@@ -12,6 +13,7 @@ type RefreshHostedReviewCardArgs = {
   repoPath: string
   repoId: string
   branch: string
+  currentHeadOid?: string | null
   userRefresh?: boolean
   admissionTier?: 'interactive' | 'status' | 'background'
   linkedGitHubPR?: number | null
@@ -19,7 +21,9 @@ type RefreshHostedReviewCardArgs = {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
+  linkedCnbPR?: number | null
   repoOwnerExecutionHostId?: string
 }
 
@@ -34,6 +38,7 @@ export function refreshHostedReviewCard(
     repoId: args.repoId,
     ...(args.admissionTier ? { admissionTier: args.admissionTier } : {}),
     repoOwnerExecutionHostId: args.repoOwnerExecutionHostId,
+    ...(args.currentHeadOid !== undefined ? { currentHeadOid: args.currentHeadOid } : {}),
     // Every caller follows a user act (Refresh, or a review created, linked or edited), so it may start a stopped WSL distro (E9).
     wakeWslDistro: true,
     linkedGitHubPR: args.linkedGitHubPR ?? null,
@@ -41,6 +46,8 @@ export function refreshHostedReviewCard(
     linkedGitLabMR: args.linkedGitLabMR ?? null,
     linkedBitbucketPR: args.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: args.linkedGiteaPR ?? null
+    linkedGongfengMR: args.linkedGongfengMR ?? null,
+    linkedGiteaPR: args.linkedGiteaPR ?? null,
+    linkedCnbPR: args.linkedCnbPR ?? null
   })
 }

@@ -389,6 +389,15 @@ import {
   StartImageUpload
 } from './clipboard/clipboard-params'
 import {
+  CnbGetScopeStatus,
+  CnbLoginScope,
+  CnbReadIssue,
+  CnbReadIssues,
+  CnbReadPulls,
+  CnbUpdateTask
+} from './cnb/cnb-global-params'
+import { CnbGetCliStatus, CnbGetRepositorySession, CnbReadRepository } from './cnb/cnb-params'
+import {
   ComputerCapabilitiesParams,
   ComputerPermissionsStatusParams
 } from './computer/computer-params'
@@ -956,6 +965,16 @@ import {
   WorkItemsList as WorkItemsListOfGitlabParams
 } from './source-control/gitlab-params'
 import {
+  GongfengAccountScopeParams,
+  GongfengChecksParams,
+  GongfengItemsParams,
+  GongfengProjectParams,
+  GongfengStatusParams,
+  GongfengTaskDetailParams,
+  GongfengTaskPeopleParams,
+  GongfengTaskUpdateParams
+} from './source-control/gongfeng-params'
+import {
   HostedReviewCreate,
   HostedReviewCreationEligibility,
   HostedReviewForBranch
@@ -1149,6 +1168,7 @@ import {
   WorktreePsParams,
   WorktreeRemove,
   WorktreeResolveCallerParent,
+  WorktreeResolveForgeReviewBase,
   WorktreeResolveMrBase,
   WorktreeResolvePrBase,
   WorktreeRestore,
@@ -1631,6 +1651,21 @@ export const RPC_PARAMS_BY_METHOD = {
   'clipboard.commitImageUpload': CommitImageUpload,
   'clipboard.saveImageAsTempFile': SaveImageAsTempFile,
   'clipboard.startImageUpload': StartImageUpload,
+  'cnb.getCliStatus': CnbGetCliStatus,
+  'cnb.getProjectAccountLocation': CnbReadRepository,
+  'cnb.getRepositorySession': CnbGetRepositorySession,
+  'cnb.getScopeStatus': CnbGetScopeStatus,
+  'cnb.login': CnbReadRepository,
+  'cnb.loginScope': CnbLoginScope,
+  'cnb.readIssue': CnbReadIssue,
+  'cnb.readIssueComments': CnbReadIssue,
+  'cnb.readIssues': CnbReadIssues,
+  'cnb.readPull': CnbReadIssue,
+  'cnb.readPullChecks': CnbReadIssue,
+  'cnb.readPullComments': CnbReadIssue,
+  'cnb.readPulls': CnbReadPulls,
+  'cnb.readRepository': CnbReadRepository,
+  'cnb.updateTask': CnbUpdateTask,
   'computer.capabilities': ComputerCapabilitiesParams,
   'computer.click': Click,
   'computer.drag': DragOfComputerSchemasParams,
@@ -1864,6 +1899,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'gitlab.updateMRState': UpdateMrState,
   'gitlab.workItemByPath': WorkItemByPath,
   'gitlab.workItemDetails': WorkItemDetailsOfGitlabParams,
+  'gongfeng.accountScope': GongfengAccountScopeParams,
+  'gongfeng.checks': GongfengChecksParams,
+  'gongfeng.items': GongfengItemsParams,
+  'gongfeng.project': GongfengProjectParams,
+  'gongfeng.status': GongfengStatusParams,
+  'gongfeng.taskDetail': GongfengTaskDetailParams,
+  'gongfeng.taskPeople': GongfengTaskPeopleParams,
+  'gongfeng.taskUpdate': GongfengTaskUpdateParams,
   'google.bot.connected': GoogleBotConnectedParams,
   'google.bot.set': GoogleBotAccessSetParams,
   'google.calendar.calendars': CalendarCalendarsParams,
@@ -2428,6 +2471,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'worktree.ps': WorktreePsParams,
   'worktree.releaseBotHome': WorktreeReleaseBotHome,
   'worktree.resolveCallerParent': WorktreeResolveCallerParent,
+  'worktree.resolveForgeReviewBase': WorktreeResolveForgeReviewBase,
   'worktree.resolveMrBase': WorktreeResolveMrBase,
   'worktree.resolvePrBase': WorktreeResolvePrBase,
   'worktree.restore': WorktreeRestore,

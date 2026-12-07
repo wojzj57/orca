@@ -105,6 +105,33 @@ export function registerReviewBaseHandlers(
   )
 
   ipc.handle(
+    'worktrees:resolveForgeReviewBase',
+    async (
+      _event,
+      args: {
+        repoId: string
+        provider: 'cnb' | 'gongfeng'
+        reviewNumber: string
+        sourceBranch: string
+        sourceCloneUrl: string
+        sourceSha: string
+        targetBranch?: string
+        wakeWslDistro?: boolean
+      }
+    ) =>
+      runtime.resolveManagedForgeReviewBase({
+        repoSelector: `id:${args.repoId}`,
+        provider: args.provider,
+        reviewNumber: args.reviewNumber,
+        sourceBranch: args.sourceBranch,
+        sourceCloneUrl: args.sourceCloneUrl,
+        sourceSha: args.sourceSha,
+        targetBranch: args.targetBranch,
+        wakeWslDistro: args.wakeWslDistro
+      })
+  )
+
+  ipc.handle(
     'worktrees:resolveMrBase',
     async (
       _event,

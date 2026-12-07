@@ -10011,7 +10011,8 @@
           "integrationsLink": "연동",
           "skillHint": ". Linear를 연결한 후 사용 예시는 설정 → Linear에서 확인할 수 있습니다.",
           "incompleteBannerBodyWithLinear": "사용하지 않는 공급자를 숨기거나 카드를 펼쳐 단계를 완료하세요. Linear에는 API 액세스, 에이전트 스킬, 작업에 표시가 필요합니다.",
-          "30255b39dc": "작업 공급자"
+          "30255b39dc": "작업 공급자",
+          "cnbLabel": "CNB"
         },
         "TerminalAppearanceSection": {
           "a14a427ae4": "창 구분선의 두께입니다.",
@@ -11305,7 +11306,12 @@
             "86a08aa60c": "Gitea 연동",
             "cd74b2f587": "GitLab 연동",
             "d905b3ecee": "Linear 연동",
-            "b3efe7ab71": "Azure DevOps 연동"
+            "b3efe7ab71": "Azure DevOps 연동",
+            "cnbTitle": "CNB integration",
+            "cnbDescription": "Sign in to cnb.cool with the official CLI for issues, pull requests, checks, and Git.",
+            "cnb": "cnb",
+            "cnbCool": "cnb.cool",
+            "cnbLogin": "cnb login"
           }
         },
         "jira": {
@@ -14514,9 +14520,6 @@
             "71026ca2cb": "새로고침 중…",
             "889cdfba04": "{{value0}} 만들기",
             "98f4c37b33": "{{value0}} 푸시 및 생성",
-            "b6ce28da5b": "{{value0}} #{{value1}}이(가) 이미 열려 있습니다",
-            "cf9e69f3be": "{{value0}}이(가) 이미 열려 있습니다",
-            "192e686e57": "{{value0}}에서 열기",
             "6633c7a1fb": "브랜치 게시",
             "fdb27637f2": "게시 중…",
             "786e3c143f": "삭제",
@@ -20276,6 +20279,48 @@
         "folderGoneShort": "폴더가 없어졌습니다.",
         "startFailedShort": "에이전트가 시작되지 않았습니다.",
         "commandNotRunnableShort": "설정의 명령으로 에이전트가 시작되지 않았습니다."
+      },
+      "integrations": {
+        "cnb": {
+          "statusUnavailable": "Unavailable",
+          "descriptionPrefix": "Issues, pull requests, checks, and Git for",
+          "descriptionSuffix": "via the official",
+          "descriptionCli": "CLI.",
+          "recheck": "Re-check",
+          "scopeLabel": "Account scope",
+          "starting": "Starting CNB sign-in…",
+          "browserOpenFailed": "Could not open the browser. Open the authorization page to continue.",
+          "waiting": "Complete CNB authorization in your browser.",
+          "openAuthorization": "Open authorization page",
+          "cancel": "Cancel",
+          "signedInAs": "Signed in as {{value0}}",
+          "install": "Install CNB CLI",
+          "signIn": "Sign in to CNB",
+          "statusConnected": "Connected",
+          "statusSignedOut": "Not signed in",
+          "statusCliMissing": "CLI not installed",
+          "statusCliIncompatible": "CLI incompatible",
+          "statusQueryFailed": "Check failed",
+          "connectedDetail": "이 범위의 CLI 로그인 상태는 같은 실행 환경의 프로젝트와 Git에서 사용할 수 있습니다.",
+          "cliMissingDetail": "Install the official CNB CLI 1.25.0 in this scope, then re-check.",
+          "cliIncompatibleDetail": "The CNB CLI in this scope could not be verified. Install the official supported version.",
+          "scopeUnavailableDetail": "This scope is unreachable or cannot run the CNB CLI. Reconnect the host or choose another scope.",
+          "queryFailedDetail": "Could not read the CNB sign-in state here. Network or permission problems do not mean you are signed out.",
+          "signedOutDetail": "이 범위에서 한 번 로그인하면 같은 실행 환경의 프로젝트와 터미널이 이 세션을 공유합니다.",
+          "checking": "Checking CNB account…",
+          "scopeNativeDescription": "The official CLI and Git run as this computer’s current OS user.",
+          "scopeWsl": "WSL: {{value0}}",
+          "scopeWslDescription": "The CLI and Git run as this distribution’s Linux user.",
+          "scopeServerDescription": "The CLI saves the session under this server’s own execution user.",
+          "scopeIdentityChanged": "The default Linux user changed. Re-check this scope to use the current user.",
+          "loginInProgress": "A CNB sign-in is already running for this user. Try again after it finishes."
+        }
+      },
+      "taskPage": {
+        "cnb": {
+          "sourceLabel": "CNB",
+          "noRepositoryDetail": "Issue와 PR을 보려면 CNB 저장소를 선택하세요."
+        }
       }
     },
     "i18n": {
@@ -24914,6 +24959,10 @@
       "title": "PR 연결 해제됨",
       "description": "이 워크스페이스에서는 PR #{{number}}이(가) 숨겨져 있습니다. 체크와 리뷰 세부 정보를 복원하려면 다시 연결하세요.",
       "relink": "PR #{{number}} 연결"
+    },
+    "cnb": {
+      "lookup": "CNB PR을 찾는 중…",
+      "empty": "이 분기에 CNB PR이 없습니다"
     }
   },
   "sourceControl": {

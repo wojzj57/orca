@@ -7,6 +7,7 @@ type ComposerAsyncStateInput = Pick<
   | 'decisions'
   | 'draftLinkedWorkItemSeed'
   | 'enableIssueAutomation'
+  | 'initialForgeReviewStartPoint'
   | 'initialGitHubWorkItem'
   | 'initialLinkedWorkItemSeed'
   | 'initialName'
@@ -46,6 +47,7 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
     decisions,
     draftLinkedWorkItemSeed,
     enableIssueAutomation,
+    initialForgeReviewStartPoint,
     initialGitHubWorkItem,
     initialLinkedWorkItemSeed,
     initialName,
@@ -175,7 +177,9 @@ export function useComposerAsyncState(input: ComposerAsyncStateInput) {
       })
     )
   const smartSourceSelectionRef = useRef<SmartSourceSelection | null>(
-    initialSmartGitHubPrStartPointSelection
+    initialForgeReviewStartPoint
+      ? { kind: 'forge-review', startPoint: initialForgeReviewStartPoint }
+      : initialSmartGitHubPrStartPointSelection
   )
 
   useEffect(() => {

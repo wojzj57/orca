@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Github, Gitlab } from 'lucide-react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
@@ -8,6 +8,8 @@ import {
   normalizeVisibleTaskProviders,
   resolveVisibleTaskProvider
 } from '../../../../../shared/work-items/task-providers'
+import { CnbIcon } from '@/components/icons/CnbIcon'
+import { GongfengIcon } from '@/components/icons/GongfengIcon'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { LinearIcon } from '@/components/icons/LinearIcon'
 import { Button } from '@/components/ui/button'
@@ -25,12 +27,22 @@ import {
   JIRA_INTEGRATION_SECTION_ID,
   LINEAR_INTEGRATION_SECTION_ID
 } from '../../integrations/task-trackers/task-provider-integration-section-ids'
+import { INTEGRATION_SETTING_TARGET_IDS } from '../integrations/integrations-search'
 import { getTasksPaneSearchKeywords } from './tasks-search'
 import { useIntegrationProviderStatusRefresh } from '../../../runtime/hosts/observations/use-integration-provider-status-refresh'
 import { useTaskSourceProviderReadiness } from './use-task-source-provider-readiness'
+import { useCnbTaskSourceReadiness } from './use-cnb-task-source-readiness'
+import { cnbStatusDetail } from '../../integrations/source-control/cnb-integration-card-copy'
+import { useCnbAccountScopeSelection } from '../../integrations/source-control/cnb-account-scope-options'
+import { CnbAccountScopeSelect } from '../../integrations/source-control/cnb-account-scope-select'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { openGongfengIntegration } from '../integrations/gongfeng-integration-navigation'
+import { useActiveRepo } from '@/store/repos/use-repository-catalog'
+import { getGongfengProject } from '@/runtime/repository-gongfeng/gongfeng-client'
+import { getGongfengTaskProject } from '../../task-page/gongfeng/gongfeng-task-project'
+import { useGongfengTaskRead } from '../../task-page/gongfeng/use-gongfeng-task-read'
 
 type TasksPaneProps = {
   settings: GlobalSettings
@@ -45,6 +57,18 @@ const PROVIDER_META: Record<
     Icon: (props: { className?: string }) => React.JSX.Element
   }
 > = {
+  gongfeng: {
+    get label() {
+      return translate('gongfengTasks.name', 'Gongfeng')
+    },
+    get description() {
+      return translate(
+        'gongfengTasks.description',
+        'Browse issues and merge requests using the CLI account on each project’s host.'
+      )
+    },
+    Icon: GongfengIcon
+  },
   github: {
     get label() {
       return translate('auto.components.settings.TasksPane.e14063e727', 'GitHub')
@@ -92,6 +116,18 @@ const PROVIDER_META: Record<
       )
     },
     Icon: ({ className }) => <JiraIcon className={className} />
+  },
+  cnb: {
+    get label() {
+      return translate('auto.components.settings.TasksPane.cnbLabel', 'CNB')
+    },
+    get description() {
+      return translate(
+        'auto.components.taskPage.cnb.noRepositoryDetail',
+        'Select a CNB repository to browse issues and pull requests.'
+      )
+    },
+    Icon: CnbIcon
   }
 }
 
@@ -102,7 +138,22 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const checkJiraConnection = useAppStore((s) => s.checkJiraConnection)
   const refreshPreflightStatus = useAppStore((s) => s.refreshPreflightStatus)
-  const readinessByProvider = useTaskSourceProviderReadiness(visibleProviders)
+  const activeRepo = useActiveRepo()
+  const project = useMemo(() => {
+    const candidate = activeRepo && getGongfengTaskProject(activeRepo)
+    return candidate?.recognized ? candidate : null
+  }, [activeRepo])
+  const gongfeng = useGongfengTaskRead(project, 'project', (p, wakeWslDistro) =>
+    getGongfengProject(p.selector, wakeWslDistro)
+  )
+  const cnbScope = useCnbAccountScopeSelection(t)
+  const cnb = useCnbTaskSourceReadiness(cnbScope.selected ?? null)
+  const readinessByProvider = useTaskSourceProviderReadiness(
+    visibleProviders,
+    project,
+    gongfeng.result,
+    cnb.state
+  )
   useIntegrationProviderStatusRefresh()
 
   // Warn only about started-then-stalled setup; untouched providers are the default.
@@ -194,7 +245,7 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
               key={provider}
               icon={<Icon className="size-4" />}
               name={meta.label}
-              description={meta.description}
+              description={provider === 'cnb' && cnb.scopeLabel ? cnb.scopeLabel : meta.description}
               readiness={readiness}
               visible={visible}
               canHide={canHide}
@@ -210,6 +261,42 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                   onToggleVisible={() => toggleProvider('linear')}
                   onOpenIntegrations={() => openIntegrations(LINEAR_INTEGRATION_SECTION_ID)}
                 />
+              ) : provider === 'cnb' ? (
+                <>
+                  {cnbScope.selected ? (
+                    <div className="py-2">
+                      <CnbAccountScopeSelect
+                        options={cnbScope.options}
+                        selected={cnbScope.selected}
+                        onSelect={cnbScope.selectScope}
+                      />
+                    </div>
+                  ) : null}
+                  <CodeHostSetupSteps
+                    providerLabel={meta.label}
+                    connected={readiness.connected}
+                    checking={readiness.checking}
+                    unavailable={readiness.unavailable}
+                    scopeRequired={readiness.scopeRequired}
+                    connectionScope={
+                      cnb.scopeLabel ??
+                      t('auto.components.integrations.cnb.scopeLabel', 'Account scope')
+                    }
+                    connectionDetail={
+                      cnb.state
+                        ? cnbStatusDetail(cnb.state, t, cnb.error)
+                        : t(
+                            'auto.components.settings.IntegrationsPane.298c65ecac',
+                            'Review providers'
+                          )
+                    }
+                    visible={visible}
+                    canHide={canHide}
+                    onToggleVisible={() => toggleProvider(provider)}
+                    onOpenIntegrations={() => openIntegrations(INTEGRATION_SETTING_TARGET_IDS.cnb)}
+                    onRetryConnection={() => void cnb.retry()}
+                  />
+                </>
               ) : provider === 'jira' ? (
                 <JiraSetupSteps
                   connected={readiness.connected}
@@ -229,9 +316,37 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
                   visible={visible}
                   canHide={canHide}
                   onToggleVisible={() => toggleProvider(provider)}
-                  onOpenIntegrations={() => openIntegrations()}
+                  description={
+                    provider === 'gongfeng'
+                      ? project
+                        ? t(
+                            'gongfengTasks.projectAccess',
+                            'Check CLI access to {{project}} on its host.',
+                            {
+                              project: gongfeng.result?.ok
+                                ? gongfeng.result.value.path
+                                : project.label
+                            }
+                          )
+                        : t(
+                            'gongfengTasks.perProjectHelp',
+                            'Select a Gongfeng project to check access, or open Integrations to check a host’s CLI account.'
+                          )
+                      : undefined
+                  }
+                  onOpenIntegrations={() =>
+                    provider === 'gongfeng'
+                      ? openGongfengIntegration(
+                          project?.hostId,
+                          gongfeng.result?.scope,
+                          project?.selector
+                        )
+                      : openIntegrations()
+                  }
                   onRetryConnection={() =>
-                    void refreshPreflightStatus({ force: true, wakeWslDistro: true })
+                    provider === 'gongfeng'
+                      ? gongfeng.refresh()
+                      : void refreshPreflightStatus({ force: true, wakeWslDistro: true })
                   }
                 />
               )}

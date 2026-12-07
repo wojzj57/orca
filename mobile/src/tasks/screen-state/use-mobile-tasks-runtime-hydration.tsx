@@ -103,6 +103,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     const preferredProviders = normalizeVisibleTaskProviders(settings.visibleTaskProviders)
     const linearIsConnected = hydration.linearConnected
     const availableProviders = filterAvailableTaskProviders(preferredProviders, {
+      gongfengSupported: false,
       gitlabInstalled: hydration.glabInstalled,
       linearConnected: linearIsConnected
     })

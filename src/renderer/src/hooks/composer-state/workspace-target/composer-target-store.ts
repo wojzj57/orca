@@ -9,6 +9,7 @@ import { getHostDisplayLabelOverrides } from '../../../../../shared/execution-ho
 import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { WorkspaceStatus } from '../../../../../shared/worktree/types'
+import type { ForgeComposerStartPoint } from '@/components/new-workspace/composer/composer-modal-data'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { ComposerDecisions } from '../composer-decisions'
@@ -29,6 +30,7 @@ export type ComposerStateInput = {
   initialWorkspaceTarget?: WorkspaceCreationTargetHint | null
   initialWorkspaceStatus?: WorkspaceStatus
   initialBaseBranch?: string
+  initialForgeReviewStartPoint?: ForgeComposerStartPoint
   initialParentWorktreeId?: string
   persistDraft: boolean
   onCreated?: () => void
@@ -54,6 +56,7 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     initialWorkspaceTarget = null,
     initialWorkspaceStatus,
     initialBaseBranch,
+    initialForgeReviewStartPoint,
     initialParentWorktreeId,
     persistDraft,
     onCreated,
@@ -174,6 +177,7 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
     initialWorkspaceTarget,
     initialWorkspaceStatus,
     initialBaseBranch,
+    initialForgeReviewStartPoint,
     initialParentWorktreeId,
     persistDraft,
     onCreated,

@@ -1,13 +1,14 @@
-import type { LinkedReviewHints } from './hosted-review-cache-identity'
-import {
-  type CreateHostedReviewInput,
-  type CreateStackedHostedReviewInput,
-  type HostedReviewCreationEligibility,
-  type HostedReviewForBranchArgs,
-  type HostedReviewForBranchOutcome,
-  type HostedReviewForBranchReply,
-  type HostedReviewInfo,
-  hostedReviewForBranchOutcome
+import { getHostedReviewCacheKey, type LinkedReviewHints } from './hosted-review-cache-identity'
+import type { GongfengFormOwner } from './gongfeng-form-owner'
+import { cnbOutcome, type CnbHostedReviewCacheScope } from './cnb-hosted-review-cache-scope'
+import type {
+  CreateHostedReviewInput,
+  CreateStackedHostedReviewInput,
+  HostedReviewCreationEligibility,
+  HostedReviewForBranchArgs,
+  HostedReviewForBranchOutcome,
+  HostedReviewForBranchReply,
+  HostedReviewInfo
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 import type { Repo } from '../../../../../shared/repository/repo-types'
@@ -18,6 +19,10 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 export type HostedReviewCacheEntry<T> = {
+  gongfengReadScope?: string
+  providerConfirmedAbsent?: boolean
+  gongfengCheckoutHead?: string | null
+  gongfengError?: HostedReviewForBranchOutcome['gongfengError']
   data: T | null
   fetchedAt: number
   stale?: boolean
@@ -25,6 +30,7 @@ export type HostedReviewCacheEntry<T> = {
   branchLookupGitHubPRNumber?: number
   /** Lookup generation of the newest request the host answered from a provider read it stored as current. */
   providerReadGeneration?: number
+  cnbScope?: CnbHostedReviewCacheScope
 }
 export type HostedReviewCache = Record<string, HostedReviewCacheEntry<HostedReviewInfo>>
 
@@ -33,6 +39,8 @@ export type HostedReviewFetchOptions = {
   exactReviewKey?: string
   force?: boolean
   userRefresh?: boolean
+  /** A closed CNB panel no longer needs its queued or active read. */
+  signal?: AbortSignal
   repoId?: string
   admissionTier?: 'interactive' | 'status' | 'background'
   staleWhileRevalidate?: boolean
@@ -48,7 +56,29 @@ export type HostedReviewFetchOptions = {
   /** A refresh timer's read: no use of an idle WSL host (#46567). */
   background?: boolean
 }
+
+export function hostedReviewLookupCacheKey(
+  repoPath: string,
+  branch: string,
+  settings: Parameters<typeof getHostedReviewCacheKey>[2],
+  repo: Repo | undefined,
+  options?: HostedReviewFetchOptions
+): string {
+  return (
+    options?.exactReviewKey ??
+    getHostedReviewCacheKey(
+      repoPath,
+      branch,
+      settings,
+      options?.repoId ?? repo?.id,
+      repo?.connectionId,
+      repo?.executionHostId,
+      repo !== undefined
+    )
+  )
+}
 export type CreateHostedReviewStoreInput = CreateHostedReviewInput & {
+  gongfengFormOwner?: GongfengFormOwner
   repoId?: string | null
   repoOwnerExecutionHostId?: string
 }
@@ -261,7 +291,9 @@ export function hostedReviewBranchLookupArgs(
     linkedGitLabMR: options?.linkedGitLabMR ?? null,
     linkedBitbucketPR: options?.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: options?.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: options?.linkedGiteaPR ?? null
+    linkedGongfengMR: options?.linkedGongfengMR ?? null,
+    linkedGiteaPR: options?.linkedGiteaPR ?? null,
+    linkedCnbPR: options?.linkedCnbPR ?? null
   }
 }
 
@@ -269,18 +301,20 @@ export async function requestHostedReviewForBranch(
   target: RuntimeClientTarget,
   runtimeParams: Record<string, unknown>,
   ipcArgs: HostedReviewForBranchArgs,
-  background?: boolean
+  background?: boolean,
+  execution?: { expectedEnvironmentPairingRevision?: number; expectedEnvironmentRuntimeId?: string }
 ): Promise<HostedReviewForBranchOutcome> {
-  return hostedReviewForBranchOutcome(
+  return cnbOutcome(
     target.kind === 'environment'
       ? await callRuntimeRpc<HostedReviewForBranchReply>(
           target,
           'hostedReview.forBranch',
           runtimeParams,
           // Remote git/gh, especially Windows paths, can be slow; main queue bounds concurrency so longer timeout cannot cause stampedes.
-          { timeoutMs: 30_000, background }
+          { timeoutMs: 30_000, background, ...execution }
         )
-      : await window.api.hostedReview.forBranch(ipcArgs)
+      : await window.api.hostedReview.forBranch(ipcArgs),
+    ipcArgs.linkedCnbPR
   )
 }
 

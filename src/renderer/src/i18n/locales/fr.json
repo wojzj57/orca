@@ -10629,7 +10629,8 @@
           "integrationsLink": "Intégrations",
           "skillHint": ". Une fois Linear connecté, des exemples d'utilisation restent disponibles sous Paramètres → Linear.",
           "incompleteBannerBodyWithLinear": "Masquez les fournisseurs que vous n'utilisez pas, ou dépliez une carte et terminez ses étapes. Pour Linear : accès API, skill d'agent et Afficher dans Tâches.",
-          "30255b39dc": "Fournisseurs de tâches"
+          "30255b39dc": "Fournisseurs de tâches",
+          "cnbLabel": "CNB"
         },
         "TerminalAppearanceSection": {
           "a14a427ae4": "Épaisseur de la ligne de séparation des volets.",
@@ -11927,7 +11928,12 @@
             "86a08aa60c": "Intégration Gitea",
             "cd74b2f587": "Intégration GitLab",
             "d905b3ecee": "Intégration Linear",
-            "b3efe7ab71": "Intégration Azure DevOps"
+            "b3efe7ab71": "Intégration Azure DevOps",
+            "cnbTitle": "CNB integration",
+            "cnbDescription": "Sign in to cnb.cool with the official CLI for issues, pull requests, checks, and Git.",
+            "cnb": "cnb",
+            "cnbCool": "cnb.cool",
+            "cnbLogin": "cnb login"
           }
         },
         "jira": {
@@ -15108,9 +15114,6 @@
             "71026ca2cb": "Actualisation…",
             "889cdfba04": "Créer {{value0}}",
             "98f4c37b33": "Pusher & créer {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} est déjà ouvert",
-            "cf9e69f3be": "{{value0}} est déjà ouvert",
-            "192e686e57": "Ouvrir sur {{value0}}",
             "6633c7a1fb": "Publier la branche",
             "fdb27637f2": "Publication…",
             "786e3c143f": "Supprimer",
@@ -20952,6 +20955,48 @@
         "folderGoneShort": "Son dossier a disparu.",
         "startFailedShort": "L’agent n’a pas démarré.",
         "commandNotRunnableShort": "Sa commande dans les Réglages n’a pas démarré l’agent."
+      },
+      "integrations": {
+        "cnb": {
+          "statusUnavailable": "Unavailable",
+          "descriptionPrefix": "Issues, pull requests, checks, and Git for",
+          "descriptionSuffix": "via the official",
+          "descriptionCli": "CLI.",
+          "recheck": "Re-check",
+          "scopeLabel": "Account scope",
+          "starting": "Starting CNB sign-in…",
+          "browserOpenFailed": "Could not open the browser. Open the authorization page to continue.",
+          "waiting": "Complete CNB authorization in your browser.",
+          "openAuthorization": "Open authorization page",
+          "cancel": "Cancel",
+          "signedInAs": "Signed in as {{value0}}",
+          "install": "Install CNB CLI",
+          "signIn": "Sign in to CNB",
+          "statusConnected": "Connected",
+          "statusSignedOut": "Not signed in",
+          "statusCliMissing": "CLI not installed",
+          "statusCliIncompatible": "CLI incompatible",
+          "statusQueryFailed": "Check failed",
+          "connectedDetail": "This scope’s CLI session is available to projects and Git in the same environment.",
+          "cliMissingDetail": "Install the official CNB CLI 1.25.0 in this scope, then re-check.",
+          "cliIncompatibleDetail": "The CNB CLI in this scope could not be verified. Install the official supported version.",
+          "scopeUnavailableDetail": "This scope is unreachable or cannot run the CNB CLI. Reconnect the host or choose another scope.",
+          "queryFailedDetail": "Could not read the CNB sign-in state here. Network or permission problems do not mean you are signed out.",
+          "signedOutDetail": "Sign in once in this scope. Projects and terminals in the same environment reuse this session.",
+          "checking": "Checking CNB account…",
+          "scopeNativeDescription": "The official CLI and Git run as this computer’s current OS user.",
+          "scopeWsl": "WSL: {{value0}}",
+          "scopeWslDescription": "The CLI and Git run as this distribution’s Linux user.",
+          "scopeServerDescription": "The CLI saves the session under this server’s own execution user.",
+          "scopeIdentityChanged": "The default Linux user changed. Re-check this scope to use the current user.",
+          "loginInProgress": "A CNB sign-in is already running for this user. Try again after it finishes."
+        }
+      },
+      "taskPage": {
+        "cnb": {
+          "sourceLabel": "CNB",
+          "noRepositoryDetail": "Select a CNB repository to browse issues and pull requests."
+        }
       }
     },
     "i18n": {
@@ -25344,6 +25389,10 @@
       "title": "Demande de tirage non liée",
       "description": "PR #{{number}} est masqué pour cet espace de travail. Liez-le à nouveau pour restaurer les vérifications et examiner les détails.",
       "relink": "Lien PR #{{number}}"
+    },
+    "cnb": {
+      "lookup": "Recherche d’une pull request CNB…",
+      "empty": "Aucune pull request CNB pour cette branche"
     }
   },
   "sourceControl": {

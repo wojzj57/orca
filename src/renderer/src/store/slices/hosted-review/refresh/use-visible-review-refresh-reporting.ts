@@ -61,6 +61,7 @@ function reportIdentity(state: AppState): string {
         worktree.linkedGitLabMR,
         worktree.linkedBitbucketPR,
         worktree.linkedAzureDevOpsPR,
+        worktree.linkedGongfengMR,
         worktree.linkedGiteaPR,
         candidate.connectionState,
         candidate.executionHostId,

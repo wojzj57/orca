@@ -56,6 +56,10 @@ function getProviderLabel(provider: TaskSourceContext['provider']): string {
       return 'Linear'
     case 'jira':
       return 'Jira'
+    case 'cnb':
+      return 'CNB'
+    case 'gongfeng':
+      return 'Gongfeng'
   }
 }
 
@@ -73,6 +77,10 @@ function getSourceIdentityLabel(sourceContext: TaskSourceContext): string | null
         return identity.workspaceName ?? identity.workspaceId ?? null
       case 'jira':
         return identity.siteUrl ?? identity.siteId ?? null
+      case 'cnb':
+        return identity.repositoryPath ?? null
+      case 'gongfeng':
+        return identity.projectPath ?? null
     }
   }
   return sourceContext.accountLabel ?? sourceContext.repoId ?? null

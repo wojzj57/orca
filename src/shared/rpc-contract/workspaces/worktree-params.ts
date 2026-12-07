@@ -1,3 +1,4 @@
+import { StoredGongfengReviewSchema } from '../../gongfeng/gongfeng-review-binding-schema'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
@@ -42,6 +43,12 @@ export const WorktreeSet = lazyZodSchema(() =>
     linkedGitLabIssue: TriStateLinkedIssue,
     linkedBitbucketPR: TriStateLinkedIssue,
     linkedAzureDevOpsPR: TriStateLinkedIssue,
+    linkedGongfengMR: StoredGongfengReviewSchema.refine(
+      (link) =>
+        typeof link === 'number' || (link.projectId !== undefined && link.globalId !== undefined)
+    )
+      .nullable()
+      .optional(),
     linkedGiteaPR: TriStateLinkedIssue,
     linkedWorkItem: WorkspaceLinkedItemSchema.nullable().optional(),
     linkedItems: WorkspaceAttachmentsSchema.optional(),
@@ -193,6 +200,19 @@ export const WorktreeResolveMrBase = lazyZodSchema(() =>
     targetBranch: OptionalString,
     isCrossRepository: OptionalBoolean,
     /** The user creating from the MR; older hosts drop it. */
+    wakeWslDistro: OptionalBoolean
+  })
+)
+
+export const WorktreeResolveForgeReviewBase = lazyZodSchema(() =>
+  z.object({
+    repo: z.string().min(1),
+    provider: z.enum(['cnb', 'gongfeng']),
+    reviewNumber: z.string().regex(/^[1-9][0-9]{0,15}$/),
+    sourceBranch: z.string().min(1).max(1024),
+    sourceCloneUrl: z.string().min(1).max(2048),
+    sourceSha: z.string().regex(/^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/),
+    targetBranch: OptionalString,
     wakeWslDistro: OptionalBoolean
   })
 )

@@ -26,7 +26,7 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
     activeTaskPreset,
     setActiveTaskPreset,
     setTasksFiltering,
-    paginationGenerationRef,
+    runTaskPageQueryPage,
     githubPerRepoPageLimit,
     githubPageSize,
     setPages,
@@ -35,8 +35,6 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
     pagesRef,
     currentPageRef,
     paginationLoading,
-    setPaginationLoading,
-    setLoadingTargetPage,
     setCountedTotalPages,
     setProvenPageLimit,
     countedTotalPagesRef,
@@ -57,106 +55,98 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
       }
       const q = stripRepoQualifiers(appliedTaskSearch.trim())
       const repoArgs = getTaskPageGitHubRepoArgs(selectedRepos, unreachableTaskSourceHostIds)
-      const requestGeneration = paginationGenerationRef.current
       const target = targetPage ?? currentPage + 1
-      setPaginationLoading(true)
-      setLoadingTargetPage(target)
-      try {
-        const result = await fetchWorkItemsNextPage(
-          repoArgs,
-          githubPerRepoPageLimit,
-          githubPageSize,
-          q,
-          taskPageToGitHubApiPage(target)
-        )
-        if (!result) {
-          return
-        }
-        const { items, failedCount, errorTypes } = result
-        if (paginationGenerationRef.current !== requestGeneration) {
-          return
-        }
-        if (items.length === 0) {
-          // Derive the count-independent failure reason now, but clamp against committed count in the updater.
-          const { reason } = resolveEmptyPageOutcome({
-            target,
-            failedCount,
-            errorTypes,
-            countedTotalPages: null
-          })
-          if (reason === 'window-unreachable') {
-            toast.error(
-              translate(
-                'auto.components.TaskPage.loadPageUnreachable',
-                'Page {{value0}} is beyond what GitHub search can return.',
-                {
-                  value0: String(target + 1)
-                }
-              ),
-              {
-                id: 'work-items-page-unreachable'
-              }
-            )
-            setProvenPageLimit((previous) => applyWindowPageLimit(previous, target))
-          } else if (reason === 'load-failed') {
-            toast.error(
-              translate(
-                'auto.components.TaskPage.loadPageFailed',
-                'Page {{value0}} could not be loaded from GitHub.',
-                {
-                  value0: String(target + 1)
-                }
-              ),
-              {
-                id: 'work-items-page-load-failed'
-              }
-            )
-          } else {
-            // Real counts block speculative clamps; use the committed-count ref to explain clean empty clicks without a false failure.
-            const committedCount = countedTotalPagesRef.current
-            if (committedCount !== null && committedCount > 0) {
-              toast(
+      await runTaskPageQueryPage(
+        target,
+        () =>
+          fetchWorkItemsNextPage(
+            repoArgs,
+            githubPerRepoPageLimit,
+            githubPageSize,
+            q,
+            taskPageToGitHubApiPage(target)
+          ),
+        (result) => {
+          if (!result) {
+            return
+          }
+          const { items, failedCount, errorTypes } = result
+          if (items.length === 0) {
+            // Derive the count-independent failure reason now, but clamp against committed count in the updater.
+            const { reason } = resolveEmptyPageOutcome({
+              target,
+              failedCount,
+              errorTypes,
+              countedTotalPages: null
+            })
+            if (reason === 'window-unreachable') {
+              toast.error(
                 translate(
-                  'auto.components.TaskPage.loadPageNoMoreResults',
-                  'No more results on page {{value0}}.',
+                  'auto.components.TaskPage.loadPageUnreachable',
+                  'Page {{value0}} is beyond what GitHub search can return.',
                   {
                     value0: String(target + 1)
                   }
                 ),
                 {
-                  id: 'work-items-page-no-more-results'
+                  id: 'work-items-page-unreachable'
                 }
               )
+              setProvenPageLimit((previous) => applyWindowPageLimit(previous, target))
+            } else if (reason === 'load-failed') {
+              toast.error(
+                translate(
+                  'auto.components.TaskPage.loadPageFailed',
+                  'Page {{value0}} could not be loaded from GitHub.',
+                  {
+                    value0: String(target + 1)
+                  }
+                ),
+                {
+                  id: 'work-items-page-load-failed'
+                }
+              )
+            } else {
+              // Real counts block speculative clamps; use the committed-count ref to explain clean empty clicks without a false failure.
+              const committedCount = countedTotalPagesRef.current
+              if (committedCount !== null && committedCount > 0) {
+                toast(
+                  translate(
+                    'auto.components.TaskPage.loadPageNoMoreResults',
+                    'No more results on page {{value0}}.',
+                    {
+                      value0: String(target + 1)
+                    }
+                  ),
+                  {
+                    id: 'work-items-page-no-more-results'
+                  }
+                )
+              }
+              const next = applyEmptyPageClamp(committedCount, {
+                target,
+                failedCount,
+                errorTypes
+              })
+              if (next !== committedCount) {
+                countedTotalPagesRef.current = next
+                setCountedTotalPages(next)
+              }
             }
-            const next = applyEmptyPageClamp(committedCount, {
-              target,
-              failedCount,
-              errorTypes
-            })
-            if (next !== committedCount) {
-              countedTotalPagesRef.current = next
-              setCountedTotalPages(next)
-            }
+            return
           }
-          return
-        }
-        const nextPages = [...pagesRef.current]
-        while (nextPages.length <= target) {
-          nextPages.push(null)
-        }
-        nextPages[target] = overlayPendingOnTaskPagePages([items])[0] ?? []
-        pagesRef.current = nextPages
-        currentPageRef.current = target
-        setPages(nextPages)
-        setCurrentPage(target)
-      } catch (err) {
-        console.error('Failed to load next page:', err)
-      } finally {
-        if (paginationGenerationRef.current === requestGeneration) {
-          setPaginationLoading(false)
-          setLoadingTargetPage(null)
-        }
-      }
+          const nextPages = [...pagesRef.current]
+          while (nextPages.length <= target) {
+            nextPages.push(null)
+          }
+          nextPages[target] = overlayPendingOnTaskPagePages([items])[0] ?? []
+          pagesRef.current = nextPages
+          currentPageRef.current = target
+          setPages(nextPages)
+          setCurrentPage(target)
+        },
+        (err) => console.error('Failed to load next page:', err)
+      )
     },
     [
       paginationLoading,
@@ -168,13 +158,11 @@ export function useTaskPageGitHubSearchPagination(model: TaskPageGitHubListProje
       githubPageSize,
       githubPerRepoPageLimit,
       setCountedTotalPages,
-      paginationGenerationRef,
-      setPaginationLoading,
+      runTaskPageQueryPage,
       setCurrentPage,
       currentPageRef,
       pagesRef,
       setProvenPageLimit,
-      setLoadingTargetPage,
       countedTotalPagesRef,
       setPages
     ]

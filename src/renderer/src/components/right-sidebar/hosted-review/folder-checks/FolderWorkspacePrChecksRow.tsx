@@ -1,3 +1,4 @@
+import { gongfengReviewLookupErrorText } from '../../checks-panel/review-data/gongfeng-review-error'
 import { ChevronRight, ExternalLink, GitMerge } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
@@ -14,39 +15,57 @@ import {
   prStateColor,
   PullRequestIcon
 } from '../../checks-panel/presentation/check-presentation'
+import { GongfengReviewChecks } from '../../checks-panel/review-data/gongfeng-review-checks'
+import {
+  gongfengMrStateLabel,
+  type GongfengChecksOutcome
+} from '../../checks-panel/presentation/gongfeng-status'
 import { ChecksList } from '../../checks-panel/presentation/checks-list'
 import type { ParentPrChecksRow } from './parent-pr-checks-row-types'
 
 type FolderWorkspacePrChecksRowProps = {
+  manualRefreshGeneration: number
   row: ParentPrChecksRow
+  onSummary: (key: string, outcome: GongfengChecksOutcome | null) => void
   expanded: boolean
   onToggle: () => void
   onLoadCheckDetails: (check: PRCheckDetail) => Promise<PRCheckRunDetails | null>
 }
 
 export function FolderWorkspacePrChecksRow({
+  manualRefreshGeneration,
   row,
+  onSummary,
   expanded,
   onToggle,
   onLoadCheckDetails
 }: FolderWorkspacePrChecksRowProps): React.JSX.Element {
   const t = useTranslate()
-  const ReviewIcon = row.provider === 'gitlab' ? GitMerge : PullRequestIcon
+  const mergeRequest = row.provider === 'gitlab' || row.provider === 'gongfeng'
+  const ReviewIcon = mergeRequest ? GitMerge : PullRequestIcon
   const StatusIcon = CHECK_ICON[row.checkTone] ?? CHECK_ICON.neutral
   const showStatusIcon = row.checkTone !== 'neutral'
   const animateStatusIcon = row.checkTone === 'pending'
-  const reviewProviderLabel = row.provider === 'gitlab' ? 'MR' : 'PR'
-  const toggleDetailsLabel = expanded
-    ? t(
-        'auto.components.rightSidebar.FolderWorkspacePrChecksPanel.hideDetails',
-        'Hide {{value0}} PR check details',
-        { value0: row.worktree.displayName }
-      )
-    : t(
-        'auto.components.rightSidebar.FolderWorkspacePrChecksPanel.showDetails',
-        'Show {{value0}} PR check details',
-        { value0: row.worktree.displayName }
-      )
+  const reviewProviderLabel = mergeRequest ? 'MR' : 'PR'
+  const toggleDetailsLabel = mergeRequest
+    ? expanded
+      ? t('gongfeng.folder.hide', 'Hide {{name}} MR check details', {
+          name: row.worktree.displayName
+        })
+      : t('gongfeng.folder.show', 'Show {{name}} MR check details', {
+          name: row.worktree.displayName
+        })
+    : expanded
+      ? t(
+          'auto.components.rightSidebar.FolderWorkspacePrChecksPanel.hideDetails',
+          'Hide {{value0}} PR check details',
+          { value0: row.worktree.displayName }
+        )
+      : t(
+          'auto.components.rightSidebar.FolderWorkspacePrChecksPanel.showDetails',
+          'Show {{value0}} PR check details',
+          { value0: row.worktree.displayName }
+        )
   const openExternalLabel = t(
     'auto.components.rightSidebar.FolderWorkspacePrChecksPanel.openReviewExternally',
     'Open {{value0}} externally',
@@ -86,7 +105,13 @@ export function FolderWorkspacePrChecksRow({
             ) : showStatusIcon ? (
               <StatusIcon className={cn('size-3 shrink-0', CHECK_COLOR[row.checkTone])} />
             ) : null}
-            <span className="truncate">{row.summary}</span>
+            <span className="truncate">
+              {row.gongfengError && !expanded
+                ? gongfengReviewLookupErrorText(row.gongfengError, t)
+                : row.provider === 'gongfeng' && row.status === 'noReview'
+                  ? t('gongfeng.status.noMr', 'No merge request for this branch.')
+                  : row.summary}
+            </span>
             {row.repo ? <span className="shrink-0">· {row.repo.displayName}</span> : null}
             {row.branch ? <span className="truncate">· {row.branch}</span> : null}
           </div>
@@ -124,15 +149,40 @@ export function FolderWorkspacePrChecksRow({
       </div>
       {expanded ? (
         <div className="border-t border-border">
-          <ChecksList
-            checks={row.checks}
-            checksLoading={row.isRefreshing}
-            checkDetailsContextKey={row.refreshIdentity}
-            onLoadCheckDetails={onLoadCheckDetails}
-            githubRepository={row.githubRepository ?? null}
-            worktreeId={row.worktree.id}
-            detailsStickySurface="card"
-          />
+          {row.provider === 'gongfeng' ? (
+            row.gongfengReview && row.repo ? (
+              <GongfengReviewChecks
+                summaryKey={row.gongfengCheckKey}
+                onSummary={onSummary}
+                review={row.gongfengReview}
+                repo={row.repo}
+                worktree={row.worktree}
+                refreshing={row.isRefreshing}
+                manualRefreshGeneration={manualRefreshGeneration}
+              />
+            ) : (
+              <p className="px-3 py-2 text-xs text-muted-foreground">
+                {row.gongfengError
+                  ? gongfengReviewLookupErrorText(row.gongfengError, t)
+                  : row.status === 'noReview'
+                    ? t('gongfeng.status.noMr', 'No merge request for this branch.')
+                    : t('gongfeng.checks.unresolvedMR', 'Merge request details are unavailable.')}
+              </p>
+            )
+          ) : (
+            <ChecksList
+              checks={row.checks}
+              checksRead={row.checksRead}
+              checksError={row.checksError}
+              showInlineDetails={row.provider !== 'cnb'}
+              checksLoading={row.isRefreshing}
+              checkDetailsContextKey={row.refreshIdentity}
+              onLoadCheckDetails={onLoadCheckDetails}
+              githubRepository={row.githubRepository ?? null}
+              worktreeId={row.worktree.id}
+              detailsStickySurface="card"
+            />
+          )}
         </div>
       ) : null}
     </div>
@@ -140,6 +190,7 @@ export function FolderWorkspacePrChecksRow({
 }
 
 function PrChecksRowHeader({ row }: { row: ParentPrChecksRow }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <div className="flex min-w-0 items-center gap-1.5">
       <span className="truncate text-[13px] font-medium text-foreground">
@@ -157,7 +208,7 @@ function PrChecksRowHeader({ row }: { row: ParentPrChecksRow }): React.JSX.Eleme
             prStateColor(row.reviewState)
           )}
         >
-          {row.reviewState}
+          {row.provider === 'gongfeng' ? gongfengMrStateLabel(row.reviewState, t) : row.reviewState}
         </span>
       ) : null}
     </div>

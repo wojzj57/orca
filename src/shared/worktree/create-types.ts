@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../gongfeng/gongfeng-review-binding'
 import type { WorktreeCatalogVersion } from './catalog/catalog-version'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { ArchiveHookOverride } from './removal/archive-hook-removal-gate'
@@ -127,6 +128,7 @@ export type CreateWorktreeArgs = {
   linkedGitLabMR?: number
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
   linkedWorkItem?: WorkspaceLinkedItem | null
   linkedItems?: WorkspaceAttachment[]

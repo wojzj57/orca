@@ -1,3 +1,5 @@
+import { isPositiveReviewLink } from '../gongfeng/gongfeng-review-binding'
+import { gongfengLinkAttachment } from './gongfeng-review-attachment'
 import type { WorktreeMeta } from '../worktree/meta-types'
 import type { WorkspaceAttachment } from '../worktree/types'
 import { normalizeWorkspaceAttachments } from './workspace-attachment-normalization'
@@ -9,6 +11,7 @@ export const WORKSPACE_ATTACHMENT_NUMBER_SLOTS = [
   ['linkedGitLabIssue', 'gitlab', 'issue'],
   ['linkedBitbucketPR', 'bitbucket', 'pr'],
   ['linkedAzureDevOpsPR', 'azure-devops', 'pr'],
+  ['linkedGongfengMR', 'gongfeng', 'mr'],
   ['linkedGiteaPR', 'gitea', 'pr']
 ] as const
 
@@ -29,7 +32,7 @@ export function getLegacyWorkspaceReviewSelectionUpdates(
   updates: Partial<WorktreeMeta>
 ): Partial<WorktreeMeta> {
   const reviews = WORKSPACE_ATTACHMENT_NUMBER_SLOTS.filter(([, , type]) => type !== 'issue')
-  const selected = reviews.find(([slot]) => typeof updates[slot] === 'number' && updates[slot] > 0)
+  const selected = reviews.find(([slot]) => isPositiveReviewLink(updates[slot]))
   if (updates.linkedItems !== undefined || !selected) {
     return updates
   }
@@ -70,7 +73,9 @@ export function legacyWorkspaceAttachments(
   for (let i = 0; i < WORKSPACE_ATTACHMENT_NUMBER_SLOTS.length; i += 1) {
     const [slot, provider, type] = WORKSPACE_ATTACHMENT_NUMBER_SLOTS[i]
     const number = meta[slot]
-    if (typeof number === 'number' && Number.isSafeInteger(number) && number > 0) {
+    if (number && typeof number === 'object') {
+      ;(items ??= []).push(gongfengLinkAttachment(number))
+    } else if (typeof number === 'number' && Number.isSafeInteger(number) && number > 0) {
       ;(items ??= []).push({ provider, type, number })
     }
   }

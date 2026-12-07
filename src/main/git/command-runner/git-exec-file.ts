@@ -39,6 +39,7 @@ import { trackGitWorktreeMutation } from './git-worktree-mutation-state'
 import { trackGitRefMutation } from './git-ref-mutation-state'
 import { routeLocalGitOptions, runAdmittedWslGit } from './host-routing/local-git-runtime-route'
 import { gitRunsIn } from './host-routing/git-runs-in'
+import { cnbGitCommandEnv as cnbEnv } from './git-environment/cnb-credential-command-scope'
 
 async function gitExecFileAsyncUnlocked(
   args: string[],
@@ -96,7 +97,7 @@ async function gitExecFileAsyncUnlocked(
       const holdsNoFence = readOnly || args[findGitSubcommandIndex(args)] === 'ls-remote'
       // Set once a child's worker is lost: its permit is back in the pool, so nothing may replay on it.
       let workerLost = false
-      const capture = (
+      const capture = async (
         command: ResolvedCommand
       ): Promise<{ stdout: string | Buffer; stderr: string | Buffer }> => {
         options.observeGitRuntime?.(gitRunsIn(command).toLowerCase())
@@ -118,7 +119,7 @@ async function gitExecFileAsyncUnlocked(
           maxBuffer: options.maxBuffer,
           timeout: timeoutMs,
           stdin: options.stdin,
-          env: policy.env,
+          env: await cnbEnv(args, policy.env, command.wsl?.distro),
           signal: options.signal,
           terminationBarrier: options.terminationBarrier,
           admissionTier: options.admissionTier,

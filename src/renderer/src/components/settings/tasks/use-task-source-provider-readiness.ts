@@ -14,11 +14,20 @@ import {
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
+import type { CnbScopeStatusState } from '../../../../../shared/cnb/contracts/cnb-global-account'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
+import type {
+  GongfengProject,
+  GongfengResult
+} from '../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengTaskProject } from '../../task-page/gongfeng/gongfeng-task-project'
 
 export function useTaskSourceProviderReadiness(
-  visibleProviders: readonly TaskProvider[]
+  visibleProviders: readonly TaskProvider[],
+  project: GongfengTaskProject | null,
+  gongfeng: GongfengResult<GongfengProject> | null,
+  cnbState: CnbScopeStatusState | null
 ): Record<TaskProvider, TaskProviderReadiness> {
   const settings = useAppStore((s) => s.settings)
   const preflightStatus = useAppStore((s) => s.preflightStatus)
@@ -74,6 +83,16 @@ export function useTaskSourceProviderReadiness(
   return useMemo(() => {
     const visible = new Set(visibleProvidersKey.split(',') as TaskProvider[])
     return {
+      gongfeng: {
+        connected: !!project && gongfeng?.ok === true,
+        checking: !!project && !gongfeng,
+        perProject: !project,
+        unavailable:
+          !!gongfeng &&
+          !gongfeng.ok &&
+          !['signed-out', 'cli-missing', 'cli-incompatible'].includes(gongfeng.error),
+        visible: visible.has('gongfeng')
+      },
       github: {
         connected: githubConnected,
         checking: reviewChecking,
@@ -98,9 +117,22 @@ export function useTaskSourceProviderReadiness(
         connected: jiraConnected,
         checking: jiraChecking,
         visible: visible.has('jira')
+      },
+      cnb: {
+        connected: cnbState === 'signed-in',
+        checking: cnbState === 'checking',
+        unavailable:
+          cnbState === 'query-failed' ||
+          cnbState === 'cli-unavailable' ||
+          cnbState === 'unsupported',
+        scopeRequired: cnbState === null,
+        visible: visible.has('cnb')
       }
     }
   }, [
+    project,
+    gongfeng,
+    cnbState,
     githubConnected,
     gitlabConnected,
     jiraChecking,

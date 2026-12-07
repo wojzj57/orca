@@ -15,7 +15,8 @@ import { clearPullRequestGenerationRequiresPushBeforeCreate } from '@/store/slic
 import { translate } from '@/i18n/i18n'
 import type { PullRequestGenerationFields } from '@/store/slices/hosted-review/generation/pull-request-generation-state'
 import { useGenerateBeforeCreatePullRequest } from '../../hosted-review/creation/use-generate-before-create-pull-request'
-import { createdReviewIsForeground } from '../../hosted-review/creation/created-review-foreground'
+import { captureCreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
+import { showHostedReviewReceipt } from '../../hosted-review/creation/hosted-review-receipt'
 import {
   useChecksPanelCreatedReview,
   type ChecksPanelCreatedReviewInput
@@ -35,13 +36,16 @@ type ChecksPanelCreateReviewInput = ChecksPanelCreatedReviewInput &
   > &
   Pick<
     ChecksPanelControllerState,
+    | 'activeWorktreeId'
     | 'activeWorktreePath'
+    | 'branch'
     | 'createHostedReview'
     | 'createPrInFlightRef'
     | 'createStackedHostedReview'
     | 'mountedRef'
     | 'panelContextKey'
     | 'panelContextKeyRef'
+    | 'repo'
     | 'setCreatePrError'
     | 'setGitStatusRefreshNonce'
     | 'setIsCreatingPr'
@@ -98,10 +102,10 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
   const createPullRequest = useCallback(
     async (stacked = false, generated?: PullRequestGenerationFields): Promise<void> => {
       const requestContextKey = panelContextKey
-      // A late click-owned run still links its original branch, but may update only a panel still showing it.
       const panelShowsRequest = panelContextKeyRef.current === requestContextKey
       if (
         !repo ||
+        !activeWorktreeId ||
         !branch ||
         !createComposerOpen ||
         prGenerating ||
@@ -112,11 +116,6 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
       const isCurrentCreateRequest = (): boolean =>
         panelContextKeyRef.current === requestContextKey &&
         createPrInFlightRef.current === requestContextKey
-      const showCreateError = (message: string): void => {
-        if (isCurrentCreateRequest()) {
-          setCreatePrError(message)
-        }
-      }
       if (prImageUploadPendingRef.current) {
         return
       }
@@ -133,7 +132,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
               value0: hostedReviewCreateCopy.reviewLabel
             }
           )
-        : !baseBranch || hostedReviewBaseMatchesHead(base, branch)
+        : !baseBranch || hostedReviewBaseMatchesHead(base, hostedReviewCreation?.head ?? branch)
           ? translate(
               'auto.components.right.sidebar.SourceControl.ae743199cd',
               'Choose a different base branch before creating a {{value0}}.',
@@ -153,9 +152,23 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         setCreatePrError(null)
       }
       let pushed = false
+      const target = captureCreatedReviewTarget(
+        repo,
+        activeWorktreeId,
+        branch,
+        hostedReviewCreation
+      )
+      const showCreateError = (message: string): void => {
+        if (model.mountedRef.current && isCurrentCreateRequest() && target.isCurrent()) {
+          setCreatePrError(message)
+        } else {
+          toast.error(message)
+        }
+      }
       try {
         const shouldPushBeforeCreate =
-          createPrPushFirst || hostedReviewCreation?.blockedReason === 'needs_push'
+          hostedReviewCreateProvider !== 'gongfeng' &&
+          (createPrPushFirst || hostedReviewCreation?.blockedReason === 'needs_push')
         if (shouldPushBeforeCreate) {
           const ok = await pushBeforeCreatePullRequest()
           if (!ok) {
@@ -171,7 +184,12 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         }
         const createInput = {
           repoId: repo.id,
+          repoOwnerExecutionHostId: target.executionHostId,
           provider: hostedReviewCreateProvider,
+          ...(hostedReviewCreateProvider === 'gongfeng' && {
+            expectedGongfeng: hostedReviewCreation?.gongfengCreateIdentity,
+            gongfengFormOwner: hostedReviewCreation?.gongfengFormOwner
+          }),
           base,
           head: normalizeHostedReviewHeadRef(branch),
           title,
@@ -186,18 +204,32 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         const result = stacked
           ? await createStackedHostedReview(repo.path, createInput)
           : await createHostedReview(repo.path, createInput)
-        // Read before linking changes the panel context key.
-        const panelShowsReview = model.mountedRef.current && isCurrentCreateRequest()
+        const panelShowsReview = () =>
+          model.mountedRef.current && isCurrentCreateRequest() && target.isForeground('checks')
         if (result.ok) {
-          const foreground = createdReviewIsForeground(activeWorktreeId, panelShowsReview)
-          await handlePullRequestCreated(
-            { provider: hostedReviewCreateProvider, number: result.number, url: result.url },
-            panelShowsReview
-          )
-          if (prCreationDefaults.openAfterCreate && foreground) {
+          if (!panelShowsReview() && hostedReviewCreateProvider !== 'gongfeng') {
+            showHostedReviewReceipt(hostedReviewCreateProvider, result, activeWorktreeId)
+          } else if (
+            prCreationDefaults.openAfterCreate &&
+            hostedReviewCreateProvider !== 'gongfeng'
+          ) {
             openAppHttpLink(result.url, { worktreeId: activeWorktreeId })
           }
-          if (activePullRequestGenerationKey) {
+          await handlePullRequestCreated(
+            {
+              provider: hostedReviewCreateProvider,
+              number: result.number,
+              ...('gongfeng' in result && { gongfeng: result.gongfeng }),
+              url: result.url
+            },
+            target,
+            panelShowsReview,
+            { openAfterCreate: prCreationDefaults.openAfterCreate }
+          )
+          if (
+            activePullRequestGenerationKey &&
+            (hostedReviewCreateProvider !== 'gongfeng' || target.isCurrent())
+          ) {
             updatePullRequestGenerationRecord(
               activePullRequestGenerationKey,
               clearPullRequestGenerationRequiresPushBeforeCreate
@@ -207,36 +239,28 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         }
         if ('existingReview' in result && result.existingReview?.url) {
           const number = result.existingReview.number
-          toast.success(
-            number
-              ? translate(
-                  'auto.components.right.sidebar.ChecksPanel.b6ce28da5b',
-                  '{{value0}} #{{value1}} is already open',
-                  { value0: hostedReviewCreateCopy.titleLabel, value1: number }
-                )
-              : translate(
-                  'auto.components.right.sidebar.ChecksPanel.cf9e69f3be',
-                  '{{value0}} is already open',
-                  { value0: hostedReviewCreateCopy.titleLabel }
-                ),
-            {
-              action: {
-                label: translate(
-                  'auto.components.right.sidebar.ChecksPanel.192e686e57',
-                  'Open on {{value0}}',
-                  { value0: hostedReviewCreateCopy.providerName }
-                ),
-                onClick: () =>
-                  openAppHttpLink(result.existingReview!.url, { worktreeId: activeWorktreeId })
-              }
-            }
+          showHostedReviewReceipt(
+            hostedReviewCreateProvider,
+            result.existingReview,
+            activeWorktreeId,
+            true
           )
           if (number) {
             await handlePullRequestCreated(
-              { provider: hostedReviewCreateProvider, number, url: result.existingReview.url },
-              panelShowsReview
+              {
+                provider: hostedReviewCreateProvider,
+                number,
+                gongfeng: result.existingReview.gongfeng,
+                url: result.existingReview.url
+              },
+              target,
+              panelShowsReview,
+              { existing: true }
             )
-            if (activePullRequestGenerationKey) {
+            if (
+              activePullRequestGenerationKey &&
+              (hostedReviewCreateProvider !== 'gongfeng' || target.isCurrent())
+            ) {
               updatePullRequestGenerationRecord(
                 activePullRequestGenerationKey,
                 clearPullRequestGenerationRequiresPushBeforeCreate
@@ -251,6 +275,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
           if (number) {
             await handlePullRequestCreated(
               { provider: hostedReviewCreateProvider, number, url },
+              target,
               panelShowsReview
             )
           }
@@ -270,7 +295,13 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         if (createPrInFlightRef.current === requestContextKey) {
           createPrInFlightRef.current = null
           setIsCreatingPr(false)
-          setGitStatusRefreshNonce((value) => value + 1)
+          if (
+            model.mountedRef.current &&
+            panelContextKeyRef.current === requestContextKey &&
+            target.isCurrent()
+          ) {
+            setGitStatusRefreshNonce((value) => value + 1)
+          }
         }
       }
     },
@@ -284,11 +315,9 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
       createStackedHostedReview,
       createPrPushFirst,
       handlePullRequestCreated,
-      hostedReviewCreateCopy.providerName,
       hostedReviewCreateCopy.reviewLabel,
-      hostedReviewCreateCopy.titleLabel,
       hostedReviewCreateProvider,
-      hostedReviewCreation?.blockedReason,
+      hostedReviewCreation,
       model.mountedRef,
       panelContextKey,
       prBase,

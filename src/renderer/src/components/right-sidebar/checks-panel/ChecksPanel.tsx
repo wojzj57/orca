@@ -70,7 +70,13 @@ export default function ChecksPanel(): React.JSX.Element {
     (model.activeReview?.provider === 'github' && model.prRefreshState?.status === 'error'
       ? getChecksPanelRefreshErrorBannerLine(model.prRefreshState.errorType, t)
       : null) ?? model.manualRefreshError
-  const canReadDetails = Boolean(model.repo && (model.prNumber || model.activeGitLabReview))
+  const canReadDetails = Boolean(
+    model.repo &&
+    (model.prNumber ||
+      model.activeGitLabReview ||
+      model.activeCnbReview ||
+      model.activeReview?.provider === 'gongfeng')
+  )
   const canShowLoading =
     showActive &&
     model.isPanelVisible &&
@@ -84,7 +90,12 @@ export default function ChecksPanel(): React.JSX.Element {
     (model.commentsUnavailable && !model.commentsLoading
       ? t('checksPanel.commentsUnavailable', 'Could not load comments.')
       : null)
-  const coldComments = canShowLoading && !model.commentsLoaded && !commentsError
+  const coldComments =
+    canShowLoading &&
+    model.activeReview?.provider !== 'gongfeng' &&
+    !model.activeCnbReview &&
+    !model.commentsLoaded &&
+    !commentsError
   return (
     <>
       <ChecksPanelLoadingAnnouncement

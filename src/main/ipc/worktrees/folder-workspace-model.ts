@@ -1,3 +1,4 @@
+import { restoredGongfengSelection } from '../../../shared/workspace-attachments/gongfeng-review-attachment'
 import { randomUUID } from 'node:crypto'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../../../shared/workspace/status/workspace-statuses'
@@ -57,6 +58,7 @@ export function mergeFolderWorkspace(repo: Repo, worktreeId: string, meta: Workt
     linkedGitLabIssue: meta.linkedGitLabIssue ?? null,
     linkedBitbucketPR: meta.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: meta.linkedAzureDevOpsPR ?? null,
+    linkedGongfengMR: restoredGongfengSelection(meta),
     linkedGiteaPR: meta.linkedGiteaPR ?? null,
     linkedWorkItem: meta.linkedWorkItem ?? null,
     ...(meta.linkedItems !== undefined ? { linkedItems: meta.linkedItems } : {}),

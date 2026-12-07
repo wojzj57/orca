@@ -1,8 +1,9 @@
+import { readGongfengAttachmentBinding } from './gongfeng-review-attachment'
 import {
   normalizeWorkspaceAttachmentOrigins,
   mergeWorkspaceAttachmentOrigins
 } from './workspace-attachment-origins'
-import type { WorkspaceAttachment, WorkspaceLinkedItem } from '../worktree/types'
+import type { WorkspaceAttachment } from '../worktree/types'
 import {
   getTaskSourceCacheScope,
   normalizeStoredTaskSourceContext
@@ -10,6 +11,7 @@ import {
 import { normalizeWorkspaceLinkedItem } from './workspace-linked-item'
 import { getProvenWorkspaceReferenceIdentity } from './workspace-reference-identity'
 import { isWorkspaceLinkedItemSourceContextMatch } from './workspace-linked-item-source-context'
+import { isTaskProvider } from '../work-items/task-providers'
 
 function nonEmpty(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
@@ -26,10 +28,7 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
   const raw = value
   const provider = raw.provider
   if (
-    provider !== 'github' &&
-    provider !== 'gitlab' &&
-    provider !== 'linear' &&
-    provider !== 'jira' &&
+    !isTaskProvider(provider) &&
     provider !== 'bitbucket' &&
     provider !== 'azure-devops' &&
     provider !== 'gitea'
@@ -43,7 +42,10 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
   if ((provider === 'linear' || provider === 'jira') && type !== 'issue') {
     return null
   }
-  if (type === 'mr' && provider !== 'gitlab') {
+  if (
+    (type === 'mr' && provider !== 'gitlab' && provider !== 'gongfeng') ||
+    (provider === 'gongfeng' && type === 'pr')
+  ) {
     return null
   }
   if (typeof raw.number !== 'number' || !Number.isSafeInteger(raw.number) || raw.number < 0) {
@@ -84,6 +86,13 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
       ? { linearOrganizationUrlKey: nonEmpty(raw.linearOrganizationUrlKey) }
       : {})
   }
+  if (provider === 'gongfeng' && type === 'mr' && raw.gongfengReview !== undefined) {
+    const link = readGongfengAttachmentBinding(item, raw.gongfengReview)
+    if (!link) {
+      return null
+    }
+    item.gongfengReview = link
+  }
   const context = normalizeStoredTaskSourceContext(raw.taskSourceContext)
   const linkedItem = normalizeWorkspaceLinkedItem({
     ...item,
@@ -118,7 +127,10 @@ export function getWorkspaceAttachmentKey(item: WorkspaceAttachment): string {
     item.repoId ?? '',
     item.linearWorkspaceId ?? '',
     item.linearOrganizationUrlKey ?? '',
-    getWorkspaceAttachmentUrlScope(item)
+    getWorkspaceAttachmentUrlScope(item),
+    ...(item.gongfengReview?.globalId
+      ? [item.gongfengReview.projectId, item.gongfengReview.globalId]
+      : [])
   ])
 }
 
@@ -144,7 +156,9 @@ export function getWorkspaceAttachmentUrlScope(item: WorkspaceAttachment): strin
 
 /** One entry per proven external reference and source context; local repo IDs never split it. */
 export function getWorkspaceAttachmentDedupeKey(item: WorkspaceAttachment): string {
-  const reference = getProvenWorkspaceReferenceIdentity(item)
+  const reference = item.gongfengReview?.globalId
+    ? undefined
+    : getProvenWorkspaceReferenceIdentity(item)
   return reference
     ? JSON.stringify([
         reference,
@@ -260,6 +274,9 @@ function absorbsWorkspaceAttachment(rich: WorkspaceAttachment, item: WorkspaceAt
     return true
   }
   // A context-less copy of a proven URL belongs to the unique source that owns that URL.
+  if (item.gongfengReview?.globalId) {
+    return false
+  }
   const reference = item.taskSourceContext ? undefined : getProvenWorkspaceReferenceIdentity(item)
   return reference !== undefined && reference === getProvenWorkspaceReferenceIdentity(rich)
 }
@@ -269,6 +286,13 @@ export function matchesWorkspaceAttachmentIdentity(
   legacy: WorkspaceAttachment
 ): boolean {
   if (attachmentIdentity(item) !== attachmentIdentity(legacy)) {
+    return false
+  }
+  if (
+    legacy.gongfengReview?.globalId &&
+    (item.gongfengReview?.globalId !== legacy.gongfengReview.globalId ||
+      item.gongfengReview.projectId !== legacy.gongfengReview.projectId)
+  ) {
     return false
   }
   if (legacy.taskSourceContext) {
@@ -288,16 +312,4 @@ export function matchesWorkspaceAttachmentIdentity(
   )
 }
 
-export function toWorkspaceLinkedItem(
-  item: WorkspaceAttachment | undefined
-): WorkspaceLinkedItem | null {
-  if (!item) {
-    return null
-  }
-  return normalizeWorkspaceLinkedItem({
-    ...item,
-    linearIdentifier:
-      item.linearIdentifier ?? (item.provider === 'linear' ? item.identifier : undefined),
-    jiraIdentifier: item.jiraIdentifier ?? (item.provider === 'jira' ? item.identifier : undefined)
-  })
-}
+export { toWorkspaceLinkedItem } from './workspace-linked-item'

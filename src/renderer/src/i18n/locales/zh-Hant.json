@@ -1,4 +1,27 @@
 {
+  "gongfeng": {
+    "status": {
+      "open": "已開啟",
+      "closed": "已關閉",
+      "merged": "已合併",
+      "draft": "草稿",
+      "success": "已通過",
+      "failure": "失敗",
+      "running": "執行中",
+      "pending": "等待中",
+      "cancelled": "已取消",
+      "skipped": "已略過",
+      "unknown": "未知",
+      "noMr": "此分支沒有合併請求。"
+    }
+  },
+  "gongfengTasks": {
+    "name": "工蜂",
+    "description": "使用各專案所屬主機上的 CLI 帳號瀏覽 Issue 和合併請求。",
+    "perProject": "依專案檢查",
+    "perProjectHelp": "選擇工蜂專案以檢查存取權，或開啟「整合」檢查主機上的 CLI 帳號。",
+    "projectAccess": "檢查所屬主機上 CLI 帳號對 {{project}} 的存取權。"
+  },
   "agentLaunch": {
     "connectSsh": "連線至此工作區的 SSH 主機，然後再試一次。",
     "sshUnavailable": "此 SSH 主機無法啟動終端工作階段。請在工作區中開啟終端，並在該處啟動代理程式。",
@@ -10708,7 +10731,8 @@
           "integrationsLink": "整合",
           "skillHint": "。連線 Linear 後，可在設定 → Linear 中檢視使用示例。",
           "incompleteBannerBodyWithLinear": "隱藏不使用的供應商，或展開卡片並完成其中的步驟。Linear 需要 API 存取權限、代理程式技能以及在任務中顯示。",
-          "30255b39dc": "任務提供者"
+          "30255b39dc": "任務提供者",
+          "cnbLabel": "CNB"
         },
         "TerminalAppearanceSection": {
           "a14a427ae4": "窗格分隔線的厚度。",
@@ -12006,7 +12030,12 @@
             "86a08aa60c": "Gitea 整合",
             "cd74b2f587": "GitLab 整合",
             "d905b3ecee": "Linear 整合",
-            "b3efe7ab71": "Azure DevOps 整合"
+            "b3efe7ab71": "Azure DevOps 整合",
+            "cnbTitle": "CNB 集成",
+            "cnbDescription": "使用官方 CLI 登录 cnb.cool，以读取 Issue、PR、检查并使用 Git。",
+            "cnb": "cnb",
+            "cnbCool": "cnb.cool",
+            "cnbLogin": "cnb 登录"
           }
         },
         "jira": {
@@ -15118,6 +15147,11 @@
           "shownPluginCount_one": "顯示 {{count}} 個符合的外掛，包括此外掛",
           "shownPluginCount_other": "顯示 {{count}} 個符合的外掛，包括此外掛",
           "samePublisher": "更多列為 {{value0}} 的外掛"
+        },
+        "cnbAccountEnvironments": {
+          "title": "CNB 帳戶",
+          "description": "每個執行環境分別儲存 CNB CLI 登入狀態。選擇配對伺服器後，可查看它的 WSL 發行版。",
+          "scopeLabel": "執行環境"
         }
       },
       "right": {
@@ -15149,9 +15183,6 @@
             "71026ca2cb": "重新整理中…",
             "889cdfba04": "建立 {{value0}}",
             "98f4c37b33": "推送並建立 {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} 已開啟",
-            "cf9e69f3be": "{{value0}} 已開啟",
-            "192e686e57": "開啟於 {{value0}}",
             "6633c7a1fb": "發布分支",
             "fdb27637f2": "發布中…",
             "786e3c143f": "刪除",
@@ -20816,6 +20847,50 @@
         "folderGoneShort": "資料夾不見了。",
         "startFailedShort": "代理程式未能啟動。",
         "commandNotRunnableShort": "設定中的命令未能啟動代理程式。"
+      },
+      "integrations": {
+        "cnb": {
+          "statusUnavailable": "不可用",
+          "descriptionPrefix": "Issue、PR、检查与 Git 支持",
+          "descriptionSuffix": "，使用官方",
+          "descriptionCli": "CLI。",
+          "recheck": "重新检查",
+          "scopeLabel": "账户范围",
+          "starting": "正在启动 CNB 登录…",
+          "browserOpenFailed": "未能打开浏览器。点击「打开授权页面」继续。",
+          "waiting": "请在浏览器中完成 CNB 授权。",
+          "openAuthorization": "打开授权页面",
+          "cancel": "取消",
+          "signedInAs": "已登录为 {{value0}}",
+          "install": "安装 CNB CLI",
+          "signIn": "登录 CNB",
+          "statusConnected": "已连接",
+          "statusSignedOut": "未登录",
+          "statusCliMissing": "未安装 CLI",
+          "statusCliIncompatible": "CLI 不兼容",
+          "statusQueryFailed": "检查失败",
+          "connectedDetail": "此范围的 CLI 登录态可供同一执行环境的项目和 Git 使用。",
+          "cliMissingDetail": "请在此范围安装官方 CNB CLI 1.25.0，然后重新检查。",
+          "cliIncompatibleDetail": "无法验证此范围的 CNB CLI。请安装受支持的官方版本。",
+          "scopeUnavailableDetail": "此范围不可用或无法运行 CNB CLI。请重新连接主机或选择其他范围。",
+          "reconnect": "重新連線",
+          "runtimeUpdateRequired": "請更新此伺服器上的 Orca，再檢查 CNB 帳戶。",
+          "queryFailedDetail": "无法读取此范围的 CNB 登录状态。网络或权限问题不代表已退出登录。",
+          "signedOutDetail": "在此范围登录一次，同一执行环境的项目和终端将复用此会话。",
+          "checking": "正在检查 CNB 账户…",
+          "scopeNativeDescription": "官方 CLI 与 Git 以本机当前系统用户身份运行。",
+          "scopeWsl": "WSL：{{value0}}",
+          "scopeWslDescription": "CLI 与 Git 以该发行版的 Linux 用户身份运行。",
+          "scopeServerDescription": "CLI 会话保存在该服务器自身的执行用户下。",
+          "scopeIdentityChanged": "預設 Linux 使用者已變更。請重新檢查此範圍以使用目前的使用者。",
+          "loginInProgress": "此使用者正在進行 CNB 登入。請待完成後再試一次。"
+        }
+      },
+      "taskPage": {
+        "cnb": {
+          "sourceLabel": "CNB",
+          "noRepositoryDetail": "請選擇一個 CNB 儲存庫以瀏覽 Issue 與 PR。"
+        }
       }
     },
     "i18n": {
@@ -24656,9 +24731,22 @@
       "title": "PR 已取消連結",
       "description": "此工作區已隱藏 PR #{{number}}。重新連結以恢復檢查與審查詳細資訊。",
       "relink": "連結 PR #{{number}}"
+    },
+    "cnb": {
+      "lookup": "正在尋找 CNB PR…",
+      "empty": "此分支沒有 CNB PR"
     }
   },
   "sourceControl": {
+    "gongfengReview04": {
+      "linkKind": "工蜂 MR 連結",
+      "verifyLink": "無法在該儲存庫中確認原工蜂 MR 連結。請核對儲存庫後重試。",
+      "relink": "無法確認此專案的合併請求。如果是已儲存的關聯，請使用原工蜂 MR 連結重新關聯。",
+      "formHostChanged": "儲存庫主機已變更。請重新整理表單，確認主機後再建立 MR。",
+      "confirmHost": "請核對重新整理後的表單，並確認執行個體 {{runtimeId}}。",
+      "confirmHostButton": "確認主機",
+      "formChanged": "工蜂專案、推送分支或提交已變更。請重新整理並確認表單後再建立 MR。"
+    },
     "sectionAgentStarted": "已在 {{value0}} 中啟動",
     "actionSaveFailed": "無法儲存此動作。請在「設定」中再試著儲存。",
     "discard": {

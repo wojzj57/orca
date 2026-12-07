@@ -54,13 +54,18 @@ export function SelectionIcon({
 }: {
   kind: SmartWorkspaceNameSelection['kind']
 }): React.JSX.Element {
-  if (kind === 'github-pr') {
+  if (kind === 'github-pr' || kind === 'cnb-pr') {
     return <GitPullRequest className="size-3.5 shrink-0 text-muted-foreground" />
   }
-  if (kind === 'gitlab-mr') {
+  if (kind === 'gitlab-mr' || kind === 'gongfeng-mr') {
     return <GitMerge className="size-3.5 shrink-0 text-muted-foreground" />
   }
-  if (kind === 'github-issue' || kind === 'gitlab-issue') {
+  if (
+    kind === 'github-issue' ||
+    kind === 'gitlab-issue' ||
+    kind === 'gongfeng-issue' ||
+    kind === 'cnb-issue'
+  ) {
     return <CircleDot className="size-3.5 shrink-0 text-muted-foreground" />
   }
   if (kind === 'branch') {

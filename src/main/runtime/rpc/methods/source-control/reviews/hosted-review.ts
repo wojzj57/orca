@@ -29,7 +29,9 @@ export const HOSTED_REVIEW_METHODS = [
         linkedGitLabMR: params.linkedGitLabMR ?? null,
         linkedBitbucketPR: params.linkedBitbucketPR ?? null,
         linkedAzureDevOpsPR: params.linkedAzureDevOpsPR ?? null,
-        linkedGiteaPR: params.linkedGiteaPR ?? null
+        linkedGongfengMR: params.linkedGongfengMR ?? null,
+        linkedGiteaPR: params.linkedGiteaPR ?? null,
+        linkedCnbPR: params.linkedCnbPR ?? null
       })
     }
   }),
@@ -54,6 +56,7 @@ export const HOSTED_REVIEW_METHODS = [
         linkedGitLabMR: params.linkedGitLabMR ?? null,
         linkedBitbucketPR: params.linkedBitbucketPR ?? null,
         linkedAzureDevOpsPR: params.linkedAzureDevOpsPR ?? null,
+        linkedGongfengMR: params.linkedGongfengMR ?? null,
         linkedGiteaPR: params.linkedGiteaPR ?? null,
         currentHeadOid: params.currentHeadOid ?? null,
         wakeWslDistro: params.wakeWslDistro
@@ -64,15 +67,18 @@ export const HOSTED_REVIEW_METHODS = [
     name: 'hostedReview.create',
     permission: 'workspace',
     params: HostedReviewCreate,
-    handler: async (params, { runtime }) => {
+    handler: async (params, { runtime, clientKind, callerScope }) => {
+      const client =
+        clientKind === 'mobile' || callerScope?.kind === 'mobile' ? 'mobile' : 'desktop'
       // Refuse an unknown host-issued provider token here; schema rejection would be unreadable to the client.
-      if (!supportsHostedReviewCreation(params.provider)) {
+      if (!supportsHostedReviewCreation(params.provider, client)) {
         return UNSUPPORTED_HOSTED_REVIEW_PROVIDER
       }
       return runtime.createHostedReview({
         repoSelector: params.repo,
         worktreeSelector: params.worktree,
         provider: params.provider,
+        ...(params.expectedGongfeng && { expectedGongfeng: params.expectedGongfeng }),
         base: params.base,
         head: params.head,
         title: params.title,

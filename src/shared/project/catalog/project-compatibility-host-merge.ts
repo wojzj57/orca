@@ -17,7 +17,8 @@ import {
   mergeProjectHostSetupsByOwner,
   projectCompatibilityFromRepos,
   projectWithCurrentSourceRepoIds,
-  projectWithLocalHostRepoDisplayName
+  projectWithLocalHostRepoDisplayName,
+  projectWithLocalRuntimePreference
 } from './project-compatibility-merge'
 import type { ProjectHostSetupProjection } from '../host-setup/project-host-setup-projection'
 
@@ -189,17 +190,21 @@ export function mergeFetchedProjectCompatibilityForHost({
     })
     .map((project) => {
       const previousProject = previousProjectById.get(project.id)
-      return previousProject
-        ? mergePreviousProjectMetadata(
-            previousProject,
-            project,
-            restrictReposToProjectPair(previousProject, project, reposById),
-            hostId
-          )
-        : projectWithLocalHostRepoDisplayName(
-            projectWithCurrentSourceRepoIds(project, currentRepoIds),
-            reposById
-          )
+      if (previousProject) {
+        return mergePreviousProjectMetadata(
+          previousProject,
+          project,
+          restrictReposToProjectPair(previousProject, project, reposById),
+          hostId
+        )
+      }
+      const newProject = projectWithLocalHostRepoDisplayName(
+        projectWithCurrentSourceRepoIds(project, currentRepoIds),
+        reposById
+      )
+      return hostId === LOCAL_EXECUTION_HOST_ID
+        ? newProject
+        : projectWithLocalRuntimePreference(newProject, undefined)
     })
   const fetchedProjectIds = new Set(fetchedProjects.map((project) => project.id))
   const preservedProjects = previous.projects.filter(

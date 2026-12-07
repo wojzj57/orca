@@ -155,12 +155,14 @@ export function useWorktreeCardSecondaryDetails({
   const handleOpenReviewInBrowser = openLinkedUrlInBrowser
   const hoverReviewProvider = hoverReview?.provider
   const canUnlinkReview =
+    (hoverReviewProvider === 'gongfeng' && worktree.linkedGongfengMR != null) ||
     hoverReviewProvider === 'github' ||
     (hoverReviewProvider === 'gitlab' && linkedGitLabMR !== null) ||
     (hoverReviewProvider === 'bitbucket' && linkedBitbucketPR !== null) ||
     (hoverReviewProvider === 'azure-devops' && linkedAzureDevOpsPR !== null) ||
     (hoverReviewProvider === 'gitea' && linkedGiteaPR !== null)
   const hasExplicitLinkedReview =
+    (hoverReviewProvider === 'gongfeng' && worktree.linkedGongfengMR != null) ||
     (hoverReviewProvider === 'github' && worktree.linkedPR !== null) ||
     (hoverReviewProvider === 'gitlab' && linkedGitLabMR !== null) ||
     (hoverReviewProvider === 'bitbucket' && linkedBitbucketPR !== null) ||
@@ -203,6 +205,9 @@ export function useWorktreeCardSecondaryDetails({
               toast.error(result.error)
             }
           }
+          return
+        case 'gongfeng':
+          void updateWorktreeMeta(worktree.id, { linkedGongfengMR: null }, options)
           return
         case 'gitlab':
           void updateWorktreeMeta(worktree.id, { linkedGitLabMR: null }, options)

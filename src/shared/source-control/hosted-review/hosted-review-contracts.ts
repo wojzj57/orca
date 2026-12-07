@@ -1,3 +1,12 @@
+import type {
+  GongfengCreateIdentity,
+  StoredGongfengReview
+} from '../../gongfeng/gongfeng-review-binding'
+import type {
+  GongfengChecksIdentity,
+  GongfengErrorCode,
+  GongfengReviewReceipt
+} from '../../gongfeng/gongfeng-contracts'
 import type { StackedReviewFailureReason } from './stacked-hosted-review-failure-copy'
 import type {
   CheckStatus,
@@ -13,14 +22,16 @@ export type HostedReviewProvider =
   | 'gitlab'
   | 'bitbucket'
   | 'azure-devops'
+  | 'gongfeng'
   | 'gitea'
+  | 'cnb'
   | 'unsupported'
 
 export type HostedReviewState = 'open' | 'closed' | 'merged' | 'draft'
 
 // Bitbucket Cloud has no draft API; offering the toggle would publish live or fail.
 export function hostedReviewProviderSupportsDraft(provider: HostedReviewProvider): boolean {
-  return provider !== 'bitbucket'
+  return provider !== 'bitbucket' && provider !== 'gongfeng'
 }
 
 /** A linked review is identified by a positive integer PR/MR number. */
@@ -44,6 +55,9 @@ export type HostedReviewInfo = {
   mergeQueueRequired?: boolean | null
   mergeStateStatus?: string | null
   headSha?: string
+  gongfengHeadError?: GongfengErrorCode
+  gongfengCreationReceipt?: GongfengReviewReceipt
+  gongfeng?: GongfengChecksIdentity
   /** GitHub repository that owns the PR; absent on older runtimes and other providers. */
   githubRepository?: GitHubRepositoryIdentity
   // Mirror PRInfo containment proof so merged-review cache checks retain confirmed worktree heads.
@@ -68,7 +82,9 @@ export type HostedReviewForBranchArgs = {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
+  linkedCnbPR?: number | null
   // The worktree's checked-out HEAD oid (GitHub merged-at-head visibility).
   currentHeadOid?: string | null
   /** Only selected-worktree surfaces set active: O(1) checks refresh per minute; O(N) lists refresh more slowly within the shared API budget (#11532). */
@@ -82,6 +98,7 @@ export type HostedReviewForBranchArgs = {
 /** 'provider' only when this caller's own request started the provider read the host stored as current; cache hits, joined lookups and last-good fallbacks are 'cached'. */
 export type HostedReviewForBranchOutcome = {
   review: HostedReviewInfo | null
+  gongfengError?: GongfengErrorCode
   readOutcome: 'provider' | 'cached'
 }
 
@@ -109,11 +126,13 @@ export function hostedReviewForBranchOutcome(
 }
 
 export type HostedReviewSummary = {
+  gongfeng?: GongfengChecksIdentity
   number?: number
   url: string
 }
 
 export type CreateHostedReviewInput = {
+  expectedGongfeng?: GongfengCreateIdentity
   provider: HostedReviewProvider
   base: string
   head?: string
@@ -139,6 +158,7 @@ export type CreateStackedHostedReviewArgs = CreateStackedHostedReviewInput & {
 }
 
 export type CreateHostedReviewErrorCode =
+  | 'forbidden'
   | 'auth_required'
   | 'unsupported_provider'
   | 'already_exists'
@@ -157,6 +177,8 @@ export type CreateHostedReviewFailureReason =
   | 'provider_not_supported'
   | 'same_base_branch'
   /** Bitbucket, Azure DevOps and Gitea need a base branch, head branch and title. */
+  | 'gongfeng_fields_invalid'
+  | 'gongfeng_form_changed'
   | 'base_head_title_required'
   | 'rejected'
   | 'repository_not_found'
@@ -165,7 +187,7 @@ export type CreateHostedReviewFailureReason =
   | StackedReviewFailureReason
 
 export type CreateHostedReviewResult =
-  | { ok: true; number: number; url: string }
+  | { ok: true; number: number; url: string; gongfeng?: GongfengChecksIdentity }
   | {
       ok: false
       code: CreateHostedReviewErrorCode
@@ -176,6 +198,7 @@ export type CreateHostedReviewResult =
       /** The base branch named by the `base_not_on_remote` reason. */
       base?: string
       existingReview?: HostedReviewSummary
+      gongfengCreationReceipt?: GongfengReviewReceipt
     }
 
 export type CreateStackedHostedReviewResult =
@@ -205,8 +228,10 @@ export type HostedReviewCreationBlockedReason =
   | 'no_upstream'
   | 'needs_push'
   | 'needs_sync'
+  | 'forbidden'
   | 'auth_required'
   | 'fork_head_unsupported'
+  | 'host_update_required'
   | 'unsupported_provider'
   | 'existing_review'
   // Reject local-only stack bases before submission so unresolvable remote refs get actionable copy.
@@ -232,6 +257,8 @@ export type HostedReviewCreationEligibility = {
   blockedReason: HostedReviewCreationBlockedReason
   nextAction: HostedReviewCreationNextAction
   reviewLookupOutcome: HostedReviewLookupOutcome
+  gongfengCreateIdentity?: GongfengCreateIdentity
+  gongfengProjectPath?: string
   defaultBaseRef?: string | null
   head?: string | null
   title?: string | null
@@ -257,7 +284,9 @@ export type HostedReviewCreationEligibilityArgs = {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
+  linkedCnbPR?: number | null
   /** Worktree HEAD; a merged review whose head differs is not the branch's review. */
   currentHeadOid?: string | null
   /** The user's Create PR: it may start the repo's stopped WSL distro (E9). */

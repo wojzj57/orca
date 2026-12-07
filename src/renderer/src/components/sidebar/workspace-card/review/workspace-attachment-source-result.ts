@@ -69,6 +69,14 @@ export function isWorkspaceAttachmentLinked(
   const identity = getWorkspaceReferenceIdentity(candidate)
   return items.some((item) => {
     if (
+      candidate.provider === 'gongfeng' &&
+      candidate.url &&
+      item.provider === 'gongfeng' &&
+      (!item.url || (item.url === candidate.url && !item.gongfengReview?.globalId))
+    ) {
+      return false
+    }
+    if (
       getWorkspaceReferenceIdentity(item) === identity ||
       matchesWorkspaceAttachmentIdentity(candidate, item) ||
       matchesWorkspaceAttachmentIdentity(item, candidate)

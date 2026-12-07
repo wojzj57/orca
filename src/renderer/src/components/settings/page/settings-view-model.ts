@@ -25,7 +25,7 @@ export function useSettingsNavigationActions(
     | 'setPendingNavRequestTick'
     | 'setSettingsSearchQuery'
     | 'settingsSearchQuery'
-    | 'releaseNativeAccounts'
+    | 'releaseAccountNavigation'
   >,
   interactions: SettingsInteractionController
 ) {
@@ -38,7 +38,7 @@ export function useSettingsNavigationActions(
     setPendingNavRequestTick,
     setSettingsSearchQuery,
     settingsSearchQuery,
-    releaseNativeAccounts
+    releaseAccountNavigation
   } = model
   const {
     confirmDiscardSourceControlAiPromptChanges,
@@ -71,12 +71,12 @@ export function useSettingsNavigationActions(
       setHighlightedSettingsTarget(null)
       setGeneralSubPage(null)
       setMcpServerSubPage(null)
-      releaseNativeAccounts()
+      releaseAccountNavigation()
       setActiveSectionId(sectionId)
     },
     [
       activeSectionId,
-      releaseNativeAccounts,
+      releaseAccountNavigation,
       confirmDiscardSourceControlAiPromptChanges,
       contentScrollRef,
       pendingNavSectionRef,
@@ -100,7 +100,7 @@ export function useSettingsNavigationActions(
         if (!(await confirmDiscardSourceControlAiPromptChanges())) {
           return
         }
-        releaseNativeAccounts()
+        releaseAccountNavigation()
       }
       cancelSettingsListReveal()
       setHighlightedSettingsTarget(null)
@@ -117,7 +117,7 @@ export function useSettingsNavigationActions(
       pendingScrollTargetRef,
       pendingFocusTargetRef,
       pendingFocusWatchRef,
-      releaseNativeAccounts,
+      releaseAccountNavigation,
       setHighlightedSettingsTarget,
       setPendingNavRequestTick
     ]

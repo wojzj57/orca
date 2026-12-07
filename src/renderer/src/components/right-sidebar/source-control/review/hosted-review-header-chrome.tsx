@@ -4,6 +4,7 @@ import type { HostedReviewInfo } from '../../../../../../shared/source-control/h
 import { cn } from '@/lib/class-names'
 import { PullRequestIcon } from '../../checks-panel/presentation/check-presentation'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+import { useTranslate } from '@/i18n/use-translate'
 
 function hostedReviewStateClass(review: HostedReviewInfo): string {
   if (review.state === 'merged') {
@@ -41,13 +42,10 @@ export function HostedReviewIcon({
   review: HostedReviewInfo
   className?: string
 }): React.JSX.Element {
-  const providerIcon = review.provider === 'gitlab' ? GitMerge : PullRequestIcon
+  const providerIcon =
+    review.provider === 'gitlab' || review.provider === 'gongfeng' ? GitMerge : PullRequestIcon
   const Icon = hostedReviewStateIcon(review) ?? providerIcon
   return React.createElement(Icon, { className: cn(className, hostedReviewStateClass(review)) })
-}
-
-function hostedReviewLabel(review: HostedReviewInfo): string {
-  return `${review.provider === 'gitlab' ? 'MR' : 'PR'} #${review.number}`
 }
 
 export function HostedReviewHeaderLink({
@@ -57,11 +55,19 @@ export function HostedReviewHeaderLink({
   review: HostedReviewInfo
   onOpenHostedReviewInChecks: () => void
 }): React.JSX.Element {
-  const label = hostedReviewLabel(review)
+  const t = useTranslate()
+  const label =
+    review.provider === 'gongfeng'
+      ? t('gongfeng.review.number', 'Gongfeng MR !{{iid}}', { iid: review.number })
+      : `${review.provider === 'gitlab' ? 'MR' : 'PR'} #${review.number}`
   const className =
     'shrink-0 border-0 bg-transparent p-0 text-left font-medium leading-none text-foreground underline decoration-border underline-offset-2 opacity-80 hover:text-foreground hover:decoration-foreground'
 
-  if (review.provider === 'github' || review.provider === 'gitlab') {
+  if (
+    review.provider === 'github' ||
+    review.provider === 'gitlab' ||
+    review.provider === 'gongfeng'
+  ) {
     return (
       <button
         type="button"

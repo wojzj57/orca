@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { composeRepoCacheKey } from '../../../../../shared/github/cache/github-cache-key'
 import {
@@ -12,7 +13,9 @@ export type LinkedReviewHints = {
   linkedGitLabMR?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
+  linkedCnbPR?: number | null
 }
 
 export function getHostedReviewCacheKey(
@@ -56,10 +59,15 @@ export function linkedReviewHintKey(options?: LinkedReviewHints): string {
     ['gitlab', options?.linkedGitLabMR ?? null],
     ['bitbucket', options?.linkedBitbucketPR ?? null],
     ['azure-devops', options?.linkedAzureDevOpsPR ?? null],
-    ['gitea', options?.linkedGiteaPR ?? null]
+    ['gongfeng', options?.linkedGongfengMR ?? null],
+    ['gitea', options?.linkedGiteaPR ?? null],
+    ['cnb', options?.linkedCnbPR ?? null]
   ] as const
   return hints
     .filter(([, number]) => number !== null)
-    .map(([provider, number]) => `${provider}:${number}`)
+    .map(
+      ([provider, number]) =>
+        `${provider}:${typeof number === 'object' ? JSON.stringify(number) : number}`
+    )
     .join('|')
 }

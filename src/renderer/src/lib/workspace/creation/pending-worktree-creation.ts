@@ -1,6 +1,7 @@
 import type { LaunchAgentStartupPromptPlan } from '@/lib/agent-session/launch/prompt/launch-agent-startup-prompt-plan'
 import type { agentPickerLaunchInputs } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
 import { worktreeIdsEqual } from '../../../../../shared/worktree/id'
 import type {
   WorkspaceLinkedItem as FolderWorkspaceLinkedTask,
@@ -44,6 +45,7 @@ export type WorktreeCreationRequest = {
   // Preserve linked-task source ownership separately from execution context so Retry never infers account from run host.
   taskSourceContext?: TaskSourceContext | null
   linkedWorkItem?: WorkspaceLinkedItem | null
+  linkedGongfengMR?: GongfengReviewLink
   linkedTaskSourceContext?: TaskSourceContext | null
   // Preserve project-first host intent for retry/diagnostics/metadata; repoId remains for older create APIs.
   workspaceRunContext?: WorkspaceRunContext | null

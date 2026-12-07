@@ -2,6 +2,7 @@ import type { SessionOptionValue } from '../../../../shared/native-chat/input/na
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { CreateWorktreeArgs } from '../../../../shared/worktree/create-types'
+import type { StoredGongfengReview } from '../../../../shared/gongfeng/gongfeng-review-binding'
 import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
@@ -44,6 +45,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   linkedGitLabIssue?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
   linkedWorkItem?: WorkspaceLinkedItem | null
   linkedItems?: WorkspaceAttachment[]

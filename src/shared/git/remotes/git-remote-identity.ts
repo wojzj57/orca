@@ -4,6 +4,8 @@ export type GitRemoteIdentity = {
   canonicalKey: string
   remoteName: string
   remoteUrl: string
+  /** Fetch origin when the primary catalog remote is another remote. Older catalogs omit it. */
+  originCanonicalKey?: string | null
 }
 
 export type GitRemoteKeyParts = {
@@ -130,12 +132,17 @@ function networkRemotesInPrimaryOrder(stdout: string) {
 }
 
 export function deriveGitRemoteIdentity(stdout: string): GitRemoteIdentity | null {
-  const selected = networkRemotesInPrimaryOrder(stdout)[0]
+  const remotes = networkRemotesInPrimaryOrder(stdout)
+  const selected = remotes[0]
   return selected
     ? {
         canonicalKey: selected.canonicalKey,
         remoteName: selected.name,
-        remoteUrl: selected.url
+        remoteUrl: selected.url,
+        ...(selected.name !== 'origin' && {
+          originCanonicalKey:
+            remotes.find((remote) => remote.name === 'origin')?.canonicalKey ?? null
+        })
       }
     : null
 }

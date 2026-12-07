@@ -104,8 +104,8 @@ function buildCreatePrActionState(
       onPress: noop
     }
   }
-  // Mirror the desktop provider gate; do not depend on hosts supplying hidden blocked reasons.
-  if (!supportsHostedReviewCreation(eligibility.provider)) {
+  // Gongfeng creation is desktop-only; a newer host can still advertise it to mobile.
+  if (!supportsHostedReviewCreation(eligibility.provider, 'mobile')) {
     return {
       visible: true,
       label: t(

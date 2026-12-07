@@ -8,6 +8,13 @@ import type { Translate } from '@/i18n/use-translate'
 
 export type SupportedHostedReviewCopyProvider = HostedReviewCreationProvider
 
+export function hostedReviewHostUpdateMessage(t: Translate = translate): string {
+  return t(
+    'gongfengIntegration.updateHost',
+    'Update Orca on the selected host, reconnect it, then check again.'
+  )
+}
+
 export type LocalizedHostedReviewCopy = {
   shortLabel: string
   reviewLabel: string
@@ -25,12 +32,15 @@ export function localizedHostedReviewCopy(
   provider: SupportedHostedReviewCopyProvider,
   t: Translate = translate
 ): LocalizedHostedReviewCopy {
-  if (provider === 'gitlab') {
+  if (provider === 'gitlab' || provider === 'gongfeng') {
     return {
       shortLabel: t('auto.i18n.hostedReview.copy.c4e8f1a2b9', 'MR'),
       reviewLabel: t('auto.i18n.hostedReview.copy.b3d7e0f1a8', 'merge request'),
       titleLabel: t('auto.i18n.hostedReview.copy.a2c6d9e0f7', 'Merge Request'),
-      providerName: t('auto.i18n.hostedReview.copy.91b5c8d7e6', 'GitLab')
+      providerName:
+        provider === 'gongfeng'
+          ? t('sourceControl.gongfengReview04.provider', 'Gongfeng')
+          : t('auto.i18n.hostedReview.copy.91b5c8d7e6', 'GitLab')
     }
   }
   if (provider === 'azure-devops') {

@@ -1,5 +1,9 @@
 import type { DiffCommentBaseMutation } from '../../../shared/file-review/diff-comment-mutation'
 import type {
+  ForgeReviewBaseArgs,
+  ForgeReviewBaseResult
+} from '../../../shared/work-items/forge-review-start-point'
+import type {
   FolderWorkspaceCreateInput,
   FolderWorkspaceCreateResult
 } from '../../../shared/folder-workspaces/folder-workspace-create'
@@ -107,6 +111,9 @@ export type WorktreeApi = {
   }) => Promise<
     { baseBranch: string; compareBaseRef?: string; pushTarget?: GitPushTarget } | { error: string }
   >
+  resolveForgeReviewBase: (
+    args: ForgeReviewBaseArgs & { repoId: string; wakeWslDistro?: boolean }
+  ) => Promise<ForgeReviewBaseResult>
   previewNestedRemoval?: (args: {
     worktreeId: string
     hostId?: ExecutionHostId

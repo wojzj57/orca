@@ -14,7 +14,7 @@ import {
   postponeRepoRefMaintenance,
   withRepoRefMaintenancePaused
 } from '../refs/maintenance/local-repo-ref-maintenance'
-import { validateGitPushTarget } from './push-target-validation'
+import { validateGitPushTarget, verifyGitPushTargetRemote } from './push-target-validation'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
 import { fetchForkRemoteWithStaleRefspecRepair } from '../refs/fork-remotes/fork-remote-stale-branch-refspec'
 import { runWithGitReadCacheInvalidation } from '../source-control/git-read-cache-invalidation'
@@ -34,6 +34,7 @@ export async function gitPush(
   try {
     if (pushTarget) {
       await validateGitPushTarget(worktreePath, pushTarget, options)
+      await verifyGitPushTargetRemote(worktreePath, pushTarget, options)
     }
     // Honor configured fork push targets; use origin/HEAD only for first publication.
     const target = pushTarget
@@ -62,6 +63,7 @@ async function gitPullWithArgs(
   const runPull = async (effectiveArgs: string[]): Promise<void> => {
     if (pushTarget) {
       const target = await validateGitPushTarget(worktreePath, pushTarget, options)
+      await verifyGitPushTargetRemote(worktreePath, target, options)
       await gitExecFileAsync(
         ['pull', ...effectiveArgs, target.remoteName, target.branchName],
         gitOptionsForWorktree(worktreePath, options)
@@ -151,6 +153,7 @@ export async function gitFetch(
       async () => {
         if (pushTarget) {
           const target = await validateGitPushTarget(worktreePath, pushTarget, options)
+          await verifyGitPushTargetRemote(worktreePath, target, options)
           const runtimeOptions = gitOptionsForWorktree(worktreePath, lifetime.options)
           await fetchForkRemoteWithStaleRefspecRepair(
             (args, cwd) => gitExecFileAsync(args, { ...runtimeOptions, cwd }),

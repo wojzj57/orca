@@ -39,6 +39,7 @@ type QuickSubmitActionInput = Pick<
   | 'setCreating'
   | 'setupDecision'
   | 'showProjectRequiredError'
+  | 'smartSourceSelectionRef'
   | 'sourceIntentBlocksCreate'
   | 'sparseError'
   | 'submitFolderTarget'
@@ -70,6 +71,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
     setCreating,
     setupDecision,
     showProjectRequiredError,
+    smartSourceSelectionRef,
     sourceIntentBlocksCreate,
     sparseError,
     submitFolderTarget,
@@ -149,6 +151,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       setCreateError(null)
 
       setCreating(true)
+      const sourceSelection = smartSourceSelectionRef.current
       const handoff = scheduleComposerCreateHandoff({
         stagingRequest: {
           repoId,
@@ -172,6 +175,8 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
             prefilledName: name,
             initialRepoId: repoId,
             linkedWorkItem,
+            initialForgeReviewStartPoint:
+              sourceSelection?.kind === 'forge-review' ? sourceSelection.startPoint : undefined,
             taskSourceContext,
             telemetrySource
           })
@@ -231,6 +236,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       setCreating,
       setupDecision,
       showProjectRequiredError,
+      smartSourceSelectionRef,
       sourceIntentBlocksCreate,
       sparseError,
       submitFolderTarget,

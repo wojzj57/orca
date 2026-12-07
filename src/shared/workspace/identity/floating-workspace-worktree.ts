@@ -29,6 +29,7 @@ export function floatingWorkspaceToWorktree(path: string): Worktree {
     linkedGitLabIssue: null,
     linkedBitbucketPR: null,
     linkedAzureDevOpsPR: null,
+    linkedGongfengMR: null,
     linkedGiteaPR: null,
     linkedWorkItem: null,
     linkedTaskSourceContext: null,

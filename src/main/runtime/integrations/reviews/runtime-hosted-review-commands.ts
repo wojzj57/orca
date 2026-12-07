@@ -1,3 +1,4 @@
+import type { StoredGongfengReview } from '../../../../shared/gongfeng/gongfeng-review-binding'
 import {
   preparePRBranchRead,
   readRecentPhonePROutcome
@@ -40,7 +41,11 @@ import {
   createHostedReview,
   getHostedReviewCreationEligibility
 } from '../../../source-control/hosted-review-creation'
-import type { HostedReviewExecutionOptions } from '../../../source-control/hosted-review-git-options'
+import {
+  hostedReviewReadExecutionOptions,
+  type CnbHostedReviewPlatformScope,
+  type HostedReviewExecutionOptions
+} from '../../../source-control/hosted-review-git-options'
 import { createStackedHostedReview } from '../../../source-control/stacked-hosted-review-creation'
 import { guardWslUncPathAccess } from '../../../wsl/filesystem/wsl-unc-access-gate'
 
@@ -53,6 +58,7 @@ type RuntimeHostedReviewCommandsDeps = {
     repo: Repo,
     admissionTier?: GitAdmissionTier
   ) => HostedReviewExecutionOptions | undefined
+  getCnbPlatformScope: (repo: Repo) => CnbHostedReviewPlatformScope
   recordCreated: (repoId: string, number: number, url: string) => void
   recordPROutcome?: HostPROutcomeRecorder
 }
@@ -182,13 +188,18 @@ export class RuntimeHostedReviewCommands {
     linkedGitLabMR?: number | null
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
+    linkedGongfengMR?: StoredGongfengReview | null
     linkedGiteaPR?: number | null
+    linkedCnbPR?: number | null
   }): Promise<HostedReviewForBranchReply> {
     const repo = await this.deps.resolveRepo(args.repoSelector)
     const executionOptions = this.deps.getExecutionOptions(repo, args.admissionTier ?? 'background')
+    const cnbPlatformScope = this.deps.getCnbPlatformScope(repo)
     const read = await readHostedReviewForBranch({
       repoPath: repo.path,
       executionHostId: getStoredRepoExecutionHostId(repo),
+      ...(repo.gitRemoteIdentity ? { gitRemoteIdentity: repo.gitRemoteIdentity } : {}),
+      cnbPlatformScope,
       branch: args.branch,
       currentHeadOid: args.currentHeadOid ?? null,
       ...(args.active === true ? { active: true } : {}),
@@ -199,8 +210,10 @@ export class RuntimeHostedReviewCommands {
       linkedGitLabMR: args.linkedGitLabMR ?? null,
       linkedBitbucketPR: args.linkedBitbucketPR ?? null,
       linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
+      linkedGongfengMR: args.linkedGongfengMR ?? null,
       linkedGiteaPR: args.linkedGiteaPR ?? null,
-      ...executionOptions
+      linkedCnbPR: args.linkedCnbPR ?? null,
+      ...hostedReviewReadExecutionOptions(executionOptions, args.userRefresh === true)
     })
     const review = read.review
     if (review?.provider === 'github') {
@@ -232,9 +245,10 @@ export class RuntimeHostedReviewCommands {
           linkedGitLabMR: args.linkedGitLabMR ?? null,
           linkedBitbucketPR: args.linkedBitbucketPR ?? null,
           linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
+          linkedGongfengMR: args.linkedGongfengMR ?? null,
           linkedGiteaPR: args.linkedGiteaPR ?? null,
           currentHeadOid: args.currentHeadOid ?? null,
-          ...executionOptions
+          ...hostedReviewReadExecutionOptions(executionOptions, args.wakeWslDistro === true)
         }),
       {
         wake: args.wakeWslDistro === true,
@@ -250,6 +264,7 @@ export class RuntimeHostedReviewCommands {
     const executionOptions = this.deps.getExecutionOptions(repo, 'interactive')
     const input = {
       provider: args.provider,
+      ...(args.expectedGongfeng && { expectedGongfeng: args.expectedGongfeng }),
       base: args.base,
       head: args.head,
       title: args.title,
@@ -261,7 +276,7 @@ export class RuntimeHostedReviewCommands {
     const result = executionOptions
       ? await createHostedReview(repoPath, input, executionHostId, executionOptions)
       : await createHostedReview(repoPath, input, executionHostId)
-    if (result.ok) {
+    if (result.ok && input.provider !== 'gongfeng') {
       this.deps.recordCreated(repo.id, result.number, result.url)
     }
     return result

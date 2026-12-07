@@ -1,3 +1,7 @@
+import {
+  GongfengCreateIdentitySchema,
+  StoredGongfengReviewSchema
+} from '../../gongfeng/gongfeng-review-binding-schema'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { OptionalBoolean, requiredString } from '../rpc-param-primitives'
@@ -19,7 +23,9 @@ export const HostedReviewForBranch = lazyZodSchema(() =>
     linkedGitLabMR: z.number().int().positive().nullable().optional(),
     linkedBitbucketPR: z.number().int().positive().nullable().optional(),
     linkedAzureDevOpsPR: z.number().int().positive().nullable().optional(),
-    linkedGiteaPR: z.number().int().positive().nullable().optional()
+    linkedGongfengMR: StoredGongfengReviewSchema.nullable().optional(),
+    linkedGiteaPR: z.number().int().positive().nullable().optional(),
+    linkedCnbPR: z.number().int().positive().nullable().optional()
   })
 )
 
@@ -38,6 +44,7 @@ export const HostedReviewCreationEligibility = lazyZodSchema(() =>
     linkedGitLabMR: z.number().int().positive().nullable().optional(),
     linkedBitbucketPR: z.number().int().positive().nullable().optional(),
     linkedAzureDevOpsPR: z.number().int().positive().nullable().optional(),
+    linkedGongfengMR: StoredGongfengReviewSchema.nullable().optional(),
     linkedGiteaPR: z.number().int().positive().nullable().optional(),
     currentHeadOid: z.string().nullable().optional(),
     /** The user's Create PR; older hosts drop it. */
@@ -51,6 +58,7 @@ export const HostedReviewCreate = lazyZodSchema(() =>
     worktree: z.string().min(1, 'Missing worktree selector').optional(),
     // Keep provider open: clients echo a newer host’s eligibility token; the handler refuses unsupported providers.
     provider: z.string(),
+    expectedGongfeng: GongfengCreateIdentitySchema.optional(),
     base: requiredString('Missing base branch'),
     head: z.string().optional(),
     title: requiredString('Missing title'),

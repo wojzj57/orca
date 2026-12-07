@@ -1,14 +1,14 @@
-import type {
-  HostedReviewCreationEligibility,
-  HostedReviewProvider
-} from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { GongfengChecksIdentity } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import type { CreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
+import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { RendererReviewEligibility } from '@/store/slices/hosted-review/gongfeng-form-owner'
 
 // Key every state by repo/worktree/branch to discard late responses after navigation.
 export type HostedReviewCreationState = {
   repoId: string
   worktreeId: string
   branch: string
-  data: HostedReviewCreationEligibility
+  data: RendererReviewEligibility
 }
 
 export type HostedReviewCreationRequestState = {
@@ -28,13 +28,13 @@ export type HostedReviewCreationProviderHint = {
 export type CreatedHostedReview = {
   provider: HostedReviewProvider
   number: number
+  gongfeng?: GongfengChecksIdentity
   url: string
 }
 
 export type HostedReviewCreatedContext = {
-  repoPath: string
-  repoId: string
-  branch: string
-  worktreeId: string | null
+  existing?: boolean
+  target: CreatedReviewTarget
   openChecks: boolean
+  openAfterCreate?: boolean
 }

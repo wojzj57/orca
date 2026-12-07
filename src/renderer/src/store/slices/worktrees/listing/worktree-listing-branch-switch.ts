@@ -1,3 +1,4 @@
+import { sameStoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
@@ -26,6 +27,7 @@ function branchScopedReviewContextMatches(left: Worktree, right: Worktree): bool
     left.linkedGitLabMR === right.linkedGitLabMR &&
     left.linkedBitbucketPR === right.linkedBitbucketPR &&
     left.linkedAzureDevOpsPR === right.linkedAzureDevOpsPR &&
+    sameStoredGongfengReview(left.linkedGongfengMR, right.linkedGongfengMR) &&
     left.linkedGiteaPR === right.linkedGiteaPR &&
     left.pushTarget?.remoteName === right.pushTarget?.remoteName &&
     left.pushTarget?.branchName === right.pushTarget?.branchName

@@ -1,3 +1,5 @@
+import type { GongfengErrorCode } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengChecksOutcome } from '../../checks-panel/presentation/gongfeng-status'
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import type {
   CheckStatus,
@@ -12,15 +14,19 @@ import type { AppState } from '@/store/types'
 import { translate } from '@/i18n/i18n'
 
 export type ParentPrChecksCacheEntry<T> = {
+  gongfengReadScope?: string
+  gongfengCheckoutHead?: string | null
+  providerConfirmedAbsent?: boolean
   data: T | null
   fetchedAt: number
   headSha?: string
+  gongfengError?: GongfengErrorCode
   linkedReviewHintKey?: string
 }
 
 export type ParentPrChecksRefreshOutcome =
   | { kind: 'loading' }
-  | { kind: 'found'; review: HostedReviewInfo }
+  | { kind: 'found'; review: HostedReviewInfo; checks?: PRCheckDetail[] }
   | { kind: 'no-review' }
   | { kind: 'unavailable' }
   | { kind: 'error'; error?: unknown }
@@ -29,6 +35,7 @@ export type ParentPrChecksRowStatus =
   | 'notFetched'
   | 'loading'
   | 'noReview'
+  | 'noChecks'
   | 'linkedDetailsUnavailable'
   | 'refreshError'
   | 'unsupported'
@@ -69,10 +76,15 @@ export type ParentPrChecksRow = {
   reviewState: HostedReviewInfo['state'] | null
   reviewStatus: HostedReviewInfo['status'] | null
   provider: HostedReviewInfo['provider'] | null
+  gongfengError?: GongfengErrorCode
+  gongfengReview?: HostedReviewInfo
+  gongfengCheckKey?: string
   githubRepository?: GitHubRepositoryIdentity | null
   summary: string
   detailNames: string[]
   checks: PRCheckDetail[]
+  checksRead?: boolean
+  checksError?: string
   isRefreshing: boolean
   hasLinkedReview: boolean
 }
@@ -105,6 +117,8 @@ export type BuildParentPrChecksRowsArgs = {
   prCache: Record<string, ParentPrChecksCacheEntry<PRInfo>>
   checksCache: Record<string, ParentPrChecksCacheEntry<PRCheckDetail[]>>
   refreshOutcomes?: ReadonlyMap<string, ParentPrChecksRefreshOutcome>
+  reviewScopes?: ReadonlyMap<string, string | null>
+  gongfengCheckOutcomes?: ReadonlyMap<string, GongfengChecksOutcome>
 }
 
 export const PARENT_PR_CHECKS_GROUP_LABELS: Record<ParentPrChecksGroupKey, string> = {

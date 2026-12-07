@@ -10,9 +10,11 @@ import {
 export const INTEGRATION_SETTING_TARGET_IDS = {
   github: 'integrations-github',
   gitlab: 'integrations-gitlab',
+  gongfeng: 'integrations-gongfeng',
   bitbucket: 'integrations-bitbucket',
   azuredevops: 'integrations-azure-devops',
   gitea: 'integrations-gitea',
+  cnb: 'integrations-cnb',
   jira: JIRA_INTEGRATION_SECTION_ID,
   linear: LINEAR_INTEGRATION_SECTION_ID
 } as const
@@ -61,6 +63,30 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
         'integration'
       ),
       ...translateSearchKeyword('auto.components.settings.integrations.search.581844769a', 'mr'),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.371ee914d2',
+        'merge request'
+      )
+    ]
+  },
+  {
+    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.gongfeng,
+    title: translate('gongfengIntegration.searchTitle', 'Gongfeng integration'),
+    description: translate(
+      'gongfengIntegration.description',
+      'Issues, merge requests, and checks on git.woa.com via the Gongfeng CLI.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('gongfengIntegration.keywordGongfeng', 'gongfeng', {
+        aliases: ['工蜂']
+      }),
+      ...translateSearchKeyword('gongfengIntegration.keywordSite', 'git.woa.com'),
+      ...translateSearchKeyword('gongfengIntegration.keywordCli', 'studyzy/gongfeng-cli'),
+      ...translateSearchKeyword('gongfengIntegration.keywordWsl', 'WSL'),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.c450244ad7',
+        'integration'
+      ),
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.371ee914d2',
         'merge request'
@@ -173,6 +199,30 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.2ec2bd328c',
         'api token'
+      )
+    ]
+  },
+  {
+    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.cnb,
+    title: translate('auto.components.settings.integrations.search.cnbTitle', 'CNB integration'),
+    description: translate(
+      'auto.components.settings.integrations.search.cnbDescription',
+      'Sign in to cnb.cool with the official CLI for issues, pull requests, checks, and Git.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.integrations.search.cnb', 'cnb'),
+      ...translateSearchKeyword('auto.components.settings.integrations.search.cnbCool', 'cnb.cool'),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.c450244ad7',
+        'integration'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.cnbLogin',
+        'cnb login'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.8c568d761c',
+        'pull request'
       )
     ]
   },

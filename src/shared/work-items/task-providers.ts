@@ -1,6 +1,5 @@
-export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira'
-
-export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'linear', 'jira']
+export const TASK_PROVIDERS = ['github', 'gitlab', 'linear', 'jira', 'gongfeng', 'cnb'] as const
+export type TaskProvider = (typeof TASK_PROVIDERS)[number]
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
 
@@ -52,6 +51,7 @@ export function normalizeVisibleTaskProviders(value: unknown): TaskProvider[] {
 export type TaskProviderAvailability = {
   gitlabInstalled: boolean
   linearConnected: boolean
+  gongfengSupported?: boolean
 }
 
 export function filterAvailableTaskProviders(
@@ -90,7 +90,11 @@ function isTaskProviderAvailable(
   provider: TaskProvider,
   availability: TaskProviderAvailability
 ): boolean {
-  if (provider === 'github') {
+  if (provider === 'gongfeng') {
+    return availability.gongfengSupported !== false
+  }
+  if (provider === 'github' || provider === 'cnb') {
+    // The global CNB card governs sign-in; the Tasks source is always selectable.
     return true
   }
   if (provider === 'gitlab') {

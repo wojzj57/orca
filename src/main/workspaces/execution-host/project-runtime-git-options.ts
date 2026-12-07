@@ -1,11 +1,18 @@
 import type { Repo } from '../../../shared/repository/repo-types'
+import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
+import type { HostedReviewLocalGitOptions } from '../../source-control/hosted-review-git-options'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import {
+  resolveLocalWorkspaceRuntime,
   resolveLocalProjectRuntimeForRepo,
   type ProjectRuntimeResolutionStore
 } from './local-project-runtime-resolution'
 import type { ProjectExecutionRuntimeResolution } from '../../../shared/execution-host/project-execution-runtime'
 import { wslHostsOptedIn } from '../../wsl/host-lifecycle/wsl-host-gate'
+import {
+  gongfengCheckoutStore,
+  type GongfengCheckoutStore
+} from '../../gongfeng/gongfeng-checkout-paths'
 
 export type LocalProjectGitExecOptions = {
   cwd: string
@@ -65,6 +72,31 @@ export function getLocalProjectGhExecOptions(
   return {
     ...getLocalProjectWorktreeGitOptions(store, repo),
     ...(repo.ghAccount ? { ghAccount: repo.ghAccount } : {})
+  }
+}
+
+export function getLocalProjectReviewExecOptions(
+  store: ProjectRuntimeResolutionStore & GongfengCheckoutStore,
+  repo: Repo
+): HostedReviewLocalGitOptions {
+  const options = getLocalProjectGhExecOptions(store, repo)
+  if (!isRepoOnCatalogHost(repo)) {
+    return { ...options, gongfengScope: 'unavailable' }
+  }
+  // Gongfeng follows the project user even if WSL delegates Git transport to Windows.
+  const project =
+    process.platform === 'win32' && !options.wslDistro
+      ? resolveLocalWorkspaceRuntime(store, repo, repo.path)
+      : undefined
+  if (project?.status === 'repair-required') {
+    return { ...options, gongfengScope: 'unavailable' }
+  }
+  return {
+    ...options,
+    [gongfengCheckoutStore]: store,
+    ...(project?.runtime.kind === 'wsl' && {
+      gongfengScope: { distro: project.runtime.distro }
+    })
   }
 }
 

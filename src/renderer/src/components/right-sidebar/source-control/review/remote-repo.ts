@@ -1,3 +1,4 @@
+import { parseGongfengRemote } from '../../../../../../shared/gongfeng/gongfeng-remote'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { normalizeForgeWebHost } from '../../../../../../shared/git/remotes/git-remote-host-alias'
 import { isAzureDevOpsOrganizationName } from '../../../../../../shared/git/remotes/azure-devops-organization-name'
@@ -145,6 +146,14 @@ export function parseRemoteRepo(
   remoteUrl: string,
   providerHint?: HostedReviewProvider | null
 ): RemoteRepoRef | null {
+  const gongfeng = parseGongfengRemote(remoteUrl)
+  if (gongfeng) {
+    return {
+      provider: 'gongfeng',
+      path: gongfeng,
+      webBaseUrl: `https://git.woa.com/${encodePath(gongfeng)}`
+    }
+  }
   const trimmed = remoteUrl.trim().replace(/^git\+/, '')
   if (!trimmed || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.startsWith('/')) {
     return null

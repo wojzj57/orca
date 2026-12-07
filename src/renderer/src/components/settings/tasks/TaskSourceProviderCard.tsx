@@ -29,6 +29,8 @@ type TaskSourceProviderCardProps = {
 
 function getSetupStatusLabel(status: TaskProviderSetupStatus, t: Translate = translate): string {
   switch (status) {
+    case 'per-project':
+      return t('gongfengTasks.perProject', 'Per project')
     case 'checking':
       return t('auto.components.settings.TaskSourceProviderCard.statusChecking', 'Checking…')
     case 'ready':
@@ -45,6 +47,8 @@ function getSetupStatusLabel(status: TaskProviderSetupStatus, t: Translate = tra
       )
     case 'skill-unverified':
       return t('auto.components.settings.TaskSourceProviderCard.statusUnverified', 'Cannot verify')
+    case 'scope-required':
+      return t('auto.components.integrations.cnb.scopeLabel', 'Account scope')
     case 'unavailable':
       return t(
         'auto.components.settings.TaskSourceProviderCard.statusUnavailable',
@@ -105,6 +109,8 @@ export function TaskSourceProviderCard({
             </IntegrationStatusPill>
             {isTaskProviderChecking(readiness) ||
             status === 'ready' ||
+            status === 'per-project' ||
+            status === 'scope-required' ||
             status === 'unavailable' ||
             status === 'hidden' ? null : (
               <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">

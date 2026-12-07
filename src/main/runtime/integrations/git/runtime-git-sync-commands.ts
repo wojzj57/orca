@@ -12,6 +12,8 @@ import type {
   RebaseFromBaseResult
 } from '../../../../shared/git/status/git-status-types'
 import type { GitPushTarget } from '../../../../shared/worktree/types'
+import { isSafeForgePushTargetRemoteUrl } from '../../../../shared/git/remotes/git-push-target-validation'
+import { resolveForgeReviewPublishTarget } from '../../../../shared/source-control/hosted-review/forge-review-publish-target'
 import { materializeWorktreePushTargetRemote } from '../../../ipc/worktrees/worktree-remote'
 import { assertRuntimeReadWslDistroRunning } from './runtime-wsl-background-read-gate'
 import type { LocalGitProvider } from '../../../providers/git/local-provider'
@@ -65,8 +67,16 @@ export class RuntimeGitSyncCommands {
           localGitOptionsForTarget(target)
         )
       : undefined
-    if (materialized?.remoteCreated) {
-      this.host.persistMaterializedPushTarget?.(target.worktree, materialized)
+    const forgeTarget =
+      pushTarget?.remoteUrl && isSafeForgePushTargetRemoteUrl(pushTarget.remoteUrl)
+        ? pushTarget
+        : undefined
+    if (
+      materialized &&
+      (materialized.remoteCreated ||
+        (forgeTarget && materialized.remoteName !== forgeTarget.remoteName))
+    ) {
+      this.host.persistMaterializedPushTarget?.(target.worktree, materialized, forgeTarget)
     }
     return { provider, pushTarget: materialized }
   }
@@ -223,7 +233,8 @@ export class RuntimeGitSyncCommands {
     forceWithLease?: boolean
   ): Promise<{ ok: true }> {
     const target = await this.host.resolveRuntimeGitTarget(worktreeSelector)
-    const sync = await this.prepareRemoteSync(target, pushTarget)
+    const savedPushTarget = resolveForgeReviewPublishTarget(target.worktree, pushTarget)
+    const sync = await this.prepareRemoteSync(target, savedPushTarget)
     await sync.provider.pushBranch(target.worktree.path, publish === true, sync.pushTarget, {
       forceWithLease: forceWithLease === true
     })

@@ -1,3 +1,8 @@
+import {
+  restoredGongfengSelection,
+  selectedWorkspaceReviewMatches
+} from '../../../../../../shared/workspace-attachments/gongfeng-review-attachment'
+import { gongfengReviewLink } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { WorkspaceAttachmentMutation } from '../../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import { translate } from '@/i18n/i18n'
@@ -31,6 +36,10 @@ export const ATTACHMENT_INPUT_KINDS = [
   },
   { value: 'gitlab-mr', label: () => translate('workspace.links.kind.gitlab_mr', 'GitLab MR') },
   {
+    value: 'gongfeng-mr',
+    label: () => translate('sourceControl.gongfengReview04.linkKind', 'Gongfeng MR (URL)')
+  },
+  {
     value: 'gitlab-issue',
     label: () => translate('workspace.links.kind.gitlab_issue', 'GitLab issue')
   },
@@ -56,6 +65,7 @@ export function isAttachmentInputKind(value: string): value is AttachmentInputKi
 
 export function workspaceAttachmentProviderLabel(item: WorkspaceAttachment): string {
   const labels = {
+    gongfeng: translate('sourceControl.gongfengReview04.provider', 'Gongfeng'),
     github: 'GitHub',
     gitlab: 'GitLab',
     linear: 'Linear',
@@ -88,6 +98,16 @@ export function parseWorkspaceAttachmentInput(
   const jira = parseJiraIssueUrl(value)
   const linear = parseLinearIssueInput(value)
   if (/^https?:\/\//i.test(value)) {
+    const gongfeng = gongfengReviewLink(value)
+    if (gongfeng) {
+      return {
+        provider: 'gongfeng',
+        type: 'mr',
+        number: gongfeng.iid,
+        url: value,
+        gongfengReview: gongfeng
+      }
+    }
     const otherReview = parseOtherReviewUrl(value)
     if (otherReview) {
       return otherReview
@@ -132,7 +152,7 @@ export function parseWorkspaceAttachmentInput(
         }
       : null
   }
-  if (kind === 'jira-issue') {
+  if (kind === 'jira-issue' || kind === 'gongfeng-mr') {
     return null
   }
   const number = Number(value.replace(/^[#!]/, ''))
@@ -166,18 +186,23 @@ export function getActiveWorkspaceReviewKey(worktree: Worktree | undefined): str
   if (!worktree) {
     return null
   }
+  const gongfeng = restoredGongfengSelection(worktree)
   const active = getWorkspaceAttachments(worktree).find((item) =>
-    item.provider === 'github' && item.type === 'pr'
-      ? worktree.linkedPR === item.number
-      : item.provider === 'gitlab' && item.type === 'mr'
-        ? worktree.linkedGitLabMR === item.number
-        : item.provider === 'bitbucket'
-          ? worktree.linkedBitbucketPR === item.number
-          : item.provider === 'azure-devops'
-            ? worktree.linkedAzureDevOpsPR === item.number
-            : item.provider === 'gitea'
-              ? worktree.linkedGiteaPR === item.number
-              : false
+    item.provider === 'gongfeng'
+      ? typeof gongfeng === 'object' &&
+        gongfeng !== null &&
+        selectedWorkspaceReviewMatches(gongfeng, item)
+      : item.provider === 'github' && item.type === 'pr'
+        ? worktree.linkedPR === item.number
+        : item.provider === 'gitlab' && item.type === 'mr'
+          ? worktree.linkedGitLabMR === item.number
+          : item.provider === 'bitbucket'
+            ? worktree.linkedBitbucketPR === item.number
+            : item.provider === 'azure-devops'
+              ? worktree.linkedAzureDevOpsPR === item.number
+              : item.provider === 'gitea'
+                ? worktree.linkedGiteaPR === item.number
+                : false
   )
   return active ? getWorkspaceAttachmentKey(active) : null
 }
@@ -220,19 +245,21 @@ export function canUseWorkspaceReviewForChecks(
   const host = repo?.gitRemoteIdentity?.canonicalKey.split('/')[0].toLowerCase()
   const provider =
     knownProvider ??
-    (host === 'github.com'
-      ? 'github'
-      : host === 'gitlab.com'
-        ? 'gitlab'
-        : host === 'bitbucket.org'
-          ? 'bitbucket'
-          : host === 'dev.azure.com' ||
-              host === 'ssh.dev.azure.com' ||
-              host?.endsWith('.visualstudio.com')
-            ? 'azure-devops'
-            : host === 'codeberg.org'
-              ? 'gitea'
-              : undefined)
+    (host === 'git.woa.com'
+      ? 'gongfeng'
+      : host === 'github.com'
+        ? 'github'
+        : host === 'gitlab.com'
+          ? 'gitlab'
+          : host === 'bitbucket.org'
+            ? 'bitbucket'
+            : host === 'dev.azure.com' ||
+                host === 'ssh.dev.azure.com' ||
+                host?.endsWith('.visualstudio.com')
+              ? 'azure-devops'
+              : host === 'codeberg.org'
+                ? 'gitea'
+                : undefined)
   if (provider && item.provider !== provider) {
     return false
   }

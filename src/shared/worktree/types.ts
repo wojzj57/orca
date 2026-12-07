@@ -1,3 +1,4 @@
+import type { GongfengReviewLink, StoredGongfengReview } from '../gongfeng/gongfeng-review-binding'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { WorktreeCatalogVersion } from './catalog/catalog-version'
 import type { AutomationExecutionTargetType } from '../automations/automation-definition'
@@ -21,7 +22,17 @@ export type WorkspaceAttachmentOrigin = {
 }
 
 export type WorkspaceAttachment = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'bitbucket' | 'azure-devops' | 'gitea'
+  gongfengReview?: GongfengReviewLink
+  provider:
+    | 'github'
+    | 'gitlab'
+    | 'linear'
+    | 'jira'
+    | 'bitbucket'
+    | 'azure-devops'
+    | 'gitea'
+    | 'gongfeng'
+    | 'cnb'
   type: 'issue' | 'pr' | 'mr'
   number: number
   identifier?: string
@@ -37,7 +48,7 @@ export type WorkspaceAttachment = {
 }
 
 export type WorkspaceLinkedItem = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira'
+  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'gongfeng' | 'cnb'
   type: 'issue' | 'pr' | 'mr'
   number: number
   title: string
@@ -125,6 +136,7 @@ export type Worktree = {
   linkedGitLabIssue?: number | null
   linkedBitbucketPR?: number | null
   linkedAzureDevOpsPR?: number | null
+  linkedGongfengMR?: StoredGongfengReview | null
   linkedGiteaPR?: number | null
   linkedWorkItem?: WorkspaceLinkedItem | null
   /** All attachments; singular fields select the active review/task for older readers. */
@@ -220,15 +232,18 @@ export type GitPushTarget = {
   remoteCreated?: boolean
 }
 
-export type GitHubPrStartPoint = {
+export type HostedReviewStartPoint = {
   baseBranch: string
   /** Review target branch to use for Source Control compare after creating from a PR head SHA. */
   compareBaseRef?: string
   pushTarget?: GitPushTarget
   /** Verified PR head commit. Present when checkout can be tied to a stable SHA. */
   headSha?: string
-  /** Exact local branch name to create/reuse when the PR head is a safe same-repo branch. */
+  /** Exact local branch name to create/reuse for the review head, when available. */
   branchNameOverride?: string
+}
+
+export type GitHubPrStartPoint = HostedReviewStartPoint & {
   /** Fork PRs: false when "Allow edits from maintainers" is off; a push to the fork may be rejected. */
   maintainerCanModify?: boolean
 }

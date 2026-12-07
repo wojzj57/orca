@@ -18,7 +18,7 @@ export const STALE_REVIEW_SHIMMER =
   'stale-review-shimmer shimmer shimmer-duration-2400 shimmer-steps-30'
 
 export function getReviewLabel(review: WorktreeCardPrDisplay): 'MR' | 'PR' {
-  return review.provider === 'gitlab' ? 'MR' : 'PR'
+  return review.provider === 'gitlab' || review.provider === 'gongfeng' ? 'MR' : 'PR'
 }
 
 export function getReviewStatusLabel(
@@ -62,6 +62,9 @@ export function getProviderName(review: WorktreeCardPrDisplay): string {
   }
   if (review.provider === 'azure-devops') {
     return 'Azure DevOps'
+  }
+  if (review.provider === 'gongfeng') {
+    return 'Gongfeng'
   }
   if (review.provider === 'gitea') {
     return 'Gitea'
@@ -123,7 +126,9 @@ export function ReviewIcon({
   showChecks?: boolean
 }): React.JSX.Element {
   const providerIcon =
-    variant === 'provider' && review.provider === 'gitlab' ? GitMerge : PullRequestIcon
+    variant === 'provider' && (review.provider === 'gitlab' || review.provider === 'gongfeng')
+      ? GitMerge
+      : PullRequestIcon
   const Icon = getReviewStateIcon(review.state) ?? providerIcon
   return createElement(Icon, {
     className: cn(

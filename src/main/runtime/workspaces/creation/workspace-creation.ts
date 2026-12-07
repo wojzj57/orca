@@ -19,6 +19,7 @@ import { workspaceLifecycleKey } from '../lifecycle/workspace-lifecycle-commands
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
 import { createdWorktreeLifecycleIdentity } from '../lifecycle/worktree-lifecycle-event'
+import { assertGongfengReviewCreateBinding } from '../../../workspaces/creation/gongfeng-review-create-binding'
 
 export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWithGroupFolderSetup {
   abstract resolveLineageForWorktreeCreate(
@@ -61,6 +62,7 @@ export abstract class OrcaRuntimeWithCreateManagedWorktree extends OrcaRuntimeWi
       const { applyWorkspaceCreatePluginHook } =
         await import('../../../plugins/hooks/workspace-create-plugin-hook')
       const request = await applyWorkspaceCreatePluginHook(args, repo)
+      assertGongfengReviewCreateBinding(repo, request.linkedGongfengMR, request.linkedWorkItem)
       // Listed from here: a create refused before its project resolved has nothing to show.
       const creation = this.workspaceLifecycle?.openCreate({
         creationId: request.creationId,

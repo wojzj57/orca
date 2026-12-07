@@ -1,22 +1,18 @@
 import { useCallback } from 'react'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { resolveCreatedHostedReviewLink } from '../../source-control/review/source-control-created-review-link'
-import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { CreatedHostedReview } from '../../source-control/review/hosted-review-creation-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelPollingState } from '../refresh/use-checks-panel-polling'
 import type { ChecksPanelCheckAndReviewActionsState } from './use-checks-panel-check-and-review-actions'
-import { createdReviewIsForeground } from '../../hosted-review/creation/created-review-foreground'
+import type { CreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
+import { linkCreatedGongfengReview } from '../../hosted-review/creation/link-created-gongfeng-review'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export type ChecksPanelCreatedReviewInput = Pick<
   ChecksPanelControllerState,
-  | 'activeWorktreeId'
-  | 'branch'
-  | 'fetchHostedReviewForBranch'
-  | 'repo'
-  | 'setRightSidebarOpen'
-  | 'setRightSidebarTab'
-  | 'updateWorktreeMeta'
+  'fetchHostedReviewForBranch' | 'updateWorktreeMeta'
 > &
   Pick<
     ChecksPanelContextState,
@@ -32,8 +28,6 @@ export type ChecksPanelCreatedReviewInput = Pick<
 
 export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput) {
   const {
-    activeWorktreeId,
-    branch,
     fallbackGitHubPRNumber,
     fetchGitLabDetails,
     fetchHostedReviewForBranch,
@@ -43,32 +37,46 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
     linkedGitLabMR,
     linkedPR,
     refreshLinkedGitHubPullRequest,
-    repo,
-    setRightSidebarOpen,
-    setRightSidebarTab,
     updateWorktreeMeta
   } = model
   return useCallback(
     async (
-      result: {
-        provider: HostedReviewProvider
-        number: number
-        url: string
-      },
-      // Late creation still links its worktree but must not update a panel that switched context.
-      panelShowsReview: boolean
+      result: CreatedHostedReview,
+      target: CreatedReviewTarget,
+      panelShowsReview: () => boolean,
+      options?: { openAfterCreate?: boolean; existing?: boolean }
     ): Promise<void> => {
-      if (!repo || !branch) {
+      if (result.provider === 'gongfeng') {
+        return linkCreatedGongfengReview(target, result, {
+          updateWorktreeMeta,
+          fetchHostedReviewForBranch,
+          existing: options?.existing,
+          isForeground: panelShowsReview,
+          onForeground: () => {
+            if (options?.openAfterCreate) {
+              openAppHttpLink(result.url, { worktreeId: target.worktreeId })
+            }
+          }
+        })
+      }
+      if (!target.isCurrent()) {
         return
       }
-      if (createdReviewIsForeground(activeWorktreeId, panelShowsReview)) {
-        setRightSidebarOpen(true)
-        setRightSidebarTab('checks')
-      }
       try {
-        const createdLink = resolveCreatedHostedReviewLink(result.provider, result.number)
-        if (activeWorktreeId && result.provider !== 'unsupported') {
-          await updateWorktreeMeta(activeWorktreeId, createdLink.worktree)
+        const createdLink = resolveCreatedHostedReviewLink(
+          result.provider,
+          result.number,
+          result.url,
+          result.gongfeng
+        )
+        if (result.provider !== 'unsupported') {
+          await updateWorktreeMeta(target.worktreeId, createdLink.worktree, {
+            executionHostId: target.executionHostId,
+            shouldApply: target.shouldApply
+          })
+          if (!target.isCurrent()) {
+            return
+          }
         }
         const linkedReviewNumbers = {
           linkedGitHubPR: linkedPR,
@@ -79,14 +87,15 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
           linkedGiteaPR,
           ...createdLink.lookup
         }
-        if (result.provider === 'gitlab') {
+        if (result.provider !== 'github') {
           const refreshedReview = await refreshHostedReviewCard(fetchHostedReviewForBranch, {
-            repoPath: repo.path,
-            repoId: repo.id,
-            branch,
+            repoPath: target.repoPath,
+            repoId: target.repoId,
+            branch: target.branch,
+            repoOwnerExecutionHostId: target.executionHostId,
             ...linkedReviewNumbers
           })
-          if (!panelShowsReview) {
+          if (result.provider !== 'gitlab' || !panelShowsReview()) {
             return
           }
           const refreshedGitLabReview =
@@ -98,23 +107,14 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
           })
           return
         }
-        if (result.provider !== 'github') {
-          await refreshHostedReviewCard(fetchHostedReviewForBranch, {
-            repoPath: repo.path,
-            repoId: repo.id,
-            branch,
-            ...linkedReviewNumbers
-          })
-          return
+        if (panelShowsReview()) {
+          await refreshLinkedGitHubPullRequest(result.number)
         }
-        await refreshLinkedGitHubPullRequest(result.number)
       } catch {
         // The success toast keeps the hosted URL available; Checks can be refreshed manually.
       }
     },
     [
-      activeWorktreeId,
-      branch,
       fallbackGitHubPRNumber,
       fetchGitLabDetails,
       fetchHostedReviewForBranch,
@@ -124,9 +124,6 @@ export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput
       linkedGitLabMR,
       linkedPR,
       refreshLinkedGitHubPullRequest,
-      repo,
-      setRightSidebarOpen,
-      setRightSidebarTab,
       updateWorktreeMeta
     ]
   )

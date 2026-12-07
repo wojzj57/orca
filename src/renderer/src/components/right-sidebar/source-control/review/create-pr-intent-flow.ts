@@ -136,6 +136,9 @@ export function resolveCreatePrIntentReviewBase({
 export function shouldAttemptCreateHostedReviewForIntent(
   eligibility: HostedReviewCreationEligibility
 ): boolean {
+  if (eligibility.provider === 'gongfeng') {
+    return false
+  }
   return (
     eligibility.canCreate ||
     // Real unavailable-lookup results have a head; loading placeholders share the outcome/reason but lack a branch.
