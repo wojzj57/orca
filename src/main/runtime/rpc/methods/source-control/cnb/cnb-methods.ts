@@ -45,6 +45,7 @@ export const CNB_METHODS = [
   defineStreamingMethod({
     name: 'cnb.login',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: CnbReadRepository,
     handler: async ({ project }, context, emit) => {
       assertInteractiveCaller(context)
@@ -68,6 +69,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.getRepositorySession',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbGetRepositorySession,
     handler: (params, context) =>
       orchestratorFor(context.runtime, context).getRepositorySession(params, context.signal)
@@ -75,6 +77,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.getProjectAccountLocation',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadRepository,
     handler: ({ project }, context) => {
       const deps = orchestratorDeps(context.runtime, context)
@@ -89,6 +92,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readRepository',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadRepository,
     handler: (params, context) =>
       orchestratorFor(context.runtime, context).readRepository(params, context.signal)
@@ -96,12 +100,14 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.getCliStatus',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbGetCliStatus,
     handler: (params) => getCnbCliStatus({ location: params.location, force: params.force })
   }),
   defineMethod({
     name: 'cnb.readIssues',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadIssues,
     handler: (
       { location, repository, state, page, pageSize, project, keyword, authors, assignees, labels },
@@ -128,6 +134,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readPulls',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadPulls,
     handler: (
       {
@@ -165,6 +172,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readPull',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadPull,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -178,6 +186,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readPullChecks',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadPullChecks,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -191,6 +200,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readIssue',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadIssue,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -204,6 +214,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readIssueComments',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadTaskComments,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -217,6 +228,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.readPullComments',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbReadTaskComments,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -230,6 +242,7 @@ export const CNB_METHODS = [
   defineMethod({
     name: 'cnb.updateTask',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbUpdateTask,
     handler: (params, context) => updateTask(params, context)
   })

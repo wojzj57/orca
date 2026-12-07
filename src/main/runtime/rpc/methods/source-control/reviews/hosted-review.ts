@@ -11,6 +11,7 @@ export const HOSTED_REVIEW_METHODS = [
   defineMethod({
     name: 'hostedReview.forBranch',
     permission: 'workspace',
+    share: 'not-shared',
     params: HostedReviewForBranch,
     handler: async (params, { runtime }) => {
       const fallbackGitHubPR =
@@ -38,6 +39,7 @@ export const HOSTED_REVIEW_METHODS = [
   defineMethod({
     name: 'hostedReview.getCreationEligibility',
     permission: 'workspace',
+    share: 'not-shared',
     params: HostedReviewCreationEligibility,
     handler: async (params, { runtime }) => {
       const fallbackGitHubPR =
@@ -66,6 +68,7 @@ export const HOSTED_REVIEW_METHODS = [
   defineMethod({
     name: 'hostedReview.create',
     permission: 'workspace',
+    share: 'not-shared',
     params: HostedReviewCreate,
     handler: async (params, { runtime, clientKind, callerScope }) => {
       const client =
@@ -91,6 +94,7 @@ export const HOSTED_REVIEW_METHODS = [
   defineMethod({
     name: 'hostedReview.createStacked',
     permission: 'workspace',
+    share: 'not-shared',
     params: HostedReviewCreate,
     handler: async (params, { runtime }) => {
       if (!supportsHostedReviewCreation(params.provider)) {

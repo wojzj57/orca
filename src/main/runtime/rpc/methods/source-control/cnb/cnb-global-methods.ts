@@ -51,6 +51,7 @@ export const CNB_GLOBAL_METHODS = [
   defineMethod({
     name: 'cnb.getScopeStatus',
     permission: 'workspace',
+    share: 'not-shared',
     params: CnbGetScopeStatus,
     handler: (params, context) => {
       const paired = context.callerScope?.kind === 'runtime-paired'
@@ -69,6 +70,7 @@ export const CNB_GLOBAL_METHODS = [
   defineStreamingMethod({
     name: 'cnb.loginScope',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: CnbLoginScope,
     handler: async ({ location }, context, emit) => {
       assertInteractiveCaller(context)

@@ -18,6 +18,7 @@ import { INTEGRATION_SETTING_TARGET_IDS } from './integrations-search'
 import { useTranslate } from '@/i18n/use-translate'
 import type { GongfengAccountTarget } from '../navigation/settings-navigation-types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 
 // Flat presentation turns each provider into one row: -mx-4 cancels its inset, and inner rules are dropped so only rows divide.
 function ProviderRow({
@@ -38,14 +39,16 @@ function ProviderRow({
 export function IntegrationsPane({
   gongfengAccount,
   settingsHostScope,
-  defaultRuntimeEnvironmentId = null
+  defaultRuntimeEnvironmentId = null,
+  hostScope
 }: {
   gongfengAccount?: GongfengAccountTarget
   settingsHostScope?: RuntimeClientTarget
   defaultRuntimeEnvironmentId?: string | null
+  hostScope: SettingsHostScope
 }): React.JSX.Element {
   const t = useTranslate()
-  useIntegrationProviderStatusRefresh()
+  useIntegrationProviderStatusRefresh(hostScope)
 
   return (
     <IntegrationCardPresentationProvider value="setup-guide">
@@ -91,10 +94,10 @@ export function IntegrationsPane({
           )}
         >
           <ProviderRow>
-            <LinearIntegrationCard />
+            <LinearIntegrationCard hostScope={hostScope} />
           </ProviderRow>
           <ProviderRow>
-            <JiraIntegrationCard />
+            <JiraIntegrationCard hostScope={hostScope} />
           </ProviderRow>
         </SettingsGroup>
       </div>

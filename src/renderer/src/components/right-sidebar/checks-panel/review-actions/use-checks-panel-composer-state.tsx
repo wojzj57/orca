@@ -245,6 +245,7 @@ export function useChecksPanelComposerState(model: ChecksPanelComposerStateInput
             branch,
             activeNonGitHubReview.provider,
             activeNonGitHubReview.number,
+            activeGitLabReview?.gitlabProject,
             activeNonGitHubReview.headSha
           )
         : checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)

@@ -30,6 +30,7 @@ import { computerUseErrorRecoveryData } from '../../../../shared/computer/comput
 import { COMPUTER_ERROR_CODES } from '../../../../shared/computer/computer-use-runtime-types'
 import { TerminalSplitOutcomeError } from '../../../../shared/workspace-layout/terminal-topology/terminal-split-outcome'
 import { WslHostWindowsDriveRefusalError } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-windows-drive-refusal'
+import { StructuredSessionTeardownRefusedError } from '../../../../shared/worktree/removal/structured-session-teardown-refusal'
 import { wslDistroHoldRpcFailure } from '../../../../shared/remote-runtime/wsl-hosts/wsl-distro-stopped-hold'
 import { LINEAR_ERROR_CODES } from '../../../../shared/linear/agent-access'
 import { CNB_ERROR_CODES } from '../../../../shared/cnb/identity/cnb-error-codes'
@@ -64,11 +65,9 @@ import {
   parseTerminalSpawnDeferral,
   TERMINAL_SPAWN_DEFERRED_CODE
 } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
-
 export function successResponse(id: string, meta: RpcEnvelopeMeta, result: unknown): RpcSuccess {
   return { id, ok: true, result, _meta: meta }
 }
-
 export function errorResponse(
   id: string,
   meta: RpcEnvelopeMeta,
@@ -83,7 +82,6 @@ export function errorResponse(
     _meta: meta
   }
 }
-
 const COMPUTER_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(Object.values(COMPUTER_ERROR_CODES))
 const LINEAR_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(LINEAR_ERROR_CODES)
 const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
@@ -178,13 +176,10 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE,
   SKILL_INSTALL_RPC_ERROR_CODE,
   ...PLUGIN_CLI_ERROR_CODES,
-  // Fixed CNB codes let the Repository UI choose the right recovery (rebind, re-login, upgrade).
   ...CNB_ERROR_CODES,
-  // Keep owner conflicts distinct so clients can choose reload, re-adopt or stop offering the action.
   ...Object.values(AUTOMATION_OWNER_CONFLICT_CODES),
   ...Object.values(ORCHESTRATION_SESSION_CALLER_ERROR_CODES)
 ])
-
 export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknown): RpcFailure {
   const message = error instanceof Error ? error.message : String(error)
   if (isAgentSessionRefusalError(error)) {
@@ -212,6 +207,7 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     error instanceof TerminalSplitOutcomeError ||
     error instanceof SparsePresetValidationError ||
     error instanceof WslHostWindowsDriveRefusalError ||
+    error instanceof StructuredSessionTeardownRefusedError ||
     error instanceof BotSessionRefusedError ||
     error instanceof BotFailureError
   ) {
@@ -292,7 +288,6 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
     orchestrationErrorData(error)
   )
 }
-
 /** An orchestration refusal keeps its own data, effectsApplied above all, whatever code it maps to. */
 function orchestrationErrorData(error: unknown): object | undefined {
   return error instanceof OrchestrationError &&
@@ -302,7 +297,6 @@ function orchestrationErrorData(error: unknown): object | undefined {
     ? error.data
     : undefined
 }
-
 /** Map agent-session refusals before generic code passthrough; preserve released clients' exact code/message and add ignored details only in data. */
 function agentSessionRefusalErrorResponse(
   id: string,
@@ -318,7 +312,6 @@ function agentSessionRefusalErrorResponse(
     { refusal: agentSessionRefusalReference(error.refusal) }
   )
 }
-
 // EmulatorError.code likewise uses its own namespace rather than generic runtime_error.
 export function mapEmulatorError(id: string, meta: RpcEnvelopeMeta, error: unknown): RpcFailure {
   if (

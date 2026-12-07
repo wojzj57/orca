@@ -13,6 +13,7 @@ import {
   gongfengCheckoutStore,
   type GongfengCheckoutStore
 } from '../../gongfeng/gongfeng-checkout-paths'
+import { isWslDriveLegacyGitRepo } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 
 export type LocalProjectGitExecOptions = {
   cwd: string
@@ -120,9 +121,14 @@ export function getProjectRuntimeReadGitOptions(
   store: ProjectRuntimeResolutionStore,
   repo: Repo
 ): LocalProjectWorktreeGitOptions {
-  return wslHostsOptedIn(store.getSettings?.())
-    ? getWorktreeCreatePrefetchGitOptions(store, repo)
-    : {}
+  const settings = store.getSettings?.()
+  if (!wslHostsOptedIn(settings)) {
+    return {}
+  }
+  // Pre-rollout repos keep reading on the host, as they did before WSL hosts.
+  return isWslDriveLegacyGitRepo(settings, repo.id)
+    ? {}
+    : getWorktreeCreatePrefetchGitOptions(store, repo)
 }
 
 export function getLocalProjectWorktreeGitOptionsForRuntime(

@@ -35,6 +35,7 @@ export type PtySubprocessOptions = {
   terminalShellArgs?: string[]
   terminalWindowsWslDistro?: string | null
   terminalWindowsPowerShellImplementation?: 'auto' | 'powershell.exe' | 'pwsh.exe'
+  useRustPtyHost?: boolean
   onCreationDisposition?: (disposition: PtyCreationDisposition) => void
   assertCreateAllowed?: () => void
   isCanceled?: () => boolean
@@ -44,7 +45,7 @@ export type PtySubprocessOptions = {
 }
 
 export async function checkPtySpawnHealth(): Promise<void> {
-  if (!preflightPtySpawnHealth()) {
+  if (!(await preflightPtySpawnHealth())) {
     return
   }
   let lastError: unknown
@@ -77,6 +78,7 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
       validationCwd: launch.validationCwd,
       cwdWasExplicit: opts.cwd !== undefined,
       sessionId: opts.sessionId,
+      ...(opts.useRustPtyHost === true ? { useRustPtyHost: true } : {}),
       ...(opts.cancelSignal ? { signal: opts.cancelSignal } : {})
     })
     await preparePtyCnbGitCredentialEnvironment(env, launch, opts.cancelSignal)
@@ -100,6 +102,7 @@ export async function createPtySubprocess(opts: PtySubprocessOptions): Promise<S
         primaryArgsRespawnSafe:
           !launch.startupCommandDeliveredInShellArgs && !opts.terminalShellArgs?.length,
         onMacosTccSpawnStrategy: opts.onMacosTccSpawnStrategy,
+        ...(opts.useRustPtyHost === true ? { useRustPtyHost: true } : {}),
         ...(opts.cancelSignal ? { signal: opts.cancelSignal } : {})
       })
     } catch (error) {

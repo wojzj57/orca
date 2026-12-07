@@ -86,6 +86,9 @@ design-docs/
 .context/
 .atl/
 
+# Orca-managed worktrees are machine-local.
+/worktrees/
+
 # Machine-local agent hook endpoint files may contain auth tokens.
 /agent-hooks/
 
@@ -106,7 +109,6 @@ docs/**
 !docs/styleguide/**
 !docs/agents-md-refs/
 !docs/agents-md-refs/**
-!docs/agent-skill-sharing-implementation-checklist.md
 !docs/mobile-terminal-shortcut-bar.md
 
 .stably/*

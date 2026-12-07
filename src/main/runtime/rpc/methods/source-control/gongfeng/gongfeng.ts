@@ -226,6 +226,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.status',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: GongfengStatusParams,
     handler: ({ scope }, { runtime }) =>
       gongfengResult(() => getGongfengStatus(scope, runtime.requireStore()))
@@ -233,6 +234,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.accountScope',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: GongfengAccountScopeParams,
     handler: (params, { runtime }) =>
       readAccountScope(runtime, params).catch(unavailableAccountScope)
@@ -240,6 +242,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.project',
     permission: 'workspace',
+    share: 'not-shared',
     params: GongfengProjectParams,
     handler: ({ repo, wakeWslDistro }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, getGongfengProject)
@@ -247,6 +250,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.items',
     permission: 'workspace',
+    share: 'not-shared',
     params: GongfengItemsParams,
     handler: ({ repo, wakeWslDistro, ...options }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, (context) =>
@@ -256,6 +260,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.checks',
     permission: 'workspace',
+    share: 'not-shared',
     params: GongfengChecksParams,
     handler: ({ repo, wakeWslDistro, ...identity }, { runtime }) =>
       gongfengResult(() =>
@@ -267,6 +272,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.taskDetail',
     permission: 'workspace',
+    share: 'not-shared',
     params: GongfengTaskDetailParams,
     handler: ({ repo, wakeWslDistro, identity, includeComments, includeSource }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, (context) =>
@@ -276,6 +282,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.taskPeople',
     permission: 'workspace',
+    share: 'not-shared',
     params: GongfengTaskPeopleParams,
     handler: ({ repo, wakeWslDistro, identity, query }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, (context) =>
@@ -285,6 +292,7 @@ export const GONGFENG_METHODS = [
   defineMethod({
     name: 'gongfeng.taskUpdate',
     permission: 'workspace',
+    share: 'not-shared',
     params: GongfengTaskUpdateParams,
     handler: ({ repo, wakeWslDistro, identity, action }, { runtime }) =>
       gongfengResult(() =>

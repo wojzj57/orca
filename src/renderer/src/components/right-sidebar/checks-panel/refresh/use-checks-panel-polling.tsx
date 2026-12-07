@@ -23,6 +23,7 @@ import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-ru
 import { translate } from '@/i18n/i18n'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useChecksPanelProviderChecks } from './use-checks-panel-provider-checks'
+import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
 
 export type ChecksPanelPollingInput = Pick<
   ChecksPanelContextState,
@@ -120,12 +121,14 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     async ({
       mrNumberOverride,
       headShaOverride,
+      projectRefOverride,
       commitAsCurrent = false,
       isRequestCurrent,
       background = false
     }: {
       mrNumberOverride?: number | null
       headShaOverride?: string | null
+      projectRefOverride?: GitLabProjectRef
       commitAsCurrent?: boolean
       isRequestCurrent?: () => boolean
       /** A poll or tab entry: refused rather than booting a stopped WSL distro. */
@@ -150,6 +153,9 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
         prevChecksRef
       } = modelRef.current
       const targetMRNumber = mrNumberOverride ?? activeGitLabReview?.number ?? null
+      // Why: the project must belong to the same review as the iid; a missing one stays out of the payload.
+      const targetProjectRef =
+        mrNumberOverride == null ? activeGitLabReview?.gitlabProject : projectRefOverride
       const targetHeadSha =
         headShaOverride === undefined ? (activeGitLabReview?.headSha ?? null) : headShaOverride
       if (!repo || !targetMRNumber) {
@@ -160,6 +166,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
         branch,
         'gitlab',
         targetMRNumber,
+        targetProjectRef,
         targetHeadSha
       )
       // Without commitAsCurrent the caller only reads for the selected review; skip a target the panel doesn't own.
@@ -198,6 +205,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
               repoId: repo.id,
               iid: targetMRNumber,
               repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree),
+              projectRef: targetProjectRef,
               background
             })
             if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {

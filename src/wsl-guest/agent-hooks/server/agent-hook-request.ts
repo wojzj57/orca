@@ -5,6 +5,7 @@ import { HOOK_REQUEST_SLOWLORIS_MS } from '../../../shared/agent-hook-listener/l
 import { mergeAgentHookRequestHeaders } from '../../../shared/agent-hook-listener/hook-envelope'
 import { readRequestBody } from '../../../shared/agent-hook-listener/request-body'
 import { resolveHookSource } from '../../../shared/agent-hook-listener/source-routing'
+import { isMatchingAgentHookToken } from '../../../shared/agent-hook-listener/transport/agent-hook-token-check'
 import type { createHookTransportInterferenceTracker } from '../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
 import { isHookRequestTruncatedError } from '../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
 import type { HookListenerState } from '../../../shared/agent-hook-listener/listener-state'
@@ -53,7 +54,7 @@ export async function handleRelayHookRequest(
     res.end()
     return
   }
-  if (req.headers['x-orca-agent-hook-token'] !== options.token) {
+  if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], options.token)) {
     res.writeHead(403)
     res.end()
     return
@@ -107,12 +108,12 @@ export async function handleRelayHookRequest(
       source === 'antigravity'
         ? await options.providerNormalization.antigravityTranscriptPrefetcher.prefetch(
             options.state,
-            hookBody
+            hookBody,
+            { includeStopReply: true }
           )
         : undefined
     let admittedOpenCodeTuiOwner = false
     let event: AgentHookEventPayload | null = null
-    let skippedAntigravityStopTranscript = false
     try {
       if (!options.isCurrent()) {
         res.writeHead(204)
@@ -129,15 +130,12 @@ export async function handleRelayHookRequest(
             return admission
           }
         })
-      if (source === 'antigravity') {
-        const result = withPrefetchedAntigravityTranscriptReads(antigravityPrefetch?.reads, () =>
-          withStopTranscriptReadsSkipped(normalize)
-        )
-        event = result.value
-        skippedAntigravityStopTranscript = result.skipped.length > 0
-      } else {
-        event = normalize()
-      }
+      event =
+        source === 'antigravity'
+          ? withPrefetchedAntigravityTranscriptReads(antigravityPrefetch?.reads, () =>
+              withStopTranscriptReadsSkipped(normalize)
+            ).value
+          : normalize()
     } finally {
       antigravityPrefetch?.release()
     }
@@ -155,7 +153,8 @@ export async function handleRelayHookRequest(
         if (admittedOpenCodeTuiOwner) {
           bindOpenCodeTuiSession(options.state, source, hookBody, event.providerSession?.id)
         }
-        if (!skippedAntigravityStopTranscript) {
+        // Antigravity Stop reply retries run asynchronously via stopTranscriptReads, never sync normalizeHookPayload.
+        if (source !== 'antigravity') {
           options.retryScheduler.scheduleAssistantMessageRetry(
             source,
             hookBody,

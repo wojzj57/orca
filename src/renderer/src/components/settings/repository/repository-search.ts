@@ -13,7 +13,6 @@ import { getRepositoryGitAuthorSearchEntries } from './source-control/repository
 import { getRepositoryGitCommitIdentitySearchEntry } from './source-control/RepositoryGitCommitIdentitySection'
 import { getRepositoryMcpConfigSearchEntries } from './mcp/mcp-config-search'
 import { getRepositoryGitHooksSearchEntries } from './hooks/repository-git-hooks-search-entries'
-import { getRepositoryGitHubAccountSearchEntry } from './source-control/repository-account-search-entries'
 import {
   getRepositoryGitWorktreeSearchEntries,
   getRepositoryGitWorktreeSearchMetadata
@@ -103,7 +102,32 @@ function getRepositorySearchParts(
       ...translateSearchKeyword('auto.components.settings.repository.search.27733eb6c1', 'favicon')
     ]
   }
-  const github = isFolder ? undefined : getRepositoryGitHubAccountSearchEntry(repo, t)
+  const github = !isFolder
+    ? {
+        title: t('auto.components.settings.repository.search.eefc3e51ef', 'GitHub account'),
+        description: t(
+          'auto.components.settings.repository.search.githubAccountDescription',
+          'Bind a keyring gh login for this project’s GitHub API calls.'
+        ),
+        keywords: [
+          repo.displayName,
+          ...translateSearchKeyword(
+            'auto.components.settings.repository.search.9dc60d7f6d',
+            'github'
+          ),
+          ...translateSearchKeyword(
+            'auto.components.settings.repository.search.githubAccountKeyword',
+            'github account'
+          ),
+          ...translateSearchKeyword(
+            'auto.components.settings.repository.search.ghAccount',
+            'gh account'
+          ),
+          ...translateSearchKeyword('auto.components.settings.repository.search.login', 'login'),
+          ...translateSearchKeyword('auto.components.settings.repository.search.token', 'token')
+        ]
+      }
+    : undefined
   const fork =
     repo.upstream && !isFolder
       ? {
@@ -218,9 +242,6 @@ export function getRepositoryPaneSearchEntries(
   if (parts.github) {
     entries.push(parts.github)
   }
-  if (parts.commitIdentity) {
-    entries.push(parts.commitIdentity)
-  }
   if (parts.fork) {
     entries.push(parts.fork)
   }
@@ -232,7 +253,15 @@ export function getRepositoryPaneSearchEntries(
     entries.push(getRepositoryWorkspaceCleanupSearchEntry(repo, t))
   }
   entries.push(parts.sidebarVisibility, parts.removeProject)
-  entries.push(...(parts.sourceControlAi ?? []), ...(parts.mcp ?? []), ...(parts.hooks ?? []))
+  if (parts.sourceControlAi) {
+    entries.push(...parts.sourceControlAi)
+  }
+  if (parts.mcp) {
+    entries.push(...parts.mcp)
+  }
+  if (parts.hooks) {
+    entries.push(...parts.hooks)
+  }
   return entries
 }
 
@@ -250,23 +279,17 @@ export function getRepositoryPaneSearchMetadata(
     parts.displayName,
     parts.icon
   ]
-  if (parts.github) {
-    identity.push(parts.github)
-  }
-  if (parts.commitIdentity) {
-    identity.push(parts.commitIdentity)
-  }
-  if (parts.fork) {
-    identity.push(parts.fork)
-  }
-  if (parts.projectRuntime) {
-    identity.push(parts.projectRuntime)
+  for (const entry of [parts.github, parts.commitIdentity, parts.fork, parts.projectRuntime]) {
+    if (entry) {
+      identity.push(entry)
+    }
   }
   if (worktrees) {
     identity.push(...worktrees.identity)
   }
   return {
     identity,
+    commitIdentity: parts.commitIdentity ? [parts.commitIdentity] : [],
     removeProject: parts.removeProject,
     sidebarVisibility: parts.sidebarVisibility,
     projectRuntime: parts.projectRuntime ? [parts.projectRuntime] : [],

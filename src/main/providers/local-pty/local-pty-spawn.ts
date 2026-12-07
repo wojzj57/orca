@@ -103,7 +103,7 @@ export async function spawnLocalPty(
     const fallbackHistory = historyResult?.historyDir ? historyResult : undefined
     const signal = args.signal ? AbortSignal.any([args.signal, cancellation]) : cancellation
     const [spawn] = await Promise.all([
-      loadLocalPtyRuntimeSpawn(),
+      loadLocalPtyRuntimeSpawn({ useRustPtyHost: args.useRustPtyHost }),
       prepareMacosTccLoginShell(),
       preparePtyCnbGitCredentialEnvironment(finalEnv, plan, signal)
     ])

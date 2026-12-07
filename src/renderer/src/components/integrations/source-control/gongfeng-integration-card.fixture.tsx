@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { defineFixture } from '@/component-fixtures/component-fixture'
 import { GongfengAccountScopeParams } from '../../../../../shared/rpc-contract/source-control/gongfeng-params'
 import { IntegrationsPane } from '../../settings/integrations/IntegrationsPane'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '../../settings/host-scope/settings-host-scope'
 
 export const noProject = defineFixture({
   width: 1365,
@@ -49,7 +50,7 @@ function NoProjectIntegrations(): React.JSX.Element | null {
   }, [])
   return ready ? (
     <main className="settings-view-shell mx-auto max-w-[720px]">
-      <IntegrationsPane />
+      <IntegrationsPane hostScope={LOCAL_SETTINGS_HOST_SCOPE} />
     </main>
   ) : null
 }
