@@ -2,7 +2,7 @@ import { stat } from 'node:fs/promises'
 import { fileStatSignature } from '../../filesystem/file-stat-signature'
 import { resolveCnbCliEligibility } from './cnb-cli-discovery'
 import type { CnbCliFileIdentity } from './cnb-cli-eligibility'
-import { readWslIdentity } from './cnb-scope-runtime'
+import { readWslIdentity } from './cnb-wsl-identity-read'
 import type { CnbGitCredentialShell } from '../../../shared/cnb/git/cnb-git-credential-config'
 import {
   withCnbGitCredentialEnv,

@@ -1,6 +1,6 @@
 import { homedir, platform, userInfo } from 'node:os'
 import { listWslDistrosAsync } from '../../wsl/discovery/distro-catalog'
-import { runWslProcess } from '../../wsl/execution/wsl-runner'
+import { readWslIdentity, type CnbWslIdentityExecution } from './cnb-wsl-identity-read'
 import { CNB_CLI_VERSION } from '../../../shared/cnb/contracts/cnb-cli-contract'
 import type {
   CnbAccountIdentity,
@@ -20,16 +20,10 @@ import { runCnbLogin } from './cnb-login-runtime'
 import type { CnbWslExecutionLocation } from './cnb-wsl-discovery'
 import { parseCnbAuthorizationUrl } from '../../../shared/cnb/identity/cnb-device-authorization'
 
-const IDENTITY_TIMEOUT_MS = 10_000
-
 type ScopeLocation = { kind: 'native' } | CnbWslExecutionLocation
-type WslScopeExecution = {
-  location: CnbWslExecutionLocation & { expectedUid: string }
-  identity: CnbAccountIdentity
-}
 type ScopeExecution =
   | { location: { kind: 'native' }; identity: CnbAccountIdentity }
-  | WslScopeExecution
+  | CnbWslIdentityExecution
 
 /**
  * The owning runtime resolves its own locations. `native` is always this runtime's own OS user;
@@ -61,42 +55,7 @@ function readNativeIdentity(): CnbAccountIdentity {
   }
 }
 
-const GUEST_IDENTITY_SCRIPT = [
-  'set -eu',
-  'PATH=/usr/bin:/bin; export PATH',
-  'printf "%s\\n%s\\n" "$(id -u)" "$(id -un)"'
-].join('\n')
-
-export async function readWslIdentity(
-  distro: string,
-  signal?: AbortSignal
-): Promise<WslScopeExecution | null> {
-  const result = await runWslProcess({
-    distro,
-    loginPath: 'none',
-    program: '/bin/sh',
-    args: ['-c', GUEST_IDENTITY_SCRIPT, 'orca-cnb-identity'],
-    env: { WSLENV: '' },
-    timeoutMs: IDENTITY_TIMEOUT_MS,
-    maxOutputBytes: 4096,
-    signal
-  })
-  if (!result.environmentResolved || result.code !== 0 || result.outputTruncated) {
-    return null
-  }
-  const [uid, username, extra] = result.stdout.trimEnd().split('\n')
-  return /^\d+$/.test(uid) && username && !/[\r\n\0]/.test(username) && extra === undefined
-    ? {
-        location: { kind: 'wsl', distro, expectedUid: uid },
-        identity: {
-          uid: `wsl:${distro}:${uid}`,
-          username,
-          platform: 'linux',
-          location: { kind: 'wsl', distro }
-        }
-      }
-    : null
-}
+export { readWslIdentity }
 
 /** Resolve UID/username inside the same user context that will run the CLI and Git. */
 async function readScopeExecution(

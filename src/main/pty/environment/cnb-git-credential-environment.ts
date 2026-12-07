@@ -4,7 +4,7 @@ import {
   applyCnbGitCredentialEnv,
   resolveCnbGitCredentialPolicy
 } from '../../cnb/execution/cnb-git-credential-policy'
-import { readWslIdentity } from '../../cnb/execution/cnb-scope-runtime'
+import { readWslIdentity } from '../../cnb/execution/cnb-wsl-identity-read'
 import { resolveWslDefaultDistro } from '../../wsl/discovery/wsl-default-distro'
 
 export async function preparePtyCnbGitCredentialEnvironment(
