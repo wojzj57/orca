@@ -18,7 +18,6 @@ type TaskPeopleCellProps = {
   onSearchPeople?: (query: string) => Promise<ForgeTaskPerson[]>
 }
 
-
 type ForgeTaskPersonToggle = {
   onUpdate: (action: ForgeTaskAction) => Promise<void>
   personRole: 'assignee' | 'reviewer'

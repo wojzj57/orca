@@ -3,11 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { ForgeTask, ForgeTaskAction } from '../../../../../shared/work-items/forge-task'
 import { taskError } from './TaskListState'
-import {
-  forgeTaskErrorCode,
-  forgeTaskRowKey,
-  type ForgeTaskRowItem
-} from './use-forge-task-list'
+import { forgeTaskErrorCode, forgeTaskRowKey, type ForgeTaskRowItem } from './use-forge-task-list'
 import { taskWithDetail } from './use-forge-task-reads'
 
 type ForgeTaskRowStart = {
@@ -80,4 +76,3 @@ export async function updateForgeTaskRow({
     setUpdating(new Set(writes.current))
   }
 }
-

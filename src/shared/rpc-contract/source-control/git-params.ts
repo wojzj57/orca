@@ -106,7 +106,16 @@ export const GitGeneratePullRequestFields = lazyZodSchema(() =>
     body: z.string(),
     draft: z.boolean(),
     provider: z
-      .enum(['github', 'gitlab', 'bitbucket', 'azure-devops', 'gitea', 'gongfeng', 'cnb', 'unsupported'])
+      .enum([
+        'github',
+        'gitlab',
+        'bitbucket',
+        'azure-devops',
+        'gitea',
+        'gongfeng',
+        'cnb',
+        'unsupported'
+      ])
       .optional(),
     useTemplate: z.boolean().optional()
   })
