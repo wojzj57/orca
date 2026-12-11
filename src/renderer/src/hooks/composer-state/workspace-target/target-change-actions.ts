@@ -1,4 +1,5 @@
 import type { ComposerModel } from '../composer-model'
+import { getProjectGroupingSettings } from '../../../../../shared/project/grouping/project-grouping-settings'
 
 type TargetChangeActionsInput = Pick<
   ComposerModel,
@@ -34,6 +35,7 @@ type TargetChangeActionsInput = Pick<
   | 'setSparseSelectedPresetId'
   | 'setStartFromResetHint'
   | 'smartSourceSelectionRef'
+  | 'userSelectedHostRef'
 >
 
 import { useCallback } from 'react'
@@ -84,7 +86,8 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
     setSparseEnabled,
     setSparseSelectedPresetId,
     setStartFromResetHint,
-    smartSourceSelectionRef
+    smartSourceSelectionRef,
+    userSelectedHostRef
   } = input
   const { retargetGitHubPrStartPointSelection } = decisions
 
@@ -252,7 +255,8 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
               projectId: selectedRepoProjectId,
               projectHostSetups: useAppStore.getState().projectHostSetups,
               eligibleRepos: getNewWorkspaceDialogEligibleRepos(useAppStore.getState().repos),
-              hosts: hostOptions
+              hosts: hostOptions,
+              groupingSettings: getProjectGroupingSettings(useAppStore.getState().settings)
             }).find(
               (candidate): candidate is ReadyProjectHostSetupOption =>
                 matchesSelection(candidate) && candidate.kind === 'ready'
@@ -261,6 +265,7 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
         return
       }
       // Why: switching run host for the same project must not erase the task/PR source the user is starting from.
+      userSelectedHostRef.current = true
       setSelectedProjectHostSetupOverrideId(target.id)
       setSelectedProjectHostSetupOverrideHostId(target.hostId)
       handleRepoChange(target.repoId, {
@@ -274,7 +279,8 @@ export function useTargetChangeActions(input: TargetChangeActionsInput) {
       projectHostSetupOptions,
       selectedRepoProjectId,
       setSelectedProjectHostSetupOverrideId,
-      setSelectedProjectHostSetupOverrideHostId
+      setSelectedProjectHostSetupOverrideHostId,
+      userSelectedHostRef
     ]
   )
 

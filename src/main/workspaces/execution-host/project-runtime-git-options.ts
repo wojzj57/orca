@@ -13,6 +13,8 @@ import {
   gongfengCheckoutStore,
   type GongfengCheckoutStore
 } from '../../gongfeng/gongfeng-checkout-paths'
+import { isWslDriveLegacyGitRepo } from '../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
+import { assertWslBridgePathOnline } from '../../wsl/host-lifecycle/wsl-bridge-offline'
 
 export type LocalProjectGitExecOptions = {
   cwd: string
@@ -69,6 +71,9 @@ export function getLocalProjectGhExecOptions(
   store: ProjectRuntimeResolutionStore,
   repo: Repo
 ): LocalProjectGhExecOptions {
+  // gh/glab often run with no cwd, only the distro: refuse by the project's own path, so a moved
+  // project's runtime in the same distro keeps working (slice 10).
+  assertWslBridgePathOnline(repo.path)
   return {
     ...getLocalProjectWorktreeGitOptions(store, repo),
     ...(repo.ghAccount ? { ghAccount: repo.ghAccount } : {})
@@ -120,9 +125,14 @@ export function getProjectRuntimeReadGitOptions(
   store: ProjectRuntimeResolutionStore,
   repo: Repo
 ): LocalProjectWorktreeGitOptions {
-  return wslHostsOptedIn(store.getSettings?.())
-    ? getWorktreeCreatePrefetchGitOptions(store, repo)
-    : {}
+  const settings = store.getSettings?.()
+  if (!wslHostsOptedIn(settings)) {
+    return {}
+  }
+  // Pre-rollout repos keep reading on the host, as they did before WSL hosts.
+  return isWslDriveLegacyGitRepo(settings, repo.id)
+    ? {}
+    : getWorktreeCreatePrefetchGitOptions(store, repo)
 }
 
 export function getLocalProjectWorktreeGitOptionsForRuntime(

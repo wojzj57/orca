@@ -5,14 +5,13 @@ import React, { useCallback, useEffect, useRef } from 'react'
 import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { toast } from 'sonner'
-
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
 import type { ChecksPanelPollingState } from './use-checks-panel-polling'
 import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
+import { translate } from '@/i18n/i18n'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
-
 type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   ChecksPanelContextState,
   | 'activeGitLabReview'
@@ -63,7 +62,6 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   > &
   Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails'> &
   Pick<ChecksPanelReviewDataState, 'fetchComments'>
-
 export function useChecksPanelEntryRefreshAndTitleActions(
   model: ChecksPanelEntryRefreshAndTitleActionsInput
 ) {
@@ -119,8 +117,12 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     linkedPR || (activeReview?.provider ?? hostedReviewCreation?.provider) === 'github'
   const mixedWithoutGitHub = repo?.gitRemoteIdentity?.remoteName === 'upstream' && !githubConfirmed
   const readHosted = readGongfeng || isGitLabReviewContext || mixedWithoutGitHub
-  const providerKnown = Boolean(
-    readHosted || hostedReviewCreation || activeReview || linkedPR || repo?.gitRemoteIdentity
+  const providerKnown = !!(
+    readHosted ||
+    hostedReviewCreation ||
+    activeReview ||
+    linkedPR ||
+    repo?.gitRemoteIdentity
   )
   const handleEntryRefresh = useCallback(
     (options: { refreshChecks: boolean; refreshComments: boolean }) => {
@@ -177,7 +179,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       repo
     ]
   )
-
   // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
     isPanelVisible &&
@@ -204,7 +205,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       return
     }
     lastEntryKeyRef.current = entryKey
-
     const now = Date.now()
     const freshness = { prFetchedAt, checksFetchedAt, commentsFetchedAt, prNumber, now }
     if (!readGongfeng && !shouldEntryRefresh(freshness)) {
@@ -215,7 +215,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       prNumber !== null && (checksFetchedAt === undefined || checksFetchedAt < cutoff)
     const refreshComments =
       prNumber !== null && (commentsFetchedAt === undefined || commentsFetchedAt < cutoff)
-
     // Reset the previous PR's backoff so this forced fetch establishes its own baseline.
     pollIntervalRef.current = 30_000
     prevChecksRef.current = ''
@@ -231,7 +230,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     pollIntervalRef,
     prevChecksRef
   ])
-
   const refreshHostedReviewAfterMutation = useCallback(async () => {
     if (!repo || !branch) {
       return
@@ -246,6 +244,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         repoId: repo.id,
         repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
         branch,
+        currentHeadOid: activeWorktree?.head ?? null,
         userRefresh: true,
         linkedGitHubPR: linkedPR,
         fallbackGitHubPR: fallbackGitHubPRNumber,
@@ -260,6 +259,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         await fetchGitLabDetails({
           mrNumberOverride: refreshedGitLabReview.number,
           headShaOverride: refreshedGitLabReview.headSha,
+          projectRefOverride: refreshedGitLabReview.gitlabProject,
           // Why: not commitAsCurrent — an old or fallback MR must not claim the review the panel now shows; the
           // result-key check lets details land only on the selected review, and a new selection loads its own.
           isRequestCurrent
@@ -281,6 +281,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       repoId: repo.id,
       repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
       branch,
+      currentHeadOid: activeWorktree?.head ?? null,
       userRefresh: true,
       linkedGitHubPR: linkedPR,
       fallbackGitHubPR: refreshedPR?.number ?? fallbackGitHubPRNumber,
@@ -292,6 +293,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   }, [
     activeGitLabReview,
     activeReview?.provider,
+    activeWorktree?.head,
     activeWorktreeId,
     branch,
     fallbackGitHubPRNumber,
@@ -307,7 +309,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     panelContextKeyRef,
     repo
   ])
-
   const handleStartEdit = useCallback(() => {
     if (!activeReview || activeReview.provider === 'gongfeng') {
       return
@@ -327,13 +328,11 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     setTitleDraft,
     titleInputRef
   ])
-
   const handleCancelEdit = useCallback(() => {
     clearTitleInputFocusTimer()
     setEditingTitle(false)
     setTitleDraft('')
   }, [clearTitleInputFocusTimer, setEditingTitle, setTitleDraft])
-
   const handleSaveTitle = useCallback(async () => {
     const nextTitle = titleDraft.trim()
     if (
@@ -347,6 +346,12 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       setEditingTitle(false)
       return
     }
+    const failedMessage = translate(
+      'taskProviders.linear.titleUpdateFailed',
+      'Failed to update title'
+    )
+    const requestContextKey = panelContextKey
+    let saved = false
     setTitleSaving(true)
     try {
       if (activeReview.provider === 'gitlab') {
@@ -358,28 +363,37 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         const result = await gitLabApiFor(selector).updateMR({
           ...selector,
           iid: activeReview.number,
+          projectRef: activeReview.gitlabProject,
           updates: { title: nextTitle }
         })
+        saved = result.ok
         if (!result.ok) {
           toast.error(codeHostErrorText(result))
         }
       } else {
-        if (!pr) {
-          return
+        saved =
+          pr !== null &&
+          (await window.api.gh.updatePRTitle({
+            repoPath: repo.path,
+            repoId: repo.id,
+            prNumber: pr.number,
+            title: nextTitle,
+            prRepo: pr.prRepo ?? null
+          }))
+        if (!saved) {
+          toast.error(failedMessage)
         }
-        await window.api.gh.updatePRTitle({
-          repoPath: repo.path,
-          repoId: repo.id,
-          prNumber: pr.number,
-          title: nextTitle,
-          prRepo: pr.prRepo ?? null
-        })
       }
+    } catch {
+      toast.error(failedMessage)
     } finally {
       clearTitleInputFocusTimer()
-      if (mountedRef.current) {
+      // Why: the panel may show another review by now, whose own edit must stay open.
+      if (mountedRef.current && panelContextKeyRef.current === requestContextKey) {
         setTitleSaving(false)
-        setEditingTitle(false)
+        if (saved) {
+          setEditingTitle(false)
+        }
       }
       await refreshHostedReviewAfterMutation().catch(() => {})
     }
@@ -392,10 +406,11 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     refreshHostedReviewAfterMutation,
     clearTitleInputFocusTimer,
     mountedRef,
+    panelContextKey,
+    panelContextKeyRef,
     setEditingTitle,
     setTitleSaving
   ])
-
   const handleTitleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'Enter') {
@@ -415,7 +430,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     handleTitleKeyDown
   }
 }
-
 export type ChecksPanelEntryRefreshAndTitleActionsState = ReturnType<
   typeof useChecksPanelEntryRefreshAndTitleActions
 >

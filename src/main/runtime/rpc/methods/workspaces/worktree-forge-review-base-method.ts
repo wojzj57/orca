@@ -4,6 +4,7 @@ import { defineMethod } from '../../core'
 export const WORKTREE_FORGE_REVIEW_BASE_METHOD = defineMethod({
   name: 'worktree.resolveForgeReviewBase',
   permission: 'workspace',
+  share: 'not-shared',
   params: WorktreeResolveForgeReviewBase,
   handler: async (params, { runtime }) =>
     runtime.resolveManagedForgeReviewBase({

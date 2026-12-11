@@ -76,6 +76,7 @@ export function useChecksPanelProviderChecks(
               branch,
               activeCnbReview ? 'cnb' : 'gongfeng',
               targetPRNumber,
+              undefined,
               headSha
             )
           : checksPanelAsyncResultKey(prCacheKey, branch, targetPRNumber, pr?.prRepo, headSha)
