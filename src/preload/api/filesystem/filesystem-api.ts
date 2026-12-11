@@ -41,6 +41,7 @@ import type {
 } from '../../../shared/editor/notebooks/notebook-kernel-types'
 import type {
   AgentSessionAttachmentPathUploadResult,
+  AgentSessionAttachmentUploadProgressEvent,
   AgentSessionAttachmentUploadTarget
 } from '../../../shared/agent-session/agent-session-attachments'
 import type { ConvertedImageDestination } from '../../../shared/native-chat/input/composer/agent-inline-image-types'
@@ -82,6 +83,8 @@ export type FilesystemApi = {
       wakeWslDistro?: boolean
       /** A viewer that reads images and PDFs by URL; other readers keep their base64. */
       rangePreview?: boolean
+      /** The editor's notebook view: a local .ipynb may read up to the notebook limit. */
+      notebookLimit?: boolean
     }) => Promise<{
       content: string
       isBinary: boolean
@@ -262,8 +265,12 @@ export type FilesystemApi = {
     ) => Promise<ResolveDroppedPathsResult>
     /** Uploads client-local files to the paired server owning the chat. */
     uploadPathsToAgentSessionAttachments: (
-      args: AgentSessionAttachmentUploadTarget & { paths: string[] }
+      args: AgentSessionAttachmentUploadTarget & { paths: string[]; requestId?: string }
     ) => Promise<AgentSessionAttachmentPathUploadResult>
+    abortAgentSessionAttachmentUpload: (args: { requestId: string }) => Promise<void>
+    onAgentSessionAttachmentUploadProgress: (
+      callback: (payload: AgentSessionAttachmentUploadProgressEvent) => void
+    ) => () => void
     /** Local roots resolve with the outcome; remote roots resolve undefined. */
     watchWorktree: (args: {
       worktreePath: string

@@ -4,12 +4,14 @@ import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
 import { parseGongfengRemote } from '../../../shared/gongfeng/gongfeng-remote'
 import {
   findGitRemoteNameByFetchUrl,
+  parseGitRemoteFetchUrls,
   parseGitRemoteVerboseLine
 } from '../../../shared/git/remotes/git-remote-url-index'
 import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
 import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
 import { getGitCurrentBranchName } from '../../../shared/git/refs/git-current-branch'
 import { sourceRefsForTarget } from '../../../shared/git/branches/git-branch-cleanup-fetch'
+import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
 import {
   sameGitHubRemoteUrl,
   sameHostedReviewRemoteUrl,
@@ -20,6 +22,15 @@ import {
   ensureRemoteTracksBranchNarrowly,
   getRemoteFetchRefspecs
 } from '../refs/fork-remotes/fork-remote-refspec'
+
+// One remote -v avoids a subprocess per configured remote (#17914).
+async function readRemotesVerbose(execGit: GitRemoteExec, repoPath: string): Promise<string> {
+  try {
+    return (await execGit(['remote', '-v'], repoPath)).stdout
+  } catch {
+    return ''
+  }
+}
 
 async function expectedEffectiveUrl(
   execGit: GitRemoteExec,
@@ -71,6 +82,31 @@ export async function findRemoteForUrl(
   }
 }
 
+// Persisted push targets cross IPC; only github.com, a host this repo already uses, or a gh-authenticated host may gain a new remote.
+async function isKnownPushTargetHost(
+  remotesVerbose: string,
+  remoteUrl: string,
+  isAuthenticatedGitHubHost: (host: string) => Promise<boolean>
+): Promise<boolean> {
+  const host = parseGitHubRemoteIdentity(remoteUrl)?.host
+  if (!host) {
+    return false
+  }
+  if (host === 'github.com') {
+    return true
+  }
+  for (const url of parseGitRemoteFetchUrls(remotesVerbose).values()) {
+    const knownHost = parseGitHubRemoteIdentity(url)?.host
+    // Enterprise SSH-over-443 remotes use ssh.<host> while the API reports <host>.
+    if (knownHost === host || knownHost === `ssh.${host}`) {
+      return true
+    }
+  }
+  // SSH Host aliases hide the API host from remote URLs; the PR lookup already required gh auth for it.
+  return isAuthenticatedGitHubHost(host)
+}
+
+// Named-remote probes keep repeated materialization independent of remote-table size.
 export async function remoteAlreadyMatchesUrl(
   execGit: GitRemoteExec,
   repoPath: string,
@@ -178,7 +214,8 @@ export async function prepareWorktreePushTargetWithExec(
   execGit: GitRemoteExec,
   repoPath: string,
   target: GitPushTarget,
-  isRemoteCreatedByKnownWorktree: (existingRemote: string) => boolean
+  isRemoteCreatedByKnownWorktree: (existingRemote: string) => boolean,
+  isAuthenticatedGitHubHost: (host: string) => Promise<boolean>
 ): Promise<GitPushTarget> {
   const { remoteCreated: _ignoredRemoteCreated, ...sanitizedTarget } = target
   let remoteName = target.remoteName
@@ -186,8 +223,10 @@ export async function prepareWorktreePushTargetWithExec(
   // Inherited ownership is not proof this call created the remote; only new additions may roll back.
   let remoteAddedHere = false
   if (target.remoteUrl) {
-    const existingRemote = await findRemoteForUrl(execGit, repoPath, target.remoteUrl)
-    const forgeTarget = isSafeForgePushTargetRemoteUrl(target.remoteUrl)
+    const { remoteUrl } = target
+    const remotesVerbose = await readRemotesVerbose(execGit, repoPath)
+    const forgeTarget = isSafeForgePushTargetRemoteUrl(remoteUrl)
+    const existingRemote = await findRemoteForUrl(execGit, repoPath, remoteUrl)
     const ownedForgeRemote =
       forgeTarget &&
       existingRemote !== null &&
@@ -207,6 +246,12 @@ export async function prepareWorktreePushTargetWithExec(
         await ensureRemoteTracksBranchNarrowly(execGit, repoPath, remoteName, target.branchName)
       }
     } else {
+      if (
+        !forgeTarget &&
+        !(await isKnownPushTargetHost(remotesVerbose, remoteUrl, isAuthenticatedGitHubHost))
+      ) {
+        throw new Error('Invalid PR push target remote URL.')
+      }
       const preferredName =
         forgeTarget && existingRemote && !reusableUserRemote
           ? getDedicatedForgeReviewRemoteName(target.remoteUrl)
@@ -219,7 +264,10 @@ export async function prepareWorktreePushTargetWithExec(
       )
       remoteAddedHere = true
       try {
-        if (!(await remoteAlreadyMatchesUrl(execGit, repoPath, remoteName, target.remoteUrl))) {
+        if (
+          forgeTarget &&
+          !(await remoteAlreadyMatchesUrl(execGit, repoPath, remoteName, target.remoteUrl))
+        ) {
           throw new Error('The review push remote resolves to another repository.')
         }
         // Rewrite -t's literal refspec to the trailing-* form that tolerates deleted branches.

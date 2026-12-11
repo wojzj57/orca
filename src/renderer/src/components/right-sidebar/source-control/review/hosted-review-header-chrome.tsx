@@ -1,52 +1,54 @@
-import React from 'react'
-import { GitMerge, GitPullRequestClosed, GitPullRequestDraft } from 'lucide-react'
+import type React from 'react'
+import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { cn } from '@/lib/class-names'
-import { PullRequestIcon } from '../../checks-panel/presentation/check-presentation'
+import { ReviewIcon } from '@/components/github/review-status-icon'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { translate } from '@/i18n/i18n'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
-import { useTranslate } from '@/i18n/use-translate'
 
-function hostedReviewStateClass(review: HostedReviewInfo): string {
-  if (review.state === 'merged') {
-    return 'text-purple-500/80'
+export function hostedReviewLabel(review: Pick<HostedReviewInfo, 'provider' | 'number'>): string {
+  if (review.provider === 'gongfeng') {
+    return `Gongfeng MR !${review.number}`
   }
-  if (review.state === 'open') {
-    return 'text-emerald-500/80'
-  }
-  if (review.state === 'closed') {
-    return 'text-muted-foreground/60'
-  }
-  return 'text-muted-foreground/50'
+  return `${review.provider === 'gitlab' ? 'MR' : 'PR'} #${review.number}`
 }
 
-// Distinct glyphs keep muted draft reviews from looking closed.
-function hostedReviewStateIcon(
-  review: HostedReviewInfo
-): React.ComponentType<{ className?: string }> | null {
-  if (review.state === 'merged') {
-    return GitMerge
-  }
-  if (review.state === 'closed') {
-    return GitPullRequestClosed
-  }
+export function formatHostedReviewHeaderLabel(
+  review: Pick<HostedReviewInfo, 'provider' | 'number' | 'state' | 'status' | 'checksSummary'>,
+  t: Translate = translate
+): string {
+  const label = hostedReviewLabel(review)
   if (review.state === 'draft') {
-    return GitPullRequestDraft
+    return `${label} · ${t('browser.newTab.state.draft', 'Draft')}`
   }
-  return null
+  if (review.state === 'merged') {
+    return `${label} · ${t('browser.newTab.state.merged', 'Merged')}`
+  }
+  if (review.state === 'closed') {
+    return `${label} · ${t('browser.newTab.state.closed', 'Closed')}`
+  }
+  const outcome = review.status
+    ? getProviderChecksOutcome(review.checksSummary, review.status)
+    : undefined
+  if (outcome === 'failure') {
+    return `${label} · ${t('browser.newTab.checks.failing', 'Checks failing')}`
+  }
+  if (outcome === 'pending') {
+    return `${label} · ${t('browser.newTab.checks.pending', 'Checks pending')}`
+  }
+  if (outcome === 'success') {
+    return `${label} · ${t('browser.newTab.checks.passing', 'Checks passing')}`
+  }
+  if (outcome === 'cancelled') {
+    return `${label} · ${t('browser.newTab.checks.canceled', 'Checks canceled')}`
+  }
+  return `${label} · ${t('browser.newTab.state.open', 'Open')}`
 }
 
-export function HostedReviewIcon({
-  review,
-  className
-}: {
-  review: HostedReviewInfo
-  className?: string
-}): React.JSX.Element {
-  const providerIcon =
-    review.provider === 'gitlab' || review.provider === 'gongfeng' ? GitMerge : PullRequestIcon
-  const Icon = hostedReviewStateIcon(review) ?? providerIcon
-  return React.createElement(Icon, { className: cn(className, hostedReviewStateClass(review)) })
-}
+// Transparent 1px offset + foreground/70 clears >=3:1 on both sidebar and embedded card surfaces without a mismatched ring-offset fill; focus-visible:outline-solid restores outline-style over outline-none in Tailwind v4.
+const HOSTED_REVIEW_LINK_CLASS =
+  'group inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 text-left text-[11.5px] font-medium leading-none text-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-foreground/70'
 
 export function HostedReviewHeaderLink({
   review,
@@ -56,45 +58,55 @@ export function HostedReviewHeaderLink({
   onOpenHostedReviewInChecks: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const label =
-    review.provider === 'gongfeng'
-      ? t('gongfeng.review.number', 'Gongfeng MR !{{iid}}', { iid: review.number })
-      : `${review.provider === 'gitlab' ? 'MR' : 'PR'} #${review.number}`
-  const className =
-    'shrink-0 border-0 bg-transparent p-0 text-left font-medium leading-none text-foreground underline decoration-border underline-offset-2 opacity-80 hover:text-foreground hover:decoration-foreground'
+  const label = hostedReviewLabel(review)
+  const accessibleLabel = formatHostedReviewHeaderLabel(review, t)
+  const content = (
+    <>
+      <ReviewIcon review={review} className="size-3 shrink-0" aria-hidden="true" />
+      <span className="underline decoration-border underline-offset-2 opacity-80 group-hover:decoration-foreground group-focus-visible:decoration-foreground">
+        {label}
+      </span>
+    </>
+  )
 
-  if (
+  const trigger =
     review.provider === 'github' ||
     review.provider === 'gitlab' ||
-    review.provider === 'gongfeng'
-  ) {
-    return (
+    review.provider === 'gongfeng' ? (
       <button
         type="button"
-        className={className}
+        className={HOSTED_REVIEW_LINK_CLASS}
+        aria-label={accessibleLabel}
         onClick={(e) => {
           e.stopPropagation()
           // Keep review details in Orca’s Checks tab.
           onOpenHostedReviewInChecks()
         }}
       >
-        {label}
+        {content}
       </button>
+    ) : (
+      <a
+        href={review.url}
+        target="_blank"
+        rel="noreferrer"
+        className={HOSTED_REVIEW_LINK_CLASS}
+        aria-label={accessibleLabel}
+        onClick={(e) => {
+          e.stopPropagation()
+          openAppHttpLinkFromAnchor(e)
+        }}
+      >
+        {content}
+      </a>
     )
-  }
 
   return (
-    <a
-      href={review.url}
-      target="_blank"
-      rel="noreferrer"
-      className={className}
-      onClick={(e) => {
-        e.stopPropagation()
-        openAppHttpLinkFromAnchor(e)
-      }}
-    >
-      {label}
-    </a>
+    <Tooltip>
+      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
+        {accessibleLabel}
+      </TooltipContent>
+    </Tooltip>
   )
 }

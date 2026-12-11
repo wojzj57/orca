@@ -3,8 +3,14 @@ import { parseCnbRepository } from '../../cnb/identity/cnb-repository'
 import { isGongfengProjectPath, parseGongfengRemote } from '../../gongfeng/gongfeng-remote'
 
 const SAFE_REMOTE_NAME_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
-const GITHUB_CLONE_URL = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\.git$/
-const GITHUB_SSH_URL = /^git@github\.com:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\.git$/
+// Host-agnostic so GHES fork URLs pass; remote add gates the host separately (see isKnownPushTargetHost).
+const REMOTE_HOST_LABEL = '[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
+const REMOTE_HOST = `${REMOTE_HOST_LABEL}(?:\\.${REMOTE_HOST_LABEL})*`
+const OWNER_REPO_PATH = '[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+\\.git'
+const GITHUB_CLONE_URL = new RegExp(
+  `^https:\\/\\/${REMOTE_HOST}(?::[0-9]{1,5})?\\/${OWNER_REPO_PATH}$`
+)
+const GITHUB_SSH_URL = new RegExp(`^git@${REMOTE_HOST}:${OWNER_REPO_PATH}$`)
 const CNB_CLONE_URL = /^(?:https:\/\/cnb\.cool\/|git@cnb\.cool:)([\p{L}\p{N}_./-]+)\.git$/u
 const GONGFENG_CLONE_URL =
   /^(?:https:\/\/git\.woa\.com\/|git@git\.woa\.com:)([\p{L}\p{N}_./-]+)\.git$/u

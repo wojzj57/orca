@@ -173,7 +173,13 @@ describe('forge review source URL boundary', () => {
         await commit()
         const update = (await git(['rev-parse', 'HEAD'])).stdout.trim()
         const pushTarget = start.pushTarget
-          ? await prepareWorktreePushTargetWithExec(git, source, start.pushTarget, () => false)
+          ? await prepareWorktreePushTargetWithExec(
+              git,
+              source,
+              start.pushTarget,
+              () => false,
+              async () => false
+            )
           : undefined
         await gitPush(source, true, pushTarget)
         expect((await git(['for-each-ref', 'refs/heads'], upstream)).stdout).toBe('')

@@ -3,7 +3,8 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { GitPushTarget } from '../../../shared/worktree/types'
-import { parseGitHubOwnerRepo } from '../../github/repositories/github-remote-identity-parsing'
+import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
+import { githubRepoIdentityKey } from '../../../shared/github/repositories/repository-identity-key'
 import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
 import { parseGongfengRemote } from '../../../shared/gongfeng/gongfeng-remote'
 import { isSafePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
@@ -33,13 +34,12 @@ export function sameHostedReviewRemoteUrl(left: string, right: string): boolean 
       return leftGongfeng === rightGongfeng
     }
   }
-  const parsedLeft = parseGitHubOwnerRepo(left)
-  const parsedRight = parseGitHubOwnerRepo(right)
+  const parsedLeft = parseGitHubRemoteIdentity(left)
+  const parsedRight = parseGitHubRemoteIdentity(right)
   return Boolean(
     parsedLeft &&
     parsedRight &&
-    parsedLeft.owner.toLowerCase() === parsedRight.owner.toLowerCase() &&
-    parsedLeft.repo.toLowerCase() === parsedRight.repo.toLowerCase()
+    githubRepoIdentityKey(parsedLeft) === githubRepoIdentityKey(parsedRight)
   )
 }
 

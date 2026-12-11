@@ -91,7 +91,13 @@ describe.each([
       await run(['config', `url.${pathToFileURL(bare).href}.insteadOf`, sourceUrl], source)
       const beforeFetch = (await run(['config', '--get-all', 'remote.origin.fetch'], source)).stdout
       const target = { remoteName: 'pr-head', remoteUrl: sourceUrl, branchName: 'feature' }
-      const prepared = await prepareWorktreePushTargetWithExec(execGit, source, target, () => false)
+      const prepared = await prepareWorktreePushTargetWithExec(
+        execGit,
+        source,
+        target,
+        () => false,
+        async () => false
+      )
       expect(prepared.remoteName).toBe('origin')
       expect(prepared.remoteCreated).toBeUndefined()
       await materializeWorktreePushTargetRemote(source, prepared)
