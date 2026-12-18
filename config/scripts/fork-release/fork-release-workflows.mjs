@@ -1,0 +1,209 @@
+#!/usr/bin/env node
+// Static checks over the fork's release workflows: syntax, trigger guards, permissions, concurrency and write-token placement.
+
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parse as parseYaml } from 'yaml'
+import { FORK_REPOSITORY } from './fork-release-policy.mjs'
+
+const ROOT = resolve(import.meta.dirname, '../../..')
+const WORKFLOWS = join(ROOT, '.github/workflows')
+const TARGET_WORKFLOWS = ['fork-windows-prerelease.yml', 'fork-windows-promotion.yml']
+const FORBIDDEN_EVENTS = new Set(['pull_request_target', 'workflow_run', 'issue_comment'])
+
+export function collectWorkflowProblems({
+  directory = WORKFLOWS,
+  workflows = TARGET_WORKFLOWS
+} = {}) {
+  const problems = []
+  const found = []
+  for (const name of workflows) {
+    let workflow
+    try {
+      workflow = parseYaml(readFileSync(join(directory, name), 'utf8'))
+    } catch (error) {
+      problems.push(`${name}: YAML parse failed: ${error.message}`)
+      continue
+    }
+    found.push({ name, workflow })
+    checkWorkflow(name, workflow, problems)
+  }
+  const allFiles = readdirSync(directory).filter((file) => /\.ya?ml$/.test(file))
+  for (const file of allFiles) {
+    const content = readFileSync(join(directory, file), 'utf8')
+    let workflow
+    try {
+      workflow = parseYaml(content)
+    } catch (error) {
+      problems.push(`${file}: YAML parse failed: ${error.message}`)
+      continue
+    }
+    const events = Object.keys(workflow.on ?? {})
+    for (const event of events) {
+      if (FORBIDDEN_EVENTS.has(event)) {
+        problems.push(`${file}: privileged trigger "${event}" is forbidden.`)
+      }
+    }
+    if (file.startsWith('fork-windows-')) {
+      if (events.includes('pull_request')) {
+        const permissions = workflow.permissions ?? {}
+        if (permissions.contents !== undefined && permissions.contents !== 'read') {
+          problems.push(`${file}: pull_request workflow must keep contents: read.`)
+        }
+      }
+      for (const [jobId, job] of Object.entries(workflow.jobs ?? {})) {
+        if (
+          typeof job.if === 'string' &&
+          !job.if.includes(`github.repository == '${FORK_REPOSITORY}'`)
+        ) {
+          problems.push(`${file}:${jobId}: job is missing the fork repository guard.`)
+        }
+        if (jobId === 'publish') {
+          const group = String(job.concurrency?.group ?? '')
+          if (!group.includes('needs.plan.outputs.base_version')) {
+            problems.push(`${file}:${jobId}: publish concurrency must serialize per base version.`)
+          }
+          if (job.concurrency?.['cancel-in-progress'] !== false) {
+            problems.push(`${file}:${jobId}: publish must not cancel an in-flight release.`)
+          }
+          if (job.permissions?.contents !== 'write') {
+            problems.push(`${file}:${jobId}: publish needs a job-scoped contents: write token.`)
+          }
+        }
+        const runText = (job.steps ?? []).map((step) => step.run ?? '').join('\n')
+        if (jobId === 'package' && !runText.includes('prepare-windows-build-env.mjs')) {
+          problems.push(`${file}:${jobId}: missing runner-discovered MSVC environment step.`)
+        }
+        const checkoutRefs = []
+        for (const step of job.steps ?? []) {
+          if (typeof step.run === 'string') {
+            if (/plan-fork-(prerelease|promotion)\.mjs/.test(step.run) && !step.env?.GH_TOKEN) {
+              problems.push(`${file}:${jobId}: release-listing plan step needs GH_TOKEN.`)
+            }
+            if (/publish-fork-release\.mjs publish/.test(step.run) && !step.env?.GH_TOKEN) {
+              problems.push(`${file}:${jobId}: publish step needs GH_TOKEN.`)
+            }
+          }
+          if (step.uses?.startsWith('actions/checkout@')) {
+            checkoutRefs.push(step.with?.ref)
+            if (step.with?.['persist-credentials'] === true) {
+              problems.push(`${file}:${jobId}: checkout must not persist credentials.`)
+            }
+          }
+        }
+        if (['verify', 'publish'].includes(jobId)) {
+          if (checkoutRefs.some((ref) => ref !== '${{ github.workflow_sha }}')) {
+            problems.push(
+              `${file}:${jobId}: verification/publication scripts must come from github.workflow_sha.`
+            )
+          }
+          const runText = (job.steps ?? []).map((step) => step.run ?? '').join('\n')
+          for (const gate of [
+            'fork-release-workflows.mjs',
+            'verify-fork-release-config.mjs',
+            'verify-fork-artifact.mjs'
+          ]) {
+            if (jobId === 'verify' && !runText.includes(gate)) {
+              problems.push(`${file}:${jobId}: missing static/artifact gate ${gate}.`)
+            }
+          }
+        }
+      }
+    }
+  }
+  return { problems, found: found.map(({ name }) => name) }
+}
+
+function checkWorkflow(name, workflow, problems) {
+  const events = Object.keys(workflow.on ?? {})
+  const jobs = Object.entries(workflow.jobs ?? {})
+  if (jobs.length === 0) {
+    problems.push(`${name}: no jobs.`)
+  }
+  for (const [jobId, job] of jobs) {
+    if (job.permissions?.contents === 'write') {
+      if (!events.includes('workflow_dispatch') && !events.includes('pull_request')) {
+        problems.push(`${name}:${jobId}: write token on an unsupported event.`)
+      }
+      if (typeof job.if !== 'string' || !job.if.includes('github.repository')) {
+        problems.push(`${name}:${jobId}: write token job is missing a repository guard.`)
+      }
+    }
+    for (const step of job.steps ?? []) {
+      if (typeof step.run === 'string') {
+        if (
+          /--publish\s+always/.test(step.run) ||
+          /electron-builder[^\n]*--publish\s+always/.test(step.run)
+        ) {
+          problems.push(`${name}:${jobId}: electron-builder must never publish to upstream.`)
+        }
+        if (/gh release (upload|create|edit)[^\n]*--clobber/.test(step.run)) {
+          problems.push(`${name}:${jobId}: --clobber would overwrite an existing release asset.`)
+        }
+      }
+      if (step.with?.['persist-credentials'] === true) {
+        problems.push(`${name}:${jobId}: checkout must not persist credentials.`)
+      }
+    }
+  }
+  // Both workflows must share one repository-wide run-level group; job-level concurrency
+  // cannot serialize different runs or different workflow files.
+  if (workflow.concurrency?.group !== RELEASE_CONCURRENCY_GROUP) {
+    problems.push(`${name}: top-level concurrency group must be ${RELEASE_CONCURRENCY_GROUP}.`)
+  }
+  if (workflow.concurrency?.['cancel-in-progress'] !== false) {
+    problems.push(
+      `${name}: cancel-in-progress must be false to avoid dropping an in-flight release.`
+    )
+  }
+  if (workflow.concurrency?.queue !== 'max') {
+    problems.push(
+      `${name}: queue: max is required; the default single pending slot drops a waiting run.`
+    )
+  }
+}
+
+export const RELEASE_CONCURRENCY_GROUP = 'fork-windows-release'
+
+export function simulateRunQueue({ requests, group = RELEASE_CONCURRENCY_GROUP, queue = 'max' }) {
+  // Models GitHub's run-level concurrency: at most one running, one pending by default,
+  // or up to 100 queued with queue:max. Waiting order need not match trigger order.
+  const capacity = queue === 'max' ? 100 : 1
+  const running = []
+  const pending = []
+  const dropped = []
+  const started = []
+  const groupOf = (request) => request.group ?? group
+  for (const request of requests) {
+    if (groupOf(request) !== group) {
+      running.push(request)
+      started.push(request.id)
+      continue
+    }
+    const active = running.find((item) => groupOf(item) === group)
+    if (!active) {
+      running.push(request)
+      started.push(request.id)
+      continue
+    }
+    if (pending.filter((item) => groupOf(item) === group).length >= capacity) {
+      const replaced = pending.shift()
+      dropped.push(replaced?.id)
+    }
+    pending.push(request)
+  }
+  while (pending.length) {
+    const next = pending.shift()
+    started.push(next.id)
+  }
+  return { started, dropped }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { problems, found } = collectWorkflowProblems()
+  console.log(JSON.stringify({ workflows: found, problems }, null, 2))
+  if (problems.length) {
+    process.exitCode = 1
+  }
+}

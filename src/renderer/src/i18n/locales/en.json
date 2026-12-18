@@ -28215,7 +28215,8 @@
       "rateLimitedInMinutesSignedOut_one": "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Orca can use your account's higher limit.",
       "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Orca can use your account's higher limit.",
       "teamUpdatePolicy": "Your team manages Orca updates.",
-      "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Orca and run the current CLI’s “{{command}}” for each profile before installing it manually."
+      "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Orca and run the current CLI’s “{{command}}” for each profile before installing it manually.",
+      "forkManualInstallOnly": "This fork build has no public update feed. Download the installer from its release page and run it manually."
     },
     "automatic": {
       "downloading": "Downloading Orca {{version}}…",

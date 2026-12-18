@@ -18,6 +18,13 @@ export function isAgentStateRulesTag(tag) {
   return AGENT_STATE_RULES_TAG.test(tag)
 }
 
+/** The public fork's unsigned Windows a/b releases; upstream policy must not own or delete them. */
+const FORK_WINDOWS_RELEASE_TAG = new RegExp(`^v${VERSION}-[ab][1-9][0-9]*$`)
+
+export function isForkWindowsReleaseTag(tag) {
+  return FORK_WINDOWS_RELEASE_TAG.test(tag)
+}
+
 export function agentStateRulesTag(engineVersion, channel) {
   const tag = `agent-state-rules-engine-${engineVersion}-${channel}`
   if (!isAgentStateRulesTag(tag)) {

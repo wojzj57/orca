@@ -1,0 +1,191 @@
+name: Fork Windows prerelease
+
+# Automatic a-series publication for non-docs PRs merged into this fork's main.
+# Real remote publication is disabled until ORCA_FORK_RELEASE_ENABLED and the publish authorization are granted.
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full 40-character merge commit SHA for a manual rebuild
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Same group as the promotion workflow: one repository-wide publish lane across all public versions.
+# queue: max avoids a third merged PR evicting the single default pending run.
+concurrency:
+  group: fork-windows-release
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  plan:
+    if: github.repository == 'wojzj57/orca'
+    name: vet the merged source and reserve an a number
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.plan.outputs.commit }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      base_version: ${{ steps.plan.outputs.base_version }}
+      should_build: ${{ steps.plan.outputs.should_build }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || inputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Vet source, classify docs-only changes and reserve the number
+        id: plan
+        shell: bash
+        env:
+          PR_ACTION: ${{ github.event.action }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          REQUESTED_SHA: ${{ inputs.commit }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node config/scripts/fork-release/plan-fork-prerelease.mjs
+
+  package:
+    needs: plan
+    if: github.repository == 'wojzj57/orca' && needs.plan.outputs.should_build == 'true'
+    name: build unsigned Windows x64 NSIS
+    runs-on: windows-2022
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ORCA_FORK_RELEASE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: pnpm/setup@v2
+        with:
+          install: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - name: Ensure Windows Rust toolchain
+        shell: bash
+        run: cargo --version || (rustup toolchain install stable --profile minimal && rustup default stable)
+      - name: Prepare Windows x64 MSVC environment
+        shell: bash
+        run: node config/scripts/fork-release/prepare-windows-build-env.mjs >> "$GITHUB_ENV"
+      - name: Package Windows x64 NSIS
+        shell: bash
+        env:
+          PACKAGE_TAG: ${{ needs.plan.outputs.tag }}
+          EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
+        run: node config/scripts/fork-release/build-fork-windows-x64.mjs "$PACKAGE_TAG" "$EXPECTED_COMMIT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fork-windows-${{ needs.plan.outputs.tag }}
+          path: |
+            dist/orca-windows-setup.exe
+            dist/windows-x64-build.json
+          if-no-files-found: error
+          compression-level: 0
+
+  verify:
+    needs: [plan, package]
+    if: github.repository == 'wojzj57/orca'
+    name: verify installer and provenance
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /config/scripts/fork-release/
+            /package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: fork-windows-${{ needs.plan.outputs.tag }}
+          path: package-artifact
+      - name: Verify evidence, hash, signature state and version
+        env:
+          PACKAGE_TAG: ${{ needs.plan.outputs.tag }}
+          PACKAGE_VERSION: ${{ needs.plan.outputs.version }}
+          BASE_VERSION: ${{ needs.plan.outputs.base_version }}
+          EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
+        run: |
+          node config/scripts/fork-release/fork-release-workflows.mjs
+          ORCA_FORK_RELEASE=1 ORCA_LOCAL_BUILD_VERSION="$PACKAGE_VERSION" node config/scripts/fork-release/verify-fork-release-config.mjs
+          node config/scripts/fork-release/verify-fork-artifact.mjs package-artifact "$PACKAGE_TAG" "$PACKAGE_VERSION" "$EXPECTED_COMMIT"
+          node config/scripts/fork-release/publish-fork-release.mjs verify a "$BASE_VERSION" "$EXPECTED_COMMIT" package-artifact
+
+  publish:
+    needs: [plan, package, verify]
+    if: >
+      github.repository == 'wojzj57/orca' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'main' &&
+      vars.ORCA_FORK_RELEASE_ENABLED == 'true'
+    name: publish a-series prerelease (authorization pending)
+    runs-on: ubuntu-slim
+    timeout-minutes: 20
+    environment: fork-windows-release
+    concurrency:
+      group: fork-windows-publish-${{ needs.plan.outputs.base_version }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /config/scripts/fork-release/
+            /package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: fork-windows-${{ needs.plan.outputs.tag }}
+          path: package-artifact
+      - name: Publish verified a-series prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORCA_FORK_RELEASE_AUTHORIZED: '1'
+          PACKAGE_TAG: ${{ needs.plan.outputs.tag }}
+          BASE_VERSION: ${{ needs.plan.outputs.base_version }}
+          EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
+        run: |
+          node config/scripts/fork-release/publish-fork-release.mjs publish a "$BASE_VERSION" "$EXPECTED_COMMIT" package-artifact

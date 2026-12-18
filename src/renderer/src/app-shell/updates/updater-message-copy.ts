@@ -127,6 +127,11 @@ const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => stri
     ),
   teamUpdatePolicy: () =>
     translate('updates.failure.teamUpdatePolicy', 'Your team manages Orca updates.'),
+  forkManualInstallOnly: () =>
+    translate(
+      'updates.failure.forkManualInstallOnly',
+      'This fork build has no public update feed. Download the installer from its release page and run it manually.'
+    ),
   unknownReleaseChannel: (param) => {
     const channel = param('channel')
     return channel === null

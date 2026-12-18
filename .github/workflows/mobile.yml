@@ -425,7 +425,7 @@ jobs:
     name: Mobile tests on main
     env:
       ORCA_MOBILE_TYPECHECK_COMPILER: 'bun'
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.repository == 'stablyai/orca'
     # Why ARM: the same pure-Node Vitest run `verify` makes on a pull request.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180

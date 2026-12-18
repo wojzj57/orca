@@ -7,6 +7,7 @@ import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failur
 import { isTeamUpdatesDisabled, requiredMinimumVersion } from '../releases/updater-release-policy'
 import { UpdaterState as BaseUpdaterState } from './updater-state'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
+import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
 
 export abstract class UpdaterStatus extends BaseUpdaterState {
   protected isTeamUpdatesDisabled(): boolean {
@@ -16,6 +17,9 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
     const team = this.getTeamUpdatePolicy?.()
     const currentVersion = app.getVersion()
+    if (arePublicUpdatesDisabled(currentVersion)) {
+      return 'off'
+    }
     if (isTeamUpdatesDisabled(team, currentVersion)) {
       return 'off'
     }
