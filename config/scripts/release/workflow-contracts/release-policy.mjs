@@ -4,8 +4,11 @@ import {
   DESKTOP_RC_TAG as RC_TAG,
   DESKTOP_STABLE_TAG as STABLE_TAG,
   MOBILE_TAG,
-  isAgentStateRulesTag
+  isAgentStateRulesTag,
+  isForkWindowsReleaseTag
 } from '../versioning/release-tag-patterns.mjs'
+
+const FORK_OWNER = 'wojzj57'
 
 const BOT_LOGIN = 'github-actions[bot]'
 const BOT_EMAIL = '41898282+github-actions[bot]@users.noreply.github.com'
@@ -93,6 +96,13 @@ export async function restoreLatestStable(github, repoRef) {
 export async function enforceReleasePolicy({ github, context, core }) {
   const { release, action } = context.payload
   const tag = release.tag_name
+  // Fork a/b releases are outside upstream's tag families; never delete them or force Latest stable.
+  if (context.repo.repo === 'orca' && context.repo.owner !== 'stablyai') {
+    if (context.repo.owner === FORK_OWNER && isForkWindowsReleaseTag(tag)) {
+      core.info(`Fork Windows release ${tag} is outside upstream release policy; left untouched.`)
+      return
+    }
+  }
   const author = release.author?.login
   const repoRef = context.repo
   const expectedPrerelease = isPrereleaseTag(tag)

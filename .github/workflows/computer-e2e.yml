@@ -70,8 +70,9 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      # The fork keeps the Windows native smoke; the Ubuntu leg installs at-spi2 and runs Linux portal/AT-SPI checks.
       matrix:
-        os: [ubuntu-22.04, windows-latest]
+        os: ${{ github.repository == 'stablyai/orca' && fromJSON('["ubuntu-22.04","windows-latest"]') || fromJSON('["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:

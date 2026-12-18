@@ -150,7 +150,9 @@ const isMacAdhoc = process.env.ORCA_MAC_ADHOC === '1'
 // Keep Windows/Linux dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable cert.
 const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
 const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
-const isWinDevChannel = isWinHourly || isWinAdhoc
+// The public fork ships unsigned Windows installers with no public update feed.
+const isWinForkRelease = process.env.ORCA_FORK_RELEASE === '1'
+const isWinDevChannel = isWinHourly || isWinAdhoc || isWinForkRelease
 const isLinuxHourly = process.env.ORCA_LINUX_HOURLY === '1'
 const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
@@ -158,7 +160,9 @@ const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMa
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
-    ? undefined
+    ? isWinForkRelease
+      ? process.env.ORCA_LOCAL_BUILD_VERSION
+      : undefined
     : process.env.ORCA_LOCAL_BUILD_VERSION
 const isHourlyChannel = isMacHourly || isWinHourly || isLinuxHourly
 const isAdhocChannel = isMacAdhoc || isWinAdhoc || isLinuxAdhoc
@@ -383,6 +387,7 @@ module.exports = {
     '!pr-evidence{,/**/*}',
     // Local build logs and rollback copies are never application resources.
     '!notes{,/**/*}',
+    '!.notes{,/**/*}',
     // Local tooling directories are not runtime inputs and may contain symlink loops.
     '!{.claude,.grok,.agents,.codex}{,/**/*}',
     '!Casks{,/**/*}',
@@ -858,6 +863,8 @@ module.exports = {
     executableName: 'Orca',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
+    // The fork's unsigned builds must not impersonate the upstream publisher's update identity.
+    ...(isWinForkRelease ? { appId: 'com.wojzj57.orca' } : {}),
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
     signtoolOptions: {
       sign: signWindowsUninstallerViaSignPath,
@@ -1113,14 +1120,17 @@ module.exports = {
   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
   npmRebuild: true,
-  publish: {
-    provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
-    // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
-    releaseType: devChannelRepo ? 'prerelease' : 'draft',
-    ...getWindowsUpdateChannelPublishOptions()
-  }
+  publish: isWinForkRelease
+    ? // The fork ships no update feed: an inert local-only generic URL cannot reach any release repo.
+      { provider: 'generic', url: 'https://127.0.0.1/fork-updates-disabled/' }
+    : {
+        provider: 'github',
+        owner: 'stablyai',
+        repo: devChannelRepo ?? 'orca',
+        // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
+        releaseType: devChannelRepo ? 'prerelease' : 'draft',
+        ...getWindowsUpdateChannelPublishOptions()
+      }
 }
 
 // Stamp the effective channel version where node-mode CLI code can read it.

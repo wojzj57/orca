@@ -6,6 +6,7 @@ import type { NativeSettingsProjection } from '../../core-desktop/native-setting
 import { logStartupMilestone } from '../../startup/diagnostics/startup-diagnostics'
 import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import { resolveAutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
 import { isReleaseChannel } from '../../../shared/updater/release-channel'
 import {
   getActiveTeamCapabilities,
@@ -129,8 +130,13 @@ function buildUpdaterSetupOptions(
     },
     getUpdateDelayDays: () =>
       normalizeUpdateDelayDays(nativeSettings.getSettings().updateDelayDays),
-    getAutomaticUpdateMode: () => resolveAutomaticUpdateMode(nativeSettings.getSettings()),
-    getAutomaticUpdates: () => resolveAutomaticUpdateMode(nativeSettings.getSettings()) === 'auto',
+    getAutomaticUpdateMode: () =>
+      arePublicUpdatesDisabled(app.getVersion())
+        ? 'off'
+        : resolveAutomaticUpdateMode(nativeSettings.getSettings()),
+    getAutomaticUpdates: () =>
+      !arePublicUpdatesDisabled(app.getVersion()) &&
+      resolveAutomaticUpdateMode(nativeSettings.getSettings()) === 'auto',
     onBeforeQuitFailure: options?.onBeforeUpdateQuitFailure,
     installMode: options?.updateInstallMode
   }
