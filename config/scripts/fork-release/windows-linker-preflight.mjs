@@ -4,7 +4,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { win32 } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const MSVC_LINKER_BANNER = /Microsoft \(R\) Incremental Linker/i
@@ -18,8 +18,8 @@ export function resolveMsvcLinker({ env = process.env, exists = existsSync } = {
   if (!tools) {
     return { problems: ['VCToolsInstallDir is missing; the MSVC environment was not prepared.'] }
   }
-  const directory = join(tools, 'bin', 'HostX64', 'x64')
-  const linker = join(directory, 'link.exe')
+  const directory = win32.join(tools, 'bin', 'HostX64', 'x64')
+  const linker = win32.join(directory, 'link.exe')
   if (!exists(linker)) {
     return { problems: [`MSVC x64 linker ${linker} is unavailable.`], directory, linker }
   }
@@ -46,7 +46,7 @@ function probeLinker(program, exists = existsSync, spawn = spawnSync) {
 /** The PATH entry rustc/cargo resolve `link.exe` from, as a Windows process sees it. */
 export function firstLinkerInPath({ env = process.env, exists = existsSync } = {}) {
   for (const entry of (envValue(env, 'PATH') ?? '').split(';').filter(Boolean)) {
-    const candidate = join(entry, 'link.exe')
+    const candidate = win32.join(entry, 'link.exe')
     if (exists(candidate)) {
       return candidate
     }

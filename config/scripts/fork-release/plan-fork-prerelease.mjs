@@ -34,12 +34,12 @@ function eventValue(value) {
   return value === '' ? undefined : value
 }
 
-export async function planPrerelease({ env = process.env, api } = {}) {
+export async function planPrerelease({ env = process.env, api, git: readGit = git } = {}) {
   const commit = env.PR_MERGE_SHA || env.REQUESTED_SHA || ''
   if (!SHA_PATTERN.test(commit)) {
     throw new Error('The merged (or requested) commit must be a full 40-character SHA.')
   }
-  if (git(['rev-parse', 'HEAD']) !== commit) {
+  if (readGit(['rev-parse', 'HEAD']) !== commit) {
     throw new Error('Checkout HEAD does not match the merged commit SHA.')
   }
   const decision = shouldBuildPrerelease({
@@ -65,8 +65,15 @@ export async function planPrerelease({ env = process.env, api } = {}) {
   let changedFiles
   if (env.EVENT_NAME === 'pull_request') {
     // The merge commit's first parent is the base tip; fail closed if the diff cannot be read.
-    const base = git(['rev-parse', `${commit}^1`])
-    changedFiles = git(['diff', '--name-only', '--no-renames', '--diff-filter=ACDMR', base, commit])
+    const base = readGit(['rev-parse', `${commit}^1`])
+    changedFiles = readGit([
+      'diff',
+      '--name-only',
+      '--no-renames',
+      '--diff-filter=ACDMR',
+      base,
+      commit
+    ])
       .split('\n')
       .filter(Boolean)
   } else {

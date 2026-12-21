@@ -1,14 +1,22 @@
-import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { FORK_REPOSITORY, shouldBuildPrerelease } from './fork-release-policy.mjs'
 import { planPrerelease } from './plan-fork-prerelease.mjs'
 
 const api = { listReleases: async () => [] }
-// planPrerelease checks the checked-out HEAD, so the trusted SHA must be this checkout's commit.
-const TRUSTED_SHA = execFileSync('git', ['rev-parse', 'HEAD'], {
-  encoding: 'utf8',
-  windowsHide: true
-}).trim()
+const TRUSTED_SHA = 'a'.repeat(40)
+// Decouple the plan from the checkout's real history, parents and working-tree contents.
+const git = (args) => {
+  if (args[0] === 'rev-parse' && args[1] === 'HEAD') {
+    return TRUSTED_SHA
+  }
+  if (args[0] === 'rev-parse' && args[1] === `${TRUSTED_SHA}^1`) {
+    return 'b'.repeat(40)
+  }
+  if (args[0] === 'diff') {
+    return 'src/main/index.ts'
+  }
+  throw new Error(`Unexpected git call: ${args.join(' ')}`)
+}
 // GitHub sets PR-only expressions to empty strings on workflow_dispatch, not to absent variables.
 const dispatchEnv = {
   GITHUB_REPOSITORY: FORK_REPOSITORY,
@@ -32,6 +40,7 @@ const pullRequestEnv = {
   REQUESTED_SHA: '',
   EVENT_NAME: 'pull_request'
 }
+const plan = (env) => planPrerelease({ env, api, git })
 
 describe('manual rebuild of a trusted fork commit', () => {
   it('keeps the policy guard for an empty or foreign base repository', () => {
@@ -47,8 +56,7 @@ describe('manual rebuild of a trusted fork commit', () => {
     expect(shouldBuildPrerelease({ ...base, repository: 'other/orca' })).toBe(false)
   })
   it('plan builds a trusted dispatch commit from the real empty-string PR env', async () => {
-    const plan = await planPrerelease({ env: dispatchEnv, api })
-    expect(plan).toMatchObject({
+    expect(await plan(dispatchEnv)).toMatchObject({
       shouldBuild: true,
       commit: TRUSTED_SHA,
       tag: 'v1.4.214-a1',
@@ -57,32 +65,44 @@ describe('manual rebuild of a trusted fork commit', () => {
     })
   })
   it('plan refuses a wrong repository, a foreign base repo and a foreign head repo', async () => {
-    expect(
-      await planPrerelease({ env: { ...dispatchEnv, GITHUB_REPOSITORY: 'other/orca' }, api })
-    ).toMatchObject({ shouldBuild: false })
-    expect(
-      await planPrerelease({ env: { ...dispatchEnv, BASE_REPO: 'other/orca' }, api })
-    ).toMatchObject({ shouldBuild: false })
-    await expect(
-      planPrerelease({ env: { ...dispatchEnv, HEAD_REPO: 'other/orca' }, api })
-    ).rejects.toThrow(/PRs from other forks/)
+    expect(await plan({ ...dispatchEnv, GITHUB_REPOSITORY: 'other/orca' })).toMatchObject({
+      shouldBuild: false
+    })
+    expect(await plan({ ...dispatchEnv, BASE_REPO: 'other/orca' })).toMatchObject({
+      shouldBuild: false
+    })
+    await expect(plan({ ...dispatchEnv, HEAD_REPO: 'other/orca' })).rejects.toThrow(
+      /PRs from other forks/
+    )
   })
   it('plan fails on a missing or mismatched requested SHA', async () => {
-    await expect(
-      planPrerelease({ env: { ...dispatchEnv, REQUESTED_SHA: '' }, api })
-    ).rejects.toThrow(/full 40-character SHA/)
-    await expect(
-      planPrerelease({ env: { ...dispatchEnv, REQUESTED_SHA: 'a'.repeat(40) }, api })
-    ).rejects.toThrow(/does not match the merged commit SHA/)
+    await expect(plan({ ...dispatchEnv, REQUESTED_SHA: '' })).rejects.toThrow(
+      /full 40-character SHA/
+    )
+    await expect(plan({ ...dispatchEnv, REQUESTED_SHA: 'c'.repeat(40) })).rejects.toThrow(
+      /does not match the merged commit SHA/
+    )
   })
   it('plan still honors the merged-PR source and docs/history guards', async () => {
-    const plan = await planPrerelease({ env: pullRequestEnv, api })
-    expect(plan).toMatchObject({ shouldBuild: true, commit: TRUSTED_SHA, tag: 'v1.4.214-a1' })
-    expect(
-      await planPrerelease({ env: { ...pullRequestEnv, PR_MERGED: 'false' }, api })
-    ).toMatchObject({ shouldBuild: false })
-    expect(
-      await planPrerelease({ env: { ...pullRequestEnv, PR_BASE_REF: 'release' }, api })
-    ).toMatchObject({ shouldBuild: false })
+    expect(await plan(pullRequestEnv)).toMatchObject({
+      shouldBuild: true,
+      commit: TRUSTED_SHA,
+      tag: 'v1.4.214-a1'
+    })
+    expect(await plan({ ...pullRequestEnv, PR_MERGED: 'false' })).toMatchObject({
+      shouldBuild: false
+    })
+    expect(await plan({ ...pullRequestEnv, PR_BASE_REF: 'release' })).toMatchObject({
+      shouldBuild: false
+    })
+  })
+  it('a shallow checkout with no parent makes the PR-event diff gate fail closed', async () => {
+    const shallowGit = (args) =>
+      args[0] === 'rev-parse' && args[1] === 'HEAD'
+        ? TRUSTED_SHA
+        : (() => {
+            throw new Error(`fatal: ambiguous argument '${args[1]}'`)
+          })()
+    await expect(planPrerelease({ env: pullRequestEnv, api, git: shallowGit })).rejects.toThrow()
   })
 })
