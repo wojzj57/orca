@@ -29,8 +29,11 @@ function installerFor() {
 function release(tag, { draft = false, prerelease = false, commit = COMMIT } = {}) {
   const parsed = parseReleaseTag(tag)
   const sourceTag = parsed?.lane === 'b' ? `v${parsed.baseVersion}-a1` : undefined
+  const id = (parsed?.number ?? 1) + (parsed?.lane === 'b' ? 100 : 0)
+  const untagged = `untagged-${createHash('sha256').update(tag).digest('hex').slice(0, 20)}`
+  const linkTag = draft ? untagged : tag
   return {
-    id: (parsed?.number ?? 1) + (parsed?.lane === 'b' ? 100 : 0),
+    id,
     tag_name: tag,
     target_commitish: commit,
     draft,
@@ -45,14 +48,17 @@ function release(tag, { draft = false, prerelease = false, commit = COMMIT } = {
     }),
     assets: [
       {
+        id: `seed-asset-${id}`,
         name: 'orca-windows-setup.exe',
         state: 'uploaded',
         size: 4096,
         digest: `sha256:${DIGEST}`,
-        browser_download_url: `https://github.com/wojzj57/orca/releases/download/${tag}/orca-windows-setup.exe`
+        url: `https://api.github.com/repos/wojzj57/orca/releases/assets/seed-asset-${id}`,
+        browser_download_url: `https://github.com/wojzj57/orca/releases/download/${linkTag}/orca-windows-setup.exe`
       }
     ],
-    html_url: `https://github.com/wojzj57/orca/releases/tag/${tag}`
+    html_url: `https://github.com/wojzj57/orca/releases/tag/${linkTag}`,
+    url: `https://api.github.com/repos/wojzj57/orca/releases/${id}`
   }
 }
 
@@ -61,8 +67,12 @@ function seed(state, tags) {
     release(tag, { prerelease: parseReleaseTag(tag)?.lane === 'a' })
   )
   state.assets = Object.fromEntries(
-    state.releases.map((item) => [item.tag_name, { sha256: DIGEST, bytes: 4096 }])
+    state.releases.map((item) => [
+      item.tag_name,
+      { sha256: DIGEST, bytes: 4096, buffer: INSTALLER_BYTES }
+    ])
   )
+  state.uploads = state.releases.map((item) => ({ tag: item.tag_name, ...item.assets[0] }))
   for (const item of state.releases) {
     state.tags[`refs/tags/${item.tag_name}`] = {
       ref: `refs/tags/${item.tag_name}`,
@@ -252,13 +262,15 @@ describe('conflict and failure recovery through the real publish()', () => {
     const { api, state } = createSimulatedApi({ scenario: 'recovery' })
     seed(state, ['v1.4.313-a1'])
     state.releases.push(release('v1.4.313-b1', { draft: true }))
+    state.uploads.push({ tag: 'v1.4.313-b1', ...state.releases.at(-1).assets[0] })
     state.tags['refs/tags/v1.4.313-b1'] = {
       ref: 'refs/tags/v1.4.313-b1',
       object: { type: 'commit', sha: COMMIT }
     }
-    state.assets['v1.4.313-b1'] = { sha256: DIGEST, bytes: 4096 }
+    state.assets['v1.4.313-b1'] = { sha256: DIGEST, bytes: 4096, buffer: INSTALLER_BYTES }
+    const uploadsBefore = state.uploads.length
     await publish(publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1'))
-    expect(state.uploads).toHaveLength(0)
+    expect(state.uploads).toHaveLength(uploadsBefore)
     expect(state.releases.find((item) => item.tag_name === 'v1.4.313-b1').draft).toBe(false)
   })
 })

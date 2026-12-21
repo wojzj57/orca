@@ -5,6 +5,7 @@ export const FORK_RELEASE_BRANCH = 'main'
 export const FORK_INSTALLER_NAME = 'orca-windows-setup.exe'
 export const FORK_EVIDENCE_NAME = 'windows-x64-build.json'
 export const FORK_BUILD_TARGET = 'win32-x64-nsis'
+export const FORK_REPOSITORY_ID = '1473168722'
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/
 const HASH_PATTERN = /^[a-f0-9]{64}$/
@@ -222,6 +223,39 @@ export function shouldMarkLatest({ lane, baseVersion, tag, releases, sourceTag }
   })
 }
 
+/** A GitHub draft release has an untagged temporary URL until it is published. */
+const UNTAGGED_DRAFT_SEGMENT = /^untagged-[a-f0-9]{20}$/
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
+
+/** GitHub redirects asset downloads to its release asset CDN; no other host may receive the follow-up. */
+export function assertTrustedAssetRedirect(location) {
+  let url
+  try {
+    url = new URL(location)
+  } catch {
+    fail('Release asset redirect target is malformed.')
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) {
+    fail('Release asset redirect target is not a plain HTTPS URL.')
+  }
+  const host = url.hostname.toLowerCase()
+  const assetHosts = new Set([
+    'objects.githubusercontent.com',
+    'release-assets.githubusercontent.com'
+  ])
+  const canonicalPath = url.pathname.startsWith(`/${FORK_REPOSITORY}/releases/`)
+  const assetPath = new RegExp(
+    `^/github-production-release-asset/${FORK_REPOSITORY_ID}/[A-Za-z0-9._-]+$`
+  ).test(url.pathname)
+  if (
+    !(host === 'github.com' && canonicalPath) &&
+    !(assetHosts.has(host) && (canonicalPath || assetPath))
+  ) {
+    fail('Release asset redirect target is not a GitHub release asset location.')
+  }
+  return url
+}
+
 /** Trait of every release this pipeline owns; also used to reject foreign/malformed tags in lookups. */
 export function assertReleaseIdentity(release, { tag, commit, version, lane, sha256, bytes }) {
   const parsed = parseReleaseTag(tag)
@@ -274,14 +308,51 @@ export function assertReleaseIdentity(release, { tag, commit, version, lane, sha
     typeof installer.browser_download_url === 'string'
       ? new URL(installer.browser_download_url)
       : null
-  if (
-    !url ||
-    url.origin !== 'https://github.com' ||
-    url.pathname !== `/${FORK_REPOSITORY}/releases/download/${tag}/${FORK_INSTALLER_NAME}`
-  ) {
+  if (!url || url.origin !== 'https://github.com') {
+    fail(`Release ${tag} has an unexpected public download URL.`)
+  }
+  const publicPath = `/${FORK_REPOSITORY}/releases/download/${tag}/${FORK_INSTALLER_NAME}`
+  if (release.draft === true) {
+    assertDraftAssetLocation(release, installer, url, tag)
+  } else if (url.pathname !== publicPath) {
     fail(`Release ${tag} has an unexpected public download URL.`)
   }
   return installer
+}
+
+/** Only a draft of this release may use the untagged URL, and only for its own asset. */
+export function assertDraftAssetLocation(release, installer, url, tag) {
+  const parts = /^\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\/([^/]+)$/.exec(url.pathname)
+  if (
+    !parts ||
+    parts[1] !== FORK_REPOSITORY ||
+    parts[3] !== FORK_INSTALLER_NAME ||
+    !UNTAGGED_DRAFT_SEGMENT.test(parts[2])
+  ) {
+    fail(`Release ${tag} has an unexpected draft download URL.`)
+  }
+  const html = typeof release.html_url === 'string' ? new URL(release.html_url) : null
+  if (
+    !html ||
+    html.origin !== 'https://github.com' ||
+    html.pathname !== `/${FORK_REPOSITORY}/releases/tag/${parts[2]}`
+  ) {
+    fail(`Release ${tag} draft URL does not match the release.`)
+  }
+  const assetUrl = typeof installer.url === 'string' ? new URL(installer.url) : null
+  const assetId =
+    typeof installer.id === 'number' || typeof installer.id === 'string' ? installer.id : null
+  if (
+    !assetUrl ||
+    assetUrl.origin !== 'https://api.github.com' ||
+    assetUrl.pathname !== `/repos/${FORK_REPOSITORY}/releases/assets/${assetId}` ||
+    release.id == null ||
+    typeof release.url !== 'string' ||
+    release.url !== `https://api.github.com/repos/${FORK_REPOSITORY}/releases/${release.id}`
+  ) {
+    fail(`Release ${tag} asset is not bound to this release on the GitHub API.`)
+  }
+  return { assetId, assetUrl, untagged: parts[2] }
 }
 
 export function assertBuildEvidence({ evidence, tag, version, commit, sha256, bytes }) {
@@ -384,6 +455,51 @@ export function createReleaseApi({
     createTagRef: (tag, sha) =>
       request('/git/refs', { method: 'POST', body: { ref: `refs/tags/${tag}`, sha } }),
     getTagObject: (sha) => request(`/git/tags/${sha}`),
+    // First hop is the asset's own api.github.com URL; GitHub may answer 200 or 302 (documented).
+    downloadReleaseAsset: async ({ release, asset }, onChunk) => {
+      const { assetUrl } = assertDraftAssetLocation(
+        release,
+        asset,
+        new URL(asset.browser_download_url),
+        release.tag_name
+      )
+      const first = await fetchImpl(assetUrl.href, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/octet-stream',
+          Authorization: `Bearer ${token}`,
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        redirect: 'manual'
+      })
+      let response = first
+      if (REDIRECT_STATUSES.has(first.status)) {
+        // Never forward Authorization, cookies or other hop headers to the redirect target.
+        const target = assertTrustedAssetRedirect(first.headers.get('location'))
+        try {
+          response = await fetchImpl(target.href, {
+            method: 'GET',
+            headers: { Accept: 'application/octet-stream' },
+            redirect: 'error'
+          })
+        } catch {
+          fail('Release asset redirect could not be followed safely.')
+        }
+      }
+      if (!response.ok) {
+        fail(`Release asset download failed (${response.status}).`)
+      }
+      if (typeof onChunk !== 'function' || response.body === undefined || response.body === null) {
+        return response.arrayBuffer()
+      }
+      let total = 0
+      for await (const chunk of response.body) {
+        const bytes = typeof chunk === 'string' ? Buffer.from(chunk) : Buffer.from(chunk)
+        total += bytes.length
+        onChunk(bytes, total)
+      }
+      return total
+    },
     uploadAsset: async (releaseId, installer) => {
       const blob = blobFactory
         ? await blobFactory(installer)
