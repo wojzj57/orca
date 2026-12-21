@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   FORK_REPOSITORY,
@@ -22,11 +23,33 @@ import {
 } from './simulate-fork-release.mjs'
 import { collectWorkflowProblems } from './fork-release-workflows.mjs'
 import { collectForkPackagingProblems } from './verify-fork-release-config.mjs'
+import {
+  bareModuleSpecifiers,
+  collectBootstrapModuleProblems
+} from './bootstrap-module-resolution.mjs'
 
 describe('static CI and packaging gates', () => {
-  it('parses both workflows with no invariant problems', () => {
-    const { problems, found } = collectWorkflowProblems()
+  it('parses both workflows with no invariant problems', async () => {
+    const { problems, found } = await collectWorkflowProblems()
     expect(found).toEqual(['fork-windows-prerelease.yml', 'fork-windows-promotion.yml'])
+    expect(problems).toEqual([])
+  })
+  it('rejects a pre-install step importing a workspace package', async () => {
+    const { problems } = await collectWorkflowProblems({
+      bootstrapProblems: ({ scripts }) => ({
+        problems: scripts.map((script) =>
+          bareModuleSpecifiers("import { runProcessSync } from '@orca/process-host'").length
+            ? `${script}: ${bareModuleSpecifiers("import { runProcessSync } from '@orca/process-host'").join(', ')}`
+            : ''
+        )
+      })
+    })
+    expect(problems[0]).toContain('prepare-windows-build-env.mjs')
+  })
+  it('imports the real pre-install script in an isolated checkout with no dependencies', () => {
+    const { problems } = collectBootstrapModuleProblems({
+      root: resolve(import.meta.dirname, '../../..')
+    })
     expect(problems).toEqual([])
   })
   it('accepts the inert update feed and rejects an upstream GitHub publish target', () => {

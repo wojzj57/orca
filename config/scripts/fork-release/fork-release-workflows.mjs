@@ -4,20 +4,39 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { parse as parseYaml } from 'yaml'
+import { collectBootstrapModuleProblems } from './bootstrap-module-resolution.mjs'
 import { FORK_REPOSITORY } from './fork-release-policy.mjs'
 
 const ROOT = resolve(import.meta.dirname, '../../..')
 const WORKFLOWS = join(ROOT, '.github/workflows')
 const TARGET_WORKFLOWS = ['fork-windows-prerelease.yml', 'fork-windows-promotion.yml']
 const FORBIDDEN_EVENTS = new Set(['pull_request_target', 'workflow_run', 'issue_comment'])
+const PRE_INSTALL_SCRIPT = 'config/scripts/fork-release/prepare-windows-build-env.mjs'
 
-export function collectWorkflowProblems({
+// verify/publish run sparse checkouts with no node_modules; load the installed parser only when present.
+async function loadYamlParser() {
+  const { parse } = await import('yaml')
+  return parse
+}
+
+export async function collectWorkflowProblems({
   directory = WORKFLOWS,
-  workflows = TARGET_WORKFLOWS
+  workflows = TARGET_WORKFLOWS,
+  bootstrapProblems = collectBootstrapModuleProblems,
+  loadParser = loadYamlParser
 } = {}) {
   const problems = []
   const found = []
+  for (const problem of bootstrapProblems({ root: ROOT, scripts: [PRE_INSTALL_SCRIPT] }).problems) {
+    problems.push(`pre-install bootstrap: ${problem}`)
+  }
+  const parseYaml = await loadParser().catch(() => null)
+  if (!parseYaml) {
+    problems.push(
+      'yaml parser is unavailable in this checkout; install dependencies before the verify gate.'
+    )
+    return { problems, found: [] }
+  }
   for (const name of workflows) {
     let workflow
     try {
@@ -76,6 +95,29 @@ export function collectWorkflowProblems({
           problems.push(`${file}:${jobId}: missing runner-discovered MSVC environment step.`)
         }
         const checkoutRefs = []
+        const installIndex = (job.steps ?? []).findIndex((step) =>
+          /pnpm install --frozen-lockfile --ignore-scripts/.test(step.run ?? '')
+        )
+        if (jobId === 'verify') {
+          const steps = job.steps ?? []
+          const gatesAfterInstall = steps.some(
+            (step, index) => index > installIndex && /fork-release.*\.mjs/.test(step.run ?? '')
+          )
+          if (installIndex === -1 || !gatesAfterInstall) {
+            problems.push(
+              `${file}:${jobId}: verification gates need a full-checkout install beforehand.`
+            )
+          }
+          if (
+            steps.some(
+              (step) => step.uses?.startsWith('actions/checkout@') && step.with?.['sparse-checkout']
+            )
+          ) {
+            problems.push(
+              `${file}:${jobId}: sparse checkout cannot satisfy the packaging config's require graph.`
+            )
+          }
+        }
         for (const step of job.steps ?? []) {
           if (typeof step.run === 'string') {
             if (/plan-fork-(prerelease|promotion)\.mjs/.test(step.run) && !step.env?.GH_TOKEN) {
@@ -201,7 +243,7 @@ export function simulateRunQueue({ requests, group = RELEASE_CONCURRENCY_GROUP, 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { problems, found } = collectWorkflowProblems()
+  const { problems, found } = await collectWorkflowProblems()
   console.log(JSON.stringify({ workflows: found, problems }, null, 2))
   if (problems.length) {
     process.exitCode = 1
