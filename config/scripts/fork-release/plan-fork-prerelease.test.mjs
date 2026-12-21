@@ -1,9 +1,14 @@
+import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { FORK_REPOSITORY, shouldBuildPrerelease } from './fork-release-policy.mjs'
 import { planPrerelease } from './plan-fork-prerelease.mjs'
 
 const api = { listReleases: async () => [] }
-const TRUSTED_SHA = 'f7350524ed65e25387822612f4028d6b6d0dfcdf'
+// planPrerelease checks the checked-out HEAD, so the trusted SHA must be this checkout's commit.
+const TRUSTED_SHA = execFileSync('git', ['rev-parse', 'HEAD'], {
+  encoding: 'utf8',
+  windowsHide: true
+}).trim()
 // GitHub sets PR-only expressions to empty strings on workflow_dispatch, not to absent variables.
 const dispatchEnv = {
   GITHUB_REPOSITORY: FORK_REPOSITORY,
