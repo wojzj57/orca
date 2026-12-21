@@ -29,6 +29,11 @@ function git(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true }).trim()
 }
 
+// GitHub sets PR-only expressions to empty strings on workflow_dispatch, not to absent variables.
+function eventValue(value) {
+  return value === '' ? undefined : value
+}
+
 export async function planPrerelease({ env = process.env, api } = {}) {
   const commit = env.PR_MERGE_SHA || env.REQUESTED_SHA || ''
   if (!SHA_PATTERN.test(commit)) {
@@ -38,12 +43,12 @@ export async function planPrerelease({ env = process.env, api } = {}) {
     throw new Error('Checkout HEAD does not match the merged commit SHA.')
   }
   const decision = shouldBuildPrerelease({
-    repository: env.GITHUB_REPOSITORY ?? FORK_REPOSITORY,
-    baseRepository: env.BASE_REPO ?? FORK_REPOSITORY,
+    repository: eventValue(env.GITHUB_REPOSITORY) ?? FORK_REPOSITORY,
+    baseRepository: eventValue(env.BASE_REPO) ?? FORK_REPOSITORY,
     eventName: env.EVENT_NAME,
-    action: env.PR_ACTION,
+    action: eventValue(env.PR_ACTION),
     merged: env.PR_MERGED === 'true',
-    baseRef: env.PR_BASE_REF,
+    baseRef: eventValue(env.PR_BASE_REF),
     prereleaseAllowed: env.EVENT_NAME === 'workflow_dispatch'
   })
   if (!decision) {
