@@ -90,7 +90,12 @@ jobs:
         env:
           PACKAGE_TAG: ${{ needs.plan.outputs.tag }}
           EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
-        run: node config/scripts/fork-release/build-fork-windows-x64.mjs "$PACKAGE_TAG" "$EXPECTED_COMMIT"
+        run: |
+          # A new Git Bash prepends /usr/bin ahead of the MSVC directory in GITHUB_ENV; restore
+          # the x64 linker for this shell and its children before any Rust/native build runs.
+          export PATH="$(cygpath -u "$VCToolsInstallDir")bin/HostX64/x64:$PATH"
+          node config/scripts/fork-release/windows-linker-preflight.mjs
+          node config/scripts/fork-release/build-fork-windows-x64.mjs "$PACKAGE_TAG" "$EXPECTED_COMMIT"
       - uses: actions/upload-artifact@v7
         with:
           name: fork-windows-${{ needs.plan.outputs.tag }}
