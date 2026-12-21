@@ -91,8 +91,24 @@ export async function collectWorkflowProblems({
           }
         }
         const runText = (job.steps ?? []).map((step) => step.run ?? '').join('\n')
-        if (jobId === 'package' && !runText.includes('prepare-windows-build-env.mjs')) {
-          problems.push(`${file}:${jobId}: missing runner-discovered MSVC environment step.`)
+        if (jobId === 'package') {
+          if (!runText.includes('prepare-windows-build-env.mjs')) {
+            problems.push(`${file}:${jobId}: missing runner-discovered MSVC environment step.`)
+          }
+          if (!runText.includes('windows-linker-preflight.mjs')) {
+            problems.push(`${file}:${jobId}: missing verified MSVC x64 linker preflight.`)
+          }
+          const packageStep = (job.steps ?? []).find((step) =>
+            /build-fork-windows-x64\.mjs/.test(step.run ?? '')
+          )
+          if (
+            packageStep &&
+            !/export PATH=.*VCToolsInstallDir.*HostX64.*x64:\$PATH/.test(packageStep.run ?? '')
+          ) {
+            problems.push(
+              `${file}:${jobId}: package step must restore the MSVC x64 linker in its own shell.`
+            )
+          }
         }
         const checkoutRefs = []
         const installIndex = (job.steps ?? []).findIndex((step) =>

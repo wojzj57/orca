@@ -29,21 +29,26 @@ function git(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true }).trim()
 }
 
-export async function planPrerelease({ env = process.env, api } = {}) {
+// GitHub sets PR-only expressions to empty strings on workflow_dispatch, not to absent variables.
+function eventValue(value) {
+  return value === '' ? undefined : value
+}
+
+export async function planPrerelease({ env = process.env, api, git: readGit = git } = {}) {
   const commit = env.PR_MERGE_SHA || env.REQUESTED_SHA || ''
   if (!SHA_PATTERN.test(commit)) {
     throw new Error('The merged (or requested) commit must be a full 40-character SHA.')
   }
-  if (git(['rev-parse', 'HEAD']) !== commit) {
+  if (readGit(['rev-parse', 'HEAD']) !== commit) {
     throw new Error('Checkout HEAD does not match the merged commit SHA.')
   }
   const decision = shouldBuildPrerelease({
-    repository: env.GITHUB_REPOSITORY ?? FORK_REPOSITORY,
-    baseRepository: env.BASE_REPO ?? FORK_REPOSITORY,
+    repository: eventValue(env.GITHUB_REPOSITORY) ?? FORK_REPOSITORY,
+    baseRepository: eventValue(env.BASE_REPO) ?? FORK_REPOSITORY,
     eventName: env.EVENT_NAME,
-    action: env.PR_ACTION,
+    action: eventValue(env.PR_ACTION),
     merged: env.PR_MERGED === 'true',
-    baseRef: env.PR_BASE_REF,
+    baseRef: eventValue(env.PR_BASE_REF),
     prereleaseAllowed: env.EVENT_NAME === 'workflow_dispatch'
   })
   if (!decision) {
@@ -60,8 +65,15 @@ export async function planPrerelease({ env = process.env, api } = {}) {
   let changedFiles
   if (env.EVENT_NAME === 'pull_request') {
     // The merge commit's first parent is the base tip; fail closed if the diff cannot be read.
-    const base = git(['rev-parse', `${commit}^1`])
-    changedFiles = git(['diff', '--name-only', '--no-renames', '--diff-filter=ACDMR', base, commit])
+    const base = readGit(['rev-parse', `${commit}^1`])
+    changedFiles = readGit([
+      'diff',
+      '--name-only',
+      '--no-renames',
+      '--diff-filter=ACDMR',
+      base,
+      commit
+    ])
       .split('\n')
       .filter(Boolean)
   } else {
