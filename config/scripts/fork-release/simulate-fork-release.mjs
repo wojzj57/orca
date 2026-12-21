@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Offline GitHub release simulator: in-memory API only, never calls fetch or creates real Git refs.
 
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -36,6 +36,7 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
     tagCreates: [],
     releaseCreates: [],
     downloadChecks: [],
+    assetDownloads: [],
     errors: []
   }
   const api = createReleaseApi({
@@ -82,6 +83,8 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
         state.errors.push({ path, method, reason: 'duplicate-release' })
         return json(422, { message: 'Release already exists' })
       }
+      // GitHub gives a draft an untagged temporary URL until publication.
+      const untagged = `untagged-${createHash('sha256').update(`${body.tag_name}:${state.releases.length}`).digest('hex').slice(0, 20)}`
       const release = {
         id: state.releases.length + 1,
         tag_name: body.tag_name,
@@ -91,7 +94,8 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
         draft: body.draft,
         prerelease: body.prerelease,
         make_latest: body.make_latest,
-        html_url: `https://github.com/${FORK_REPOSITORY}/releases/tag/${body.tag_name}`,
+        html_url: `https://github.com/${FORK_REPOSITORY}/releases/tag/${untagged}`,
+        url: `https://api.github.com/repos/${FORK_REPOSITORY}/releases/${state.releases.length + 1}`,
         assets: []
       }
       state.releases.push(release)
@@ -118,8 +122,18 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
         if ('make_latest' in body) {
           release.make_latest = body.make_latest
         }
+        if (body.draft === false) {
+          release.html_url = `https://github.com/${FORK_REPOSITORY}/releases/tag/${release.tag_name}`
+          for (const asset of release.assets) {
+            asset.browser_download_url = `https://github.com/${FORK_REPOSITORY}/releases/download/${release.tag_name}/${asset.name}`
+          }
+        }
         return json(200, structuredClone(release))
       }
+    }
+    const assetMatch = /^\/releases\/assets\/(\S+)$/.exec(path)
+    if (assetMatch && method === 'GET') {
+      return simulateAssetDownload(assetMatch[1], options)
     }
     if (method === 'POST' && path === '/git/refs') {
       if (state.tags[body.ref]) {
@@ -169,20 +183,45 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
     return (async () => {
       const buffer = Buffer.from(await content.arrayBuffer())
       const digest = createHash('sha256').update(buffer).digest('hex')
+      const untagged = release.html_url.split('/').at(-1)
       const asset = {
-        id: randomUUID(),
+        id: `sim-asset-${state.uploads.length + 1}`,
         name,
         state: 'uploaded',
         size: buffer.length,
         digest: `sha256:${digest}`,
-        browser_download_url: `https://github.com/${FORK_REPOSITORY}/releases/download/${release.tag_name}/${name}`
+        url: `https://api.github.com/repos/${FORK_REPOSITORY}/releases/assets/sim-asset-${state.uploads.length + 1}`,
+        browser_download_url: `https://github.com/${FORK_REPOSITORY}/releases/download/${untagged}/${name}`
       }
-      state.assets[release.tag_name] = { sha256: digest, bytes: buffer.length }
+      state.assets[release.tag_name] = { sha256: digest, bytes: buffer.length, buffer }
       state.uploads.push({ tag: release.tag_name, ...asset })
       release.assets = [asset]
       state.downloadChecks.push({ tag: release.tag_name, sha256: digest, bytes: buffer.length })
       return json(201, asset)
     })()
+  }
+
+  function simulateAssetDownload(assetId, options) {
+    if (options.headers?.Accept !== 'application/octet-stream') {
+      return json(415, { message: 'Asset download requires octet-stream' })
+    }
+    const upload = state.uploads.find((item) => item.id === assetId)
+    const stored = upload ? state.assets[upload.tag] : null
+    if (!stored) {
+      return json(404, { message: 'Not Found' })
+    }
+    state.assetDownloads.push({ id: assetId, tag: upload.tag, bytes: stored.bytes })
+    return {
+      status: 200,
+      ok: true,
+      text: async () => '',
+      json: async () => ({}),
+      arrayBuffer: async () =>
+        stored.buffer.buffer.slice(
+          stored.buffer.byteOffset,
+          stored.buffer.byteOffset + stored.buffer.byteLength
+        )
+    }
   }
 }
 

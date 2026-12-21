@@ -192,7 +192,18 @@ async function publish({
     await api.uploadAsset(release.id, installer)
   }
   let staged = await api.getRelease(release.id)
-  assertReleaseIdentity(staged, { tag, commit, version, lane, sha256: digest, bytes })
+  const asset = assertReleaseIdentity(staged, {
+    tag,
+    commit,
+    version,
+    lane,
+    sha256: digest,
+    bytes
+  })
+  if (staged.draft !== true) {
+    throw new Error(`Release ${tag} was not staged as a draft.`)
+  }
+  await verifyDraftAssetContents(api, staged, asset, { digest, bytes })
   if ((await resolveTagCommit(api, tag)) !== commit) {
     throw new Error(`Remote tag ${tag} changed before publication.`)
   }
@@ -249,6 +260,32 @@ async function publish({
       2
     )
   )
+}
+
+/** A draft's untagged URL is only acceptable after the exact asset bytes prove the draft is the verified package. */
+export async function verifyDraftAssetContents(api, release, asset, { digest, bytes }) {
+  const hash = createHash('sha256')
+  let seen = 0
+  const total = await api.downloadReleaseAsset({ release, asset }, (chunk, running) => {
+    hash.update(chunk)
+    seen = running
+  })
+  const downloaded = typeof total === 'number' ? total : Buffer.from(total).length
+  if (seen !== downloaded) {
+    // An in-memory API without a body stream returns the whole asset instead.
+    hash.update(Buffer.from(total))
+    seen = downloaded
+  }
+  if (downloaded !== bytes || seen !== downloaded) {
+    throw new Error(
+      `Release ${release.tag_name} draft asset is ${downloaded} bytes, expected ${bytes}.`
+    )
+  }
+  const actual = hash.digest('hex')
+  if (actual !== digest) {
+    throw new Error(`Release ${release.tag_name} draft asset digest does not match build evidence.`)
+  }
+  return { bytes: downloaded, sha256: actual }
 }
 
 async function reserveTag(api, tag, commit) {
