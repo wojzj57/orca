@@ -61,7 +61,6 @@ export function isDisplayNamePersistencePending(
   return false
 }
 
-
 export function hasPendingManualOrderPersistence(): boolean {
   return pendingManualOrderWrites.size > 0
 }

@@ -191,6 +191,7 @@ export function useFileExplorerReveal({
     displayRootPath
   ])
 
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- reveal timers are cleared via flashTimeoutRef and revealScrollTimeoutRef cleanup
   useEffect(() => {
     if (
       !pendingExplorerReveal ||

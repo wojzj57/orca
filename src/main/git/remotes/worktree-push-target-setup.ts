@@ -1,3 +1,4 @@
+import { probeExactRefs } from '../refs/resolution/exact-ref-probe'
 export { findTrackedPushTargetRemoteUrl } from './fork-push-target-remote-lookup'
 import type { GitPushTarget } from '../../../shared/worktree/types'
 import { createHash } from 'node:crypto'
@@ -332,9 +333,22 @@ export async function configureCreatedWorktreePushTargetWithExec(
   branchName: string,
   target: GitPushTarget
 ): Promise<GitPushTarget> {
-  await execGit(
-    ['branch', '--set-upstream-to', `${target.remoteName}/${target.branchName}`, branchName],
-    worktreePath
-  )
+  try {
+    await execGit(
+      ['branch', `--set-upstream-to=${target.remoteName}/${target.branchName}`, '--', branchName],
+      worktreePath
+    )
+  } catch (error) {
+    // Fork targets were just fetched, so a missing tracking ref means the fork branch is gone.
+    if (target.remoteUrl) {
+      throw error
+    }
+    // A pull head can exist without a local tracking ref; push and pull use the explicit target.
+    const ref = `refs/remotes/${target.remoteName}/${target.branchName}`
+    const { absentRefs } = await probeExactRefs((args) => execGit(args, worktreePath), [ref])
+    if (absentRefs.length === 0) {
+      throw error
+    }
+  }
   return target
 }
