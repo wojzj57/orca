@@ -211,8 +211,38 @@ function createFailureCopy(
           vars
         )
       )
-    default:
-      return undefined
+    case 'forbidden':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.forbidden',
+          '{{providerName}} denied access to this project. Check your project permissions.',
+          vars
+        )
+      )
+    case 'host_update_required':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.hostUpdateRequired',
+          'Update Orca on this host to create a {{reviewLabel}}.',
+          vars
+        )
+      )
+    case 'gongfeng_fields_invalid':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.gongfengFieldsInvalid',
+          'The Gongfeng project details are incomplete. Refresh the review and try again.',
+          vars
+        )
+      )
+    case 'gongfeng_form_changed':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.gongfengFormChanged',
+          'The Gongfeng review details changed. Refresh the review and try again.',
+          vars
+        )
+      )
   }
 }
 

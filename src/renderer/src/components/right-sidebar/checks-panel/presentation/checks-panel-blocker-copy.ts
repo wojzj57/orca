@@ -19,7 +19,6 @@ const SAFETY_COPY: Record<
   | 'default_branch'
   | 'fork_head_unsupported'
   | 'base_not_on_remote'
-  | 'host_update_required'
   | 'unsupported_provider',
   { title: KeyedCopy; body: KeyedCopy }
 > = {
@@ -72,13 +71,6 @@ const SAFETY_COPY: Record<
       key: 'auto.components.right.sidebar.checks.panel.review.base_missing.body',
       fallback:
         "This branch's base is not on the remote yet, so a {{reviewLabel}} cannot target it."
-    }
-  },
-  host_update_required: {
-    title: { key: 'gongfengIntegration.oldHost', fallback: 'Host update required' },
-    body: {
-      key: 'gongfengIntegration.updateHost',
-      fallback: 'Update Orca on the selected host, reconnect it, then check again.'
     }
   },
   unsupported_provider: {
@@ -158,12 +150,15 @@ const BRANCH_BLOCKER_COPY: Record<
     workflow: 'sync_branch'
   },
   forbidden: {
-    title: { key: 'gongfeng.create.forbiddenTitle', fallback: 'Project access denied' },
-    body: {
-      key: 'gongfeng.create.forbiddenBody',
-      fallback: 'This account lacks the project permission needed for this merge request.'
+    title: {
+      key: 'sourceControl.createReviewFailure.forbidden',
+      fallback: '{{providerName}} denied access to this project. Check your project permissions.'
     },
-    workflow: null
+    body: {
+      key: 'sourceControl.createReviewFailure.forbiddenBody',
+      fallback: 'Check your permissions on this project and try again.'
+    },
+    workflow: 'sync_branch'
   },
   auth_required: {
     title: {
@@ -191,7 +186,7 @@ export function branchBlockerState(
   const canOpenReview = input.reviewLookup === 'positive_unresolved' && Boolean(input.openReviewUrl)
   const lookupRecovery: ChecksPanelRecoveryAction[] = [
     ...(canOpenReview ? (['open_review'] as ChecksPanelRecoveryAction[]) : []),
-    ...(detail || reason === 'forbidden' ? (['retry'] as ChecksPanelRecoveryAction[]) : [])
+    ...(detail ? (['retry'] as ChecksPanelRecoveryAction[]) : [])
   ]
   const openReviewUrl = canOpenReview ? input.openReviewUrl : undefined
   const vars = { reviewLabel, provider: providerName }
@@ -215,6 +210,53 @@ export function branchBlockerState(
       detail,
       composerMode: blocked ? 'hidden' : 'needs_push_open',
       workflowAction: blocked ? null : 'push_and_create',
+      recovery: lookupRecovery,
+      openReviewUrl,
+      ...schedule
+    }
+  }
+
+  if (reason === 'needs_sync' && input.divergedTwins) {
+    const { action, upstream } = input.divergedTwins
+    return {
+      renderReview: false,
+      title: t('checksPanel.diverged.title', 'Branch has diverged'),
+      description:
+        action === 'force_push'
+          ? t(
+              'checksPanel.diverged.afterRebase',
+              'Force Push to update {{upstream}} after rebasing.',
+              { upstream }
+            )
+          : t(
+              'checksPanel.diverged.body',
+              '{{upstream}} has another version of your commit. Pull to merge both, or Force Push to keep yours.',
+              { upstream }
+            ),
+      detail,
+      composerMode: 'hidden',
+      workflowAction: action === 'force_push' ? 'force_push_branch' : 'pull_branch',
+      recovery: lookupRecovery,
+      openReviewUrl,
+      ...schedule
+    }
+  }
+
+  if (reason === 'needs_sync' && input.requiresForcePushWithLease === true) {
+    return {
+      renderReview: false,
+      title: t(
+        'auto.components.right.sidebar.checks.panel.review.needs_force_push.title',
+        'Branch needs force push'
+      ),
+      description: t(
+        'auto.components.right.sidebar.checks.panel.review.needs_force_push.body',
+        'Review the diverged branches, then force push before creating a {{reviewLabel}}.',
+        { reviewLabel }
+      ),
+      detail,
+      composerMode: 'hidden',
+      workflowAction: 'force_push_branch',
       recovery: lookupRecovery,
       openReviewUrl,
       ...schedule

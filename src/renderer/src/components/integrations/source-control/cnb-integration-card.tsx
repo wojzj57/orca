@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { connectRuntimeEnvironmentAndRecordStatus } from '@/components/status-bar/host-connections/runtime-environment-explicit-connect'
 import { IntegrationCardDetails } from '../presentation/integration-card-shell'
@@ -99,7 +99,7 @@ function CnbIntegrationCardForScope({
   const loginCancelRef = useRef<(() => void) | null>(null)
   const loginGenerationRef = useRef(0)
   const authorizationOpenedRef = useRef(false)
-  const readHostStatuses = useAppStore((s) => s.readRuntimeHostStatusSnapshots)
+  const readHostStatuses = appStoreActions.readRuntimeHostStatusSnapshots
 
   const refresh = useCallback(
     async (force = false) => {

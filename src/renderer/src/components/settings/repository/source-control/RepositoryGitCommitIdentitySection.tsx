@@ -1,9 +1,9 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useId } from 'react'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
-import { useAppStore } from '@/store/index'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import { searchKeywords } from '../../search/settings-search-keywords'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
@@ -67,7 +67,7 @@ function RepositoryGitCommitIdentityBody({
   const errorId = useId()
   const conflictId = useId()
   const entry = getRepositoryGitCommitIdentitySearchEntry(repo, t)
-  const searchQuery = useAppStore((state) => state.settingsSearchQuery)
+  const searchQuery = useAppStoreKey('settingsSearchQuery')
   const visible = forceVisible || matchesSettingsSearch(searchQuery, entry)
   const {
     identity,

@@ -1,3 +1,4 @@
+import { appStoreActions } from '@/store/actions'
 import { useEffect, useMemo, useRef } from 'react'
 import { useAppStore } from '../../../index'
 import type { AppState } from '../../../types'
@@ -173,7 +174,7 @@ export function useVisibleReviewRefreshReporting(): void {
   const selectIdentity = useMemo(() => createVisibleReviewReportIdentitySelector(), [])
   const foregroundRef = useRef<string | null>(null)
   const identity = useAppStore(selectIdentity)
-  const report = useAppStore((s) => s.reportVisibleGitHubPRRefreshCandidates)
+  const report = appStoreActions.reportVisibleGitHubPRRefreshCandidates
   useEffect(() => {
     let mounted = true
     const update = (): void => {

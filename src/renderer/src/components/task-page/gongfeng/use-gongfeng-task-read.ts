@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import {
   gongfengFailure,
@@ -7,7 +8,6 @@ import { parseExecutionHostId } from '../../../../../shared/execution-host/execu
 import { useProviderRuntimeSessionGeneration } from '@/runtime/hosts/observations/provider-runtime-context'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useAppStore } from '@/store'
 import type { GongfengTaskProject } from './gongfeng-task-project'
 
 export function useGongfengTaskRead<T>(
@@ -20,7 +20,9 @@ export function useGongfengTaskRead<T>(
 ) {
   const host = parseExecutionHostId(project?.hostId)
   const environmentId = host?.kind === 'runtime' ? host.environmentId : null
-  const environment = useAppStore((s) => s.runtimeEnvironments.find((e) => e.id === environmentId))
+  const environment = useAppStoreKey('runtimeEnvironments', (value) =>
+    value.find((e) => e.id === environmentId)
+  )
   const entry = useRuntimeHostStatusSelector(environmentId, (e) => e)
   const connection = runtimeHostConnectionStateForEntry(entry)
   const disconnected =

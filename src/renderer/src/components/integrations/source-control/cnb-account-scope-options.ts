@@ -1,5 +1,5 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMemo, useState } from 'react'
-import { useAppStore } from '@/store/index'
 import {
   getCachedWindowsTerminalCapabilities,
   getWindowsTerminalCapabilityOwnerKey,
@@ -100,21 +100,19 @@ export function useCnbAccountScopeOption(
   location: CnbAccountLocation | null
 ): CnbAccountScopeOption | null {
   const environmentId = location && cnbAccountEnvironmentId(location)
-  const serverName = useAppStore((state) =>
-    environmentId
-      ? (state.runtimeEnvironments.find((server) => server.id === environmentId)?.name ?? null)
-      : null
+  const serverName = useAppStoreKey('runtimeEnvironments', (value) =>
+    environmentId ? (value.find((server) => server.id === environmentId)?.name ?? null) : null
   )
-  const serverStatus = useAppStore((state) =>
-    environmentId ? state.runtimeStatusByEnvironmentId.get(environmentId) : undefined
+  const serverStatus = useAppStoreKey('runtimeStatusByEnvironmentId', (value) =>
+    environmentId ? value.get(environmentId) : undefined
   )
   return location ? scopeOption(t, location, serverName, serverStatus) : null
 }
 
 export function useCnbAccountScopeSelection(t: Translate, allowLocal = true) {
   const [selection, setSelection] = useState<CnbAccountScopeOption | null>(null)
-  const defaultServerId = useAppStore((state) =>
-    allowLocal ? null : (state.runtimeEnvironments[0]?.id ?? null)
+  const defaultServerId = useAppStoreKey('runtimeEnvironments', (value) =>
+    allowLocal ? null : (value[0]?.id ?? null)
   )
   const location = selection?.scope.location
   const paired =
@@ -140,12 +138,12 @@ export function useCnbAccountScopeOptions(
   paired?: { environmentId: string; distro?: string },
   allowLocal = true
 ): CnbAccountScopeOption[] {
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const environments = useAppStoreKey('runtimeEnvironments')
   const capabilities = useWindowsTerminalCapabilities(allowLocal)
   const pairedId = paired?.environmentId
   const pinnedDistro = paired?.distro
-  const selectedStatus = useAppStore((s) =>
-    pairedId ? s.runtimeStatusByEnvironmentId.get(pairedId) : undefined
+  const selectedStatus = useAppStoreKey('runtimeStatusByEnvironmentId', (value) =>
+    pairedId ? value.get(pairedId) : undefined
   )
   const selectedUnavailable =
     selectedStatus?.snapshot?.transport === 'disconnected' ||

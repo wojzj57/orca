@@ -1,8 +1,8 @@
 import type { Repo } from '../../../shared/repository/repo-types'
-import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
 import type { HostedReviewLocalGitOptions } from '../../source-control/hosted-review-git-options'
 import {
   getRepoExecutionHostId,
+  isRepoOnCatalogHost,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'

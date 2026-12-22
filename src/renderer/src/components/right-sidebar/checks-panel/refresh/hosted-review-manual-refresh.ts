@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useCallback, useState } from 'react'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
@@ -46,10 +47,8 @@ export function useChecksPanelManualRefreshFailure(
     setFailure({ contextKey: panelContextKey, message: null, failedAfterGeneration: 0 })
   }
   // Last-good fallbacks and cache hits don't move this, so only a real provider read can clear the failure.
-  const providerReadGeneration = useAppStore((s) =>
-    hostedReviewCacheKey
-      ? (s.hostedReviewCache[hostedReviewCacheKey]?.providerReadGeneration ?? 0)
-      : 0
+  const providerReadGeneration = useAppStoreKey('hostedReviewCache', (value) =>
+    hostedReviewCacheKey ? (value[hostedReviewCacheKey]?.providerReadGeneration ?? 0) : 0
   )
   const setManualFailure = useCallback(
     (message: string | null) =>

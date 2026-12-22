@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -10,6 +10,7 @@ import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execut
 import { runtimeRpcTargetForAuthorityKey } from '@/runtime/rpc/targets/runtime-client-target'
 import { useWslHostServerFilesMissing } from '@/runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getLocalExecutionHostLabel,
   parseRoutableExecutionHostId
@@ -37,10 +38,9 @@ export function useGongfengAccountScope(
   )
   const parsedHost = parseRoutableExecutionHostId(selected.hostId)
   const environmentId = parsedHost?.kind === 'runtime' ? parsedHost.environmentId : null
-  const environments = useAppStore((state) => state.runtimeEnvironments)
-  const entry = useAppStore((state) =>
-    environmentId ? state.runtimeStatusByEnvironmentId.get(environmentId) : undefined
-  )
+  const environments = useAppStoreKey('runtimeEnvironments')
+  const statuses = useAppStoreKey('runtimeStatusByEnvironmentId')
+  const entry = environmentId ? statuses.get(environmentId) : undefined
   const environment = environments.find((candidate) => candidate.id === environmentId)
   const disconnected =
     entry?.snapshot?.transport === 'disconnected' || isRuntimeHostKnownUnreachable(entry?.snapshot)

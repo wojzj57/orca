@@ -1,5 +1,5 @@
+import { appStoreActions } from '@/store/actions'
 import { useCallback, useEffect, useState } from 'react'
-import { useAppStore } from '@/store/index'
 import {
   cnbScopeRpcErrorCode,
   getCnbScopeStatus
@@ -39,7 +39,7 @@ export function useCnbTaskSourceReadiness(option: CnbAccountScopeOption | null) 
     return () => controller.abort()
   }, [scope, unavailable, attempt, key])
 
-  const readHostStatuses = useAppStore((state) => state.readRuntimeHostStatusSnapshots)
+  const readHostStatuses = appStoreActions.readRuntimeHostStatusSnapshots
   const retry = useCallback(async (): Promise<void> => {
     setAttempt((value) => value + 1)
     if (unavailable && environmentId) {

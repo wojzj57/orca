@@ -28136,7 +28136,11 @@
         "stackRegistrationFailed": "The pull request was created, but GitHub could not add it to the stack. Retry to finish stack registration."
       },
       "baseHeadTitleRequired": "base branch, head branch, and title are required.",
-      "baseAndTitleRequired": "base branch and title are required."
+      "baseAndTitleRequired": "base branch and title are required.",
+      "forbidden": "{{providerName}} denied access to this project. Check your project permissions.",
+      "gongfengFieldsInvalid": "The Gongfeng project details are incomplete. Refresh the review and try again.",
+      "gongfengFormChanged": "The Gongfeng review details changed. Refresh the review and try again.",
+      "hostUpdateRequired": "Update Orca on this host to create a {{reviewLabel}}."
     },
     "variables": {
       "basePrompt": "Orca’s built-in prompt for this action, including the context Orca knows how to gather safely.",

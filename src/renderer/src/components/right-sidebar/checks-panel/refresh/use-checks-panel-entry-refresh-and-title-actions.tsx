@@ -2,7 +2,7 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import React, { useCallback, useEffect, useRef } from 'react'
-import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
+import { ENTRY_REFRESH_GRACE_MS } from './checks-entry-refresh'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { toast } from 'sonner'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
@@ -117,13 +117,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     linkedPR || (activeReview?.provider ?? hostedReviewCreation?.provider) === 'github'
   const mixedWithoutGitHub = repo?.gitRemoteIdentity?.remoteName === 'upstream' && !githubConfirmed
   const readHosted = readGongfeng || isGitLabReviewContext || mixedWithoutGitHub
-  const providerKnown = !!(
-    readHosted ||
-    hostedReviewCreation ||
-    activeReview ||
-    linkedPR ||
-    repo?.gitRemoteIdentity
-  )
   const handleEntryRefresh = useCallback(
     (options: { refreshChecks: boolean; refreshComments: boolean }) => {
       if (!repo || !branch || !activeWorktreeId) {
@@ -144,7 +137,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           linkedAzureDevOpsPR,
           linkedGiteaPR
         })
-        // Entering the tab is a user act: it may start a stopped WSL distro (E9).
+        // Automatic tab-entry reads must not start a stopped WSL distro (E9).
         if (activeGitLabReview) {
           void fetchGitLabDetails()
         }
@@ -152,7 +145,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       }
       enqueueGitHubPRRefresh(activeWorktreeId, 'active', 80)
       if (options.refreshChecks) {
-        void fetchChecks({ force: true, wakeWslDistro: true })
+        void fetchChecks({ force: true })
       }
       if (options.refreshComments) {
         void fetchComments({ force: true })
@@ -182,7 +175,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
     isPanelVisible &&
-    providerKnown &&
     repo &&
     !isFolder &&
     !isCnbReviewContext &&
@@ -206,10 +198,6 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     }
     lastEntryKeyRef.current = entryKey
     const now = Date.now()
-    const freshness = { prFetchedAt, checksFetchedAt, commentsFetchedAt, prNumber, now }
-    if (!readGongfeng && !shouldEntryRefresh(freshness)) {
-      return
-    }
     const cutoff = now - ENTRY_REFRESH_GRACE_MS
     const refreshChecks =
       prNumber !== null && (checksFetchedAt === undefined || checksFetchedAt < cutoff)

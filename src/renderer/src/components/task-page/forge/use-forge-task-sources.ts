@@ -1,6 +1,6 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMemo } from 'react'
-import { shallow } from 'zustand/shallow'
-import { useAppStore } from '@/store'
+import { shallow } from '@/store/shallow'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useProviderRuntimeSessionGeneration } from '@/runtime/hosts/observations/provider-runtime-context'
 import { cnbRepoReadScopeKey } from '@/runtime/repository-cnb/cnb-repo-location'
@@ -35,8 +35,8 @@ export function useForgeTaskSources(
   provider: ForgeTaskProvider,
   cnbFilters: CnbTaskFilters | undefined
 ) {
-  const projects = useAppStore((state) => state.projects)
-  const settings = useAppStore((state) => state.settings)
+  const projects = useAppStoreKey('projects')
+  const settings = useAppStoreKey('settings')
   const generation = useProviderRuntimeSessionGeneration()
   const { selectedRepos } = model
   const statuses = useAppStoreWithHostStatuses(

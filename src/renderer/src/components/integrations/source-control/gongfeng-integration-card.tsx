@@ -5,7 +5,7 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { connectRuntimeEnvironmentAndRecordStatus } from '@/components/status-bar/host-connections/runtime-environment-explicit-connect'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import {
@@ -53,7 +53,7 @@ function GongfengDesktopCard({ accountTarget, settingsHostScope }: CardProps): R
   const t = useTranslate()
   const scope = useGongfengAccountScope(accountTarget, settingsHostScope)
   const subordinateRowClass = useIntegrationSubordinateRowClass('text-xs')
-  const readHostStatuses = useAppStore((state) => state.readRuntimeHostStatusSnapshots)
+  const readHostStatuses = appStoreActions.readRuntimeHostStatusSnapshots
   const [reconnecting, setReconnecting] = useState(false)
   const currentResult = reconnecting ? null : scope.result
   const error = currentResult?.ok === false ? currentResult.error : null

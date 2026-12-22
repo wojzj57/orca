@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useEffect, useRef, useState } from 'react'
 import { getGongfengChecks } from '@/runtime/repository-gongfeng/gongfeng-client'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -5,7 +6,6 @@ import { parseHostAuthorityKey } from '../../../../../../shared/execution-host/h
 import { useProviderRuntimeSessionGeneration } from '@/runtime/hosts/observations/provider-runtime-context'
 import { isRuntimeHostKnownUnreachable } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useAppStore } from '@/store'
 import { matchesGongfengRead } from '@/store/slices/hosted-review/gongfeng-review-scope'
 import { normalizePRCheckHeadSha } from '../../../../../../shared/github/checks/pr-check-head'
 import {
@@ -42,8 +42,10 @@ export function GongfengReviewChecks({
   const authority = parseHostAuthorityKey(owner)
   const target = authority?.endpoint
   const environmentId = target?.kind === 'environment' ? target.environmentId : null
-  const pairing = useAppStore((s) => s.runtimeEnvironments.find((e) => e.id === environmentId))
-  const localScope = useAppStore((s) => s.settings?.localWindowsRuntimeDefault)
+  const pairing = useAppStoreKey('runtimeEnvironments', (value) =>
+    value.find((e) => e.id === environmentId)
+  )
+  const localScope = useAppStoreKey('settings', (value) => value?.localWindowsRuntimeDefault)
   const generation = useProviderRuntimeSessionGeneration()
   const connection = useRuntimeHostStatusSelector(
     environmentId,
