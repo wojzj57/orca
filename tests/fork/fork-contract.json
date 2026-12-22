@@ -268,7 +268,6 @@
       "acceptance": "docs/fork inventory matches tests/fork/fork-contract.json and the sync log is updated each upgrade",
       "anchors": [
         { "path": "AGENTS.md", "contains": ["Fork maintenance"] },
-        { "path": "CLAUDE.md", "contains": ["Fork maintenance"] },
         { "path": "docs/fork/README.md" },
         { "path": "docs/fork/maintenance.md", "contains": ["Sync procedure"] },
         { "path": "docs/fork/customizations.md", "contains": ["behavior that must survive"] },

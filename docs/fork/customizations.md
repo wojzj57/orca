@@ -72,7 +72,7 @@ Gongfeng/CNB binding links the created review only to the current workspace.
 
 ## 6. Repo-level maintenance (this upgrade)
 
-- `AGENTS.md` and `CLAUDE.md` gain a fork-maintenance section pointing here.
+- `AGENTS.md` gains an incremental Fork maintenance section pointing here; no new root-level entry is added.
 - `docs/fork/**` holds the maintenance spec, this inventory, decisions and sync log.
 - `tests/fork/**` holds the contract check and `.github/workflows/fork-regression.yml` runs it on
   every PR.

@@ -28,7 +28,7 @@ release asset + SHA-256 | outcome.
   vs. 107 fork-only renderer modules and 216 both-modified files (~110 remaining type errors).
 - Escalated in Orca item 39; options A/B/C awaiting user choice. Workspace restored clean at
   `959352d24188b66cc8c9731e3866ca507751812e` with no commit, push, PR or release action.
-- Independent deliverables completed while blocked: `AGENTS.md`, `CLAUDE.md`, `docs/fork/**`,
+- Independent deliverables completed while blocked: `AGENTS.md`, `docs/fork/**`,
   `tests/fork/**`, `.github/workflows/fork-regression.yml`.
 
 PR, CI run, release assets and SHA-256: not applicable yet.
