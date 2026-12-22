@@ -1,3 +1,4 @@
+import { pruneOldCnbHostedReviews } from '../slices/hosted-review/cnb-hosted-review-cache-scope'
 import { createDraftOverlay } from './draft-overlay'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../types'
@@ -120,6 +121,10 @@ export function withStatusTransaction(
                 ? transaction.hostStatuses
                 : undefined
             stageHostStatusDraft(transaction, current, stagedView)
+            const replaceHostedReviewCache = pruneOldCnbHostedReviews(current, stagedView)
+            if (replaceHostedReviewCache !== stagedView.hostedReviewCache) {
+              stagedView.hostedReviewCache = replaceHostedReviewCache
+            }
             stagePairedDeviceIds(replaceBase, stagedView, incrementalStatuses)
             agentDraft = agentStatuses.stage(replaceBase, stagedView)
             replaceNext = hasChangedEntry(rawReplace, replacePatch)
@@ -146,6 +151,10 @@ export function withStatusTransaction(
                 : undefined
             // Host statuses stage first: agent projection preparation reads the composed root write.
             stageHostStatusDraft(transaction, current, stagedView)
+            const mergeHostedReviewCache = pruneOldCnbHostedReviews(base, stagedView)
+            if (mergeHostedReviewCache !== stagedView.hostedReviewCache) {
+              stagedView.hostedReviewCache = mergeHostedReviewCache
+            }
             stagePairedDeviceIds(base, stagedView, incrementalStatuses)
             agentDraft = agentStatuses.stage(base, stagedView)
             mergeBase = base
