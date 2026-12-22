@@ -18,7 +18,7 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 
 function visibleReviewWorkspacesForState(state: AppState) {
-  const ids = new Set(state.visibleReviewCardWorktreeIds ?? [])
+  const ids = new Set(state.reviewVisibility.getState().cards ?? [])
   // The item page is in the right sidebar, which these views hide.
   if (canShowRightSidebarForView(state.activeView)) {
     for (const id of state.visibleItemPageReviewWorktreeIds ?? []) {
@@ -83,7 +83,7 @@ const REPORT_INPUT_KEYS = [
   'activeWorkspaceExecutionHostId',
   'rightSidebarOpen',
   'rightSidebarTab',
-  'visibleReviewCardWorktreeIds',
+  'reviewVisibility',
   'visibleItemPageReviewWorktreeIds',
   'visibleWorkspaceHostIds',
   'workspaceHostScope',
@@ -116,7 +116,7 @@ export function createVisibleReviewReportIdentitySelector(): (state: AppState) =
       activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId,
       rightSidebarOpen: state.rightSidebarOpen,
       rightSidebarTab: state.rightSidebarTab,
-      visibleReviewCardWorktreeIds: state.visibleReviewCardWorktreeIds,
+      reviewVisibility: state.reviewVisibility,
       visibleItemPageReviewWorktreeIds: state.visibleItemPageReviewWorktreeIds,
       visibleWorkspaceHostIds: state.visibleWorkspaceHostIds,
       workspaceHostScope: state.workspaceHostScope,

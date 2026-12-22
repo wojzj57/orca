@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "repository": "wojzj57/orca",
+  "upstream": "stablyai/orca",
+  "description": "Protected fork customizations. A sync must not drop any anchor or its semantic marker.",
+  "groups": [
+    {
+      "id": "fork-release-workflows",
+      "capability": "Automatic a-series prereleases and verified b-series promotion for Windows x64",
+      "acceptance": "config/scripts/fork-release/fork-release-workflows.mjs reports no invariant problems and the offline simulator passes",
+      "anchors": [
+        {
+          "path": ".github/workflows/fork-windows-prerelease.yml",
+          "contains": [
+            "fork-windows-release",
+            "ORCA_FORK_RELEASE_ENABLED",
+            "build-fork-windows-x64.mjs"
+          ]
+        },
+        {
+          "path": ".github/workflows/fork-windows-promotion.yml",
+          "contains": ["fork-windows-release", "plan-fork-promotion.mjs"]
+        },
+        {
+          "path": "config/scripts/fork-release/fork-release-policy.mjs",
+          "contains": [
+            "FORK_REPOSITORY = 'wojzj57/orca'",
+            "FORK_BUILD_TARGET = 'win32-x64-nsis'",
+            "shouldBuildPrerelease"
+          ]
+        },
+        {
+          "path": "config/scripts/fork-release/plan-fork-prerelease.mjs",
+          "contains": ["shouldBuildPrerelease"]
+        },
+        { "path": "config/scripts/fork-release/plan-fork-promotion.mjs" },
+        {
+          "path": "config/scripts/fork-release/publish-fork-release.mjs",
+          "contains": ["ORCA_FORK_RELEASE_AUTHORIZED"]
+        },
+        { "path": "config/scripts/fork-release/verify-fork-artifact.mjs" },
+        { "path": "config/scripts/fork-release/verify-fork-release-config.mjs" },
+        { "path": "config/scripts/fork-release/build-fork-windows-x64.mjs" },
+        { "path": "config/scripts/fork-release/prepare-windows-build-env.mjs" },
+        { "path": "config/scripts/fork-release/windows-linker-preflight.mjs" },
+        {
+          "path": "config/scripts/fork-release/fork-update-feed-contract.mjs",
+          "contains": ["FORK_INERT_FEED_URL", "assertForkUpdateFeed"]
+        },
+        { "path": "config/scripts/fork-release/fork-stable-manifest.mjs" },
+        { "path": "config/scripts/fork-release/fork-identity-contract.mjs" },
+        { "path": "config/scripts/fork-release/fork-build-contract.mjs" },
+        {
+          "path": "resources/orca-fork-identity.json",
+          "contains": ["com.wojzj57.orca", "schemaVersion"]
+        }
+      ]
+    },
+    {
+      "id": "fork-version-and-release-policy",
+      "capability": "a/b version tags and release channels",
+      "acceptance": "fork-release-policy tests and the offline simulator pass; a-series never receives public updates",
+      "anchors": [
+        {
+          "path": "config/scripts/release/versioning/release-tag-patterns.mjs",
+          "contains": ["[ab]"]
+        },
+        {
+          "path": "config/scripts/release/workflow-contracts/release-policy.mjs",
+          "contains": ["b"]
+        },
+        { "path": "config/electron-builder.config.cjs", "contains": ["nsis"] }
+      ]
+    },
+    {
+      "id": "fork-client-updater",
+      "capability": "Only the fork's public b-series is discovered by the Windows client, with an isolated cache and trust boundary",
+      "acceptance": "src/main/updater/fork-release and src/shared/updater fork policy tests pass; the client never points at an upstream feed",
+      "anchors": [
+        {
+          "path": "src/shared/updater/fork-release-update-policy.ts",
+          "contains": [
+            "FORK_RELEASE_REPOSITORY = 'wojzj57/orca'",
+            "FORK_APP_ID = 'com.wojzj57.orca'",
+            "parseForkBVersion",
+            "arePublicUpdatesDisabled",
+            "compareForkBVersions"
+          ]
+        },
+        {
+          "path": "src/main/updater/fork-release/fork-update-policy.ts",
+          "contains": ["parseForkBVersion"]
+        },
+        { "path": "src/main/updater/fork-release/fork-update-manager.ts" },
+        { "path": "src/main/updater/fork-release/fork-update-source.ts" },
+        { "path": "src/main/updater/fork-release/fork-update-download.ts" },
+        { "path": "src/main/updater/fork-release/fork-release-config.ts" },
+        { "path": "src/main/updater/fork-release/fork-build-identity.ts" },
+        {
+          "path": "src/main/updater/fork-release/fork-update-cache.ts",
+          "contains": ["FORK_UPDATER_CACHE_DIR_NAME"]
+        },
+        {
+          "path": "src/main/updater/lifecycle/main-window-updater.ts",
+          "contains": ["resolveForkUpdateApplicability", "isForkBVersion"]
+        },
+        {
+          "path": "src/main/updater/lifecycle/updater-download-install.ts",
+          "contains": ["getTrustedDownload"]
+        },
+        { "path": "src/preload/api/updater/updater-api.ts", "contains": ["openForkRelease"] },
+        {
+          "path": "src/preload/api/updater/updater-bridge.ts",
+          "contains": ["updater:openForkRelease"]
+        },
+        {
+          "path": "src/renderer/src/web/preload-api/app/web-updater-api.ts",
+          "contains": ["openForkRelease"]
+        },
+        { "path": "src/renderer/src/components/maintenance/update-card/fork-release-url.ts" }
+      ]
+    },
+    {
+      "id": "cnb-and-gongfeng-integrations",
+      "capability": "CNB and Gongfeng CLI accounts, providers, review bindings and UI surfaces",
+      "acceptance": "tc:node, tc:web and tc:cli pass; cnb and gongfeng remain in the task-provider union and creation gate",
+      "anchors": [
+        { "path": "src/main/cnb/orchestration/cnb-platform-location.ts" },
+        { "path": "src/main/cnb/execution/cnb-git-credential-policy.ts" },
+        { "path": "src/main/cnb/execution/cnb-wsl-identity-read.ts" },
+        { "path": "src/main/gongfeng/gongfeng-client.ts" },
+        { "path": "src/main/source-control/cnb-forge-provider.ts" },
+        { "path": "src/main/source-control/gongfeng-forge-provider.ts" },
+        {
+          "path": "src/main/source-control/forge-provider-detection.ts",
+          "contains": ["excludeCnb"]
+        },
+        { "path": "src/shared/cnb/identity/cnb-repository.ts" },
+        { "path": "src/shared/gongfeng/gongfeng-contracts.ts" },
+        { "path": "src/shared/gongfeng/gongfeng-review-binding.ts" },
+        {
+          "path": "src/shared/gongfeng/gongfeng-review-binding-schema.ts",
+          "contains": ["StoredGongfengReviewSchema", "GongfengCreateIdentitySchema"]
+        },
+        { "path": "src/shared/work-items/task-providers.ts", "contains": ["'gongfeng'", "'cnb'"] },
+        {
+          "path": "src/shared/worktree/hosted-review/hosted-review-links.ts",
+          "contains": ["linkedGongfengMR"]
+        },
+        {
+          "path": "src/shared/rpc-contract/source-control/hosted-review-params.ts",
+          "contains": ["linkedGongfengMR", "linkedCnbPR", "expectedGongfeng"]
+        },
+        {
+          "path": "src/shared/rpc-contract/rpc-params-catalog.generated.ts",
+          "contains": ["gongfeng"]
+        },
+        {
+          "path": "src/main/runtime/rpc/methods/source-control/reviews/hosted-review.ts",
+          "contains": ["linkedGongfengMR", "expectedGongfeng"]
+        },
+        { "path": "src/renderer/src/components/icons/CnbIcon.tsx" },
+        { "path": "src/renderer/src/components/icons/GongfengIcon.tsx" },
+        {
+          "path": "src/renderer/src/components/integrations/source-control/cnb-integration-card.tsx"
+        },
+        {
+          "path": "src/renderer/src/components/integrations/source-control/gongfeng-integration-card.tsx"
+        },
+        { "path": "src/renderer/src/components/task-page/forge/TaskPage.tsx" },
+        {
+          "path": "src/renderer/src/store/slices/hosted-review/gongfeng-review-scope.ts",
+          "contains": ["repoGongfengReviewScope"]
+        },
+        {
+          "path": "src/renderer/src/components/right-sidebar/checks-panel/presentation/cnb-empty-content.tsx"
+        },
+        {
+          "path": "src/renderer/src/components/right-sidebar/checks-panel/review-data/gongfeng-review-checks.tsx"
+        }
+      ]
+    },
+    {
+      "id": "project-git-identity",
+      "capability": "Per-project default Git commit identity with preview and conflict handling",
+      "acceptance": "identity round-trip reads and writes the real Git config; preview shows the saved pair",
+      "anchors": [
+        {
+          "path": "src/shared/git/identity/repo-commit-identity.ts",
+          "contains": ["commitIdentityPairMatches", "SetRepoCommitIdentityResult"]
+        },
+        { "path": "src/shared/git/identity/git-commit-identity-error.ts" },
+        { "path": "src/shared/git/identity/git-commit-identity-preview.ts" },
+        { "path": "src/main/git/repositories/git-commit-identity-persistence.ts" },
+        { "path": "src/main/git/source-control/mutations/read-commit-identity.ts" },
+        {
+          "path": "src/main/ipc/filesystem/source-control/filesystem-git-commit-handlers.ts",
+          "contains": ["git:commitIdentity"]
+        },
+        { "path": "src/preload/api/source-control/git-bridge.ts", "contains": ["commitIdentity"] },
+        {
+          "path": "src/preload/api/source-control/git-operation-api.ts",
+          "contains": ["GitCommitIdentityPreview"]
+        },
+        {
+          "path": "src/renderer/src/components/settings/repository/source-control/RepositoryGitCommitIdentitySection.tsx"
+        },
+        {
+          "path": "src/renderer/src/components/right-sidebar/source-control/commit/commit-identity-preview.tsx"
+        }
+      ]
+    },
+    {
+      "id": "forge-push-targets-and-worktree-metadata",
+      "capability": "Canonical CNB/Gongfeng review remotes, narrow refspecs and receipt-guarded metadata writes",
+      "acceptance": "source-control unit tests pass; a stale receipt never persists metadata to another workspace",
+      "anchors": [
+        {
+          "path": "src/shared/git/remotes/git-push-target-validation.ts",
+          "contains": ["isSafeForgePushTargetRemoteUrl"]
+        },
+        {
+          "path": "src/main/git/remotes/worktree-push-target-setup.ts",
+          "contains": ["getDedicatedForgeReviewRemoteName", "isOrcaCreatedForgeReviewRemote"]
+        },
+        {
+          "path": "src/main/git/remotes/worktree-push-target-refspec-migration.ts",
+          "contains": ["isUnownedForgeRemote"]
+        },
+        {
+          "path": "src/main/workspaces/creation/forge-review-start-point.ts",
+          "contains": ["fetchCompareBaseRefWithLocalFallback"]
+        },
+        {
+          "path": "src/renderer/src/store/slices/worktrees/metadata/worktree-meta-update-options.ts",
+          "contains": ["WORKTREE_RECEIPT_OWNER_CHANGED"]
+        },
+        {
+          "path": "src/renderer/src/store/slices/worktrees/metadata/worktree-meta-persist.ts",
+          "contains": ["receiptGuard"]
+        }
+      ]
+    },
+    {
+      "id": "fork-ci-scoping",
+      "capability": "Platform-specific upstream CI jobs are skipped on the fork; Windows x64 packaging and general checks remain",
+      "acceptance": "PR checks pass on the fork without Linux packaging, Ubuntu native smoke or Mobile verify",
+      "anchors": [
+        {
+          "path": ".github/workflows/computer-e2e.yml",
+          "contains": ["github.repository == 'stablyai/orca'"]
+        },
+        {
+          "path": ".github/workflows/mobile.yml",
+          "contains": ["github.repository == 'stablyai/orca'"]
+        },
+        {
+          "path": ".github/workflows/pr.yml",
+          "contains": ["Fetch upstream release baselines for the Orca fork"]
+        },
+        { "path": "config/scripts/ci/unit-selection/check-test-file-runners.mjs" },
+        { "path": ".github/workflows/fork-regression.yml", "contains": ["check-fork-contract.mjs"] }
+      ]
+    },
+    {
+      "id": "fork-maintenance-records",
+      "capability": "Machine- and human-readable fork maintenance records for future AI maintainers",
+      "acceptance": "docs/fork inventory matches tests/fork/fork-contract.json and the sync log is updated each upgrade",
+      "anchors": [
+        { "path": "AGENTS.md", "contains": ["Fork maintenance"] },
+        { "path": "CLAUDE.md", "contains": ["Fork maintenance"] },
+        { "path": "docs/fork/README.md" },
+        { "path": "docs/fork/maintenance.md", "contains": ["Sync procedure"] },
+        { "path": "docs/fork/customizations.md", "contains": ["behavior that must survive"] },
+        { "path": "docs/fork/decisions.md", "contains": ["Decision log"] },
+        { "path": "docs/fork/sync-log.md", "contains": ["Sync log"] },
+        { "path": "tests/fork/check-fork-contract.mjs" }
+      ]
+    }
+  ]
+}

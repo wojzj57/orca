@@ -1,4 +1,7 @@
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
+import { isWslDistroNotRunningRefusal } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
+import type { Translate } from '@/i18n/use-translate'
 import type { PRComment } from '../../../../../shared/github/comments/comment-types'
 import {
   GitHubWorkItemTargetError,
@@ -17,7 +20,6 @@ import type {
 import type { GitHubTaskRecordCache } from '@/store/github/task-records/task-record-cache'
 import type { TaskBinding } from '@/store/github/task-records/task-record-model'
 import { lookupGitHubWorkItemDetailsForSource } from '@/lib/work-items/github/github-work-item-source-lookup'
-import { settleTaskDetailRead } from '@/lib/work-items/task-detail-read-settlement'
 import {
   type WorkItemDetailsCacheEntry,
   WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE,
@@ -34,7 +36,7 @@ export async function loadCanonicalGitHubTaskDetails(
   target: GitHubTaskTarget,
   accepts: () => boolean
 ): Promise<GitHubWorkItemDetails | null> {
-  const loaded: { details: GitHubWorkItemDetails | null } = { details: null }
+  const loaded: { details: GitHubWorkItemDetails | null; refusal?: unknown } = { details: null }
   const accepted = await cache.readCanonical(target.item, binding, async (owned) => {
     // A failed required read is a failed Refresh, never an empty conversation or a raw message.
     loaded.details = await lookupGitHubWorkItemDetailsForSource({
@@ -47,12 +49,20 @@ export async function loadCanonicalGitHubTaskDetails(
       expectedGhAccount: target.expectedGhAccount,
       canonical: true,
       accepts: () => accepts() && owned(),
-      rpcOptions: githubTaskRpcOptions(readRuntimeStatuses, binding.observation.fence)
-    }).catch(() => null)
+      rpcOptions: githubTaskRpcOptions(readRuntimeStatuses, binding.observation.fence),
+      wakeWslDistro: true
+    }).catch((error: unknown) => {
+      // Only a WSL refusal keeps its text, so Refresh can say why instead of a generic failure.
+      loaded.refusal = isWslDistroNotRunningRefusal(error) ? error : undefined
+      return null
+    })
     return loaded.details && accepts() && owned()
       ? { ...target.item, ...loaded.details.item }
       : null
   })
+  if (loaded.refusal) {
+    throw loaded.refusal
+  }
   // Stored as read; the dialog adds pending edits when it renders.
   return accepted && loaded.details
     ? withWorkItemDetailsItem(loaded.details, { ...target.item, ...loaded.details.item })
@@ -97,37 +107,36 @@ export async function settleWorkItemDetailsFetch(
   }
 ) {
   const { detailsCacheKey, inflight } = args
-  const settled = await settleTaskDetailRead(inflight, {
-    ownsRequest: () => workItemDetailsCache.get(detailsCacheKey)?.pending === inflight,
-    isCurrent: () => args.isCurrent?.() !== false,
-    accepts: (read) => {
-      const result = 'data' in read ? read.data : null
-      if (args.target && 'data' in read) {
-        requireGitHubWorkItemTargetDetails(result, args.target)
-      }
-      return args.accepts?.(result) !== false
-    }
-  })
+  let result: GitHubWorkItemDetails | null = null
+  let error: string | undefined
+  let targetError = false
+  try {
+    result = await inflight
+  } catch (err) {
+    error = readIpcErrorDetail(err) ?? 'Failed to load details'
+    targetError = err instanceof GitHubWorkItemTargetError
+  }
   const prev = workItemDetailsCache.get(detailsCacheKey)
-  if (settled.status === 'superseded' || prev?.pending !== inflight) {
-    if (
-      settled.status === 'superseded' &&
-      settled.reason === 'invalidated' &&
-      prev?.pending === inflight
-    ) {
-      touchWorkItemDetailsCache(detailsCacheKey, { ...prev, pending: undefined })
-    }
+  if (prev?.pending !== inflight) {
     return { status: 'superseded' } as const
   }
-  const result = settled.status === 'accepted' ? settled.data : null
-  const failure = settled.status === 'failed' ? settled.error : undefined
-  const error =
-    settled.status === 'failed'
-      ? failure instanceof Error
-        ? failure.message
-        : 'Failed to load details'
-      : undefined
-  const targetError = failure instanceof GitHubWorkItemTargetError
+  if (args.isCurrent?.() === false) {
+    touchWorkItemDetailsCache(detailsCacheKey, { ...prev, pending: undefined })
+    return { status: 'superseded' } as const
+  }
+  try {
+    if (args.target && !error) {
+      requireGitHubWorkItemTargetDetails(result, args.target)
+    }
+    if (args.accepts?.(result) === false) {
+      touchWorkItemDetailsCache(detailsCacheKey, { ...prev, pending: undefined })
+      return { status: 'superseded' } as const
+    }
+  } catch (err) {
+    error = readIpcErrorDetail(err) ?? 'Failed to load details'
+    targetError = err instanceof GitHubWorkItemTargetError
+    result = null
+  }
   if (error || result === null) {
     // An ordinary unavailable response keeps existing detail without introducing an error.
     touchWorkItemDetailsCache(detailsCacheKey, {
@@ -136,7 +145,11 @@ export async function settleWorkItemDetailsFetch(
       ...(targetError ? { details: null, fetchedAt: 0 } : {}),
       ...(args.userAction
         ? {}
-        : { error: error ?? (prev.details ? undefined : WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE) })
+        : error
+          ? { error, errorCode: undefined }
+          : prev.details
+            ? { error: undefined, errorCode: undefined }
+            : { error: WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE, errorCode: 'unavailable' as const })
     })
     return { status: 'failed', error: error ?? WORK_ITEM_DETAILS_UNAVAILABLE_MESSAGE } as const
   }
@@ -145,6 +158,7 @@ export async function settleWorkItemDetailsFetch(
     details: result,
     pending: undefined,
     error: undefined,
+    errorCode: undefined,
     rereadOwed: undefined,
     fetchedAt: Date.now()
   })
@@ -190,7 +204,8 @@ export function startWorkItemDetailsFetch(
     details: previous?.details ?? null,
     fetchedAt: previous?.fetchedAt ?? 0,
     pending: inflight,
-    error: previous?.error
+    error: previous?.error,
+    errorCode: previous?.errorCode
   })
   const settled = settleWorkItemDetailsFetch({ ...options, detailsCacheKey: key, inflight })
   return {
@@ -241,4 +256,30 @@ export function getAcceptedWorkItemDetails({
     ...cachedDetails,
     comments: [...cachedDetails.comments, ...missing]
   }
+}
+
+export function resolveWorkItemDetailsError(
+  invalidOrRejected: boolean,
+  resource: GitHubWorkItemTarget | null,
+  details: GitHubWorkItemDetails | null,
+  cachedEntry: WorkItemDetailsCacheEntry | undefined,
+  t: Translate
+): string | null {
+  if (invalidOrRejected) {
+    return resource
+      ? new GitHubWorkItemTargetError(resource).message
+      : t(
+          'auto.components.GitHubItemDialog.unableToIdentifyItem',
+          'Unable to identify this GitHub item. Open it again from Tasks.'
+        )
+  }
+  if (details) {
+    return null
+  }
+  return cachedEntry?.errorCode === 'unavailable'
+    ? t(
+        'auto.components.GitHubItemDialog.unableToLoadDetails',
+        'Unable to load details for this GitHub item.'
+      )
+    : (cachedEntry?.error ?? null)
 }

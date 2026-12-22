@@ -1,3 +1,5 @@
+import { resolveConfiguredRemoteBranchName } from '../refs/snapshot/branch-ref-snapshot-data'
+import { probeExactRefsViaForEachRef } from '../refs/resolution/exact-ref-probe'
 import type { GitPushTarget } from '../../../shared/worktree/types'
 import { createHash } from 'node:crypto'
 import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
@@ -208,6 +210,32 @@ export function getDedicatedForgeReviewRemoteName(remoteUrl: string): string {
   const canonicalUrl = `https://${cnb ? 'cnb.cool' : 'git.woa.com'}/${path}.git`
   const key = createHash('sha256').update(canonicalUrl).digest('hex').slice(0, 12)
   return `pr-${provider}-${key}`
+}
+
+/** A conflict can also come from a different remote, a child ref, or a longer remote name. */
+export async function findTrackedPushTargetRemoteUrl(
+  execGit: GitRemoteExec,
+  repoPath: string,
+  target: GitPushTarget
+): Promise<string | null> {
+  const fetchUrls = parseGitRemoteFetchUrls(await readRemotesVerbose(execGit, repoPath))
+  const targetUrl = target.remoteUrl ?? fetchUrls.get(target.remoteName)
+  if (!targetUrl) {
+    return null
+  }
+  const remotes = new Set(fetchUrls.keys())
+  const refs: string[] = []
+  for (const [name, url] of fetchUrls) {
+    if (!sameGitHubRemoteUrl(url, targetUrl)) {
+      continue
+    }
+    const ref = `refs/remotes/${name}/${target.branchName}`
+    if (resolveConfiguredRemoteBranchName(ref, remotes) === target.branchName) {
+      refs.push(ref)
+    }
+  }
+  const { presentRefs } = await probeExactRefsViaForEachRef((args) => execGit(args, repoPath), refs)
+  return presentRefs.length ? targetUrl : null
 }
 
 export async function prepareWorktreePushTargetWithExec(

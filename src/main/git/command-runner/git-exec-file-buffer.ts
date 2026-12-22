@@ -4,7 +4,7 @@ import type { GitBufferExecOptions } from './git-exec-options'
 import { execFileCapture } from './process-capture/exec-file-capture'
 import {
   pendingWslDirectGitReadEnvironment,
-  resolveGitCommand
+  resolveGitCommandAsync
 } from './host-routing/git-command-resolution'
 import { prepareWindowsHostGitEnvironment } from './host-routing/windows-host-git-environment'
 import { baseGitProcessEnv } from './git-environment/git-process-env'
@@ -16,6 +16,7 @@ import {
 import { readCapturedGitBuffer } from './process-capture/captured-git-output'
 import { runUnlessGitCwdKnownMissing } from './host-routing/missing-git-spawn-cwd'
 import { routeLocalGitOptions, runAdmittedWslGit } from './host-routing/local-git-runtime-route'
+import { classifyGitCommand } from '../../../shared/git/commands/git-command-classification'
 import { throwIfWslStopTripped } from '../../wsl/filesystem/wsl-stop-tripwire-scope'
 import { gitRunsIn } from './host-routing/git-runs-in'
 import { cnbGitCommandEnv } from './git-environment/cnb-credential-command-scope'
@@ -37,7 +38,7 @@ async function gitExecFileAsyncBufferInSpan(
     // Fence fallback login-shell output so rc banners cannot become raw blob content.
     const hostPathBeforeEnvReady =
       process.platform === 'win32' ? (process.env.Path ?? process.env.PATH) : undefined
-    let resolved = resolveGitCommand(args, options, false, true)
+    let resolved = await resolveGitCommandAsync(args, options, false, true)
     const environmentReady = prepareWindowsHostGitEnvironment(resolved, undefined, options.signal)
     if (environmentReady) {
       await environmentReady
@@ -45,7 +46,7 @@ async function gitExecFileAsyncBufferInSpan(
         process.platform === 'win32' &&
         (process.env.Path ?? process.env.PATH) !== hostPathBeforeEnvReady
       ) {
-        resolved = resolveGitCommand(args, options, false, true)
+        resolved = await resolveGitCommandAsync(args, options, false, true)
       }
     }
     const grant = await acquireGitAdmission({
@@ -79,6 +80,7 @@ async function gitExecFileAsyncBufferInSpan(
         onChildTerminated: reportTerminated,
         // A buffered read holds only admission, so a lost worker ends it.
         workerLossEndsLifetime: true,
+        boundOutputAfterExit: process.platform === 'win32' && classifyGitCommand(args) === 'read',
         ...(timeoutMs === undefined
           ? {}
           : { createTimeoutError: () => new GitCommandTimeoutError(timeoutMs) })

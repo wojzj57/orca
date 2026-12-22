@@ -9,14 +9,9 @@ import type {
 } from '../../../../../shared/github/checks/check-types'
 import { callRuntimeRpc } from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { withGitHubCheckDetailsTimeout } from '@/runtime/repository-github/github-check-details-timeout'
-import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import { normalizeCheckRunDetailsLogTails } from '@/lib/source-control/checks/check-run-details-log-normalization'
-import { translate } from '@/i18n/i18n'
-import {
-  GITHUB_CHECK_DETAILS_TIMEOUT_MESSAGE,
-  isGitHubCheckDetailsTimeout
-} from '../../../../../shared/github/checks/check-details-deadline'
 import { syncPRChecksStatus } from './github-checks'
+import { checkRunDetailsReadError } from './check-run-details-read-error'
 import { isWslDistroNotRunningRefusal } from '../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import { findRepoForGitHubOwner } from '../repositories/repository-routing'
 import { hostedReviewOwnerIpcArgs } from '../../slices/hosted-review/hosted-review-cache-state'
@@ -36,8 +31,6 @@ import {
   getGitHubSourceTarget,
   getGitHubWorkItemRequestContext
 } from '../work-items/work-item-routing'
-import { readCnbChecksForRepository } from './cnb-check-reads'
-import { githubPRChecksReply } from './github-pr-checks-reply'
 
 export const createCheckActions = (
   set: Parameters<StateCreator<AppState>>[0],
@@ -58,16 +51,6 @@ export const createCheckActions = (
       options?.repoOwnerExecutionHostId
     )
     const repoId = options?.repoId ?? repo?.id
-    const cnbRead = readCnbChecksForRepository(get, repo, {
-      repoId,
-      repoPath,
-      ownerHostId: options?.repoOwnerExecutionHostId,
-      prNumber,
-      throwOnError: options?.throwOnError
-    })
-    if (cnbRead) {
-      return cnbRead
-    }
     const checkContract = capturePRCheckContract(
       readAppRuntimeStatuses,
       getGitHubSourceTarget(get(), repo, options?.sourceContext)
@@ -171,18 +154,43 @@ export const createCheckActions = (
     const replaced = inflightChecksRequests.get(inflightKey)
     let reply: Promise<PRCheckDetail[]> | undefined
     const request = (async () => {
-      reply = githubPRChecksReply({
-        get,
-        repo,
-        repoId,
+      const requestContext = getGitHubWorkItemRequestContext(
+        get(),
+        getGitHubSourceTarget(get(), repo, options?.sourceContext),
+        repoId ?? repoPath,
         repoPath,
-        prNumber,
-        headSha: headSha ?? undefined,
-        prRepo,
-        noCache,
-        userRefresh,
-        options
-      })
+        options?.sourceContext
+      )
+      reply =
+        requestContext.target.kind === 'environment'
+          ? callRuntimeRpc<PRCheckDetail[]>(
+              { kind: 'environment', environmentId: requestContext.target.environmentId },
+              'github.prChecks',
+              {
+                repo: requestContext.target.runtimeRepoId,
+                prNumber,
+                headSha,
+                prRepo: prRepo ?? null,
+                noCache,
+                ...(userRefresh ? { userRefresh: true } : {}),
+                // A timer tick is budgeted background work the host paces by its own cadence.
+                ...(options?.background && !noCache ? { reason: 'swr' } : {}),
+                // Refresh or a check action may start the host's stopped WSL distro; polls never.
+                ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+              },
+              { timeoutMs: 30_000 }
+            )
+          : window.api.gh.prChecks({
+              repoPath,
+              repoId,
+              prNumber,
+              headSha,
+              prRepo: prRepo ?? null,
+              noCache,
+              ...hostedReviewOwnerIpcArgs(options),
+              sourceContext: options?.sourceContext,
+              ...(userRefresh ? { userRefresh: true } : {})
+            })
       // If this read fails, the read it replaced still lands its answer, which is newer than the cache.
       const checks = await reply.catch(async (err: unknown) => {
         if (!replaced?.reply) {
@@ -258,7 +266,8 @@ export const createCheckActions = (
                   workflowRunId: args.workflowRunId,
                   checkName: args.checkName,
                   url: args.url,
-                  prRepo: args.prRepo ?? null
+                  prRepo: args.prRepo ?? null,
+                  ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
                 },
                 { timeoutMs: 30_000, signal }
               )
@@ -273,30 +282,13 @@ export const createCheckActions = (
                 url: args.url,
                 prRepo: args.prRepo ?? null,
                 ...hostedReviewOwnerIpcArgs(options),
-                sourceContext: options?.sourceContext
+                sourceContext: options?.sourceContext,
+                ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
               })
             )
       return normalizeCheckRunDetailsLogTails(rawDetails)
     } catch (error) {
-      const timeoutMessage = translate(
-        'auto.runtime.githubCheckDetailsTimeout.timedOut',
-        GITHUB_CHECK_DETAILS_TIMEOUT_MESSAGE
-      )
-      if (
-        isGitHubCheckDetailsTimeout(error) ||
-        (error instanceof Error && error.message === timeoutMessage)
-      ) {
-        throw new Error(timeoutMessage)
-      }
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw createRuntimeRpcAbortError()
-      }
-      throw new Error(
-        translate(
-          'auto.store.slices.editor.checkRunDetailsLoadFailed',
-          'Failed to load check details.'
-        )
-      )
+      throw checkRunDetailsReadError(error)
     }
   }
 })

@@ -145,7 +145,7 @@ export function FixtureFileRows({
         hideBulkActions={false}
         isExecutingBulk={false}
         isCollapsed={false}
-        onToggle={() => {}}
+        onToggleDirectory={() => {}}
         onRequestDiscardPaths={() => {}}
         onStagePaths={async () => {}}
         onUnstagePaths={async () => {}}

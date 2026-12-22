@@ -21,7 +21,6 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
     githubMode,
     setTasksRefreshing,
     setTaskRefreshNonce,
-    invalidateTaskPageQuery,
     setPages,
     selectedWorkItemsCacheEntries,
     sourceDisplayWorkItemsCacheEntries
@@ -128,16 +127,14 @@ export function useTaskPageGitHubCacheReconciliation(model: TaskPageGitHubDetail
         next.add(source.sourceKey)
         return next
       })
-      invalidateTaskPageQuery()
       setTaskRefreshNonce((n) => n + 1)
     },
-    [invalidateTaskPageQuery, perRepoSourceState, setTaskRefreshNonce]
+    [perRepoSourceState, setTaskRefreshNonce]
   )
   const handleRefreshGithubTasks = useCallback((): void => {
     setTasksRefreshing(true)
-    invalidateTaskPageQuery()
     setTaskRefreshNonce((current) => current + 1)
-  }, [invalidateTaskPageQuery, setTasksRefreshing, setTaskRefreshNonce])
+  }, [setTasksRefreshing, setTaskRefreshNonce])
   return Object.assign(model, {
     patchTaskPageWorkItemRows,
     handleDialogReviewRequestsChange,

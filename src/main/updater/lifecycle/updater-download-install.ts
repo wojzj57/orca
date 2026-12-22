@@ -7,33 +7,39 @@ import {
 } from '../mac-install/updater-mac-install'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { isExternallyManagedLinuxInstall } from '../linux-package/linux-update-package-type'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+import type {
+  QuitAndInstallAdmission,
+  UpdateStatus
+} from '../../../shared/updater/update-status-types'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import {
   AUTO_UPDATE_RETRY_INTERVAL_MS,
   MAC_DEFERRED_STAGING_TIMEOUT_MS,
   QUIT_AND_INSTALL_DELAY_MS
 } from './updater-state'
-import { UpdaterRequiredRestart } from './updater-required-restart'
+import { UpdaterInstallAdmission } from './updater-install-admission'
+import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-session'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import type { UpdateInstallTrigger } from './updater-state'
 import { runVerifiedForkUpdateDownload } from '../fork-release/fork-update-download'
 
-export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
+export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
   private macStagingTimer: ReturnType<typeof setTimeout> | null = null
 
   protected quitAndInstall(
     trigger: UpdateInstallTrigger,
     isCurrentTeamRestart?: () => boolean
-  ): void {
-    if (
-      this.localBuildSelectionInProgress ||
-      this.pinnedBuildSelectionInProgress ||
-      this.pendingQuitAndInstallTimer ||
-      this.quitAndInstallInProgress ||
-      isMacInstallRequested()
-    ) {
-      return
+  ): QuitAndInstallAdmission {
+    if (this.isBuildSelectionInProgress()) {
+      return { accepted: false, reason: 'busy' }
+    }
+    // The earlier admitted install owns the restart; refusing would abort its renderer preparation.
+    if (this.isInstallAlreadyAdmitted()) {
+      return { accepted: true, deferred: true }
+    }
+    // A background check can turn a downloaded offer back into `available` or clear it entirely.
+    if (trigger === 'manual' && !this.isManualInstallOfferReady()) {
+      return { accepted: false, reason: 'version-mismatch' }
     }
 
     const fork = this.getForkUpdateManager()
@@ -42,16 +48,16 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
       (!fork.getTrustedDownload() || this.currentStatus.state !== 'downloaded')
     ) {
       this.sendToMainWindow('updater:quitAndInstallAborted')
-      return
+      return { accepted: false, reason: 'version-mismatch' }
     }
 
     const version = this.getPendingInstallVersion()
     if (this.holdUpdateForTeamPolicy(version)) {
       this.sendToMainWindow('updater:quitAndInstallAborted')
-      return
+      return { accepted: false, reason: 'team-policy' }
     }
     if (this.deferHeadlessServeInstall('install', version)) {
-      return
+      return { accepted: false, reason: 'unsupported-install' }
     }
     // A queued check must not repoint the feed while native staging or installation is pending.
     this.finishActiveUpdateCheckAttempt()
@@ -65,7 +71,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
         (status) => this.sendStatus(status)
       )
     ) {
-      return
+      return { accepted: true, deferred: true }
     }
 
     if (process.platform === 'darwin') {
@@ -75,6 +81,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     this.pendingQuitAndInstallTimer = setTimeout(() => {
       void this.performRecordedInstall(trigger, isCurrentTeamRestart)
     }, QUIT_AND_INSTALL_DELAY_MS)
+    return { accepted: true }
   }
 
   protected publishUpdateOffer(
@@ -265,25 +272,26 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
       version,
       ...(required ? this.requiredUpdateStatusFields() : {})
     })
-    const startDownload = (): void => {
+    const startDownload = async (): Promise<void> => {
       if (this.holdUpdateForTeamPolicy(version)) {
         this.downloadInFlight = false
         return
       }
-      this.getAutoUpdater()
-        .downloadUpdate()
-        .catch((err) => {
-          this.downloadInFlight = false
-          const message = String(err?.message ?? err)
-          if (localBuildDownload) {
-            this.sendLocalBuildErrorAndRestore(message)
-          } else {
-            this.sendErrorStatus(message)
-            if (this.isRequiredTeamUpdate(version)) {
-              this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
-            }
+      try {
+        prepareElectronUpdaterProxySession()
+        await this.getAutoUpdater().downloadUpdate()
+      } catch (err) {
+        this.downloadInFlight = false
+        const message = err instanceof Error ? err.message : String(err)
+        if (localBuildDownload) {
+          this.sendLocalBuildErrorAndRestore(message)
+        } else {
+          this.sendErrorStatus(message)
+          if (this.isRequiredTeamUpdate(version)) {
+            this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
           }
-        })
+        }
+      }
     }
     // Prepare before download because Squirrel stages on completion unless staging is deferred to install.
     const preparingStaging = this.isMacStagingDeferredToInstall()
@@ -292,7 +300,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     if (preparingStaging) {
       void preparingStaging.then(startDownload)
     } else {
-      startDownload()
+      void startDownload()
     }
   }
 

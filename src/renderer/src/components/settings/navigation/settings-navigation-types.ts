@@ -111,18 +111,6 @@ export type SettingsNavigationTarget = {
   focusFirstControl?: boolean
 }
 
-function isRuntimeClientTarget(value: unknown): value is RuntimeClientTarget {
-  if (typeof value !== 'object' || value === null || !('kind' in value)) {
-    return false
-  }
-  return (
-    value.kind === 'local' ||
-    (value.kind === 'environment' &&
-      'environmentId' in value &&
-      typeof value.environmentId === 'string')
-  )
-}
-
 function isGongfengAccountTarget(value: unknown): value is GongfengAccountTarget {
   return (
     typeof value === 'object' &&
@@ -134,6 +122,18 @@ function isGongfengAccountTarget(value: unknown): value is GongfengAccountTarget
     'repoId' in value === 'repoPath' in value &&
     (!('repoId' in value) || (typeof value.repoId === 'string' && !!value.repoId.trim())) &&
     (!('repoPath' in value) || (typeof value.repoPath === 'string' && !!value.repoPath.trim()))
+  )
+}
+
+function isRuntimeClientTarget(value: unknown): value is RuntimeClientTarget {
+  if (typeof value !== 'object' || value === null || !('kind' in value)) {
+    return false
+  }
+  return (
+    value.kind === 'local' ||
+    (value.kind === 'environment' &&
+      'environmentId' in value &&
+      typeof value.environmentId === 'string')
   )
 }
 
@@ -163,6 +163,7 @@ export type SettingsNavSection = {
   title: string
   description: string
   icon: SettingsNavIcon
+  searchKeywords?: string[]
   searchEntries: SettingsSearchEntry[]
   group: string
   badge?: string

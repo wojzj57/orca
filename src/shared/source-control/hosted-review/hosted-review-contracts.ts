@@ -76,6 +76,7 @@ export type HostedReviewForBranchArgs = {
   userRefresh?: boolean
   repoPath: string
   repoId?: string
+  taskFolderWorktreeId?: string
   admissionTier?: 'interactive' | 'status' | 'background'
   /** Desktop IPC-only owner guard; runtime RPC callers omit this field. */
   repoOwnerExecutionHostId?: string
@@ -182,6 +183,7 @@ export type CreateHostedReviewFailureReason =
   /** Bitbucket, Azure DevOps and Gitea need a base branch, head branch and title. */
   | 'gongfeng_fields_invalid'
   | 'gongfeng_form_changed'
+  | 'base_and_title_required'
   | 'base_head_title_required'
   | 'rejected'
   | 'repository_not_found'

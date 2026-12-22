@@ -34,6 +34,7 @@ export function useSettingsHostNavigation(target: SettingsNavigationTarget | nul
       : visit.nativeAccounts,
     consumeSettingsNavigation,
     releaseAccountNavigation,
+    releaseNativeAccounts: releaseAccountNavigation,
     setSettingsHostChoice
   }
 }

@@ -28,7 +28,6 @@ import {
   resolveGitHubReviewPushTarget
 } from './hosted-review-push-target'
 import { persistWorktreeMeta } from './worktree-meta-persist'
-import { WORKTREE_RECEIPT_OWNER_CHANGED } from './worktree-meta-update-options'
 import { buildWorktreeMetaStateUpdate } from './worktree-meta-state-update'
 import { withPendingSidebarRowWrites } from '@/components/sidebar/sidebar-feed/sidebar-pending-layer'
 import { isRuntimeSelectorNotFoundError } from '../listing/runtime-worktree-rpc-errors'
@@ -46,21 +45,14 @@ export function createUpdateWorktreeMeta(
 ): WorktreeSlice['updateWorktreeMeta'] {
   const update: WorktreeSlice['updateWorktreeMeta'] = async (worktreeId, updates, options) => {
     const shouldApplyUpdate = options?.shouldApply
-    const receiptGuard = options?.receiptGuard
-    const skipped = receiptGuard
-      ? { ok: false as const, error: WORKTREE_RECEIPT_OWNER_CHANGED }
-      : { ok: true as const }
     const requestedHostId = options?.executionHostId
     const existingWorktree = findKnownWorktreeById(get(), worktreeId, requestedHostId)
     const executionHostId =
       requestedHostId ??
       existingWorktree?.hostId ??
       (get().settings?.activeRuntimeEnvironmentId ? undefined : 'local')
-    if (
-      (receiptGuard && !receiptGuard.isCurrent()) ||
-      (shouldApplyUpdate && !shouldApplyUpdate(existingWorktree))
-    ) {
-      return skipped
+    if (shouldApplyUpdate && !shouldApplyUpdate(existingWorktree)) {
+      return { ok: true }
     }
     const mutationUpdates =
       updates.linkedItems === undefined
@@ -74,9 +66,6 @@ export function createUpdateWorktreeMeta(
           }
     const workspaceScope = parseWorkspaceKey(worktreeId)
     if (workspaceScope?.type === 'folder') {
-      if (receiptGuard) {
-        return skipped
-      }
       const folderUpdates = getFolderWorkspaceMetaUpdates(mutationUpdates)
       if (Object.keys(folderUpdates).length === 0) {
         return { ok: true }
@@ -118,6 +107,7 @@ export function createUpdateWorktreeMeta(
             ...(executionHostId ? { hostId: executionHostId } : {})
           })
         : null
+    const initiatingBranch = existingWorktree?.branch.replace(/^refs\/heads\//, '')
     const resolvedPushTarget =
       pushTargetOwner && existingWorktree && linkedPrForPushTarget !== null
         ? await resolveGitHubReviewPushTarget(
@@ -128,14 +118,18 @@ export function createUpdateWorktreeMeta(
         : undefined
     const worktreeForUpdate = get().getKnownWorktreeById(worktreeId, executionHostId)
     if (shouldApplyUpdate && !shouldApplyUpdate(worktreeForUpdate)) {
-      return skipped
+      return { ok: true }
     }
     normalizedUpdates = normalizeGitHubPRSuppressionUpdate(
       normalizeWorkspaceAttachmentUpdate(worktreeForUpdate, mutationUpdates),
       worktreeForUpdate?.linkedPR
     )
     const currentResolvedPushTarget =
-      normalizedUpdates.linkedPR === linkedPrForPushTarget ? resolvedPushTarget : undefined
+      normalizedUpdates.linkedPR === linkedPrForPushTarget &&
+      worktreeForUpdate !== undefined &&
+      worktreeForUpdate.branch.replace(/^refs\/heads\//, '') === initiatingBranch
+        ? resolvedPushTarget
+        : undefined
     const existingHostedReviewPushTargetLookup = worktreeForUpdate
       ? getHostedReviewPushTargetLookup(worktreeForUpdate)
       : null
@@ -163,11 +157,23 @@ export function createUpdateWorktreeMeta(
       'displayName' in normalizedUpdates
         ? { displayNameIsPinned: displayNameUpdatePinsLabel(normalizedUpdates.displayName) }
         : {}
-    const targetEnriched = currentResolvedPushTarget
-      ? { ...normalizedUpdates, ...displayNameProvenance, pushTarget: currentResolvedPushTarget }
+    const stampedPushTarget =
+      currentResolvedPushTarget && reviewBranch
+        ? { ...currentResolvedPushTarget, localBranchName: reviewBranch }
+        : currentResolvedPushTarget
+    const targetEnriched = stampedPushTarget
+      ? { ...normalizedUpdates, ...displayNameProvenance, pushTarget: stampedPushTarget }
       : shouldClearStaleHostedReviewPushTarget
         ? { ...normalizedUpdates, ...displayNameProvenance, pushTarget: undefined }
-        : { ...normalizedUpdates, ...displayNameProvenance }
+        : normalizedUpdates.pushTarget &&
+            !normalizedUpdates.pushTarget.localBranchName &&
+            reviewBranch
+          ? {
+              ...normalizedUpdates,
+              ...displayNameProvenance,
+              pushTarget: { ...normalizedUpdates.pushTarget, localBranchName: reviewBranch }
+            }
+          : { ...normalizedUpdates, ...displayNameProvenance }
     const renameCleared =
       'displayName' in targetEnriched
         ? {
@@ -184,15 +190,13 @@ export function createUpdateWorktreeMeta(
 
     // A failed save must leave the error visible even when the recovery fetch also fails.
     const deferUpdate =
-      !!receiptGuard ||
-      (mutationUpdates.firstAgentMessageRenameError === null &&
-        mutationUpdates.displayName === undefined)
+      mutationUpdates.firstAgentMessageRenameError === null &&
+      mutationUpdates.displayName === undefined
     let didApply = false
     const buildUpdate = (s: ReturnType<WorktreeSliceGet>) => {
       if (
-        (receiptGuard && !receiptGuard.isCurrent()) ||
-        (shouldApplyUpdate &&
-          !shouldApplyUpdate(findKnownWorktreeById(s, worktreeId, executionHostId)))
+        shouldApplyUpdate &&
+        !shouldApplyUpdate(findKnownWorktreeById(s, worktreeId, executionHostId))
       ) {
         return s
       }
@@ -211,7 +215,7 @@ export function createUpdateWorktreeMeta(
     if (!deferUpdate && shouldApplyUpdate && !didApply) {
       return { ok: true }
     }
-    if (!receiptGuard && hasHostedReviewLinkUpdates(enriched)) {
+    if (hasHostedReviewLinkUpdates(enriched)) {
       bumpHostedReviewLinkMutationGeneration(worktreeId, worktreeForUpdate)
     }
 
@@ -221,20 +225,10 @@ export function createUpdateWorktreeMeta(
         worktreeId,
         getWorkspaceReviewPersistenceUpdates(mutationUpdates, enriched),
         executionHostId ?? existingWorktree?.hostId,
-        worktreeForUpdate?.identity?.key,
-        receiptGuard
+        worktreeForUpdate?.identity?.key
       )
-      if (receiptGuard && !receiptGuard.isCurrent()) {
-        return skipped
-      }
       if (deferUpdate) {
         set(buildUpdate)
-      }
-      if (receiptGuard && !didApply) {
-        return skipped
-      }
-      if (receiptGuard && hasHostedReviewLinkUpdates(enriched)) {
-        bumpHostedReviewLinkMutationGeneration(worktreeId, worktreeForUpdate)
       }
       if (
         !options?.suppressHostedReviewRefresh &&
@@ -257,9 +251,6 @@ export function createUpdateWorktreeMeta(
         })
       }
     } catch (err) {
-      if (receiptGuard) {
-        return { ok: false, error: err instanceof Error ? err.message : String(err) }
-      }
       if (isRuntimeSelectorNotFoundError(err)) {
         void get().fetchWorktrees(getRepoIdFromWorktreeId(worktreeId))
         return {

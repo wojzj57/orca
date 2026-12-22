@@ -1,6 +1,7 @@
 import type { QuickCreationExecutionInput } from '../composer-model'
+
 import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import { useAppStore } from '@/store/index'
@@ -8,17 +9,23 @@ import { isWorkspaceStatusAllowedOnHost } from '@/store/workspaces/status/host-w
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
 import { runBackgroundWorktreeCreation } from '@/lib/workspace/creation/worktree-creation-flow'
 import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
-import { createRepeatCreateTracker } from '@/lib/workspace/creation/create-more-telemetry'
 import { translate } from '@/i18n/i18n'
-import { prepareQuickComposerStartup } from './quick-startup-plan'
+import { loadChunkWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import {
   clearComposerMemberBaseBranches,
-  getComposerMemberBaseBranches
+  getComposerMemberDraft
 } from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
 import { buildQuickCreationRequest, type QuickSubmitOptions } from './quick-creation-request'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
 import { resolveAgentSessionLaunchRoute } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
-import { prepareReviewLinkedWorkspaceSource } from './forge-review-creation-source'
+
+// Startup planning loads on Create; a failed load reports like any create error.
+const loadQuickStartupPlan = () =>
+  loadChunkWithRetry(() => import('./quick-startup-plan'), {
+    reloadKey: 'quick-startup-plan',
+    canRecover: () => false
+  })
+
 export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
   const {
     clearNewWorkspaceDraft,
@@ -27,7 +34,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
     ephemeralVmRecipes,
     ephemeralVmsEnabled,
     isSubmissionCancelled,
-    initialForgeReviewStartPoint,
     linkedGitLabIssue,
     linkedGitLabMR,
     normalizedSparseDirectories,
@@ -39,7 +45,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
     resetForNextCreate,
     resolvedInitialWorkspaceStatus,
     selectedEphemeralVmRecipeId,
-    selectedRepo,
     selectedRepoAgentLaunchFact,
     selectedRepoExecutionHostId,
     selectedRepoIsGit,
@@ -48,13 +53,10 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
     selectedRepoStartupShell,
     selectedWorkspaceTarget,
     settings,
-    smartSourceSelectionRef,
     sparseEnabled,
     taskSourceContext,
     telemetrySource
   } = input
-
-  const [onWorktreeCreated] = useState(createRepeatCreateTracker)
 
   const executeQuickCreation = useCallback(
     async (
@@ -65,23 +67,25 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       repoId: string,
       options?: QuickSubmitOptions,
       handoff?: ComposerCreateHandoff,
-      preSnapshottedMemberBaseBranches?: Record<string, string>
+      memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>
     ): Promise<void> => {
       const activeProjectId =
         workspaceRunContext?.projectId ??
         (selectedWorkspaceTarget.status === 'ready'
           ? selectedWorkspaceTarget.target.projectId
           : null)
-      const memberBaseBranches =
-        preSnapshottedMemberBaseBranches ?? getComposerMemberBaseBranches(activeProjectId)
+      const { memberBaseBranches, selectedGitMemberIds } =
+        memberDraft ?? getComposerMemberDraft(activeProjectId)
       const prepared = await prepareQuickSubmit(
         smartGitHubResolution,
         requestedAgent,
         workspaceNameSeed
       )
+
       if (!prepared) {
         return
       }
+
       const {
         submitLinkedWorkItem,
         agent,
@@ -104,35 +108,21 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         pendingFirstAgentMessageRename,
         trimmedNote
       } = prepared
-      const creationSource = await prepareReviewLinkedWorkspaceSource({
-        source: {
-          taskSourceContext,
-          linkedWorkItem: submitLinkedWorkItem,
-          baseBranch: submitBaseBranch,
-          compareBaseRef: submitCompareBaseRef,
-          pushTarget: submitPushTarget,
-          branchNameOverride: effectiveBranchNameOverride,
-          branchIntent
-        },
-        initialSelection: initialForgeReviewStartPoint,
-        currentSelection: () => smartSourceSelectionRef.current,
-        isCancelled: isSubmissionCancelled,
-        repo: selectedRepo,
-        runContext: workspaceRunContext
-      })
-      if (!creationSource) {
-        return
-      }
-      const promptLinkedWorkItem = agent === null ? null : creationSource.linkedWorkItem
+
+      const promptLinkedWorkItem = agent === null ? null : submitLinkedWorkItem
+
       const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } =
         resolveQuickCreateLinkedWorkItemPrompt(promptLinkedWorkItem, trimmedNote)
+
       const startupPolicySettlement = await settleComposerSubmit(
         persistSetupAgentStartupPolicy(),
         isSubmissionCancelled
       )
+
       if (startupPolicySettlement.status === 'cancelled') {
         return
       }
+
       if (!startupPolicySettlement.value) {
         throw new Error(
           translate(
@@ -141,8 +131,11 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
           )
         )
       }
+
       let ephemeralVmRecipe: WorktreeCreationRequest['ephemeralVmRecipe']
+
       const activeEphemeralVmRecipeId = ephemeralVmsEnabled ? selectedEphemeralVmRecipeId : null
+
       if (activeEphemeralVmRecipeId && selectedWorkspaceTarget.status === 'ready') {
         const selectedRecipe = ephemeralVmRecipes.find(
           (recipe) => recipe.id === activeEphemeralVmRecipeId
@@ -154,6 +147,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
           ...(selectedRecipe?.checkoutMode ? { checkoutMode: selectedRecipe.checkoutMode } : {})
         }
       }
+
       const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
       // Why: the verdict is persisted on the request as data and re-entered once the worktree exists.
       const agentLaunchRoute = !agent
@@ -172,9 +166,11 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
             promptDelivery
           }))
       const structuredLaunch = agentLaunchRoute === 'structured-native-chat'
+
+      const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
       const quickStartup = await prepareQuickComposerStartup({
         agent,
-        linkedWorkItem: creationSource.linkedWorkItem,
+        linkedWorkItem: submitLinkedWorkItem,
         note: trimmedNote,
         repoId,
         executionHostId: selectedRepoExecutionHostId,
@@ -188,6 +184,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         legacyLaunchInputs: options?.legacyLaunchInputs,
         ephemeralVm: Boolean(ephemeralVmRecipe)
       })
+
       if (isSubmissionCancelled()) {
         return
       }
@@ -200,7 +197,8 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         ephemeralVmRecipe,
         indeterminateProgress:
           Boolean(activeEphemeralVmRecipeId) || selectedRepoTarget?.kind === 'environment',
-        ...creationSource,
+        taskSourceContext,
+        linkedWorkItem: submitLinkedWorkItem,
         workspaceRunContext,
         workspaceName,
         nameWasGenerated,
@@ -209,6 +207,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         selectedRepoIsGit,
         baseBranch: submitBaseBranch,
         memberBaseBranches,
+        selectedGitMemberIds,
         compareBaseRef: submitCompareBaseRef,
         setupDecision: effectiveSetupDecision,
         sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,
@@ -216,6 +215,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         telemetrySource,
         linkedIssue: submitLinkedIssueNumber,
         linkedPR: submitLinkedPR,
+        pushTarget: submitPushTarget,
         agent,
         agentLaunchRoute,
         launchInputs: options?.launchInputs,
@@ -224,6 +224,8 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         linkedLinearIssue,
         linkedLinearIssueWorkspaceId,
         linkedLinearIssueOrganizationUrlKey,
+        branchNameOverride: effectiveBranchNameOverride,
+        branchIntent,
         parentWorktreeId,
         // A lane's host-only column applies only when creating on that host.
         workspaceStatus:
@@ -260,24 +262,27 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
         suppressTerminalFocusOnCompletion: createMultiple,
         setupOnly: options?.setupOnly === true
       })
+
       if (isSubmissionCancelled()) {
         return
       }
+
       if (persistDraft) {
         clearNewWorkspaceDraft()
       }
       clearComposerMemberBaseBranches(activeProjectId)
 
-      request.onWorktreeCreated = onWorktreeCreated
       if (handoff) {
         handoff.start(request)
       } else {
         runBackgroundWorktreeCreation(request)
       }
+
       // The composer already closed at handoff; closing again could dismiss a newer modal.
       if (handoff?.isHandedOff()) {
         return
       }
+
       if (createMultiple) {
         resetForNextCreate()
       } else {
@@ -290,13 +295,11 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       effectivePresetId,
       ephemeralVmRecipes,
       ephemeralVmsEnabled,
-      initialForgeReviewStartPoint,
       isSubmissionCancelled,
       linkedGitLabIssue,
       linkedGitLabMR,
       normalizedSparseDirectories,
       onCreated,
-      onWorktreeCreated,
       parentWorktreeId,
       persistDraft,
       persistSetupAgentStartupPolicy,
@@ -304,7 +307,6 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       resetForNextCreate,
       resolvedInitialWorkspaceStatus,
       selectedEphemeralVmRecipeId,
-      selectedRepo,
       selectedRepoAgentLaunchFact,
       selectedRepoExecutionHostId,
       selectedRepoIsGit,
@@ -313,12 +315,12 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       selectedRepoStartupShell,
       selectedWorkspaceTarget,
       settings,
-      smartSourceSelectionRef,
       sparseEnabled,
       taskSourceContext,
       telemetrySource
     ]
   )
+
   return {
     executeQuickCreation
   }

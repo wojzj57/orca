@@ -29,6 +29,7 @@ type PendingDisplayNameWrite = {
   executionHostId?: ExecutionHostId
 }
 
+const pendingManualOrderWrites = new Set<PendingDisplayNameWrite>()
 const pendingDisplayNameWrites = new Set<PendingDisplayNameWrite>()
 
 function pendingDisplayNameWriteMatches(
@@ -54,6 +55,26 @@ export function isDisplayNamePersistencePending(
 ): boolean {
   for (const write of pendingDisplayNameWrites) {
     if (pendingDisplayNameWriteMatches(write, worktreeId, executionHostId)) {
+      return true
+    }
+  }
+  return false
+}
+
+
+export function hasPendingManualOrderPersistence(): boolean {
+  return pendingManualOrderWrites.size > 0
+}
+
+export function isManualOrderPersistencePending(
+  worktreeId: string,
+  executionHostId?: ExecutionHostId
+): boolean {
+  for (const write of pendingManualOrderWrites) {
+    if (
+      write.worktreeId === worktreeId &&
+      (executionHostId === undefined || write.executionHostId === executionHostId)
+    ) {
       return true
     }
   }
