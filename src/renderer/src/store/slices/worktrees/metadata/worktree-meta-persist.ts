@@ -96,18 +96,22 @@ export function persistWorktreeMeta(
     identityKey,
     receiptGuard
   )
-  if (!('displayName' in updates)) {
-    return operation
+  if ('displayName' in updates) {
+    const write: PendingDisplayNameWrite = { worktreeId, executionHostId }
+    pendingDisplayNameWrites.add(write)
+    void operation.then(
+      () => pendingDisplayNameWrites.delete(write),
+      () => pendingDisplayNameWrites.delete(write)
+    )
   }
-  const write: PendingDisplayNameWrite = {
-    worktreeId,
-    executionHostId
+  if ('manualOrder' in updates) {
+    const write: PendingDisplayNameWrite = { worktreeId, executionHostId }
+    pendingManualOrderWrites.add(write)
+    void operation.then(
+      () => pendingManualOrderWrites.delete(write),
+      () => pendingManualOrderWrites.delete(write)
+    )
   }
-  pendingDisplayNameWrites.add(write)
-  void operation.then(
-    () => pendingDisplayNameWrites.delete(write),
-    () => pendingDisplayNameWrites.delete(write)
-  )
   return operation
 }
 
