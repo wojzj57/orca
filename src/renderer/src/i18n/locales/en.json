@@ -18063,7 +18063,8 @@
                   "rebaseFromNamedBase": "Rebase from {{baseRef}}",
                   "rebaseDirtyHint": "Try rebasing; git may require committing or stashing local changes first",
                   "statusStashFirst": "Stash first",
-                  "statusPullFirst": "Pull first"
+                  "statusPullFirst": "Pull first",
+                  "blockedPullFirst": "Pull first"
                 }
               },
               "primary": {
