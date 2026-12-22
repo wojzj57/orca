@@ -104,7 +104,7 @@ describe('packaged Fork build identity', () => {
         isPackagedForkReleaseClient({
           version: app.getVersion(),
           isPackaged: app.isPackaged,
-          platform: process.platform,
+          platform: 'win32',
           arch: 'x64',
           resourcesPath: resources,
           readIdentity: identityReader()

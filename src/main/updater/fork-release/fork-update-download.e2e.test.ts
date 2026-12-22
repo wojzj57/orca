@@ -111,6 +111,17 @@ function candidate(overrides: Partial<ForkReleaseCandidate> = {}): ForkReleaseCa
   }
 }
 
+/** Matches electron-updater's getDefaultChannelName() for the current platform. */
+function nativeChannelFileName(): string {
+  const prefix =
+    process.platform === 'linux'
+      ? `-linux${process.arch === 'x64' ? '' : `-${process.arch}`}`
+      : process.platform === 'darwin'
+        ? '-mac'
+        : ''
+  return `latest${prefix}.yml`
+}
+
 function sampleSource(
   transport: ReturnType<typeof simulatedTransport>,
   overrides: {
@@ -129,6 +140,10 @@ function sampleSource(
   }
   const ready = (async () => {
     await put(FORK_UPDATE_MANIFEST_NAME, manifest)
+    files.set(
+      getForkReleaseDownloadUrl(TAG, nativeChannelFileName()),
+      byName.get(FORK_UPDATE_MANIFEST_NAME)!
+    )
     await put(FORK_UPDATE_CHECKSUMS_NAME)
     if (!overrides.omitSignature) {
       await put(FORK_UPDATE_MANIFEST_SIGNATURE_NAME)
