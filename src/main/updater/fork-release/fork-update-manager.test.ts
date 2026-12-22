@@ -224,7 +224,6 @@ describe('fork update manager', () => {
     expect(forkFeedOptions('v1.4.313-b10')).toEqual({
       provider: 'generic',
       url: 'https://github.com/wojzj57/orca/releases/download/v1.4.313-b10',
-      channel: 'stable',
       useMultipleRangeRequest: false
     })
   })

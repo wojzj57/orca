@@ -33,9 +33,15 @@ export type ForkManifestVerifier = {
 }
 
 export function forkFeedOptions(tag: string): ReturnType<typeof getGenericUpdateFeedOptions> {
-  return getGenericUpdateFeedOptions(
+  const options = getGenericUpdateFeedOptions(
     `https://github.com/${FORK_RELEASE_REPOSITORY}/releases/download/${encodeURIComponent(tag)}`
   )
+  // The fork's channel lives in the manifest, never in the native updater's feed config.
+  if (options.channel) {
+    const { channel: _channel, ...rest } = options
+    return rest
+  }
+  return options
 }
 
 export function getForkReleaseConfig(
