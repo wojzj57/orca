@@ -35,6 +35,7 @@ jobs:
       version: ${{ steps.plan.outputs.version }}
       base_version: ${{ steps.plan.outputs.base_version }}
       source_tag: ${{ steps.plan.outputs.source_tag }}
+      selected_identity: ${{ steps.plan.outputs.selected_identity }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -90,6 +91,7 @@ jobs:
         env:
           PACKAGE_TAG: ${{ needs.plan.outputs.tag }}
           EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
+          SOURCE_TAG: ${{ needs.plan.outputs.source_tag }}
         run: |
           # A new Git Bash prepends /usr/bin ahead of the MSVC directory in GITHUB_ENV; restore
           # the x64 linker for this shell and its children before any Rust/native build runs.
@@ -101,6 +103,8 @@ jobs:
           name: fork-windows-${{ needs.plan.outputs.tag }}
           path: |
             dist/orca-windows-setup.exe
+            dist/latest.yml
+            dist/SHA256SUMS
             dist/windows-x64-build.json
           if-no-files-found: error
           compression-level: 0
@@ -143,7 +147,7 @@ jobs:
         run: |
           node config/scripts/fork-release/fork-release-workflows.mjs
           ORCA_FORK_RELEASE=1 ORCA_LOCAL_BUILD_VERSION="$PACKAGE_VERSION" node config/scripts/fork-release/verify-fork-release-config.mjs
-          node config/scripts/fork-release/verify-fork-artifact.mjs package-artifact "$PACKAGE_TAG" "$PACKAGE_VERSION" "$EXPECTED_COMMIT"
+          node config/scripts/fork-release/verify-fork-artifact.mjs package-artifact "$PACKAGE_TAG" "$PACKAGE_VERSION" "$EXPECTED_COMMIT" "$SOURCE_TAG"
           node config/scripts/fork-release/publish-fork-release.mjs verify b "$BASE_VERSION" "$EXPECTED_COMMIT" package-artifact "$SOURCE_TAG"
 
   publish:
@@ -181,5 +185,6 @@ jobs:
           BASE_VERSION: ${{ needs.plan.outputs.base_version }}
           EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
           SOURCE_TAG: ${{ needs.plan.outputs.source_tag }}
+          ORCA_FORK_PROMOTION_IDENTITY: ${{ needs.plan.outputs.selected_identity }}
         run: |
           node config/scripts/fork-release/publish-fork-release.mjs publish b "$BASE_VERSION" "$EXPECTED_COMMIT" package-artifact "$SOURCE_TAG"

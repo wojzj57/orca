@@ -310,7 +310,8 @@ it('keeps cloud and agent services through a quit veto and saves after a stop th
       isQuittingForUpdate: () => true,
       isNativeUpdateInstallUnderWay: () => true,
       applyTeamPolicyBeforeQuit: () => {},
-      applyAutomaticUpdatesSetting: () => {}
+      applyAutomaticUpdatesSetting: () => {},
+      openForkReleasePage: () => {}
     })
     fixture.app.quit()
     expect(fixture.relay?.isFenced()).toBe(false)

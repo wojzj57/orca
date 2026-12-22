@@ -5,6 +5,10 @@ import type {
   UpdateStatus
 } from '../../../../../shared/updater/update-status-types'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import {
+  getForkReleaseUrl,
+  isForkBVersion
+} from '../../../../../shared/updater/fork-release-update-policy'
 import { UpdateErrorCardContent, type UpdateErrorCardModel } from './UpdateErrorCardContent'
 import { LinuxPackageInstallRecoveryCard } from './LinuxPackageInstallRecoveryCard'
 import { useTranslate } from '@/i18n/use-translate'
@@ -161,7 +165,10 @@ export function UpdateCardStateContent({
   }
   const releaseUrl = isLocalBuild
     ? undefined
-    : (status.releaseUrl ?? getReleaseNotesUrlForVersion(status.version))
+    : (status.releaseUrl ??
+      (isForkBVersion(status.version)
+        ? getForkReleaseUrl(`v${status.version}`)
+        : getReleaseNotesUrlForVersion(status.version)))
   return changelog?.release ? (
     <UpdateAvailableRichContent
       release={changelog.release}

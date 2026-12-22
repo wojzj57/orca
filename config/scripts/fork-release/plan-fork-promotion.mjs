@@ -11,6 +11,7 @@ import {
   parseReleaseTag,
   resolveTagCommit
 } from './fork-release-policy.mjs'
+import { buildPromotionIdentity, serializePromotionIdentity } from './fork-promotion-identity.mjs'
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/
 
@@ -48,13 +49,15 @@ export async function planPromotion({ env = process.env, api } = {}) {
   })
   const number = nextReleaseNumber({ lane: 'b', baseVersion: parsed.baseVersion, releases })
   const tag = formatReleaseTag(parsed.baseVersion, 'b', number)
+  const identity = buildPromotionIdentity({ selected, asset, sourceTag, commit })
   return {
     sourceTag,
     commit,
     baseVersion: parsed.baseVersion,
     tag,
     version: `${parsed.baseVersion}-b${number}`,
-    selectedDigest: asset.digest
+    selectedDigest: asset.digest,
+    selectedIdentity: serializePromotionIdentity(identity)
   }
 }
 
@@ -62,15 +65,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const api = createReleaseApi({ token: process.env.GH_TOKEN })
   planPromotion({ api })
     .then((plan) => {
-      for (const key of ['commit', 'tag', 'version', 'base_version', 'source_tag']) {
-        output(
-          key,
-          key === 'base_version'
-            ? plan.baseVersion
-            : key === 'source_tag'
-              ? plan.sourceTag
-              : plan[key]
-        )
+      const outputs = {
+        commit: plan.commit,
+        tag: plan.tag,
+        version: plan.version,
+        base_version: plan.baseVersion,
+        source_tag: plan.sourceTag,
+        selected_identity: plan.selectedIdentity
+      }
+      for (const [key, value] of Object.entries(outputs)) {
+        output(key, value)
       }
     })
     .catch((error) => {

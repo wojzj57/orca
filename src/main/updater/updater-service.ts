@@ -24,7 +24,8 @@ registerUpdaterService({
   isQuittingForUpdate: () => updater.isQuittingForUpdate(),
   isNativeUpdateInstallUnderWay: () => updater.isNativeUpdateInstallUnderWay(),
   applyTeamPolicyBeforeQuit: () => updater.applyTeamPolicyBeforeQuit(),
-  applyAutomaticUpdatesSetting: () => updater.applyAutomaticUpdatesSetting()
+  applyAutomaticUpdatesSetting: () => updater.applyAutomaticUpdatesSetting(),
+  openForkReleasePage: () => updater.openForkReleasePage()
 })
 
 export function resolveUpdateInstallMode(isServeMode: boolean): UpdateInstallMode {
@@ -125,4 +126,8 @@ export function setupAutoUpdater(
   opts?: UpdaterSetupOptions
 ): void {
   updater.setupAutoUpdater(mainWindow, opts)
+}
+
+export async function resolveForkUpdateApplicability(): Promise<boolean> {
+  return updater.resolveForkUpdateApplicability()
 }

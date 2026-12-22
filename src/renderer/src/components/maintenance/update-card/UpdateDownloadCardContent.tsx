@@ -1,6 +1,6 @@
 import { Minus } from 'lucide-react'
 import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
-import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import { updateReleaseNotesUrl } from './fork-release-url'
 import { UPDATER_FAILURE_COPY } from '../../../../../shared/updater/updater-failure-copy'
 import { Button } from '../../ui/button'
 import { Progress } from '../../ui/progress'
@@ -36,7 +36,7 @@ export function UpdateDownloadingContent({
 }): React.JSX.Element {
   const t = useTranslate()
   const release = changelog?.release
-  const releaseNotesUrl = release ? release.releaseNotesUrl : getReleaseNotesUrlForVersion(version)
+  const releaseNotesUrl = release ? release.releaseNotesUrl : updateReleaseNotesUrl(version)
   const showMedia =
     release?.mediaUrl && !mediaFailed && !(prefersReducedMotion && isAnimatedGif(release.mediaUrl))
   return (

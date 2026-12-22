@@ -38,6 +38,7 @@ import type {
 } from './updater-state'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
+import { ForkUpdateManager } from '../fork-release/fork-update-manager'
 
 export type UpdaterSetupOptions = {
   getMainWindow?: () => BrowserWindow | null
@@ -61,6 +62,11 @@ export type UpdaterSetupOptions = {
 
 export class UpdaterSetup extends UpdaterDownloadInstall {
   checkForUpdates(): void {
+    const fork = this.getForkUpdateManager()
+    if (fork?.isApplicable()) {
+      fork.check(false)
+      return
+    }
     this.checkForUpdatesInBackground()
   }
 
@@ -70,6 +76,15 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
   downloadUpdate(automatic = false): void {
     super.downloadUpdate(automatic)
+  }
+
+  openForkReleasePage(): void {
+    this.getForkUpdateManager()?.openManualReleasePage()
+  }
+
+  async resolveForkUpdateApplicability(): Promise<boolean> {
+    const fork = this.getForkUpdateManager()
+    return fork ? fork.resolveApplicability() : false
   }
 
   applyAutomaticUpdatesSetting(): void {
@@ -199,6 +214,15 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       return
     }
 
+    // Fork official clients never call the upstream release feed; the manager owns discovery and trust.
+    this.forkUpdateManager = new ForkUpdateManager({
+      sendStatus: (status) => this.sendStatus(status),
+      onCheckComplete: () => this.recordCompletedUpdateCheck(),
+      schedule: (delayMs) => this.scheduleAutomaticUpdateCheck(delayMs),
+      autoDownloadEnabled: () => this.isAutomaticDownloadAndInstallEnabled(),
+      onAutoDownload: () => this.downloadUpdate()
+    })
+
     const autoUpdater = this.getAutoUpdater()
     configureMacShipItScheduling()
     // Start automatic downloads after Orca publishes the offer and finishes release checks.
@@ -226,7 +250,11 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     }
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
-    if (this.activeUpdateSource === 'release' && !arePublicUpdatesDisabled(app.getVersion())) {
+    if (
+      this.activeUpdateSource === 'release' &&
+      !arePublicUpdatesDisabled(app.getVersion()) &&
+      !this.forkUpdateManager?.isApplicable()
+    ) {
       autoUpdater.setFeedURL(
         getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
       )
@@ -320,7 +348,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     })
 
     this.startAutomaticUpdateMonitors({
-      lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
+      lastUpdateCheckAt: this.forkUpdateManager?.isApplicable()
+        ? Date.now()
+        : (opts?.getLastUpdateCheckAt?.() ?? null),
       forceImmediate: Boolean(
         previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
       )

@@ -8,6 +8,7 @@ import {
   Network,
   RotateCw,
   ShieldAlert,
+  Sparkles,
   X
 } from 'lucide-react'
 import type { UpdateInstallBlocker } from '../../../../../shared/updater/update-status-types'
@@ -23,7 +24,7 @@ export type UpdateErrorCardAction = {
 }
 
 export type UpdateErrorCardModel = {
-  variant?: 'default' | 'http1Compatibility' | 'security' | 'waiting'
+  variant?: 'default' | 'http1Compatibility' | 'security' | 'waiting' | 'manualRelease'
   blockers?: UpdateInstallBlocker[]
   deferLabel?: string
   /** 'dismiss' for cards with no status-bar entry to minimize to. */
@@ -37,6 +38,8 @@ export type UpdateErrorCardModel = {
   /** Raw error text, shown only when the user expands "Show details". */
   detail?: string
   releaseUrl?: string
+  /** Main re-verifies the live candidate instead of opening a renderer-supplied URL. */
+  forkRelease?: true
   /** Overrides the secondary button label (defaults to "Download Manually"). */
   manualLabel?: string
   primaryAction?: UpdateErrorCardAction
@@ -84,6 +87,7 @@ export function UpdateErrorCardContent({
   explainer,
   detail,
   releaseUrl,
+  forkRelease,
   manualLabel,
   primaryAction,
   secondaryAction,
@@ -102,13 +106,16 @@ export function UpdateErrorCardContent({
   ) : null
   const isCompatibility = variant === 'http1Compatibility'
   const isSecurity = variant === 'security'
+  const isManualRelease = variant === 'manualRelease'
   const Icon = isCompatibility
     ? Network
     : isSecurity
       ? ShieldAlert
-      : variant === 'waiting'
-        ? Clock3
-        : AlertCircle
+      : isManualRelease
+        ? Sparkles
+        : variant === 'waiting'
+          ? Clock3
+          : AlertCircle
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
@@ -170,8 +177,8 @@ export function UpdateErrorCardContent({
         </ul>
       )}
 
-      {/* Keep raw diagnostics behind disclosure so the summary leads. */}
-      {detail ? (
+      {/* A normal manual-install notice carries no failure diagnostics. */}
+      {detail && !isManualRelease ? (
         <div className="flex flex-col gap-2">
           <Button
             type="button"
@@ -219,7 +226,10 @@ export function UpdateErrorCardContent({
               variant="outline"
               size="sm"
               onClick={() => {
-                void window.api.shell.openUrl(releaseUrl).catch((error) => {
+                const open = forkRelease
+                  ? window.api.updater.openForkRelease()
+                  : window.api.shell.openUrl(releaseUrl)
+                void open.catch((error) => {
                   console.error('[updates] failed to open the release page:', error)
                 })
               }}

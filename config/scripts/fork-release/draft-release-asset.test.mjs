@@ -183,7 +183,7 @@ describe('publisher stage guards for an existing draft', () => {
         sha256: first.sha256,
         lane: 'a'
       }),
-      installer: '.notes/sim/draft-recovery/artifacts/orca-windows-setup.exe'
+      installer: `.notes/sim/draft-recovery/artifacts/${first.tag}/orca-windows-setup.exe`
     })
     expect(state.uploads).toHaveLength(uploadsBefore)
     expect(state.assetDownloads.length).toBeGreaterThan(downloadsBefore)
@@ -216,7 +216,7 @@ describe('publisher stage guards for an existing draft', () => {
         sha256: first.sha256,
         lane: 'a'
       }),
-      installer: '.notes/sim/draft-idempotent/artifacts/orca-windows-setup.exe'
+      installer: `.notes/sim/draft-idempotent/artifacts/${first.tag}/orca-windows-setup.exe`
     })
     expect(state.uploads).toHaveLength(uploadsBefore)
   })
@@ -292,7 +292,7 @@ describe('published rerun is a no-op re-read of the canonical URL', () => {
         sha256: first.sha256,
         lane: 'a'
       }),
-      installer: '.notes/sim/published-rerun/artifacts/orca-windows-setup.exe'
+      installer: `.notes/sim/published-rerun/artifacts/${first.tag}/orca-windows-setup.exe`
     })
     expect({
       uploads: state.uploads.length,

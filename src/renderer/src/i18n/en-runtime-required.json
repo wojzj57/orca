@@ -28,8 +28,7 @@
         "ownerSilent": "The device that started this sign-in stopped answering.",
         "superseded": "An account change on this host stopped the sign-in. Start it again."
       }
-    },
-    "rename": {}
+    }
   },
   "activityInbox": {
     "rowCount_one": "{{count}} item",
@@ -174,7 +173,6 @@
         "shownCount_one": "{{count}} shown",
         "shownCount_other": "{{count}} shown"
       },
-      "Terminal": {},
       "WorktreeJumpPalette": {
         "itemsAvailable_one": "{{count}} item available.",
         "itemsAvailable_other": "{{count}} items available.",
@@ -309,11 +307,6 @@
           "errorUnavailable": "Screenshot markup is not available on this page."
         }
       },
-      "browser": {
-        "pane": {
-          "BrowserImportHintButton": {}
-        }
-      },
       "dashboard": {
         "DashboardAgentChildDisclosure": {
           "hideChildAgents_one": "Hide {{count}} child agent",
@@ -358,7 +351,6 @@
           "rowCount_one": "{{formatted}} row",
           "rowCount_other": "{{formatted}} rows"
         },
-        "EditorContent": {},
         "IpynbViewer": {
           "cellCount_one": "{{count}} cell",
           "cellCount_other": "{{count}} cells"
@@ -411,11 +403,6 @@
           }
         }
       },
-      "floating": {
-        "terminal": {
-          "FloatingTerminalPanel": {}
-        }
-      },
       "github": {
         "PRFilterSections": {
           "authorCount_one": "{{count}} author",
@@ -449,9 +436,6 @@
             "teamCount_other": "{{count}} teams"
           }
         }
-      },
-      "mobile": {
-        "MobilePage": {}
       },
       "onboarding": {
         "AgentStep": {
@@ -506,7 +490,6 @@
             "selectedCount_one": "{{count}} selected",
             "selectedCount_other": "{{count}} selected"
           },
-          "ChecksPanel": {},
           "SourceControl": {
             "branchFilesChangedVsBase_one": "{{count}} file changed vs {{ref}}",
             "branchFilesChangedVsBase_other": "{{count}} files changed vs {{ref}}",
@@ -741,9 +724,6 @@
         }
       },
       "settings": {
-        "AccountsPane": {},
-        "BrowserProfileRow": {},
-        "BrowserUsePane": {},
         "ComputerUsePane": {
           "07bbe4c4cb": "Screenshots",
           "0c9a33f468": "Capture app windows so agents can inspect visual state.",
@@ -754,7 +734,6 @@
           "detectedServers_one": "{{detected}} detected · {{count}} server",
           "detectedServers_other": "{{detected}} detected · {{count}} servers"
         },
-        "MobilePane": {},
         "OrchestrationPane": {
           "coordinatorApprovalsKeywordApprove": "approve",
           "coordinatorApprovalsKeywordPermission": "permission",
@@ -1452,13 +1431,6 @@
           }
         }
       },
-      "floating": {
-        "workspace": {
-          "tab": {
-            "creation": {}
-          }
-        }
-      },
       "rateLimits": {
         "errors": {
           "chatgptAuthRequired": "ChatGPT authentication required to read rate limits",
@@ -1785,9 +1757,6 @@
         "vercel": "Check deployments and read their logs",
         "zapier": "Run actions in the apps you set up in Zapier"
       }
-    },
-    "avatar": {
-      "generate": {}
     },
     "chats": {
       "moreMatches_one": "{{count}} more match. Search for more of a name to narrow it.",
@@ -2523,7 +2492,6 @@
         "importedCount_other": "Imported {{countLabel}} cookies"
       }
     },
-    "googleCookieClear": {},
     "grabToast": {
       "copiedElements_one": "Copied",
       "copiedElements_other": "Copied {{count}} elements",
@@ -3479,10 +3447,6 @@
       }
     },
     "settings": {
-      "mobile": {},
-      "repository": {
-        "workspaceCleanup": {}
-      },
       "workspaceCleanup": {
         "activity": {
           "chatsDeletedCount_one": "1 chat deleted",
@@ -3506,7 +3470,6 @@
           "description_one": "1 workspace matches right now. It'll be deleted a few seconds after you turn this on.",
           "description_other": "{{count}} workspaces match right now. They'll be deleted a few seconds after you turn this on."
         },
-        "pinAndKeep": {},
         "rules": {
           "inactiveDescription": "No activity for {{count}} days.",
           "inactiveDescription_one": "No activity for 1 day.",
@@ -3547,7 +3510,6 @@
         }
       }
     },
-    "toastFallbacks": {},
     "workspace": {
       "cleanup": {
         "browse": {
@@ -3574,7 +3536,6 @@
           "delete_one": "Delete {{count}} workspace",
           "delete_other": "Delete {{count}} workspaces"
         },
-        "relativeTime": {},
         "row": {
           "uncommittedFiles_one": "{{count}} uncommitted file",
           "uncommittedFiles_other": "{{count}} uncommitted files"
@@ -3739,7 +3700,6 @@
     "zoom": "Zoom"
   },
   "perfNotices": {
-    "disk": {},
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",
       "descriptionOneHour_other": "You have {{count}} tabs you haven't viewed in over an hour. Turn on Memory Saver to free up their memory.",
@@ -4247,8 +4207,7 @@
         "serverIdentityReset": "It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.",
         "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs."
       }
-    },
-    "wslMoved": {}
+    }
   },
   "sourceControl": {
     "branchPicker": {
@@ -4443,6 +4402,8 @@
       "automaticInstallTerminalBusy": "Some terminals would end on restart. Orca will try again on a later update check.",
       "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS, Windows, and Linux.",
       "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Orca, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Orca, and install it manually from its release page.",
+      "forkUnsignedOfficialRelease": "Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.",
+      "forkUpdateVerificationFailed": "The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually.",
       "invalidReleaseTag": "\"{{tag}}\" is not a valid release tag.",
       "linuxPackageExternallyManaged": "This copy of Orca is managed by your system package manager, so Orca cannot install updates itself. Update Orca through your distribution instead.",
       "linuxPackageHashMismatch": "The downloaded package no longer matches the verified release, so Orca will not hand it to a package manager. Download the update again, or get it from the official release page.",
@@ -4472,6 +4433,9 @@
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Orca's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
+    },
+    "fork": {
+      "openReleasePage": "Open release page"
     }
   },
   "workspace": {
@@ -4527,8 +4491,6 @@
     "entry": {
       "hostRowOffer_one": "{{count}} project opens this distro's files from Windows.",
       "hostRowOffer_other": "{{count}} projects open this distro's files from Windows."
-    },
-    "preview": {},
-    "result": {}
+    }
   }
 }

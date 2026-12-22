@@ -1,18 +1,23 @@
-import { createHash } from 'node:crypto'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { Buffer } from 'node:buffer'
+import { createHash, randomUUID } from 'node:crypto'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { RELEASE_CONCURRENCY_GROUP, simulateRunQueue } from './fork-release-workflows.mjs'
-import { createSimulatedApi, summarizeState } from './simulate-fork-release.mjs'
-import { publish } from './publish-fork-release.mjs'
+import { createSimulatedApi, fakeArtifacts, summarizeState } from './simulate-fork-release.mjs'
+import { publish, readPublicationAssets } from './publish-fork-release.mjs'
 import {
+  FORK_B_PUBLIC_ASSETS,
+  FORK_INSTALLER_NAME,
   buildReleaseNotes,
   compareReleaseTags,
   nextReleaseNumber,
   parseReleaseTag,
   shouldMarkLatest
 } from './fork-release-policy.mjs'
+import { buildStableManifestAssets } from './fork-stable-manifest.mjs'
+import { buildPromotionIdentity, serializePromotionIdentity } from './fork-promotion-identity.mjs'
 
 const COMMIT = 'a'.repeat(40)
 const OTHER = 'b'.repeat(40)
@@ -20,20 +25,88 @@ const DIR = mkdtempSync(join(tmpdir(), 'orca-fork-concurrency-test-'))
 const INSTALLER = join(DIR, 'orca-windows-setup.exe')
 const INSTALLER_BYTES = Buffer.alloc(4096, 0xa5)
 const DIGEST = createHash('sha256').update(INSTALLER_BYTES).digest('hex')
+const SOURCE_BYTES = Buffer.from('legacy-a-installer-bytes')
+const SOURCE_DIGEST = createHash('sha256').update(SOURCE_BYTES).digest('hex')
 writeFileSync(INSTALLER, INSTALLER_BYTES)
+
+const SOURCE_INSTALLER = join(DIR, 'legacy-a-setup.exe')
+writeFileSync(SOURCE_INSTALLER, SOURCE_BYTES)
+
+/** b publishes the full generated asset set, always through readPublicationAssets. */
+function bAssetPaths(tag, sourceTag) {
+  const directory = join(DIR, 'b-assets', tag)
+  const { assets, evidence } = fakeArtifacts({
+    tag,
+    commit: COMMIT,
+    sourceTag,
+    bytes: 4096
+  })
+  mkdirSync(directory, { recursive: true })
+  Object.entries(assets).forEach(([name, content]) => {
+    writeFileSync(join(directory, name), content)
+  })
+  writeFileSync(join(directory, 'windows-x64-build.json'), JSON.stringify(evidence))
+  return readPublicationAssets({
+    lane: 'b',
+    directory,
+    tag,
+    version: parseReleaseTag(tag).version,
+    commit: COMMIT,
+    sourceTag,
+    evidence
+  })
+}
+
+function bAssetDigest(tag, sourceTag) {
+  return fakeArtifacts({ tag, commit: COMMIT, sourceTag, bytes: 4096 }).sha256
+}
 
 function installerFor() {
   return INSTALLER
 }
 
-function release(tag, { draft = false, prerelease = false, commit = COMMIT } = {}) {
+/** Legacy single-exe asset shape: old a releases and old single-package drafts. */
+function legacyAsset(tag, sha256 = DIGEST, bytes = 4096) {
+  return {
+    id: randomUUID(),
+    name: FORK_INSTALLER_NAME,
+    state: 'uploaded',
+    size: bytes,
+    digest: `sha256:${sha256}`,
+    browser_download_url: `https://github.com/wojzj57/orca/releases/download/${tag}/${FORK_INSTALLER_NAME}`
+  }
+}
+
+function manifestAssets(tag, sha256 = DIGEST, bytes = 4096) {
+  const parsed = parseReleaseTag(tag)
+  const sourceTag = `v${parsed.baseVersion}-a1`
+  const { assets } = buildStableManifestAssets({
+    tag,
+    version: parsed.version,
+    commit: COMMIT,
+    sourceTag,
+    installer: INSTALLER_BYTES
+  })
+  return FORK_B_PUBLIC_ASSETS.map((name) => {
+    const content = assets[name]
+    const asset = legacyAsset(
+      tag,
+      name === FORK_INSTALLER_NAME ? sha256 : createHash('sha256').update(content).digest('hex'),
+      name === FORK_INSTALLER_NAME ? bytes : content.length
+    )
+    return {
+      ...asset,
+      name,
+      browser_download_url: `https://github.com/wojzj57/orca/releases/download/${tag}/${name}`
+    }
+  })
+}
+
+function release(tag, { draft = false, prerelease = false, commit = COMMIT, assets } = {}) {
   const parsed = parseReleaseTag(tag)
   const sourceTag = parsed?.lane === 'b' ? `v${parsed.baseVersion}-a1` : undefined
-  const id = (parsed?.number ?? 1) + (parsed?.lane === 'b' ? 100 : 0)
-  const untagged = `untagged-${createHash('sha256').update(tag).digest('hex').slice(0, 20)}`
-  const linkTag = draft ? untagged : tag
   return {
-    id,
+    id: (parsed?.number ?? 1) + (parsed?.lane === 'b' ? 100 : 0),
     tag_name: tag,
     target_commitish: commit,
     draft,
@@ -42,23 +115,16 @@ function release(tag, { draft = false, prerelease = false, commit = COMMIT } = {
     body: buildReleaseNotes({
       version: parsed?.version ?? tag,
       commit,
-      sha256: DIGEST,
+      sha256: parsed?.lane === 'a' ? SOURCE_DIGEST : DIGEST,
       lane: parsed?.lane ?? 'a',
       sourceTag
     }),
-    assets: [
-      {
-        id: `seed-asset-${id}`,
-        name: 'orca-windows-setup.exe',
-        state: 'uploaded',
-        size: 4096,
-        digest: `sha256:${DIGEST}`,
-        url: `https://api.github.com/repos/wojzj57/orca/releases/assets/seed-asset-${id}`,
-        browser_download_url: `https://github.com/wojzj57/orca/releases/download/${linkTag}/orca-windows-setup.exe`
-      }
-    ],
-    html_url: `https://github.com/wojzj57/orca/releases/tag/${linkTag}`,
-    url: `https://api.github.com/repos/wojzj57/orca/releases/${id}`
+    assets:
+      assets ??
+      (parsed?.lane === 'b'
+        ? manifestAssets(tag)
+        : [legacyAsset(tag, SOURCE_DIGEST, SOURCE_BYTES.length)]),
+    html_url: `https://github.com/wojzj57/orca/releases/tag/${tag}`
   }
 }
 
@@ -69,38 +135,66 @@ function seed(state, tags) {
   state.assets = Object.fromEntries(
     state.releases.map((item) => [
       item.tag_name,
-      { sha256: DIGEST, bytes: 4096, buffer: INSTALLER_BYTES }
+      parseReleaseTag(item.tag_name)?.lane === 'a'
+        ? { sha256: SOURCE_DIGEST, bytes: SOURCE_BYTES.length }
+        : { sha256: DIGEST, bytes: 4096 }
     ])
   )
-  state.uploads = state.releases.map((item) => ({ tag: item.tag_name, ...item.assets[0] }))
   for (const item of state.releases) {
     state.tags[`refs/tags/${item.tag_name}`] = {
       ref: `refs/tags/${item.tag_name}`,
       object: { type: 'commit', sha: item.target_commitish }
     }
+    for (const asset of item.assets ?? []) {
+      state.assetBytes[`${item.tag_name}/${asset.name}`] =
+        asset.name === FORK_INSTALLER_NAME && parseReleaseTag(item.tag_name)?.lane === 'a'
+          ? SOURCE_BYTES
+          : Buffer.alloc(asset.size, 0xa5)
+    }
   }
 }
 
-function publishArgs(api, lane, tag, sourceTag) {
+async function publishArgs(api, lane, tag, sourceTag) {
   const parsed = parseReleaseTag(tag)
+  const publishArgsDigest = lane === 'b' ? { digest: bAssetDigest(tag, sourceTag) } : {}
+  let selectedIdentity
+  if (lane === 'b') {
+    const releases = await api.listReleases()
+    const selected = releases.find((release) => release.tag_name === sourceTag)
+    if (selected) {
+      selectedIdentity = serializePromotionIdentity(
+        buildPromotionIdentity({
+          selected,
+          asset: selected.assets.find((item) => item.name === FORK_INSTALLER_NAME),
+          sourceTag,
+          commit: COMMIT
+        })
+      )
+    }
+  }
   return {
+    ...(selectedIdentity ? { selectedIdentity } : {}),
     api,
     lane,
     tag,
     version: parsed.version,
     baseVersion: parsed.baseVersion,
     commit: COMMIT,
-    bytes: 4096,
-    digest: DIGEST,
+    bytes: lane === 'a' ? SOURCE_BYTES.length : 4096,
+    digest: lane === 'a' ? SOURCE_DIGEST : DIGEST,
+    ...publishArgsDigest,
     notes: buildReleaseNotes({
       version: parsed.version,
       commit: COMMIT,
-      sha256: DIGEST,
+      sha256: lane === 'a' ? SOURCE_DIGEST : (publishArgsDigest.digest ?? DIGEST),
       lane,
       sourceTag
     }),
     sourceTag,
-    installer: installerFor(tag)
+    installer: lane === 'a' ? SOURCE_INSTALLER : installerFor(tag),
+    ...(lane === 'b'
+      ? { assets: bAssetPaths(tag, sourceTag), digest: bAssetDigest(tag, sourceTag) }
+      : {})
   }
 }
 
@@ -142,7 +236,7 @@ describe('real publish() call strategy against the simulated API', () => {
       const releases = await api.listReleases()
       const n = nextReleaseNumber({ lane: 'a', baseVersion: '1.4.313', releases })
       numbers.push(n)
-      await publish(publishArgs(api, 'a', `v1.4.313-a${n}`))
+      await publish(await publishArgs(api, 'a', `v1.4.313-a${n}`))
     }
     expect(numbers).toEqual([1, 2, 3])
     expect(state.uploads.map((upload) => upload.tag)).toEqual([
@@ -156,7 +250,7 @@ describe('real publish() call strategy against the simulated API', () => {
     const { api, state } = createSimulatedApi({ scenario: 'idempotent' })
     seed(state, ['v1.4.313-a1'])
     const uploadsBefore = state.uploads.length
-    await publish(publishArgs(api, 'a', 'v1.4.313-a1'))
+    await publish(await publishArgs(api, 'a', 'v1.4.313-a1'))
     expect(state.uploads.length).toBe(uploadsBefore)
     expect(state.patches).toHaveLength(0)
     expect(summarizeState(state).drafts).toEqual([])
@@ -174,7 +268,7 @@ describe('real publish() call strategy against the simulated API', () => {
         releases: await api.listReleases()
       })
       expect(tag).toBe(`v1.4.313-b${n}`)
-      await publish(publishArgs(api, 'b', tag, source))
+      await publish(await publishArgs(api, 'b', tag, source))
     }
     // Simulator keeps a simple make_latest flag without GitHub's implicit demotion;
     // assert the final decision belongs to the newest b.
@@ -231,9 +325,9 @@ describe('conflict and failure recovery through the real publish()', () => {
   it('refuses an older b when a higher public version b exists (reverse promotion order)', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'conflict' })
     seed(state, ['v1.4.313-a1', 'v1.4.314-a1', 'v1.4.314-b1'])
-    await expect(publish(publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1'))).rejects.toThrow(
-      /newer b release/
-    )
+    await expect(
+      publish(await publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1'))
+    ).rejects.toThrow(/newer b release/)
     // The draft was staged and its asset uploaded before the pre-publication check;
     // the check must leave it a draft with make_latest:false.
     const draft = state.releases.find((item) => item.tag_name === 'v1.4.313-b1')
@@ -248,28 +342,60 @@ describe('conflict and failure recovery through the real publish()', () => {
       ref: 'refs/tags/v1.4.313-b1',
       object: { type: 'commit', sha: OTHER }
     }
-    await expect(publish(publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1'))).rejects.toThrow(
-      /points at another commit/
-    )
+    await expect(
+      publish(await publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1'))
+    ).rejects.toThrow(/points at another commit/)
   })
   it('fails closed on a transient API outage with no release or asset', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'api-failure' })
-    await expect(publish(publishArgs(api, 'a', 'v1.4.313-a1'))).rejects.toThrow()
+    await expect(publish(await publishArgs(api, 'a', 'v1.4.313-a1'))).rejects.toThrow()
     expect(state.releases).toHaveLength(0)
     expect(state.uploads).toHaveLength(0)
   })
   it('recovers a draft left by a failed earlier run without duplicating the asset', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'recovery' })
     seed(state, ['v1.4.313-a1'])
-    state.releases.push(release('v1.4.313-b1', { draft: true }))
-    state.uploads.push({ tag: 'v1.4.313-b1', ...state.releases.at(-1).assets[0] })
+    const recoveredArgs = await publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1')
+    const untagged = `untagged-${'e'.repeat(20)}`
+    state.releases.push({
+      ...release('v1.4.313-b1', {
+        draft: true,
+        assets: Object.keys(recoveredArgs.assets).map((name) => {
+          const content = readFileSync(recoveredArgs.assets[name])
+          return {
+            ...legacyAsset(
+              'v1.4.313-b1',
+              createHash('sha256').update(content).digest('hex'),
+              content.length
+            ),
+            name,
+            browser_download_url: `https://github.com/wojzj57/orca/releases/download/${untagged}/${name}`
+          }
+        })
+      }),
+      body: recoveredArgs.notes
+    })
+    const draftRelease = state.releases.at(-1)
+    draftRelease.html_url = `https://github.com/wojzj57/orca/releases/tag/${untagged}`
+    draftRelease.url = `https://api.github.com/repos/wojzj57/orca/releases/${draftRelease.id}`
+    for (const asset of draftRelease.assets) {
+      asset.url = `https://api.github.com/repos/wojzj57/orca/releases/assets/${asset.id}`
+    }
+    state.uploads.push(
+      ...draftRelease.assets.map((asset) => ({ tag: draftRelease.tag_name, ...asset }))
+    )
+    state.assets[draftRelease.tag_name] = {}
+    for (const [name, path] of Object.entries(recoveredArgs.assets)) {
+      const body = readFileSync(path)
+      state.assetBytes[`v1.4.313-b1/${name}`] = body
+      state.assets[draftRelease.tag_name][name] = body
+    }
     state.tags['refs/tags/v1.4.313-b1'] = {
       ref: 'refs/tags/v1.4.313-b1',
       object: { type: 'commit', sha: COMMIT }
     }
-    state.assets['v1.4.313-b1'] = { sha256: DIGEST, bytes: 4096, buffer: INSTALLER_BYTES }
     const uploadsBefore = state.uploads.length
-    await publish(publishArgs(api, 'b', 'v1.4.313-b1', 'v1.4.313-a1'))
+    await publish(recoveredArgs)
     expect(state.uploads).toHaveLength(uploadsBefore)
     expect(state.releases.find((item) => item.tag_name === 'v1.4.313-b1').draft).toBe(false)
   })

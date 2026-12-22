@@ -5,6 +5,10 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { FORK_REPOSITORY } from './fork-release-policy.mjs'
+import {
+  collectForkIdentityConfigProblems,
+  readForkIdentityFile
+} from './fork-identity-contract.mjs'
 const FORK_APP_ID = 'com.wojzj57.orca'
 const UPSTREAM_APP_ID = 'com.stablyai.orca'
 
@@ -53,6 +57,9 @@ export function collectForkPackagingProblems({ env = process.env, config, argv =
   if (!config.extraMetadata?.version) {
     problems.push('extraMetadata.version must stamp the a/b release version.')
   }
+  problems.push(
+    ...collectForkIdentityConfigProblems({ config, env, argv, identity: readForkIdentityFile() })
+  )
   return problems
 }
 

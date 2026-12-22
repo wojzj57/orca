@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Offline GitHub release simulator: in-memory API only, never calls fetch or creates real Git refs.
 
+import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { publish } from './publish-fork-release.mjs'
+import { publish, readPublicationAssets } from './publish-fork-release.mjs'
+import { FORK_B_PUBLIC_ASSETS, buildStableManifestAssets } from './fork-stable-manifest.mjs'
 import {
   FORK_EVIDENCE_NAME,
   FORK_INSTALLER_NAME,
@@ -21,6 +23,7 @@ import {
   resolveTagCommit,
   shouldMarkLatest
 } from './fork-release-policy.mjs'
+import { buildPromotionIdentity, serializePromotionIdentity } from './fork-promotion-identity.mjs'
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/
 
@@ -32,6 +35,8 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
     tags: {},
     assets: {},
     uploads: [],
+    // Uploaded asset bodies are kept so the read-back can hash the bytes GitHub actually serves.
+    assetBytes: {},
     patches: [],
     tagCreates: [],
     releaseCreates: [],
@@ -39,11 +44,32 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
     assetDownloads: [],
     errors: []
   }
-  const api = createReleaseApi({
+  const baseApi = createReleaseApi({
     fetchImpl: simulatedFetch,
     blobFactory: async (installer) => new Blob([readFileSync(installer)]),
     token: 'simulated-token'
   })
+  const api = {
+    ...baseApi,
+    readAsset: (release, asset, localPath) => {
+      const body = state.assetBytes[`${release.tag_name}/${asset.name}`] ?? readFileSync(localPath)
+      const digest = createHash('sha256').update(body).digest('hex')
+      state.downloadChecks.push({
+        tag: release.tag_name,
+        name: asset.name,
+        sha256: digest,
+        bytes: body.length,
+        readBack: true
+      })
+      return digest
+    },
+    verifySourceAsset: (selected, asset) => {
+      const body = state.assetBytes[`${selected.tag_name}/${asset.name}`]
+      if (!body || createHash('sha256').update(body).digest('hex') !== asset.digest.slice(7)) {
+        throw new Error(`Selected ${selected.tag_name} installer read-back digest differs.`)
+      }
+    }
+  }
   return { api, state }
 
   function json(status, body) {
@@ -58,6 +84,10 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
   function simulatedFetch(url, options = {}) {
     const parsed = new URL(url)
     if (parsed.origin === 'https://uploads.github.com') {
+      if (state.scenario === 'upload-rejected') {
+        state.errors.push({ path: parsed.pathname, method: 'POST', reason: 'upload-rejected' })
+        return json(422, { message: 'Simulated rejected asset upload' })
+      }
       return simulateUpload(parsed, options)
     }
     if (parsed.origin !== 'https://api.github.com') {
@@ -87,6 +117,7 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
       const untagged = `untagged-${createHash('sha256').update(`${body.tag_name}:${state.releases.length}`).digest('hex').slice(0, 20)}`
       const release = {
         id: state.releases.length + 1,
+        lane: parseReleaseTag(body.tag_name)?.lane,
         tag_name: body.tag_name,
         target_commitish: body.target_commitish,
         name: body.name,
@@ -172,7 +203,7 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
       return json(404, { message: 'Not Found' })
     }
     const name = parsed.searchParams.get('name')
-    if (name !== FORK_INSTALLER_NAME) {
+    if (!FORK_PUBLICATION_ASSETS[release.lane].includes(name)) {
       state.errors.push({ path: parsed.pathname, method: 'POST', reason: 'unexpected-asset-name' })
       return json(422, { message: 'Unexpected asset name' })
     }
@@ -184,19 +215,38 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
       const buffer = Buffer.from(await content.arrayBuffer())
       const digest = createHash('sha256').update(buffer).digest('hex')
       const untagged = release.html_url.split('/').at(-1)
+      const assetId = `sim-asset-${state.uploads.length + 1}`
       const asset = {
-        id: `sim-asset-${state.uploads.length + 1}`,
+        id: assetId,
         name,
         state: 'uploaded',
         size: buffer.length,
         digest: `sha256:${digest}`,
-        url: `https://api.github.com/repos/${FORK_REPOSITORY}/releases/assets/sim-asset-${state.uploads.length + 1}`,
+        url: `https://api.github.com/repos/${FORK_REPOSITORY}/releases/assets/${assetId}`,
         browser_download_url: `https://github.com/${FORK_REPOSITORY}/releases/download/${untagged}/${name}`
       }
-      state.assets[release.tag_name] = { sha256: digest, bytes: buffer.length, buffer }
+      let stored = buffer
+      if (state.scenario === 'asset-tamper' && name === FORK_INSTALLER_NAME) {
+        stored = Buffer.from(buffer)
+        stored[stored.length - 1] ^= 0xff
+      }
+      state.assetBytes[`${release.tag_name}/${name}`] = stored
+      if (!state.assets[release.tag_name]) {
+        state.assets[release.tag_name] = {}
+      }
+      state.assets[release.tag_name][name] = stored
+      if (release.assets.some((item) => item.name === name)) {
+        state.errors.push({ path: parsed.pathname, method: 'POST', reason: 'duplicate-asset' })
+        return json(422, { message: 'Asset already exists' })
+      }
       state.uploads.push({ tag: release.tag_name, ...asset })
-      release.assets = [asset]
-      state.downloadChecks.push({ tag: release.tag_name, sha256: digest, bytes: buffer.length })
+      release.assets.push(asset)
+      state.downloadChecks.push({
+        tag: release.tag_name,
+        name,
+        sha256: digest,
+        bytes: buffer.length
+      })
       return json(201, asset)
     })()
   }
@@ -206,31 +256,49 @@ export function createSimulatedApi({ scenario = 'happy', runId = 'local-sim' } =
       return json(415, { message: 'Asset download requires octet-stream' })
     }
     const upload = state.uploads.find((item) => item.id === assetId)
-    const stored = upload ? state.assets[upload.tag] : null
-    if (!stored) {
+    const body = upload
+      ? (state.assets[upload.tag]?.[upload.name] ??
+        state.assetBytes[`${upload.tag}/${upload.name}`])
+      : null
+    if (!body) {
       return json(404, { message: 'Not Found' })
     }
-    state.assetDownloads.push({ id: assetId, tag: upload.tag, bytes: stored.bytes })
+    state.assetDownloads.push({
+      id: assetId,
+      tag: upload.tag,
+      name: upload.name,
+      bytes: body.length
+    })
     return {
       status: 200,
       ok: true,
       text: async () => '',
       json: async () => ({}),
-      arrayBuffer: async () =>
-        stored.buffer.buffer.slice(
-          stored.buffer.byteOffset,
-          stored.buffer.byteOffset + stored.buffer.byteLength
-        )
+      arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength)
     }
   }
 }
 
-export function fakeArtifacts({ tag, commit, bytes = 4096, signature = 'NotSigned', sourceTag }) {
+/** The exact asset set each lane may publish; a selected a release keeps the legacy single-exe shape. */
+export const FORK_PUBLICATION_ASSETS = {
+  a: [FORK_INSTALLER_NAME],
+  b: FORK_B_PUBLIC_ASSETS
+}
+
+/** Different versions carry different bytes; a b package is a fresh repackage of its a source. */
+export function fakeArtifacts({
+  tag,
+  commit,
+  bytes = 4096,
+  signature = 'NotSigned',
+  sourceTag,
+  releaseDate = '2026-12-21T00:00:00.000Z'
+}) {
   const parsed = parseReleaseTag(tag)
   if (!parsed) {
     throw new Error(`Invalid simulated tag ${tag}`)
   }
-  const content = Buffer.from(`simulated-orca-windows-nsis:${sourceTag ?? tag}:${commit}`)
+  const content = Buffer.from(`simulated-orca-windows-nsis:${tag}:${sourceTag ?? tag}:${commit}`)
   const installer = Buffer.concat([
     content,
     Buffer.alloc(Math.max(0, bytes - content.length), 0xa5)
@@ -246,14 +314,31 @@ export function fakeArtifacts({ tag, commit, bytes = 4096, signature = 'NotSigne
     sha256,
     installerSignature: signature,
     installerSigner: '',
-    appSignature: signature
+    appSignature: signature,
+    architecture: 'x64',
+    publicUpdates: 'disabled',
+    updateFeed: 'https://127.0.0.1/fork-updates-disabled/',
+    releaseDate
   }
-  return { installer, evidence, sha256 }
+  const assets =
+    parsed.lane === 'b'
+      ? buildStableManifestAssets({
+          tag,
+          version: parsed.version,
+          commit,
+          sourceTag,
+          installer,
+          releaseDate
+        }).assets
+      : { [FORK_INSTALLER_NAME]: installer }
+  return { installer, evidence, sha256, assets }
 }
 
-function writeArtifacts(directory, { installer, evidence }) {
+function writeArtifacts(directory, { assets, evidence }) {
   mkdirSync(directory, { recursive: true })
-  writeFileSync(join(directory, FORK_INSTALLER_NAME), installer)
+  for (const [name, content] of Object.entries(assets)) {
+    writeFileSync(join(directory, name), content)
+  }
   writeFileSync(join(directory, FORK_EVIDENCE_NAME), `${JSON.stringify(evidence, null, 2)}\n`)
 }
 
@@ -267,20 +352,24 @@ export async function simulatePublication({
   sourceTag,
   artifactDir = '.notes/sim/artifacts',
   bytes,
-  signature
+  signature,
+  assetOverride,
+  releaseDate
 }) {
   const releases = await api.listReleases()
   const number = nextReleaseNumber({ lane, baseVersion, releases })
   const tag = formatReleaseTag(baseVersion, lane, number)
-  const { installer, evidence, sha256 } = fakeArtifacts({
+  const { installer, evidence, sha256, assets } = fakeArtifacts({
     tag,
     commit,
     bytes,
     signature,
-    sourceTag
+    sourceTag,
+    releaseDate
   })
   const directory = resolve(artifactDir, tag)
-  writeArtifacts(directory, { installer, evidence })
+  const written = assetOverride ? { ...assets, ...assetOverride } : assets
+  writeArtifacts(directory, { assets: written, evidence })
   assertBuildEvidence({
     evidence,
     tag,
@@ -289,16 +378,24 @@ export async function simulatePublication({
     sha256,
     bytes: installer.length
   })
+  let selectedIdentity
   if (lane === 'b') {
+    const selected = releases.find((release) => release.tag_name === sourceTag)
+    const selectedCommit = await resolveTagCommit(api, sourceTag)
     assertPromotionSource({
-      selected: {
-        ...releases.find((release) => release.tag_name === sourceTag),
-        tag_name: sourceTag
-      },
-      commit: await resolveTagCommit(api, sourceTag),
+      selected: { ...selected, tag_name: sourceTag },
+      commit: selectedCommit,
       baseVersion,
       prereleaseVerified: true
     })
+    selectedIdentity = serializePromotionIdentity(
+      buildPromotionIdentity({
+        selected,
+        asset: selected.assets.find((item) => item.name === FORK_INSTALLER_NAME),
+        sourceTag,
+        commit: selectedCommit
+      })
+    )
   }
   const notes = buildReleaseNotes({
     version: evidence.version,
@@ -319,7 +416,17 @@ export async function simulatePublication({
     digest: sha256,
     notes,
     sourceTag,
-    installer: join(directory, FORK_INSTALLER_NAME)
+    installer: join(directory, FORK_INSTALLER_NAME),
+    selectedIdentity,
+    assets: readPublicationAssets({
+      lane,
+      directory,
+      tag,
+      version: evidence.version,
+      commit,
+      sourceTag,
+      evidence
+    })
   })
   const published = (await api.listReleases()).find((release) => release.tag_name === tag)
   const expectedLatest = shouldMarkLatest({ lane, baseVersion, tag, releases, sourceTag })

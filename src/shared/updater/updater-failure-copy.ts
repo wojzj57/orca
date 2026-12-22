@@ -39,6 +39,10 @@ export const UPDATER_FAILURE_COPY = {
   teamUpdatePolicy: 'Your team manages Orca updates.',
   forkManualInstallOnly:
     'This fork build has no public update feed. Download the installer from its release page and run it manually.',
+  forkUnsignedOfficialRelease:
+    'Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.',
+  forkUpdateVerificationFailed:
+    'The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually.',
   invalidReleaseTag: '"{{tag}}" is not a valid release tag.',
   releaseRepoNotFound: 'No releases repository found at {{repo}}.',
   releaseListFailed: 'Could not list {{channel}} builds (HTTP {{status}}).',

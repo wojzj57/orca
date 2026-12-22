@@ -28216,7 +28216,15 @@
       "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Orca can use your account's higher limit.",
       "teamUpdatePolicy": "Your team manages Orca updates.",
       "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Orca and run the current CLI’s “{{command}}” for each profile before installing it manually.",
-      "forkManualInstallOnly": "This fork build has no public update feed. Download the installer from its release page and run it manually."
+      "forkManualInstallOnly": "This fork build has no public update feed. Download the installer from its release page and run it manually.",
+      "forkUnsignedOfficialRelease": "Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.",
+      "forkUpdateVerificationFailed": "The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually."
+    },
+    "fork": {
+      "newReleaseTitle": "New official release found",
+      "newReleaseSummary": "Orca {{version}} is available from {{source}}. Download the installer from its release page and run it manually.",
+      "signatureUnconfigured": "Signature verification is not configured on this client, so automatic installation is unavailable.",
+      "openReleasePage": "Open release page"
     },
     "automatic": {
       "downloading": "Downloading Orca {{version}}…",

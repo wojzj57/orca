@@ -12,6 +12,10 @@ import {
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import {
+  getForkReleaseUrl,
+  isForkBVersion
+} from '../../../../../shared/updater/fork-release-update-policy'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { formatUpdateDelayDate } from './update-delay-copy'
 import type { UpdateStatusLine, UpdateStatusRowModel } from './update-status-row-model'
@@ -108,7 +112,12 @@ function lineCopy(line: UpdateStatusLine, t: Translate, intlLocale: string): Lin
 
 function releaseNotesUrl(status: UpdateStatus, version: string): string {
   const url = 'releaseUrl' in status ? status.releaseUrl : undefined
-  return url ?? getReleaseNotesUrlForVersion(version)
+  return (
+    url ??
+    (isForkBVersion(version)
+      ? getForkReleaseUrl(`v${version}`)
+      : getReleaseNotesUrlForVersion(version))
+  )
 }
 
 /** Dev builds carry a long build suffix; the semver must stay whole, so only the suffix truncates. */

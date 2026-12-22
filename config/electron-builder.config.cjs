@@ -175,6 +175,14 @@ const rootPackageVersion = JSON.parse(
   readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
 ).version
 const isWindowsBuild = isWindowsElectronBuilderTarget()
+// Only the fork's Windows x64 release packages carry this identity file.
+const FORK_IDENTITY_SOURCE = 'resources/orca-fork-identity.json'
+const FORK_IDENTITY_FILE = 'orca-fork-identity.json'
+const isWindowsX64ForkRelease =
+  isWinForkRelease &&
+  isWindowsBuild &&
+  process.env.ORCA_WINDOWS_ARM64_BUILD !== '1' &&
+  !process.argv.slice(2).includes('--arm64')
 const extraMetadata = buildElectronBuilderExtraMetadata({
   versionOverride: devChannelBuildVersion ?? localBuildVersion,
   packageVersion: rootPackageVersion
@@ -901,6 +909,7 @@ module.exports = {
         from: 'native/computer-use-windows/runtime.ps1',
         to: 'computer-use-windows/runtime.ps1'
       },
+      ...(isWindowsX64ForkRelease ? [{ from: FORK_IDENTITY_SOURCE, to: FORK_IDENTITY_FILE }] : []),
       featureWallResources
     ]
   },

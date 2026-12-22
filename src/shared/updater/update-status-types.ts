@@ -146,6 +146,8 @@ export type UpdateStatus = (
   requiredByOrca?: boolean
   /** macOS desktop has staged this version for installation on a normal quit. */
   installOnQuit?: true
+  /** Fork official release: exact release page for the unsigned/manual-install notice. */
+  forkReleaseUrl?: string
 }
 
 export type ReleaseBuildListResult =

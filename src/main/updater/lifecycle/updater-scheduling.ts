@@ -57,6 +57,14 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     if (!this.areBackgroundUpdateChecksEnabled()) {
       return false
     }
+    const fork = this.getForkUpdateManager()
+    if (fork?.isApplicable()) {
+      if (this.currentStatus.state === 'checking') {
+        return false
+      }
+      fork.check(false)
+      return true
+    }
     if (
       this.pendingQuitAndInstallTimer ||
       this.quitAndInstallInProgress ||
@@ -176,6 +184,11 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
   }
 
   protected checkForUpdatesInBackground(): void {
+    const fork = this.getForkUpdateManager()
+    if (fork?.isApplicable()) {
+      fork.check(false)
+      return
+    }
     // This span measures launch, not check outcome; dashboards must filter updater.outcome=launched.
     void withUpdaterSpan({ stage: 'check' }, async (span) => {
       span.setAttribute('updater.outcome', 'launched')

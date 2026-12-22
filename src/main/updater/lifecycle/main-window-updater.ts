@@ -6,7 +6,10 @@ import type { NativeSettingsProjection } from '../../core-desktop/native-setting
 import { logStartupMilestone } from '../../startup/diagnostics/startup-diagnostics'
 import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import { resolveAutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
-import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
+import {
+  arePublicUpdatesDisabled,
+  isForkBVersion
+} from '../../../shared/updater/fork-release-update-policy'
 import { isReleaseChannel } from '../../../shared/updater/release-channel'
 import {
   getActiveTeamCapabilities,
@@ -131,10 +134,11 @@ function buildUpdaterSetupOptions(
     getUpdateDelayDays: () =>
       normalizeUpdateDelayDays(nativeSettings.getSettings().updateDelayDays),
     getAutomaticUpdateMode: () =>
-      arePublicUpdatesDisabled(app.getVersion())
+      arePublicUpdatesDisabled(app.getVersion()) || !isForkBVersion(app.getVersion())
         ? 'off'
         : resolveAutomaticUpdateMode(nativeSettings.getSettings()),
     getAutomaticUpdates: () =>
+      isForkBVersion(app.getVersion()) &&
       !arePublicUpdatesDisabled(app.getVersion()) &&
       resolveAutomaticUpdateMode(nativeSettings.getSettings()) === 'auto',
     onBeforeQuitFailure: options?.onBeforeUpdateQuitFailure,
@@ -158,6 +162,8 @@ async function setupAutoUpdaterWithAppProxy(
     import('../releases/updater-emergency-policy'),
     import('../releases/updater-release-policy')
   ])
+  // Resolve packaged Fork identity before setup, so every entrance uses the cached decision.
+  await updaterService.resolveForkUpdateApplicability()
   // Starts synchronously before setupAutoUpdater, so the session request guard holds the first update check until it settles.
   void applyProxyToElectronUpdaterSession(nativeSettings.getSettings())
   // A window closed meanwhile is dropped; the updater reaches later windows through getMainWindow.

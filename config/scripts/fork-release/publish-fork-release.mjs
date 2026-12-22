@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Real GitHub publication is gated behind an explicit, separate authorization flag. Every local run uses the simulator.
 
+import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { createReadStream, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -22,6 +23,18 @@ import {
   resolveTagCommit,
   shouldMarkLatest
 } from './fork-release-policy.mjs'
+import {
+  FORK_B_PUBLIC_ASSETS,
+  FORK_MANIFEST_NAME,
+  buildStableManifestAssets,
+  verifyStableManifestAssets
+} from './fork-stable-manifest.mjs'
+import {
+  assertSourceMatchesPlan,
+  assertSourceNotesVersion,
+  parsePromotionIdentity,
+  PROMOTION_IDENTITY_ENV
+} from './fork-promotion-identity.mjs'
 
 const USAGE =
   'Usage: node publish-fork-release.mjs <verify|publish> <lane> <base-version> <commit> <artifact-dir> [source-tag]'
@@ -51,6 +64,10 @@ function dispatchAuthorization() {
   if (!process.env.GH_TOKEN) {
     throw new Error('GH_TOKEN is required for publication.')
   }
+}
+
+function parsePromotionIdentityOrUndefined(value) {
+  return value === undefined ? undefined : parsePromotionIdentity(value)
 }
 
 async function main() {
@@ -86,10 +103,33 @@ async function main() {
     sourceTag,
     runUrl
   })
+  const assets = readPublicationAssets({
+    lane,
+    directory: resolve(directory),
+    tag,
+    version,
+    commit,
+    sourceTag,
+    evidence,
+    installer
+  })
 
   if (command === 'verify') {
     console.log(
-      JSON.stringify({ tag, version, lane, commit, bytes, sha256: digest, notes }, null, 2)
+      JSON.stringify(
+        {
+          tag,
+          version,
+          lane,
+          commit,
+          bytes,
+          sha256: digest,
+          assets: Object.keys(assets),
+          notes
+        },
+        null,
+        2
+      )
     )
     return
   }
@@ -107,7 +147,9 @@ async function main() {
     digest,
     notes,
     sourceTag,
-    installer
+    installer,
+    assets,
+    selectedIdentity: parsePromotionIdentityOrUndefined(process.env[PROMOTION_IDENTITY_ENV])
   })
 }
 
@@ -131,6 +173,55 @@ async function readArtifactsExact(directory, commit) {
   return { evidence, installer, bytes, sha256: digest }
 }
 
+/**
+ * Build-side asset set: a keeps its single-exe manual contract, b generates and verifies
+ * the manifest from the final installer bytes. No GitHub API call happens here.
+ */
+export function readPublicationAssets({
+  lane,
+  directory,
+  tag,
+  version,
+  commit,
+  sourceTag,
+  evidence,
+  installer
+}) {
+  if (lane === 'a') {
+    return { [FORK_INSTALLER_NAME]: installer ?? join(directory, FORK_INSTALLER_NAME) }
+  }
+  const generated = buildStableManifestAssets({
+    tag,
+    version,
+    commit,
+    sourceTag,
+    installer: readFileSync(installer ?? join(directory, FORK_INSTALLER_NAME)),
+    releaseDate: evidence.releaseDate
+  })
+  const assets = {}
+  for (const name of FORK_B_PUBLIC_ASSETS) {
+    const path = join(directory, name)
+    assets[name] = readFileSync(path)
+  }
+  const expected = generated.assets
+  for (const name of FORK_B_PUBLIC_ASSETS) {
+    if (!assets[name].equals(expected[name])) {
+      throw new Error(
+        `${name} does not match the manifest generated from the final installer bytes.`
+      )
+    }
+  }
+  verifyStableManifestAssets({
+    assets,
+    tag,
+    version,
+    commit,
+    sourceTag,
+    evidence
+  })
+  return Object.fromEntries(FORK_B_PUBLIC_ASSETS.map((name) => [name, join(directory, name)]))
+}
+
 async function publish({
   api,
   lane,
@@ -142,7 +233,9 @@ async function publish({
   digest,
   notes,
   sourceTag,
-  installer
+  installer,
+  assets = { [FORK_INSTALLER_NAME]: installer },
+  selectedIdentity
 }) {
   let before = await api.listReleases()
   const existing = before.find((release) => release.tag_name === tag)
@@ -157,6 +250,7 @@ async function publish({
     }
   }
   if (lane === 'b') {
+    const identity = parsePromotionIdentity(selectedIdentity)
     const selected = before.find((release) => release.tag_name === sourceTag)
     const selectedCommit = await resolveTagCommit(api, sourceTag)
     const verified = Boolean(selected && selected.draft === false && selectedCommit === commit)
@@ -166,9 +260,9 @@ async function publish({
       baseVersion,
       prereleaseVerified: verified
     })
-    if (selected.assets?.length !== 1 || selected.assets[0].digest !== `sha256:${digest}`) {
-      throw new Error(`Selected ${sourceTag} installer evidence does not match this b package.`)
-    }
+    // a and b are repackaged from the same commit with different versions, so their bytes differ.
+    assertSourceMatchesPlan({ selected, sourceTag, selectedCommit, identity })
+    assertSourceProvenance({ selected, sourceTag, selectedCommit, api, digest })
   }
 
   // Reserve the tag before any release object exists; a duplicate CREATE fails instead of allocating two numbers.
@@ -188,11 +282,9 @@ async function publish({
   if (release.tag_name !== tag || release.draft !== true) {
     throw new Error(`Release ${tag} was not created as a draft.`)
   }
-  if (release.assets.length === 0) {
-    await api.uploadAsset(release.id, installer)
-  }
+  await uploadMissingAssets(api, release, assets)
   let staged = await api.getRelease(release.id)
-  const asset = assertReleaseIdentity(staged, {
+  const installerAsset = assertReleaseIdentity(staged, {
     tag,
     commit,
     version,
@@ -203,7 +295,8 @@ async function publish({
   if (staged.draft !== true) {
     throw new Error(`Release ${tag} was not staged as a draft.`)
   }
-  await verifyDraftAssetContents(api, staged, asset, { digest, bytes })
+  await verifyDraftAssetContents(api, staged, installerAsset, { digest, bytes })
+  assertUploadedAssetBytes(api, staged, assets, { digest, bytes })
   if ((await resolveTagCommit(api, tag)) !== commit) {
     throw new Error(`Remote tag ${tag} changed before publication.`)
   }
@@ -227,6 +320,12 @@ async function publish({
         `A newer b release than ${tag} was published concurrently; refusing to move Latest.`
       )
     }
+  }
+  if (lane === 'b') {
+    const identity = parsePromotionIdentity(selectedIdentity)
+    const selected = before.find((release) => release.tag_name === sourceTag)
+    const selectedCommit = await resolveTagCommit(api, sourceTag)
+    assertSourceMatchesPlan({ selected, sourceTag, selectedCommit, identity })
   }
   const latest =
     lane === 'b' && shouldMarkLatest({ lane, baseVersion, tag, releases: before, sourceTag })
@@ -260,6 +359,87 @@ async function publish({
       2
     )
   )
+}
+
+/** The selected a release must be the exact tag/commit our notes and upstream read-back can attest. */
+function assertSourceProvenance({ selected, sourceTag, selectedCommit, api, digest }) {
+  if (!selected || selected.draft !== false || selected.prerelease !== true) {
+    throw new Error(`Selected ${sourceTag} is not a published a prerelease.`)
+  }
+  const installers = (selected.assets ?? []).filter((asset) => asset.name === FORK_INSTALLER_NAME)
+  if (installers.length !== 1 || installers[0].state !== 'uploaded') {
+    throw new Error(`Selected ${sourceTag} has no single uploaded installer asset.`)
+  }
+  if (!installers[0].digest?.startsWith('sha256:') || installers[0].digest.slice(7) === digest) {
+    throw new Error(`Selected ${sourceTag} installer evidence must be its own distinct digest.`)
+  }
+  if (selectedCommit !== selected.target_commitish) {
+    throw new Error(`Selected ${sourceTag} tag commit differs from its release target.`)
+  }
+  const notes = typeof selected.body === 'string' ? selected.body : ''
+  assertSourceNotesVersion(notes, sourceTag)
+  for (const line of [
+    `Source commit: ${selectedCommit}`,
+    `Installer SHA-256: ${installers[0].digest.slice(7)}`
+  ]) {
+    if (!notes.split(/\r?\n/).includes(line)) {
+      throw new Error(`Selected ${sourceTag} notes do not bind its own installer evidence.`)
+    }
+  }
+  if (typeof api.verifySourceAsset === 'function') {
+    api.verifySourceAsset(selected, installers[0])
+  }
+}
+
+async function uploadMissingAssets(api, release, assets) {
+  const uploaded = new Set((release.assets ?? []).map((asset) => asset.name))
+  for (const [name, path] of Object.entries(assets)) {
+    if (uploaded.has(name)) {
+      continue
+    }
+    await api.uploadAsset(release.id, path, name)
+  }
+}
+
+/** Re-read the uploaded bytes from the API boundary; metadata alone is not evidence of content. */
+function assertUploadedAssetBytes(api, release, assets, { digest, bytes }) {
+  if (typeof api.readAsset !== 'function') {
+    return
+  }
+  for (const [name, path] of Object.entries(assets)) {
+    const uploaded = (release.assets ?? []).find((asset) => asset.name === name)
+    if (!uploaded) {
+      throw new Error(`Release ${release.tag_name} is missing uploaded asset ${name}.`)
+    }
+    const observed = api.readAsset(release, uploaded, path)
+    const expected = createHash('sha256').update(readFileSync(path)).digest('hex')
+    if (observed !== expected) {
+      throw new Error(`Release ${release.tag_name} asset ${name} read-back digest differs.`)
+    }
+    if (name === FORK_INSTALLER_NAME && (uploaded.size !== bytes || expected !== digest)) {
+      throw new Error(
+        `Release ${release.tag_name} installer read-back does not match build evidence.`
+      )
+    }
+    if (name === FORK_MANIFEST_NAME) {
+      // The manifest is generated from the final installer bytes; re-verify the read-back set.
+      const rebuilt = Object.fromEntries(
+        Object.keys(assets).map((assetName) => [assetName, readFileSync(assets[assetName])])
+      )
+      verifyStableManifestAssets({
+        assets: rebuilt,
+        tag: release.tag_name,
+        version: release.tag_name.replace(/^v/, ''),
+        commit: release.target_commitish,
+        sourceTag: extractSourceTag(rebuilt[FORK_MANIFEST_NAME])
+      })
+    }
+  }
+}
+
+function extractSourceTag(manifestBytes) {
+  const match = /^\s*sourceTag:\s*(\S+)\s*$/m.exec(manifestBytes.toString('utf8'))
+  return match?.[1]
 }
 
 /** A draft's untagged URL is only acceptable after the exact asset bytes prove the draft is the verified package. */
