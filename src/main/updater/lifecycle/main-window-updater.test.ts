@@ -44,7 +44,10 @@ describe('scheduleMainWindowAutoUpdaterSetup', () => {
   }
 
   it('keeps the updater partition idle through setup, proxy edits and unrelated login events', async () => {
-    loadUpdaterService.mockResolvedValue({ setupAutoUpdater: () => {} })
+    loadUpdaterService.mockResolvedValue({
+      setupAutoUpdater: () => {},
+      resolveForkUpdateApplicability: async () => {}
+    })
     const { ensureAutoUpdaterConfigured } = await import('./main-window-updater')
     await expect(ensureAutoUpdaterConfigured()).rejects.toThrow()
     await scheduleForShownWindow()
@@ -92,7 +95,10 @@ describe('scheduleMainWindowAutoUpdaterSetup', () => {
 
   it('reruns setup before a menu check when the first service load failed', async () => {
     const calls: string[] = []
-    const updaterService = { setupAutoUpdater: () => calls.push('setup') }
+    const updaterService = {
+      setupAutoUpdater: () => calls.push('setup'),
+      resolveForkUpdateApplicability: async () => {}
+    }
     loadUpdaterService
       .mockRejectedValueOnce(new Error('simulated chunk load failure'))
       .mockResolvedValue(updaterService)

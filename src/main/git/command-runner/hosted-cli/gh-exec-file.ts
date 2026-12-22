@@ -52,18 +52,35 @@ export type GhExecOptions = Omit<GitExecOptions, 'cwd' | 'stdin'> & {
   ghAccount?: { host: string; user: string }
 }
 
+// gh honors CLICOLOR_FORCE even with NO_COLOR set, including when stdout is piped.
+const GH_PLAIN_OUTPUT_ENV = {
+  CLICOLOR_FORCE: '0',
+  FORCE_COLOR: '0',
+  GH_FORCE_TTY: '',
+  NO_COLOR: '1'
+}
+
+const GH_COMMAND_RESOLUTION = {
+  // Apply the same fixed assignments inside WSL, where Windows env is not inherited by default.
+  wslShellCommand: `${Object.entries(GH_PLAIN_OUTPUT_ENV)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(' ')} gh`
+}
+
 function nonInteractiveGhEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const childEnv = { ...env }
+  if (process.platform === 'win32') {
+    // Windows ignores name case, but WSLENV still needs the original spelling of forwarded keys.
+    for (const key of Object.keys(childEnv)) {
+      if (Object.hasOwn(GH_PLAIN_OUTPUT_ENV, key.toUpperCase())) {
+        delete childEnv[key]
+      }
+    }
+  }
   return {
-    ...env,
-    GH_PROMPT_DISABLED: '1',
-    GH_NO_UPDATE_NOTIFIER: '1',
-    GH_NO_EXTENSION_UPDATE_NOTIFIER: '1',
-    GH_SPINNER_DISABLED: '1',
-    GH_PAGER: '',
-    NO_COLOR: '1',
-    CLICOLOR_FORCE: '0',
-    GH_FORCE_TTY: '',
-    GH_DEBUG: '',
+    ...childEnv,
+    ...GH_PLAIN_OUTPUT_ENV,
+    GH_PROMPT_DISABLED: env.GH_PROMPT_DISABLED ?? '1',
     // Why: gh 2.91-2.92 detach `gh send-telemetry` without a console, so its tzutil child flashes a window on Windows.
     GH_TELEMETRY: env.GH_TELEMETRY ?? 'false'
   }
@@ -131,6 +148,7 @@ export async function ghExecFileWithScopeAsync(
   }
   args = applyGhHostToArgs(args, options.host)
   let resolved = await resolveCommandAsync('gh', args, options.cwd, options.wslDistro, {
+    ...GH_COMMAND_RESOLUTION,
     env: options.env
   })
   // Skip blocked API buckets; exempt reset probes and local token reads, and isolate host/runtime quotas.
@@ -278,7 +296,7 @@ export async function ghExecFileWithScopeAsync(
         !options.wslDistro &&
         isHostCommandMissing(err, 'gh')
       ) {
-        const wslResolved = await resolveDefaultWslCliFallback('gh', args)
+        const wslResolved = await resolveDefaultWslCliFallback('gh', args, GH_COMMAND_RESOLUTION)
         if (wslResolved) {
           // Global calls have no cwd to route WSL-only Windows installs.
           resolved = wslResolved
