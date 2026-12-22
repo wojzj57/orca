@@ -74,7 +74,8 @@ function buildOptions(tag, sourceTag, dist, { stray = [] } = {}) {
     packaging: packagingStub(dist, { lane: tag.includes('-a') ? 'a' : 'b', stray }),
     checkoutCommit: () => COMMIT,
     packageVersion: () => ({ version: BASE }),
-    signatureReader: () => [{ status: 'NotSigned', signerSubject: '' }, { status: 'NotSigned' }]
+    signatureReader: () => [{ status: 'NotSigned', signerSubject: '' }, { status: 'NotSigned' }],
+    runtime: { platform: 'win32', arch: 'x64' }
   }
 }
 

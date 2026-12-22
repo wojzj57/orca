@@ -336,11 +336,13 @@ describe('generated b10 fixture cross-validation', () => {
 describe('Fork trusted path with the real electron-updater 6.8.12', () => {
   let sandbox: string
   const originalLocalAppData = process.env.LOCALAPPDATA
+  const originalXdgCacheHome = process.env.XDG_CACHE_HOME
 
   beforeEach(async () => {
     sandbox = await mkdtemp(join(tmpdir(), 'orca-fork-b10-'))
-    // Native getAppCacheDir() reads LOCALAPPDATA on win32; isolate this worker from other tests.
+    // getAppCacheDir() reads LOCALAPPDATA on win32 and XDG_CACHE_HOME elsewhere.
     process.env.LOCALAPPDATA = sandbox
+    process.env.XDG_CACHE_HOME = sandbox
     await rm(join(getAppCacheDir(), FORK_UPDATER_CACHE_DIR_NAME, 'pending'), {
       recursive: true,
       force: true
@@ -353,6 +355,11 @@ describe('Fork trusted path with the real electron-updater 6.8.12', () => {
       delete process.env.LOCALAPPDATA
     } else {
       process.env.LOCALAPPDATA = originalLocalAppData
+    }
+    if (originalXdgCacheHome === undefined) {
+      delete process.env.XDG_CACHE_HOME
+    } else {
+      process.env.XDG_CACHE_HOME = originalXdgCacheHome
     }
     await rm(join(getAppCacheDir(), FORK_UPDATER_CACHE_DIR_NAME, 'pending'), {
       recursive: true,

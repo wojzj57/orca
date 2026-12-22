@@ -164,7 +164,8 @@ async function build(
     packaging = packageInstaller,
     checkoutCommit,
     packageVersion,
-    signatureReader = readPayloadSignatures
+    signatureReader = readPayloadSignatures,
+    runtime = { platform: process.platform, arch: process.arch }
   } = {}
 ) {
   const parsed = parseReleaseTag(tag)
@@ -176,7 +177,7 @@ async function build(
   if (!SHA_PATTERN.test(expectedCommit ?? '')) {
     throw new Error('Expected commit must be a full 40-character SHA.')
   }
-  if (process.platform !== 'win32' || process.arch !== 'x64') {
+  if (runtime.platform !== 'win32' || runtime.arch !== 'x64') {
     throw new Error('Windows x64 packaging requires a Windows x64 runner and x64 Node.js.')
   }
   const commit = checkoutCommit
