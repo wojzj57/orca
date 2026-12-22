@@ -8,6 +8,7 @@ import {
   createReadStream,
   existsSync,
   readFileSync,
+  readdirSync,
   statSync,
   writeFileSync
 } from 'node:fs'
@@ -24,6 +25,13 @@ import {
   FORK_INSTALLER_NAME,
   parseReleaseTag
 } from './fork-release-policy.mjs'
+import { assertUtcReleaseDate, resolveBuildSourceTag } from './fork-build-contract.mjs'
+import { assertForkUpdateFeed } from './fork-update-feed-contract.mjs'
+import {
+  assertBuilderOutput,
+  assertBuildArtifactTree,
+  writeBuildManifestAssets
+} from './fork-build-artifacts.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const require = createRequire(import.meta.url)
@@ -47,39 +55,7 @@ function runBootstrap(program, args, options = {}) {
   return result.stdout?.trim()
 }
 
-async function build(tag, expectedCommit, { skipInstall = false } = {}) {
-  const parsed = parseReleaseTag(tag)
-  if (!parsed) {
-    throw new Error(
-      'Usage: node build-fork-windows-x64.mjs <vX.Y.Z-aN|vX.Y.Z-bN> <expected-commit> [--skip-install]'
-    )
-  }
-  if (!SHA_PATTERN.test(expectedCommit ?? '')) {
-    throw new Error('Expected commit must be a full 40-character SHA.')
-  }
-  if (process.platform !== 'win32' || process.arch !== 'x64') {
-    throw new Error('Windows x64 packaging requires a Windows x64 runner and x64 Node.js.')
-  }
-  const commit = runBootstrap('git', ['rev-parse', 'HEAD'], { stdio: 'pipe' })
-  if (commit !== expectedCommit) {
-    throw new Error(`Checkout ${commit} does not match expected commit ${expectedCommit}.`)
-  }
-  const { version: baseVersion } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  if (baseVersion !== parsed.baseVersion) {
-    throw new Error(`package.json version ${baseVersion} does not match tag ${tag}.`)
-  }
-  const version = parsed.version
-
-  const env = {
-    ...process.env,
-    ORCA_FORK_RELEASE: '1',
-    ORCA_LOCAL_BUILD_VERSION: version,
-    ORCA_BUILD_COMMIT: commit,
-    ORCA_BACKGROUND_LAUNCH: '1',
-    ORCA_PNPM_GLOBAL_VIRTUAL_STORE: '0',
-    ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1',
-    CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-  }
+async function packageInstaller({ env, root, version, skipInstall, lane }) {
   const pnpm = resolvePnpmCliInvocation()
   if (!skipInstall) {
     runBootstrap(
@@ -170,27 +146,74 @@ async function build(tag, expectedCommit, { skipInstall = false } = {}) {
   if (packagedVersion !== version) {
     throw new Error(`Expected packaged version ${version}, found ${packagedVersion}.`)
   }
-  // No public update feed: electron-builder's generic provider emits no latest.yml.
+  // a-series ships one manual installer; only b publishes the v1 manifest asset set.
   const updaterManifest = join(dist, 'latest.yml')
-  if (existsSync(updaterManifest)) {
+  if (lane === 'a' && existsSync(updaterManifest)) {
     throw new Error('A public update manifest must not be packaged by this pipeline.')
   }
   const packagedUpdateConfig = join(dist, 'win-unpacked/resources/app-update.yml')
-  const updateFeed = readFileSync(packagedUpdateConfig, 'utf8')
-  if (
-    !/^url: https:\/\/127\.0\.0\.1\/fork-updates-disabled\/$/m.test(updateFeed) ||
-    !/^provider: generic$/m.test(updateFeed)
-  ) {
-    throw new Error('Packaged app-update.yml must be an inert local-only generic feed.')
+  assertForkUpdateFeed(readFileSync(packagedUpdateConfig, 'utf8'))
+  return { dist: join(root, 'dist'), packagedVersion }
+}
+
+async function build(
+  tag,
+  expectedCommit,
+  {
+    workflowEnv = process.env,
+    packaging = packageInstaller,
+    checkoutCommit,
+    packageVersion,
+    signatureReader = readPayloadSignatures
+  } = {}
+) {
+  const parsed = parseReleaseTag(tag)
+  if (!parsed) {
+    throw new Error(
+      'Usage: node build-fork-windows-x64.mjs <vX.Y.Z-aN|vX.Y.Z-bN> <expected-commit> [--skip-install]'
+    )
   }
-  if (/stablyai|github\.com|releases\/latest/i.test(updateFeed)) {
-    throw new Error('Packaged app-update.yml still references a public release feed.')
+  if (!SHA_PATTERN.test(expectedCommit ?? '')) {
+    throw new Error('Expected commit must be a full 40-character SHA.')
   }
+  if (process.platform !== 'win32' || process.arch !== 'x64') {
+    throw new Error('Windows x64 packaging requires a Windows x64 runner and x64 Node.js.')
+  }
+  const commit = checkoutCommit
+    ? checkoutCommit()
+    : runBootstrap('git', ['rev-parse', 'HEAD'], { stdio: 'pipe' })
+  if (commit !== expectedCommit) {
+    throw new Error(`Checkout ${commit} does not match expected commit ${expectedCommit}.`)
+  }
+  const { version: baseVersion } = packageVersion
+    ? packageVersion()
+    : JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  if (baseVersion !== parsed.baseVersion) {
+    throw new Error(`package.json version ${baseVersion} does not match tag ${tag}.`)
+  }
+  const version = parsed.version
+  // Fail before any expensive packaging when the workflow handoff is incomplete.
+  resolveBuildSourceTag({ tag, env: workflowEnv })
+
+  const env = {
+    ...workflowEnv,
+    ORCA_FORK_RELEASE: '1',
+    ORCA_LOCAL_BUILD_VERSION: version,
+    ORCA_BUILD_COMMIT: commit,
+    ORCA_BACKGROUND_LAUNCH: '1',
+    ORCA_PNPM_GLOBAL_VIRTUAL_STORE: '0',
+    ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1',
+    CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  }
+  const { dist, packagedVersion } = await packaging({
+    env,
+    root,
+    version,
+    lane: parsed.lane,
+    skipInstall: workflowEnv.ORCA_FORK_SKIP_INSTALL === '1'
+  })
   const installer = join(dist, FORK_INSTALLER_NAME)
-  const [installerSignature, appSignature] = readPayloadSignatures(dist, [
-    FORK_INSTALLER_NAME,
-    appPath
-  ])
+  const [installerSignature, appSignature] = signatureReader(dist, [FORK_INSTALLER_NAME, appPath])
   if (installerSignature.status !== 'NotSigned' || appSignature.status !== 'NotSigned') {
     throw new Error('This pipeline only ships unsigned Windows installers.')
   }
@@ -198,6 +221,8 @@ async function build(tag, expectedCommit, { skipInstall = false } = {}) {
   for await (const chunk of createReadStream(installer)) {
     hash.update(chunk)
   }
+  const sha256 = hash.digest('hex')
+  const releaseDate = new Date().toISOString()
   const evidence = {
     tag,
     commit,
@@ -205,14 +230,31 @@ async function build(tag, expectedCommit, { skipInstall = false } = {}) {
     target: FORK_BUILD_TARGET,
     file: FORK_INSTALLER_NAME,
     bytes: statSync(installer).size,
-    sha256: hash.digest('hex'),
+    sha256,
     installerSignature: installerSignature.status,
     installerSigner: installerSignature.signerSubject,
     appSignature: appSignature.status,
     architecture: 'x64',
     publicUpdates: 'disabled',
-    updateFeed: 'https://127.0.0.1/fork-updates-disabled/'
+    updateFeed: 'https://127.0.0.1/fork-updates-disabled/',
+    releaseDate
   }
+  const handoff = resolveBuildSourceTag({ tag, env: workflowEnv })
+  if (handoff.tag !== tag || handoff.commit !== commit) {
+    throw new Error('Workflow package step identity differs from the build arguments.')
+  }
+  assertBuilderOutput(readdirSync(dist), { lane: parsed.lane })
+  writeBuildManifestAssets({
+    dist,
+    lane: parsed.lane,
+    tag,
+    version: packagedVersion,
+    commit,
+    sourceTag: handoff.sourceTag,
+    releaseDate: assertUtcReleaseDate(releaseDate),
+    write: writeFileSync
+  })
+  assertBuildArtifactTree(readdirSync(dist), { lane: parsed.lane })
   const json = JSON.stringify(evidence, null, 2)
   writeFileSync(join(dist, FORK_EVIDENCE_NAME), `${json}\n`)
   console.log(json)
@@ -220,7 +262,10 @@ async function build(tag, expectedCommit, { skipInstall = false } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   build(process.argv[2], process.argv[3], {
-    skipInstall: process.argv.includes('--skip-install')
+    workflowEnv: {
+      ...process.env,
+      ORCA_FORK_SKIP_INSTALL: process.argv.includes('--skip-install') ? '1' : undefined
+    }
   }).catch((error) => {
     console.error(error.message)
     process.exitCode = 1

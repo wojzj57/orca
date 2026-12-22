@@ -11,6 +11,7 @@ export function createUpdaterApi(): NonNullable<Partial<PreloadApi>['updater']> 
     check: () => Promise.resolve(),
     download: () => Promise.resolve(),
     quitAndInstall: () => Promise.resolve(),
+    openForkRelease: () => Promise.resolve(),
     dismissNudge: () => Promise.resolve(),
     dismissAvailableUpdate: () => Promise.resolve(),
     snoozeRequiredUpdate: () => Promise.resolve(),

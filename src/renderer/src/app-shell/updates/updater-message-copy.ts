@@ -132,6 +132,21 @@ const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => stri
       'updates.failure.forkManualInstallOnly',
       'This fork build has no public update feed. Download the installer from its release page and run it manually.'
     ),
+  forkUnsignedOfficialRelease: (param) => {
+    const version = param('version')
+    return version === null
+      ? null
+      : translate(
+          'updates.failure.forkUnsignedOfficialRelease',
+          UPDATER_FAILURE_COPY.forkUnsignedOfficialRelease,
+          { version }
+        )
+  },
+  forkUpdateVerificationFailed: () =>
+    translate(
+      'updates.failure.forkUpdateVerificationFailed',
+      UPDATER_FAILURE_COPY.forkUpdateVerificationFailed
+    ),
   unknownReleaseChannel: (param) => {
     const channel = param('channel')
     return channel === null

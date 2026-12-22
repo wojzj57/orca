@@ -26795,6 +26795,12 @@
       "macStagingTimeout": "macOS 仍在准备更新。如果长时间停留在此状态，请退出并重新打开 Orca",
       "profileStateRollbackRequired": "此版本早于 SQLite 配置文件存储。手动安装前，请退出 Orca，并使用当前的 CLI 为每个配置文件运行“{{command}}”"
     },
+    "fork": {
+      "newReleaseTitle": "发现新正式版",
+      "newReleaseSummary": "Orca {{version}} 已由 {{source}} 发布。请从发布页下载安装包并手动安装。",
+      "signatureUnconfigured": "此客户端尚未配置签名验证，因此无法自动安装。",
+      "openReleasePage": "打开发布页"
+    },
     "automatic": {
       "downloading": "正在下载 Orca {{version}}…",
       "installing": "正在安装 Orca {{version}}…",

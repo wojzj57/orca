@@ -1,11 +1,16 @@
 // Pure policy for the fork's Windows x64 NSIS releases. CI and the offline simulator call the same functions.
 
 export const FORK_REPOSITORY = 'wojzj57/orca'
+export const FORK_REPOSITORY_ID = '1473168722'
 export const FORK_RELEASE_BRANCH = 'main'
 export const FORK_INSTALLER_NAME = 'orca-windows-setup.exe'
 export const FORK_EVIDENCE_NAME = 'windows-x64-build.json'
 export const FORK_BUILD_TARGET = 'win32-x64-nsis'
-export const FORK_REPOSITORY_ID = '1473168722'
+export const FORK_MANIFEST_NAME = 'latest.yml'
+export const FORK_SIGNATURE_NAME = 'latest.yml.sig'
+export const FORK_CHECKSUMS_NAME = 'SHA256SUMS'
+export const FORK_B_PUBLIC_ASSETS = [FORK_INSTALLER_NAME, FORK_MANIFEST_NAME, FORK_CHECKSUMS_NAME]
+export const FORK_B_TRUSTED_ASSETS = [...FORK_B_PUBLIC_ASSETS, FORK_SIGNATURE_NAME]
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/
 const HASH_PATTERN = /^[a-f0-9]{64}$/
@@ -289,35 +294,72 @@ export function assertReleaseIdentity(release, { tag, commit, version, lane, sha
   if (!Array.isArray(release.assets)) {
     fail(`Release ${tag} has no asset list.`)
   }
-  const installers = release.assets.filter((asset) => asset.name === FORK_INSTALLER_NAME)
-  if (installers.length !== 1) {
-    fail(`Release ${tag} must have exactly one ${FORK_INSTALLER_NAME} asset.`)
+  const expected = lane === 'b' ? FORK_B_PUBLIC_ASSETS : [FORK_INSTALLER_NAME]
+  const actual = release.assets.map((asset) => asset.name).sort()
+  if (JSON.stringify(actual) !== JSON.stringify(expected.slice().sort())) {
+    fail(`Release ${tag} does not carry the exact ${lane}-lane asset set.`)
   }
-  if (release.assets.some((asset) => asset.name !== FORK_INSTALLER_NAME)) {
-    fail(`Release ${tag} has unexpected assets.`)
+  for (const asset of release.assets) {
+    if (asset.state !== 'uploaded') {
+      fail(`Release ${tag} asset ${asset.name} is not uploaded.`)
+    }
+    const url =
+      typeof asset.browser_download_url === 'string' ? new URL(asset.browser_download_url) : null
+    if (!url || url.origin !== 'https://github.com') {
+      fail(`Release ${tag} asset ${asset.name} has an unexpected public download URL.`)
+    }
+    const publicPath = `/${FORK_REPOSITORY}/releases/download/${tag}/${encodeURIComponent(asset.name)}`
+    if (release.draft === true) {
+      assertDraftAssetPath(release, asset, url, tag)
+    } else if (url.pathname !== publicPath) {
+      fail(`Release ${tag} asset ${asset.name} has an unexpected public download URL.`)
+    }
   }
-  const [installer] = installers
-  if (
-    installer.state !== 'uploaded' ||
-    installer.size !== bytes ||
-    installer.digest !== `sha256:${sha256}`
-  ) {
-    fail(`Release ${tag} installer state, size, or digest differs from build evidence.`)
-  }
-  const url =
-    typeof installer.browser_download_url === 'string'
-      ? new URL(installer.browser_download_url)
-      : null
-  if (!url || url.origin !== 'https://github.com') {
-    fail(`Release ${tag} has an unexpected public download URL.`)
-  }
-  const publicPath = `/${FORK_REPOSITORY}/releases/download/${tag}/${FORK_INSTALLER_NAME}`
-  if (release.draft === true) {
-    assertDraftAssetLocation(release, installer, url, tag)
-  } else if (url.pathname !== publicPath) {
-    fail(`Release ${tag} has an unexpected public download URL.`)
+  const installer = release.assets.find((asset) => asset.name === FORK_INSTALLER_NAME)
+  if (installer.size !== bytes || installer.digest !== `sha256:${sha256}`) {
+    fail(`Release ${tag} installer size or digest differs from build evidence.`)
   }
   return installer
+}
+
+/** A draft's temporary URL must be its own untagged segment and point at this exact asset name. */
+function assertDraftAssetPath(release, asset, url, tag) {
+  const parts = /^\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\/([^/]+)$/.exec(url.pathname)
+  if (
+    !parts ||
+    parts[1] !== FORK_REPOSITORY ||
+    parts[3] !== encodeURIComponent(asset.name) ||
+    !UNTAGGED_DRAFT_SEGMENT.test(parts[2])
+  ) {
+    fail(`Release ${tag} asset ${asset.name} has an unexpected draft download URL.`)
+  }
+  const html = typeof release.html_url === 'string' ? new URL(release.html_url) : null
+  if (
+    !html ||
+    html.origin !== 'https://github.com' ||
+    html.pathname !== `/${FORK_REPOSITORY}/releases/tag/${parts[2]}`
+  ) {
+    fail(`Release ${tag} draft URL does not match the release.`)
+  }
+  assertDraftAssetApiBinding(release, asset)
+}
+
+/** Every draft asset is bound to this release through its own GitHub API URL. */
+function assertDraftAssetApiBinding(release, asset) {
+  const assetUrl = typeof asset.url === 'string' ? new URL(asset.url) : null
+  const assetId = typeof asset.id === 'number' || typeof asset.id === 'string' ? asset.id : null
+  if (
+    !assetUrl ||
+    assetUrl.origin !== 'https://api.github.com' ||
+    assetUrl.pathname !== `/repos/${FORK_REPOSITORY}/releases/assets/${assetId}` ||
+    release.id == null ||
+    typeof release.url !== 'string' ||
+    release.url !== `https://api.github.com/repos/${FORK_REPOSITORY}/releases/${release.id}`
+  ) {
+    fail(
+      `Release ${release.tag_name} asset is not bound to this release on the GitHub API (${asset.name}).`
+    )
+  }
 }
 
 /** Only a draft of this release may use the untagged URL, and only for its own asset. */
@@ -500,12 +542,12 @@ export function createReleaseApi({
       }
       return total
     },
-    uploadAsset: async (releaseId, installer) => {
+    uploadAsset: async (releaseId, installer, name = FORK_INSTALLER_NAME) => {
       const blob = blobFactory
         ? await blobFactory(installer)
         : await import('node:fs').then(({ openAsBlob }) => openAsBlob(installer))
       const response = await fetchImpl(
-        `https://uploads.github.com/repos/${repository}/releases/${releaseId}/assets?name=${encodeURIComponent(FORK_INSTALLER_NAME)}`,
+        `https://uploads.github.com/repos/${repository}/releases/${releaseId}/assets?name=${encodeURIComponent(name)}`,
         {
           method: 'POST',
           headers: {

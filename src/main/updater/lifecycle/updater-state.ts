@@ -11,6 +11,7 @@ import type { ReleaseChannel } from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import type { PrimaryEventSuppression, UpdateCheckVariant } from './updater-types'
 import type { TeamUpdateApproval, TeamUpdatePolicy } from '../releases/updater-release-policy'
+import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
 
 export const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
 export const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
@@ -154,6 +155,11 @@ export abstract class UpdaterState {
   protected delayedUpdate: DelayedUpdate | null = null
   // One-off bypass for the next feed pin; cleared as soon as it is consumed.
   protected ignoreUpdateDelayOnce = false
+  protected forkUpdateManager: ForkUpdateManager | null = null
+
+  protected getForkUpdateManager(): ForkUpdateManager | null {
+    return this.forkUpdateManager
+  }
 
   protected consecutiveAutomaticRetrySchedules = 0
   protected readonly installFailureCauseMaxLength = 200

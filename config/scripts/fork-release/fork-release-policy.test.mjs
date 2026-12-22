@@ -58,7 +58,10 @@ describe('static CI and packaging gates', () => {
       win: {
         appId: 'com.wojzj57.orca',
         verifyUpdateCodeSignature: false,
-        signtoolOptions: { sign: () => {} }
+        signtoolOptions: { sign: () => {} },
+        extraResources: [
+          { from: 'resources/orca-fork-identity.json', to: 'orca-fork-identity.json' }
+        ]
       },
       appId: 'com.stablyai.orca',
       nsis: { artifactName: 'orca-windows-setup.${ext}' },
@@ -394,7 +397,7 @@ describe('asset and evidence validation', () => {
         { ...release, assets: [...release.assets, { ...release.assets[0], name: 'extra.exe' }] },
         opts
       )
-    ).toThrow(/unexpected assets/)
+    ).toThrow(/exact a-lane asset set/)
     expect(() =>
       assertReleaseIdentity(
         {
@@ -413,7 +416,7 @@ describe('asset and evidence validation', () => {
 })
 
 describe('offline simulated publication', () => {
-  it('repackages the selected a commit as b1 and b2 with identical content, never overwriting a assets', async () => {
+  it('repackages the selected a commit as b1 and b2 with distinct bytes, never overwriting a assets', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'happy' })
     const a = []
     for (let i = 0; i < 5; i += 1) {
@@ -447,15 +450,25 @@ describe('offline simulated publication', () => {
       artifactDir: '.notes/sim/test/artifacts'
     })
     expect([b1.tag, b2.tag]).toEqual(['v1.4.313-b1', 'v1.4.313-b2'])
-    expect(b1.sha256).toBe(a[2].sha256)
-    expect(b2.sha256).toBe(a[4].sha256)
+    expect(b1.sha256).not.toBe(a[2].sha256)
+    expect(b2.sha256).not.toBe(a[4].sha256)
+    expect(b1.sha256).not.toBe(b2.sha256)
     const summary = summarizeState(state)
     expect(summary.tags).toEqual([...a.map((item) => item.tag), 'v1.4.313-b1', 'v1.4.313-b2'])
     expect(summary.prerelease).toHaveLength(5)
-    expect(summary.uploads).toBe(7)
+    expect(summary.uploads).toBe(5 + 3 + 3)
     expect(summary.drafts).toEqual([])
     expect(summary.errors).toEqual([])
     expect(state.uploads.filter((upload) => upload.tag.startsWith('v1.4.313-a'))).toHaveLength(5)
+    for (const tag of ['v1.4.313-b1', 'v1.4.313-b2']) {
+      expect(
+        state.uploads
+          .filter((upload) => upload.tag === tag)
+          .map((upload) => upload.name)
+          .sort()
+      ).toEqual(['SHA256SUMS', 'latest.yml', 'orca-windows-setup.exe'])
+    }
+    expect(state.downloadChecks.filter((check) => check.readBack)).toHaveLength(11)
   })
   it('is idempotent on a repeat run of the same tag and rejects a tag pointing at another commit', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'idempotent' })

@@ -16,6 +16,7 @@ import {
   teamDisablesUpdatesFor
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
+import { isForkReleaseVersion } from '../../../../../shared/updater/fork-release-update-policy'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
@@ -76,6 +77,8 @@ export function GeneralUpdateSettingsSection({
   )
   // Hide channel switching behind Option/Alt-click because it can downgrade to unvetted builds.
   const [channelSwitcherRevealed, setChannelSwitcherRevealed] = useState(false)
+  // Fork releases have one fixed source and no channel choice.
+  const isForkRelease = appVersion !== null && isForkReleaseVersion(appVersion)
 
   useEffect(() => {
     let cancelled = false
@@ -134,6 +137,9 @@ export function GeneralUpdateSettingsSection({
         headerAction ? <div className="pe-2">{headerAction}</div> : undefined
       }
       onHeaderClick={(event) => {
+        if (isForkRelease) {
+          return
+        }
         // Only the title reveals channels; an Option-click on the header's Star must stay a star.
         const onAction = event.target instanceof Element && event.target.closest('button')
         if (event.altKey && !onAction) {
@@ -166,7 +172,7 @@ export function GeneralUpdateSettingsSection({
         <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
       )}
       {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}
-      {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
+      {channelSwitcherRevealed && !isForkRelease ? <ReleaseChannelSection /> : null}
       <GeneralRemoteServerUpdates forceVisible={showAllRows} />
     </SettingsGroup>
   )

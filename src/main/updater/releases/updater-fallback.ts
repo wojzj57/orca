@@ -1,5 +1,6 @@
 import { parse } from 'semver'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+import { compareForkBVersions } from '../../../shared/updater/fork-release-update-policy'
 import {
   compareAppVersions,
   isPrereleaseAppVersion,
@@ -12,6 +13,15 @@ function parseComparableSemver(value: string) {
   return parsed?.prerelease.some((id) => typeof id === 'string' && /^\d+$/.test(id)) ? null : parsed
 }
 
+/**
+ * Fork b numbers are ordinals: semver treats `b10` as an ASCII identifier below `b9`.
+ * Only a pair of public b versions takes the numeric path; every official/prerelease string is unchanged.
+ */
+export function compareReleaseVersions(left: string, right: string): number {
+  return compareForkBVersions(left, right) ?? compareVersions(left, right)
+}
+
+/** Legacy semver comparison for non-Fork release policy and feed selection. */
 export function compareVersions(left: string, right: string): number {
   const leftSemver = parseComparableSemver(left)
   const rightSemver = parseComparableSemver(right)

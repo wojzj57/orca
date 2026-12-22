@@ -17,6 +17,7 @@ import {
 import { UpdaterRequiredRestart } from './updater-required-restart'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import type { UpdateInstallTrigger } from './updater-state'
+import { runVerifiedForkUpdateDownload } from '../fork-release/fork-update-download'
 
 export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
   private macStagingTimer: ReturnType<typeof setTimeout> | null = null
@@ -32,6 +33,15 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
       this.quitAndInstallInProgress ||
       isMacInstallRequested()
     ) {
+      return
+    }
+
+    const fork = this.getForkUpdateManager()
+    if (
+      fork?.isApplicable() &&
+      (!fork.getTrustedDownload() || this.currentStatus.state !== 'downloaded')
+    ) {
+      this.sendToMainWindow('updater:quitAndInstallAborted')
       return
     }
 
@@ -181,6 +191,25 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
   }
 
   protected downloadUpdate(automatic = false): void {
+    const fork = this.getForkUpdateManager()
+    if (fork?.isApplicable()) {
+      if (this.currentStatus.state !== 'available') {
+        return
+      }
+      // Auto mode and explicit downloads share the one verified Fork entry; no separate weak path.
+      void runVerifiedForkUpdateDownload(fork, this.getAutoUpdater(), {
+        getStatus: () => this.currentStatus,
+        sendStatus: (status) => this.sendStatus(status),
+        setAvailableVersion: (version) => {
+          this.availableVersion = version
+        },
+        isDownloadInFlight: () => this.downloadInFlight,
+        setDownloadInFlight: (value) => {
+          this.downloadInFlight = value
+        }
+      })
+      return
+    }
     if (
       this.localBuildSelectionInProgress ||
       this.pinnedBuildSelectionInProgress ||

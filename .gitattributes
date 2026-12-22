@@ -13,6 +13,11 @@
 *.html text eol=lf
 # Bundled plugin trees are byte-hashed; CRLF checkout would break the pinned hash.
 /resources/plugins/** text eol=lf
+# Fork identity JSON is byte-checked and copied into installers verbatim.
+/resources/orca-fork-identity.json text eol=lf
+# Workflow YAML is byte-checked by the release gates on every checkout OS.
+/.github/workflows/fork-windows-promotion.yml text eol=lf
+/config/electron-builder.config.cjs text eol=lf
 # Keep patch diffs stable; pnpm hashes them with LF normalization.
 # CRLF upstream sources still need git -c core.autocrlf=input apply (windows-process-tree-gyp-rebuild.mjs).
 /config/patches/*.patch -text
@@ -32,6 +37,10 @@
 /src/renderer/src/components/terminal-pane/terminal-link-transcripts/*.txt -text whitespace=cr-at-eol
 # verify:localization-runtime-catalog compares LF bytes.
 /src/renderer/src/i18n/en-runtime-required.json linguist-generated=true text eol=lf
+# Joint format checks read the English catalog as LF on Windows checkouts.
+/src/renderer/src/i18n/locales/en.json text eol=lf
+# Localized catalogs are formatted as LF on every checkout OS.
+/src/renderer/src/i18n/locales/zh.json text eol=lf
 # verify:localization-protected-copy compares LF bytes.
 /src/shared/plugins/languages/protected-copy-keys.json linguist-generated=true text eol=lf
 # verify:rpc-params-catalog compares LF bytes.

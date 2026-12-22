@@ -8,7 +8,11 @@ import { RELEASE_CHANNELS, type ReleaseChannel } from '../../../shared/updater/r
 import { isTrustedUIRenderer } from '../../ipc/ui'
 import { updaterErrorMessage } from './updater-coded-error'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import { getLoadedUpdateStatus, loadUpdaterService } from '../updater-service-slot'
+import {
+  getLoadedUpdateStatus,
+  loadUpdaterService,
+  openForkReleasePage
+} from '../updater-service-slot'
 import { ensureAutoUpdaterConfigured } from './main-window-updater'
 
 const UPDATER_IPC_CHANNELS = [
@@ -22,7 +26,8 @@ const UPDATER_IPC_CHANNELS = [
   'updater:snoozeRequiredUpdate',
   'updater:getLinuxPackageInstallInstructions',
   'updater:showLinuxPackage',
-  'updater:listBuilds'
+  'updater:listBuilds',
+  'updater:openForkRelease'
 ] as const
 
 export function registerUpdaterHandlers(): void {
@@ -32,6 +37,11 @@ export function registerUpdaterHandlers(): void {
 
   ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
   ipcMain.handle('updater:getVersion', () => app.getVersion())
+  // No renderer URL: main re-verifies the live candidate immediately before opening.
+  ipcMain.handle('updater:openForkRelease', (event) => {
+    assertTrustedUpdaterRecoverySender(event)
+    openForkReleasePage()
+  })
   ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {
     await ensureAutoUpdaterConfigured()
     return (await loadUpdaterService()).checkForUpdatesFromMenu(options)

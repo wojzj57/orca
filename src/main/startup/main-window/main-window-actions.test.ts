@@ -66,7 +66,8 @@ describe('main-window-actions update quit guards', () => {
       isQuittingForUpdate: () => quittingForUpdate,
       isNativeUpdateInstallUnderWay: () => nativeInstallUnderWay,
       applyTeamPolicyBeforeQuit: () => {},
-      applyAutomaticUpdatesSetting: () => {}
+      applyAutomaticUpdatesSetting: () => {},
+      openForkReleasePage: () => {}
     })
   })
 

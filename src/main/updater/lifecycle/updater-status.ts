@@ -7,7 +7,10 @@ import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failur
 import { isTeamUpdatesDisabled, requiredMinimumVersion } from '../releases/updater-release-policy'
 import { UpdaterState as BaseUpdaterState } from './updater-state'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
-import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
+import {
+  arePublicUpdatesDisabled,
+  isForkBVersion
+} from '../../../shared/updater/fork-release-update-policy'
 
 export abstract class UpdaterStatus extends BaseUpdaterState {
   protected isTeamUpdatesDisabled(): boolean {
@@ -17,8 +20,11 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
     const team = this.getTeamUpdatePolicy?.()
     const currentVersion = app.getVersion()
-    if (arePublicUpdatesDisabled(currentVersion)) {
-      return 'off'
+    // Fork b checks use off/notify/auto but route through the Fork-only strategy, never the upstream feed.
+    if (arePublicUpdatesDisabled(currentVersion) || isForkBVersion(currentVersion)) {
+      return this.getForkUpdateManager()?.isApplicable()
+        ? (this.getAutomaticUpdateMode?.() ?? (this.getAutomaticUpdates?.() ? 'auto' : 'notify'))
+        : 'off'
     }
     if (isTeamUpdatesDisabled(team, currentVersion)) {
       return 'off'
@@ -35,7 +41,11 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   }
 
   protected areBackgroundUpdateChecksEnabled(): boolean {
-    return this.getEffectiveAutomaticUpdateMode() !== 'off'
+    const mode = this.getEffectiveAutomaticUpdateMode()
+    if (this.getForkUpdateManager()?.isApplicable()) {
+      return mode !== 'off' && !this.isTeamUpdatesDisabled()
+    }
+    return mode !== 'off'
   }
 
   protected isAutomaticDownloadAndInstallEnabled(): boolean {

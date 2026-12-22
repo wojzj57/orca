@@ -7,6 +7,7 @@ export type RegisteredUpdaterService = {
   isNativeUpdateInstallUnderWay: () => boolean
   applyTeamPolicyBeforeQuit: () => void
   applyAutomaticUpdatesSetting: () => void
+  openForkReleasePage: () => void
 }
 
 let registered: RegisteredUpdaterService | null = null
@@ -38,4 +39,8 @@ export function applyTeamPolicyBeforeQuit(): void {
 
 export function applyAutomaticUpdatesSetting(): void {
   registered?.applyAutomaticUpdatesSetting()
+}
+
+export function openForkReleasePage(): void {
+  registered?.openForkReleasePage()
 }

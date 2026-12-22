@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useNow } from '@/lib/window-activity/use-now'
-import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import { updateReleaseNotesUrl } from './fork-release-url'
 import type { TeamUpdateRestart } from '../../../../../shared/updater/update-status-types'
 
 function RestartCountdown({ until }: { until: number }): React.JSX.Element {
@@ -95,7 +95,7 @@ export function RequiredUpdateRestartContent({
       <div className="flex justify-end gap-2">
         {restart.phase === 'manual' ? (
           <Button asChild size="sm">
-            <a href={getReleaseNotesUrlForVersion(version)} target="_blank" rel="noreferrer">
+            <a href={updateReleaseNotesUrl(version)} target="_blank" rel="noreferrer">
               {t('updates.teamRequired.download', 'Open downloads')}
             </a>
           </Button>
