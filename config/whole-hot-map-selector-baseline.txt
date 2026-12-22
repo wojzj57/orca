@@ -235,8 +235,8 @@
 1 src/renderer/src/components/right-sidebar/ai-vault/session-list/AiVaultSessionHistoryDialog.tsx:wildcard
 1 src/renderer/src/components/right-sidebar/ai-vault/session-list/use-ai-vault-session-display-title.ts:wildcard
 1 src/renderer/src/components/right-sidebar/checks-panel/comments/comment-controls.tsx:wildcard
-3 src/renderer/src/components/right-sidebar/checks-panel/panel/use-checks-panel-controller-state.tsx:wildcard
-1 src/renderer/src/components/right-sidebar/checks-panel/review-state/use-checks-panel-context-state.tsx:wildcard
+42 src/renderer/src/components/right-sidebar/checks-panel/panel/use-checks-panel-controller-state.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+5 src/renderer/src/components/right-sidebar/checks-panel/review-state/use-checks-panel-context-state.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
 3 src/renderer/src/components/right-sidebar/file-explorer/content-search/useFileSearchRunner.ts:wildcard
 2 src/renderer/src/components/right-sidebar/file-explorer/content-search/useFileSearchScope.ts:wildcard
 2 src/renderer/src/components/right-sidebar/file-explorer/navigation/file-explorer-operation-owner.ts:wildcard
@@ -251,7 +251,7 @@
 2 src/renderer/src/components/right-sidebar/folder-workspaces/FolderWorkspaceWorktreesPanel.tsx:wildcard
 1 src/renderer/src/components/right-sidebar/hosted-review/creation/pull-request-generation-request-outcome.ts:wildcard
 1 src/renderer/src/components/right-sidebar/hosted-review/creation/use-create-pull-request-base-ref-discovery.ts:wildcard
-3 src/renderer/src/components/right-sidebar/hosted-review/folder-checks/FolderWorkspacePrChecksPanel.tsx:wildcard
+12 src/renderer/src/components/right-sidebar/hosted-review/folder-checks/FolderWorkspacePrChecksPanel.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
 1 src/renderer/src/components/right-sidebar/layout/use-right-sidebar-panel-width.ts:wildcard
 1 src/renderer/src/components/right-sidebar/ports/PortsPanel.tsx:wildcard
 1 src/renderer/src/components/right-sidebar/ports/relayed-forwards-host-note.tsx:wildcard
@@ -311,7 +311,7 @@
 1 src/renderer/src/components/settings/shortcuts/use-keybinding-action-editor.ts:wildcard
 1 src/renderer/src/components/settings/source-control/PRAutoRefreshSetting.tsx:wildcard
 1 src/renderer/src/components/settings/source-control/use-source-control-action-agent.ts:wildcard
-1 src/renderer/src/components/settings/tasks/use-task-source-provider-readiness.ts:wildcard
+12 src/renderer/src/components/settings/tasks/use-task-source-provider-readiness.ts:wildcard # fork customization retained through upstream v1.4.318 sync
 1 src/renderer/src/components/settings/terminal/session-management/ManageSessionsSection.tsx:ptyIdsByTabId
 1 src/renderer/src/components/settings/terminal/session-management/ManageSessionsSection.tsx:tabsByWorktree
 1 src/renderer/src/components/settings/voice/VoiceVocabularySetting.tsx:wildcard
@@ -604,3 +604,24 @@
 3 src/renderer/src/store/slices/worktrees/listing/use-worktree-catalog.ts:wildcard
 3 src/renderer/src/store/use-app-store-keys.ts:wildcard
 3 src/renderer/src/store/workspaces/selection/use-selected-worktree.ts:wildcard
+
+1 src/renderer/src/components/editor/EditorContent.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+5 src/renderer/src/components/integrations/source-control/cnb-account-scope-options.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/integrations/source-control/cnb-integration-card.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+3 src/renderer/src/components/integrations/source-control/gongfeng-account-scope.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/integrations/source-control/gongfeng-integration-card.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+2 src/renderer/src/components/integrations/source-control/use-cnb-integration-scope.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/right-sidebar/checks-panel/refresh/hosted-review-manual-refresh.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/right-sidebar/checks-panel/refresh/use-checks-list-state.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/right-sidebar/checks-panel/refresh/use-checks-panel-git-status-effects.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+2 src/renderer/src/components/right-sidebar/checks-panel/review-data/gongfeng-review-checks.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+3 src/renderer/src/components/right-sidebar/checks-panel/review-state/use-checks-panel-review-state.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/right-sidebar/hosted-review/folder-checks/use-folder-gongfeng-checks.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/right-sidebar/hosted-review/provider-actions/HostedReviewActions.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/settings/repository/source-control/RepositoryGitCommitIdentitySection.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+4 src/renderer/src/components/settings/tasks/TasksPane.tsx:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/settings/tasks/use-cnb-task-source-readiness.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+3 src/renderer/src/components/task-page/forge/use-forge-task-sources.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/components/task-page/gongfeng/use-gongfeng-task-read.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+1 src/renderer/src/store/slices/hosted-review/paired-gongfeng-review.test-fixture.ts:wildcard # fork customization retained through upstream v1.4.318 sync
+2 src/renderer/src/store/slices/hosted-review/refresh/use-visible-review-refresh-reporting.ts:wildcard # fork customization retained through upstream v1.4.318 sync
