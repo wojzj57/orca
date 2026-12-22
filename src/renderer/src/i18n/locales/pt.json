@@ -1282,7 +1282,9 @@
       "unreadable_many": "{{count}} sessões não puderam ser lidas; uma nova tentativa será feita.",
       "roots_one": "{{count}} pasta de sessão não pôde ser verificada.",
       "roots_other": "{{count}} pastas de sessão não puderam ser verificadas.",
-      "roots_many": "{{count}} pastas de sessão não puderam ser verificadas."
+      "roots_many": "{{count}} pastas de sessão não puderam ser verificadas.",
+      "searchable_zero": "{{sessions}} sessões · {{messages}} mensagens pesquisáveis",
+      "searchableSessions_zero": "{{sessions}} sessões pesquisáveis"
     },
     "settings": {
       "saveError": "Não foi possível salvar. Tente novamente.",
@@ -1958,7 +1960,10 @@
         "historyCount_other": "{{count}} páginas importadas",
         "historyCount_many": "{{count}} páginas importadas",
         "extensionsCount": "Instaladas: {{count}}",
-        "extensionsAlready": "Já instaladas: {{count}}"
+        "extensionsAlready": "Já instaladas: {{count}}",
+        "passwordsCount_zero": "{{count}} senhas adicionadas",
+        "cookiesCount_zero": "{{count}} cookies importados",
+        "historyCount_zero": "{{count}} páginas importadas"
       },
       "cookieWarning": {
         "undecryptable": "Cookies que não foi possível descriptografar: {{count}}. Tente fechar o navegador ou importar um arquivo de cookies.",
@@ -2041,7 +2046,8 @@
       "passwordsUndecryptableCsvHint_one": "{{count}} senha salva não pôde ser descriptografada. Exporte um CSV de {{browser}} para importá-la.",
       "passwordsUndecryptableCsvHint_other": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
       "passwordsUndecryptableCsvHint_many": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
-      "passwordsUnsupportedBrowser": "Não é possível importar senhas diretamente de {{browser}}."
+      "passwordsUnsupportedBrowser": "Não é possível importar senhas diretamente de {{browser}}.",
+      "fileImported_zero": "{{count}} cookies importados do arquivo."
     },
     "passkey": {
       "notice": {
@@ -6422,7 +6428,8 @@
             "claudeUseMultiKindTooltip_many": "Usa 1 de {{count}} redefinições",
             "claudeLimitResetsAvailable_one": "{{count}} redefinição disponível",
             "claudeLimitResetsAvailable_other": "{{count}} redefinições disponíveis",
-            "claudeLimitResetsAvailable_many": "{{count}} redefinições disponíveis"
+            "claudeLimitResetsAvailable_many": "{{count}} redefinições disponíveis",
+            "a95969101f_zero": "{{value0}} créditos"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Conectar uma conta",
@@ -6653,7 +6660,8 @@
                 "apiKey": "A chave de API do DeepSeek foi rejeitada. Substitua-a em Configurações."
               }
             },
-            "remoteOwnerManagedByDesktop": "As contas de {{server}} são gerenciadas pelo computador host."
+            "remoteOwnerManagedByDesktop": "As contas de {{server}} são gerenciadas pelo computador host.",
+            "87b5bda4d3_zero": "{{value0}} créditos disponíveis"
           },
           "SshTargetStatusRow": {
             "sshHost": "Host SSH"
@@ -21468,7 +21476,9 @@
             "appearanceLight": "Claro",
             "appearanceDark": "Escuro",
             "fitWidth": "Ajustar à largura",
-            "zoomPercent": "Zoom {{value0}}%"
+            "zoomPercent": "Zoom {{value0}}%",
+            "c5f0e4d3b2a1_zero": "{{value0}} cookies importados de {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2_zero": "{{value0}} cookies importados de {{value1}}."
           },
           "GrabConfirmationSheet": {
             "314a0aaa5b": "Anexar à IA",

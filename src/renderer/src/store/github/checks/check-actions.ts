@@ -1,3 +1,4 @@
+import { readCnbChecksForRepository } from './cnb-check-reads'
 import { readAppRuntimeStatuses } from '@/store/slices/runtime-status/views/app-runtime-status-binding'
 import { capturePRCheckContract } from '@/lib/source-control/checks/pr-check-observation-contract'
 import type { StateCreator } from 'zustand'
@@ -51,6 +52,16 @@ export const createCheckActions = (
       options?.repoOwnerExecutionHostId
     )
     const repoId = options?.repoId ?? repo?.id
+    const cnbRead = readCnbChecksForRepository(get, repo, {
+      repoId,
+      repoPath,
+      ownerHostId: options?.repoOwnerExecutionHostId,
+      prNumber,
+      throwOnError: options?.throwOnError
+    })
+    if (cnbRead) {
+      return cnbRead
+    }
     const checkContract = capturePRCheckContract(
       readAppRuntimeStatuses,
       getGitHubSourceTarget(get(), repo, options?.sourceContext)
