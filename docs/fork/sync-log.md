@@ -3,6 +3,73 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.321 — merged via PR #22 (2026-12-23)
+
+- Release: `v1.4.321`, published `2026-12-23T11:59:45Z`, `draft=false`,
+  `prerelease=false`, Release id `494475148`, Windows x64 `orca-windows-setup.exe`
+  digest `sha256:a11bfd06f77a1b5daf74f568dcb7d0720bdf4c5914be3eb7d851af2eb84733b9`.
+- Annotated tag object `b089d42b4c9d304c275ac8aad0e9aeeb91b24f15`, tagger date
+  `2026-12-23T11:27:46Z`, dereferences to source commit
+  `c1a350d99a4b432f682ab13b661423512e06d585` (`release: v1.4.321`), parent
+  `cfdd6faf96d68fae34406d4a387fca4f5e6a1f6e`.
+- Fork `main` at start and before merge: `caecf253dd8f428b57e7db20344e3a94c8ab1edf`;
+  common ancestor `f7761c5c8bdda95edea73b979b2835828cf67fd6`; compare diverged
+  (ahead 6 / behind 102), source commit not an ancestor of fork main. Scale:
+  102 upstream commits / 68 changed files (9 A, 57 M, 2 D), fork side 615 changed files
+  (281 A, 333 M, 1 D), 15 both-modified files, one conflict (`package.json` version).
+- Merge commit: `05ee921968deb79bf06c66933b829966acf13a44`, parents
+  `caecf253dd8f428b57e7db20344e3a94c8ab1edf` and
+  `c1a350d99a4b432f682ab13b661423512e06d585`. Both histories retained; hooks isolated
+  for the merge commit (decision D8) with equivalent checks run manually. Follow-up
+  adaptation `de9c6dbef2e` (fork prerelease planner expectations for 1.4.321).
+- Resolutions: i18n key union per decision D4 — key-by-key audit of
+  `en-runtime-required.json` and 11 locales found zero lost fork-only keys, zero
+  retained upstream-deleted keys and zero lost fork-modified values;
+  `teammate-method-classes.json` and generated RPC params catalog retain both sides'
+  additions; `package.json` version set to `1.4.321` keeping the fork's
+  `TableOfContents.tsx` lint override. No customization removed or downgraded; no
+  architecture, interaction, data-migration, credential/permission or release-policy
+  change requiring user approval.
+- PR: [#22](https://github.com/wojzj57/orca/pull/22), branch
+  `wojzj57/fork-upgrade-v1.4.321`, head `de9c6dbef2eedf84c12b2646def5caf6e5f80fd1`.
+- Independent review: dispatch `ctx_0eb0ebbb78dc` (same `claude` /
+  `lightbox/hy4-eval.db46495ab794492b[1m]` model, read-only), verdict PASS: both
+  histories, 8 capabilities / 85 anchors, 327,942-key three-way i18n audit with zero
+  D4 violations, no D7 escalation needed.
+- Author-side gates: `pnpm tc:node` (25,798), `pnpm tc:web` (21,177), `pnpm tc:cli`
+  (6,600), `pnpm check:ratchets`, root/JS-plugin lint, full localization suite,
+  generated-file gates, `node tests/fork/check-fork-contract.mjs` (8 capabilities,
+  85 anchors, reverse-injection proof), fork regression 24 files / 166 tests,
+  Windows x64 NSIS packaging (205,323,046 bytes, SHA-256
+  `a4554692180ec479e45a00f4824d7480653c7265052b8c449cc77e19be85e6d1`), packaged CLI
+  smoke, release config/workflow/artifact/publish offline gates. Windows environment
+  exception: `pnpm check:changed` passes 57 of 58 checks; its `format` step fails on
+  12 files because `core.autocrlf=true` checks them out as CRLF (git blobs are LF and
+  LF copies pass the same `oxfmt --check`), and CI checks out LF.
+- Isolated UI acceptance: silent install of the local NSIS into a scratch directory,
+  launched with `ORCA_BACKGROUND_LAUNCH=1`, hidden CDP renderer and fully isolated
+  `ORCA_E2E_USER_DATA_DIR`/home/AppData; `app.getVersion()` = `1.4.321-a1`, Chinese
+  localization, sidebar workspace cards and chat surfaces verified with screenshots;
+  component fixtures for the changed bot panel/sidebar in both themes.
+- CI run `51374630022` (PR Checks on final head `de9c6dbef2e`): `PR checks passed`,
+  typecheck, static analysis, code quality, localization and generated files, ratchets,
+  cross-version wire compatibility, package (windows), package tests (windows) and all
+  32 test shards pass; `fork customization contract` run `51374629435`,
+  Windows typecheck parity `51374629440`, PR description Required sections
+  `51374629652` pass. No failing check.
+- Merged as Merge Commit `19469ebb4cde4dd4699d622b25c3da4a4a5d0533`
+  (`Merge pull request #22`), parents `caecf253dd8f428b57e7db20344e3a94c8ab1edf` and
+  `de9c6dbef2eedf84c12b2646def5caf6e5f80fd1`.
+- Automatic prerelease run `51378955042` (all four jobs success) published
+  [v1.4.321-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.321-a1) on
+  `2026-12-23T16:36:28Z` with `target_commitish` equal to the merge commit
+  `19469ebb4cde4dd4699d622b25c3da4a4a5d0533`. Only asset `orca-windows-setup.exe`
+  (206,356,733 bytes); GitHub asset digest, the Release body's Installer SHA-256 and
+  the downloaded installer's computed SHA-256 are all
+  `d637f101cfc21f40b8c8eb4989be4480acc2e1fe85c707519638d11caad46d80`. Unsigned Windows
+  x64 NSIS, public updates disabled, no automatic update feed; no promotion to stable
+  and no public b release.
+
 ## v1.4.320 — merged via PR #20 (2026-12-23)
 
 - Release: `v1.4.320`, published `2026-12-23T03:52:33Z`, `draft=false`,
