@@ -183,6 +183,9 @@ jobs:
         with:
           node-version-file: package.json
           package-manager-cache: false
+      - name: Install publication dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v8
         with:
           name: fork-windows-${{ needs.plan.outputs.tag }}
