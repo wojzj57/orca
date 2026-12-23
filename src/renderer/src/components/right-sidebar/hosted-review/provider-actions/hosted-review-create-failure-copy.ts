@@ -4,13 +4,14 @@ import type {
   CreateStackedHostedReviewResult,
   HostedReviewProvider
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
+import { needsSyncDetail } from './hosted-review-needs-sync-copy'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { isStackedReviewFailureReason } from '../../../../../../shared/source-control/hosted-review/stacked-hosted-review-failure-copy'
 import { stackedFailureMessage } from './stacked-review-create-failure-copy'
 import { authRequiredDetail } from './hosted-review-sign-in-copy'
 import {
-  hostedReviewHostUpdateMessage,
   localizedHostedReviewCopy,
   resolveSupportedHostedReviewCopyProvider,
   type LocalizedHostedReviewCopy,
@@ -31,7 +32,8 @@ function createFailureCopy(
   copy: LocalizedHostedReviewCopy,
   base: string | undefined,
   head?: string,
-  t: Translate = translate
+  t: Translate = translate,
+  upstreamStatus?: GitUpstreamStatus
 ): CreateFailureCopy | undefined {
   if (isStackedReviewFailureReason(reason)) {
     const text = stackedFailureMessage(reason, base, head, t)
@@ -45,15 +47,6 @@ function createFailureCopy(
   const detail = (text: string): CreateFailureCopy => ({ kind: 'detail', text })
   const message = (text: string): CreateFailureCopy => ({ kind: 'message', text })
   switch (reason) {
-    case 'host_update_required':
-      return message(hostedReviewHostUpdateMessage(t))
-    case 'forbidden':
-      return message(
-        t(
-          'sourceControl.gongfengReview04.forbidden',
-          'Gongfeng denied access to this project. Check your project permissions.'
-        )
-      )
     case 'auth_required':
       return detail(authRequiredDetail(provider, copy, t))
     case 'dirty':
@@ -97,13 +90,7 @@ function createFailureCopy(
         )
       )
     case 'needs_sync':
-      return detail(
-        t(
-          'sourceControl.createReviewFailure.needsSync',
-          'sync this branch before creating a {{reviewLabel}}.',
-          vars
-        )
-      )
+      return detail(needsSyncDetail(upstreamStatus, vars, t))
     case 'fork_head_unsupported':
       return detail(
         t(
@@ -155,25 +142,18 @@ function createFailureCopy(
           vars
         )
       )
-    case 'gongfeng_form_changed':
-      return message(
-        t(
-          'sourceControl.gongfengReview04.formChanged',
-          'The Gongfeng project, push branch, or commit changed. Refresh the form and confirm the project and branches before creating the MR.'
-        )
-      )
-    case 'gongfeng_fields_invalid':
-      return detail(
-        t(
-          'sourceControl.gongfengReview04.fields',
-          'Use a nonempty title of up to 512 characters and a description of up to 32768 characters.'
-        )
-      )
     case 'base_head_title_required':
       return detail(
         t(
           'sourceControl.createReviewFailure.baseHeadTitleRequired',
           'base branch, head branch, and title are required.'
+        )
+      )
+    case 'base_and_title_required':
+      return detail(
+        t(
+          'sourceControl.createReviewFailure.baseAndTitleRequired',
+          'base branch and title are required.'
         )
       )
     case 'rejected':
@@ -224,18 +204,42 @@ function createFailureCopy(
         )
       )
     case 'creation_unconfirmed':
-      if (provider === 'gongfeng') {
-        return message(
-          t(
-            'sourceControl.gongfengReview04.creationUnconfirmed',
-            'The MR may have been created. Reconnect to the original repository host and refresh the branch review to confirm.'
-          )
-        )
-      }
       return message(
         t(
           'sourceControl.createReviewFailure.creationUnconfirmed',
           '{{shortLabel}} creation may have completed. Refreshing branch review state...',
+          vars
+        )
+      )
+    case 'forbidden':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.forbidden',
+          '{{providerName}} denied access to this project. Check your project permissions.',
+          vars
+        )
+      )
+    case 'host_update_required':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.hostUpdateRequired',
+          'Update Orca on this host to create a {{reviewLabel}}.',
+          vars
+        )
+      )
+    case 'gongfeng_fields_invalid':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.gongfengFieldsInvalid',
+          'The Gongfeng project details are incomplete. Refresh the review and try again.',
+          vars
+        )
+      )
+    case 'gongfeng_form_changed':
+      return message(
+        t(
+          'sourceControl.createReviewFailure.gongfengFormChanged',
+          'The Gongfeng review details changed. Refresh the review and try again.',
           vars
         )
       )
@@ -247,11 +251,12 @@ function failureCopyFor(
   provider: HostedReviewProvider,
   base?: string,
   head?: string,
-  t?: Translate
+  t?: Translate,
+  upstreamStatus?: GitUpstreamStatus
 ): { copy: CreateFailureCopy; shortLabel: string } | null {
   const supported = resolveSupportedHostedReviewCopyProvider(provider)
   const labels = localizedHostedReviewCopy(supported, t)
-  const copy = createFailureCopy(reason, supported, labels, base, head, t)
+  const copy = createFailureCopy(reason, supported, labels, base, head, t, upstreamStatus)
   return copy ? { copy, shortLabel: labels.shortLabel } : null
 }
 
@@ -261,11 +266,16 @@ export function hostedReviewCreateFailureMessage(
   provider: HostedReviewProvider,
   base?: string,
   head?: string,
-  t: Translate = translate
+  t: Translate = translate,
+  // Splits needs_sync into the Force Push / Pull / Sync step the branch actually needs.
+  upstreamStatus?: GitUpstreamStatus
 ): string | null {
-  const resolved = failureCopyFor(reason, provider, base, head, t)
-  if (!resolved || resolved.copy.kind === 'message') {
-    return resolved?.copy.text ?? null
+  const resolved = failureCopyFor(reason, provider, base, head, t, upstreamStatus)
+  if (!resolved) {
+    return null
+  }
+  if (resolved.copy.kind === 'message') {
+    return resolved.copy.text
   }
   return t(
     'sourceControl.createReviewFailure.withDetail',
@@ -284,11 +294,19 @@ const ENGLISH_CREATE_FAILED_PREFIX = /^Create (?:PR|MR) failed:\s*/i
 /** A failed create result in the UI language; hosts that send no reason keep their English `error`. */
 export function localizedCreateFailure(
   result: FailedCreateResult,
-  provider: HostedReviewProvider
+  provider: HostedReviewProvider,
+  upstreamStatus?: GitUpstreamStatus
 ): string {
   return (
     (result.reason
-      ? hostedReviewCreateFailureMessage(result.reason, provider, result.base, failedHead(result))
+      ? hostedReviewCreateFailureMessage(
+          result.reason,
+          provider,
+          result.base,
+          failedHead(result),
+          translate,
+          upstreamStatus
+        )
       : null) ?? result.error
   )
 }

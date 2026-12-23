@@ -29,6 +29,7 @@ type PendingDisplayNameWrite = {
   executionHostId?: ExecutionHostId
 }
 
+const pendingManualOrderWrites = new Set<PendingDisplayNameWrite>()
 const pendingDisplayNameWrites = new Set<PendingDisplayNameWrite>()
 
 function pendingDisplayNameWriteMatches(
@@ -60,6 +61,25 @@ export function isDisplayNamePersistencePending(
   return false
 }
 
+export function hasPendingManualOrderPersistence(): boolean {
+  return pendingManualOrderWrites.size > 0
+}
+
+export function isManualOrderPersistencePending(
+  worktreeId: string,
+  executionHostId?: ExecutionHostId
+): boolean {
+  for (const write of pendingManualOrderWrites) {
+    if (
+      write.worktreeId === worktreeId &&
+      (executionHostId === undefined || write.executionHostId === executionHostId)
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
 export function persistWorktreeMeta(
   target: RuntimeClientTarget,
   worktreeId: string,
@@ -76,18 +96,22 @@ export function persistWorktreeMeta(
     identityKey,
     receiptGuard
   )
-  if (!('displayName' in updates)) {
-    return operation
+  if ('displayName' in updates) {
+    const write: PendingDisplayNameWrite = { worktreeId, executionHostId }
+    pendingDisplayNameWrites.add(write)
+    void operation.then(
+      () => pendingDisplayNameWrites.delete(write),
+      () => pendingDisplayNameWrites.delete(write)
+    )
   }
-  const write: PendingDisplayNameWrite = {
-    worktreeId,
-    executionHostId
+  if ('manualOrder' in updates) {
+    const write: PendingDisplayNameWrite = { worktreeId, executionHostId }
+    pendingManualOrderWrites.add(write)
+    void operation.then(
+      () => pendingManualOrderWrites.delete(write),
+      () => pendingManualOrderWrites.delete(write)
+    )
   }
-  pendingDisplayNameWrites.add(write)
-  void operation.then(
-    () => pendingDisplayNameWrites.delete(write),
-    () => pendingDisplayNameWrites.delete(write)
-  )
   return operation
 }
 

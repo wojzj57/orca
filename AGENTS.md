@@ -45,6 +45,33 @@ Every change must consider these areas:
 4. Folder Workspaces
    - Don't assume every workspace is a git worktree.
 
+# Fork maintenance
+
+This repo is the public fork `wojzj57/orca` of upstream `stablyai/orca` (read-only). Before any
+upstream sync, Git remote change, release/CI change, or edit to CNB/Gongfeng, fork updater or
+project Git identity code, read [`docs/fork/README.md`](./docs/fork/README.md),
+[`docs/fork/maintenance.md`](./docs/fork/maintenance.md) and
+[`docs/fork/customizations.md`](./docs/fork/customizations.md). Rationale lives in
+[`docs/fork/decisions.md`](./docs/fork/decisions.md); per-upgrade evidence in
+[`docs/fork/sync-log.md`](./docs/fork/sync-log.md).
+
+- Lock a release by dereferencing its annotated tag to the source commit and verifying ancestry
+  against fork `main`; a tag name or date is not evidence of integration.
+- Keep both histories: merge the fixed upstream release source commit with a Merge Commit PR.
+  Never write upstream, force-push, rewrite history or push directly to `main`.
+- Even when Git auto-merges, review every file both sides changed for duplicated features and
+  semantic conflicts.
+- Pause and report on upstream architecture, interaction, credential, data-migration or
+  release-policy changes that would alter a fork customization; wait for explicit user direction.
+  Two failed approaches to one blocker means preserve the scene and report.
+- A sync is not verified until an independent review, `pnpm tc:node|tc:web|tc:cli`,
+  `pnpm check:changed`, Windows x64 packaging, `node tests/fork/check-fork-contract.mjs` and
+  [`tests/fork/`](./tests/fork/README.md) pass. Tests and app launches use
+  `ORCA_BACKGROUND_LAUNCH=1`.
+- After merging, follow the existing automatic prerelease flow and verify the source commit,
+  Windows x64 installer and SHA-256. Do not promote to stable or publish a public b release
+  on your own initiative.
+
 # Footguns
 
 ## Git / GitHub

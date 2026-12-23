@@ -1,3 +1,4 @@
+import { appStoreActions } from '@/store/actions'
 import { useEffect, useMemo, useRef } from 'react'
 import { useAppStore } from '../../../index'
 import type { AppState } from '../../../types'
@@ -18,7 +19,7 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 
 function visibleReviewWorkspacesForState(state: AppState) {
-  const ids = new Set(state.visibleReviewCardWorktreeIds ?? [])
+  const ids = new Set(state.reviewVisibility.getState().cards ?? [])
   // The item page is in the right sidebar, which these views hide.
   if (canShowRightSidebarForView(state.activeView)) {
     for (const id of state.visibleItemPageReviewWorktreeIds ?? []) {
@@ -83,7 +84,7 @@ const REPORT_INPUT_KEYS = [
   'activeWorkspaceExecutionHostId',
   'rightSidebarOpen',
   'rightSidebarTab',
-  'visibleReviewCardWorktreeIds',
+  'reviewVisibility',
   'visibleItemPageReviewWorktreeIds',
   'visibleWorkspaceHostIds',
   'workspaceHostScope',
@@ -116,7 +117,7 @@ export function createVisibleReviewReportIdentitySelector(): (state: AppState) =
       activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId,
       rightSidebarOpen: state.rightSidebarOpen,
       rightSidebarTab: state.rightSidebarTab,
-      visibleReviewCardWorktreeIds: state.visibleReviewCardWorktreeIds,
+      reviewVisibility: state.reviewVisibility,
       visibleItemPageReviewWorktreeIds: state.visibleItemPageReviewWorktreeIds,
       visibleWorkspaceHostIds: state.visibleWorkspaceHostIds,
       workspaceHostScope: state.workspaceHostScope,
@@ -173,7 +174,7 @@ export function useVisibleReviewRefreshReporting(): void {
   const selectIdentity = useMemo(() => createVisibleReviewReportIdentitySelector(), [])
   const foregroundRef = useRef<string | null>(null)
   const identity = useAppStore(selectIdentity)
-  const report = useAppStore((s) => s.reportVisibleGitHubPRRefreshCandidates)
+  const report = appStoreActions.reportVisibleGitHubPRRefreshCandidates
   useEffect(() => {
     let mounted = true
     const update = (): void => {

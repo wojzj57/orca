@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useEffect, useRef } from 'react'
 import { getRuntimeGitStatus } from '@/runtime/source-control/git/runtime-git-status-client'
@@ -132,8 +133,8 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
 
   // Why primitives: the poller replaces the entries array on every line-count change, which the panel never reads.
   const storeDirty = (gitStatusInvalidation?.length ?? 0) > 0
-  const storeHead = useAppStore((s) =>
-    activeWorktreeId ? s.gitStatusHeadByWorktree[activeWorktreeId] : undefined
+  const storeHead = useAppStoreKey('gitStatusHeadByWorktree', (value) =>
+    activeWorktreeId ? value[activeWorktreeId] : undefined
   )
   const committedSnapshotStoreRef = useRef(gitStatusInvalidation)
   const storeSeenRef = useRef({ storeDirty, storeHead })

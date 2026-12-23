@@ -144,6 +144,8 @@ function sampleSource(
       getForkReleaseDownloadUrl(TAG, nativeChannelFileName()),
       byName.get(FORK_UPDATE_MANIFEST_NAME)!
     )
+    // The stable channel makes electron-updater request stable.yml on Windows.
+    files.set(getForkReleaseDownloadUrl(TAG, 'stable.yml'), byName.get(FORK_UPDATE_MANIFEST_NAME)!)
     await put(FORK_UPDATE_CHECKSUMS_NAME)
     if (!overrides.omitSignature) {
       await put(FORK_UPDATE_MANIFEST_SIGNATURE_NAME)
@@ -333,7 +335,7 @@ describe('generated b10 fixture cross-validation', () => {
       installerSha256: FIXTURE_EXE_SHA256,
       installerSize: 4096,
       sourceTag: 'v1.4.313-a3',
-      daemonProtocolVersion: 74
+      daemonProtocolVersion: 75
     })
     expect(parsed.manifest.installerSha512).toBe(metadata.digest.sha512)
     expect(Buffer.from(await sampleBytes(FORK_UPDATE_CHECKSUMS_NAME)).toString('utf8')).toBe(

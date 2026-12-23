@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import type { Translate } from '@/i18n/use-translate'
@@ -125,8 +126,8 @@ export function useCnbIntegrationScope(t: Translate, defaultRuntimeEnvironmentId
   )
   const environmentId = target.kind === 'environment' ? target.environmentId : null
   const repo = target.kind === 'environment' ? target.repo : null
-  const serverStatus = useAppStore((state) =>
-    environmentId ? state.runtimeStatusByEnvironmentId.get(environmentId) : undefined
+  const serverStatus = useAppStoreKey('runtimeStatusByEnvironmentId', (value) =>
+    environmentId ? value.get(environmentId) : undefined
   )
   const disconnected =
     serverStatus?.snapshot?.transport === 'disconnected' ||

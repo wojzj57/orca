@@ -79,7 +79,7 @@ export function TaskPageGitHubList({
         <ForgeTaskTableHeader kind={activeGithubTaskKind === 'prs' ? 'review' : 'issue'} />
 
         {tasksError ? (
-          <div className="border-b border-border px-4 py-4 text-sm text-destructive">
+          <div className="border-b border-border px-4 py-4 text-sm text-destructive wrap-anywhere">
             {tasksError}
           </div>
         ) : null}
@@ -125,7 +125,7 @@ export function TaskPageGitHubList({
                 aria-atomic="true"
                 className="flex items-center justify-between gap-3 border-b border-border/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
               >
-                <span>
+                <span className="wrap-anywhere">
                   {t('auto.components.TaskPage.0c0de0fc0e', "Couldn't load issues from")}{' '}
                   <span className="font-mono">
                     {err.source.owner}/{err.source.repo}

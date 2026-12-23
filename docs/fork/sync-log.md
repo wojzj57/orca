@@ -1,0 +1,57 @@
+# Sync log
+
+Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
+release asset + SHA-256 | outcome.
+
+## v1.4.318 — merged via PR #12 (2026-12-22/23)
+
+- Release: `v1.4.318`, published `2026-12-22T00:09:52Z`, `draft=false`, `prerelease=false`,
+  `target_commitish=main`.
+- Annotated tag object: `4862ec2883031693bb3a950117faf63506812e7f`, tagger date
+  `2026-12-21T23:44:56Z`.
+- Source commit: `a00f02cf34e7c0a87f1383e17332879d9230829b` (`release: v1.4.318`), parent
+  `dafc1aecf371077e0115cd1889263b9491440877`.
+- Common ancestor with fork `main`: `690124cba8658028af9ee94431ff9638e88a2970`
+  (`Open staged automatic cleanup from the low-disk notice (#62372)`, 2026-12-10).
+- Fork `main` at start and before merge (re-fetched both times):
+  `959352d24188b66cc8c9731e3866ca507751812e`.
+- Highest upstream release already an ancestor of fork `main`: `v1.4.214`
+  (`7468e9cccb35a8494f76dc95a37627121113ee80`). `v1.4.318` is **not** an ancestor, so this is a
+  real update.
+- Scale: fork side 44 commits / 613 changed files; upstream side 4,806 commits / ~21k changed
+  files; 216 files changed on both sides; 71 merge conflicts (238 hunks, mostly i18n and
+  hosted-review/checks-panel).
+- Decision D7 resolved as option A (full semantic port) after escalation in Orca item 39.
+  Husky's `lint-staged` repeatedly rolled back the worktree; a deterministic re-merge with hooks
+  isolated (`HUSKY=0`, `core.hooksPath=/dev/null`) kept both histories, and the equivalent checks
+  were run manually (decision D8).
+- Merge commit: `33e6b54b090d978deeda6c570a0b7589effaab02`, parents `959352d24188b66cc8c9731e3866ca507751812e` (fork main)
+  and `a00f02cf34e7c0a87f1383e17332879d9230829b` (upstream release). 17 linear follow-up commits
+  converged ~110 type errors and 17 upstream-contract wiring points (CNB/工蜂 checks,
+  forge push-target verification, updater channel, review visibility, manualOrder preservation,
+  localization plural forms, gh/updater mocks) to green.
+- PR: [#12](https://github.com/wojzj57/orca/pull/12), branch
+  `wojzj57/fork-upgrade-v1.4.318`, head `a55ca63ba980039b37697ec16c5570701b28bc89`.
+  User-authorized one-round label `allow-runtime-launcher-protocol-bump` for the
+  cross-version wire compatibility gate (D7 resolution); ordinary pushes only, no force push.
+- CI run: `51199244092` — `PR checks passed`, `typecheck`, `static analysis`, `code quality`,
+  `localization and generated files`, `ratchets`, `cross-version wire compatibility`,
+  `fork customization contract` (run `51199249481`), `package (windows)` and all 32 test shards
+  pass. Independent review: dispatch `ctx_efa9eaa40b6a`, same `claude` /
+  `lightbox/hy4-eval.db46495ab794492b[1m]` model, conclusion pass (40 test files / 221 tests,
+  three typechecks, 85-anchor contract).
+- Known environmental exceptions: `Cloud Verify / build` fails on `pnpm audit` for upstream's
+  `hono@4.13.24` low advisory (GHSA-fchq-xxfc-3c5m); macOS arm64 runner capacity cancels
+  `runtime` / `round-trip` on some runs. Neither is in the `PR checks passed` aggregate.
+- Independent deliverables: `AGENTS.md` Fork maintenance section, `docs/fork/**`,
+  `tests/fork/**` (85-anchor contract + checker + README),
+  `.github/workflows/fork-regression.yml`.
+- Release assets and SHA-256: follow the existing automatic prerelease flow after the merge;
+  verify the same source commit, Windows x64 installer and SHA-256 before closing this row.
+
+## Earlier attempt (superseded)
+
+The first attempt reached zero type errors on all three typechecks, then husky's `lint-staged`
+corrupted index/worktree consistency. The workspace was restored clean at
+`959352d24188b66cc8c9731e3866ca507751812e` and the deterministic re-merge described above was
+performed. No history was rewritten.

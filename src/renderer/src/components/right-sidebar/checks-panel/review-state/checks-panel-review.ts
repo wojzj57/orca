@@ -56,9 +56,12 @@ export function selectChecksPanelReview({
   if (hostedReview?.provider === 'cnb') {
     return hostedReview
   }
-  const gitLabHostedReview = hostedReview?.provider === 'gitlab' ? hostedReview : null
-  if (gitLabHostedReview) {
-    return gitLabHostedReview
+  if (
+    hostedReview &&
+    hostedReview.provider !== 'github' &&
+    hostedReview.provider !== 'unsupported'
+  ) {
+    return hostedReview
   }
   const hasNonGitHubLinkedReview =
     linkedGitLabMR !== null ||

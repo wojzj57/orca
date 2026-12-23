@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { shallow } from 'zustand/shallow'
+import { shallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
 import {
   currentGongfengReviewEntry,

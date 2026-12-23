@@ -2,9 +2,32 @@ import { readableWslDistroHoldText } from '../../../shared/remote-runtime/wsl-ho
 import { canCheckoutExistingLocalBranch } from '../../runtime/workspaces/creation/runtime-worktree-create-git'
 /* eslint-disable max-lines */
 
+function qualifyRefWithRemote(
+  ref: string | undefined,
+  remote: string | undefined
+): string | undefined {
+  const trimmed = ref?.trim()
+  if (!trimmed || trimmed.startsWith('-') || trimmed.includes('\0')) {
+    return undefined
+  }
+  const cleanRemote = remote?.trim()
+  if (
+    cleanRemote &&
+    !cleanRemote.startsWith('-') &&
+    !cleanRemote.includes('\0') &&
+    !trimmed.includes('/')
+  ) {
+    return `${cleanRemote}/${trimmed}`
+  }
+  return trimmed
+}
+
 import { worktreeCreateGit } from '../../git/worktrees/creation/worktree-create-git-executor'
 import { getStoredRepoExecutionHostId } from '../../workspaces/execution-host/repo-execution-host'
-import type { BrowserWindow } from 'electron'
+import {
+  broadcastToFullWindowsOrFallback,
+  type BroadcastableWindow
+} from '../../host/full-window-broadcast-port'
 import { existsSync } from 'node:fs'
 import { rmdir } from 'node:fs/promises'
 import { join as joinPath } from 'node:path'
@@ -14,7 +37,7 @@ import {
   materializeCompanionMembersForWorktree,
   resolveProjectPrimaryMembersForWorktree
 } from '../../runtime/workspaces/task-folder/project-worktree-companion-members'
-import { qualifyRefWithRemote } from '../../runtime/workspaces/task-folder/task-folder-git'
+
 import {
   buildChainedTaskFolderSetupScript,
   resolveTrustedCompanionSetupSteps
@@ -78,7 +101,7 @@ import { getProjectHostSetupWorktreeMeta } from '../../../shared/project/host-se
 import { getEffectiveHooksAsync, loadHooksAsync } from '../../workspace-hooks/hooks'
 import {
   createSetupRunnerScript,
-  resolveSetupRunnerShell
+  resolveSetupRunnerShellAsync
 } from '../../workspace-hooks/worktree-runner-script'
 import {
   getDefaultTabsLaunch,
@@ -1020,57 +1043,55 @@ export async function configureCreatedWorktreePushTarget(
   )
 }
 
-export function notifyWorktreesChanged(mainWindow: BrowserWindow, repoId: string): void {
+export function notifyWorktreesChanged(
+  mainWindow: BroadcastableWindow | null,
+  repoId: string
+): void {
   // Invalidate before notifying so observer list requests see the changed catalog.
   runWorktreeChangeInvalidators(repoId)
-  if (!mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('worktrees:changed', { repoId })
-  }
+  broadcastToFullWindowsOrFallback(mainWindow, 'worktrees:changed', { repoId })
 }
 
 export function notifyWorktreeGitStatusMetadataChanged(
-  mainWindow: BrowserWindow,
+  mainWindow: BroadcastableWindow | null,
   repoId: string,
   worktreePaths: readonly string[] | null = null
 ): void {
   // Index churn refreshes Source Control only; it must not mutate structural caches or runtime/mobile graphs.
-  if (!mainWindow.isDestroyed()) {
-    const payload: GitStatusMetadataChangedEvent = worktreePaths
-      ? { repoId, worktreePaths: [...worktreePaths] }
-      : { repoId }
-    mainWindow.webContents.send('worktrees:gitStatusMetadataChanged', payload)
-  }
+  const payload: GitStatusMetadataChangedEvent = worktreePaths
+    ? { repoId, worktreePaths: [...worktreePaths] }
+    : { repoId }
+  broadcastToFullWindowsOrFallback(mainWindow, 'worktrees:gitStatusMetadataChanged', payload)
 }
 
 export function notifyWorktreeHeadIdentitiesChanged(
-  mainWindow: BrowserWindow,
+  mainWindow: BroadcastableWindow | null,
   repoId: string,
   identities: WorktreeHeadIdentity[]
 ): void {
   // Background workspaces lack active status refresh; publish head moves through targeted events.
-  if (!mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('worktrees:headIdentitiesChanged', { repoId, identities })
-  }
+  broadcastToFullWindowsOrFallback(mainWindow, 'worktrees:headIdentitiesChanged', {
+    repoId,
+    identities
+  })
 }
 
 // Report fetching/creating separately; checkout carries Git progress and null marks completion.
 export function emitCreateWorktreeProgress(
-  mainWindow: BrowserWindow,
+  mainWindow: BroadcastableWindow | null,
   phase: 'fetching' | 'creating',
   creationId?: string,
   detail?: Pick<CreateWorktreeProgressEvent, 'checkout' | 'worktreeId'>
 ): void {
-  if (!mainWindow.isDestroyed()) {
-    const event: CreateWorktreeProgressEvent = { creationId, phase, ...detail }
-    mainWindow.webContents.send('createWorktree:progress', event)
-  }
+  const event: CreateWorktreeProgressEvent = { creationId, phase, ...detail }
+  broadcastToFullWindowsOrFallback(mainWindow, 'createWorktree:progress', event)
 }
 
 export function createLocalWorktree(
   args: CreateWorktreeArgsWithSystemProvenance,
   repo: Repo,
   store: Store,
-  mainWindow: BrowserWindow,
+  mainWindow: BroadcastableWindow | null,
   runtime: OrcaRuntimeService,
   timing: WorktreeCreateTimingRecorder = createWorktreeCreateTimingRecorder(),
   onWorkspaceCreated?: (worktreeId: string) => void
@@ -1104,7 +1125,7 @@ async function performLocalWorktreeCreate(
   args: CreateWorktreeArgsWithSystemProvenance,
   repo: Repo,
   store: Store,
-  mainWindow: BrowserWindow,
+  mainWindow: BroadcastableWindow | null,
   rearm: PreparationRearmHolder,
   timing: WorktreeCreateTimingRecorder,
   runtime: OrcaRuntimeService,
@@ -2064,7 +2085,7 @@ async function performLocalWorktreeCreate(
           worktreePath,
           setupScript,
           localWorktreeGitOptionArgs[0],
-          resolveSetupRunnerShell(settings),
+          await resolveSetupRunnerShellAsync(settings),
           createdYamlHooks?.setupAgentStartupPolicy
         )
       } catch (error) {

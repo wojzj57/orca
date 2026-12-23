@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { gongfengReviewNumber } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
 import { useCallback, useEffect, useState } from 'react'
 import { useAppStore } from '@/store/index'
@@ -201,15 +202,17 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     refreshRequestKeyRef.current = null
   }
   // Background refresh replaces the whole cache map; subscribe only to this repo/branch entry.
-  const prCacheEntry = useAppStore((s) => selectReviewCacheEntry(s.prCache, prCacheKey || null))
+  const prCacheEntry = useAppStoreKey('prCache', (value) =>
+    selectReviewCacheEntry(value, prCacheKey || null)
+  )
   const cachedPR: PRInfo | null = isStaleMergedGitHubReviewForHead(
     prCacheEntry,
     activeWorktree?.head
   )
     ? null
     : (prCacheEntry?.data ?? null)
-  const hostedReviewEntry = useAppStore((s) =>
-    hostedReviewCacheKey ? s.hostedReviewCache[hostedReviewCacheKey] : undefined
+  const hostedReviewEntry = useAppStoreKey('hostedReviewCache', (value) =>
+    hostedReviewCacheKey ? value[hostedReviewCacheKey] : undefined
   )
   const gongfengContext =
     isGongfengChecksWorkspace(repo, activeWorktree) ||
@@ -290,8 +293,8 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
       ? s.getEffectiveGitHubPRRefreshState(prCacheKey, Math.max(prRefreshStateNow, panelClockNow))
       : undefined
   )
-  const rawPRRefreshState = useAppStore((s) =>
-    prCacheKey ? s.prRefreshStates[prCacheKey] : undefined
+  const rawPRRefreshState = useAppStoreKey('prRefreshStates', (value) =>
+    prCacheKey ? value[prCacheKey] : undefined
   )
   const prNumber = pr?.number ?? null
 

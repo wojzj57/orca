@@ -185,7 +185,7 @@ describe('release generator to client joint integration', () => {
       installerSha256: FIXTURE_EXE_SHA256,
       installerSize: 4096,
       sourceTag: 'v1.4.313-a3',
-      daemonProtocolVersion: 74
+      daemonProtocolVersion: 75
     })
   })
 

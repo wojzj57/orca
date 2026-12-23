@@ -1,4 +1,6 @@
 import { selectWorkspaceLastActivityAt } from '@/store/slices/worktrees/session/workspace-activity-stamps'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
@@ -37,18 +39,18 @@ export default function FolderWorkspacePrChecksPanel({
   const t = useTranslate()
   const { reviewScopes, gongfengCheckOutcomes, onSummary, clear, retainRows, isConfirmedAbsent } =
     useFolderGongfengChecks(isVisible)
-  const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
-  const executionHostId = useAppStore((s) => s.activeWorkspaceExecutionHostId)
-  const activeWorkspaceKey = useAppStore((s) => s.activeWorkspaceKey)
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
+  const executionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
+  const activeWorkspaceKey = useAppStoreKey('activeWorkspaceKey')
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const childrenByParentIdentity = useAppStoreWithHostStatuses(
     selectSidebarChildrenByParentIdentity
   )
-  const repos = useAppStore((s) => s.repos)
-  const settings = useAppStore((s) => s.settings)
-  const fetchHostedReviewForBranch = useAppStore((s) => s.fetchHostedReviewForBranch)
-  const fetchPRChecks = useAppStore((s) => s.fetchPRChecks)
-  const fetchPRCheckDetails = useAppStore((s) => s.fetchPRCheckDetails)
+  const repos = useAppStoreKey('repos')
+  const settings = useAppStoreKey('settings')
+  const fetchHostedReviewForBranch = appStoreActions.fetchHostedReviewForBranch
+  const fetchPRChecks = appStoreActions.fetchPRChecks
+  const fetchPRCheckDetails = appStoreActions.fetchPRCheckDetails
   const [refreshOutcomes, setRefreshOutcomes] = useState<
     ReadonlyMap<string, ParentPrChecksRefreshOutcome>
   >(() => new Map())

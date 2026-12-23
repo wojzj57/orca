@@ -1,0 +1,32 @@
+name: Fork regression
+
+# Guards the fork's customization set against upstream syncs. See docs/fork/maintenance.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: fork customization contract
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Verify protected fork customizations
+        run: node tests/fork/check-fork-contract.mjs
