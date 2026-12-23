@@ -191,9 +191,11 @@ const isWindowsBuild = isWindowsElectronBuilderTarget()
 // Only the fork's Windows x64 release packages carry this identity file.
 const FORK_IDENTITY_SOURCE = 'resources/orca-fork-identity.json'
 const FORK_IDENTITY_FILE = 'orca-fork-identity.json'
+// The verify gate loads this config on a Linux runner with only ORCA_FORK_RELEASE set, so the
+// identity resource cannot depend on the host platform; keep it off explicit non-Windows targets.
 const isWindowsX64ForkRelease =
   isWinForkRelease &&
-  isWindowsBuild &&
+  !process.argv.slice(2).some((arg) => ['--mac', '-m', '--macos', '--linux', '-l'].includes(arg)) &&
   process.env.ORCA_WINDOWS_ARM64_BUILD !== '1' &&
   !process.argv.slice(2).includes('--arm64')
 const extraMetadata = buildElectronBuilderExtraMetadata({
