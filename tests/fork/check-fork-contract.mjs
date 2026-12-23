@@ -6,6 +6,8 @@ const here = import.meta.dirname
 const root = resolve(here, '../..')
 const manifest = JSON.parse(readFileSync(join(here, 'fork-contract.json'), 'utf8'))
 
+const MINIMUM_ANCHORS = 85
+
 const problems = []
 if (manifest.schemaVersion !== 1) {
   problems.push(`unsupported schemaVersion ${manifest.schemaVersion}`)
@@ -48,6 +50,10 @@ for (const group of manifest.groups ?? []) {
       }
     }
   }
+}
+
+if (seen.size < MINIMUM_ANCHORS) {
+  problems.push(`only ${seen.size} anchors checked; expected at least ${MINIMUM_ANCHORS}`)
 }
 
 if (problems.length) {
