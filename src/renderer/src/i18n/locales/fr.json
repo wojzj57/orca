@@ -436,15 +436,15 @@
       "copyFailed": "Impossible de copier",
       "copiedElements_one": "Copié",
       "copiedElements_other": "{{count}} éléments copiés",
-      "copiedElements_many": "{{count}} éléments copiés",
       "cutElements_one": "Coupé",
       "cutElements_other": "{{count}} éléments coupés",
-      "cutElements_many": "{{count}} éléments coupés",
       "selectedElements_one": "1 élément sélectionné",
       "selectedElements_other": "{{count}} éléments sélectionnés",
-      "selectedElements_many": "{{count}} éléments sélectionnés",
       "removedElement": "Retiré de la sélection",
-      "selectionLimit": "{{max}} éléments maximum par sélection"
+      "selectionLimit": "{{max}} éléments maximum par sélection",
+      "copiedElements_many": "{{count}} éléments copiés",
+      "cutElements_many": "{{count}} éléments coupés",
+      "selectedElements_many": "{{count}} éléments sélectionnés"
     },
     "notices": {
       "permission": {
@@ -481,10 +481,9 @@
     "import": {
       "unavailableInWeb": "L’importation des données de navigation est indisponible dans le client web.",
       "menuItem": "Importer les données de navigation…",
-      "fileImported": "Cookies importés depuis le fichier : {{count}}.",
       "fileImported_one": "{{count}} cookie importé depuis le fichier.",
-      "fileImported_other": "{{count}} cookies importés depuis le fichier.",
       "fileImported_many": "{{count}} cookies importés depuis le fichier.",
+      "fileImported_other": "{{count}} cookies importés depuis le fichier.",
       "category": {
         "passwords": "Mots de passe enregistrés",
         "cookies": "Cookies",
@@ -505,34 +504,34 @@
       "importing": "Importation en cours…",
       "submit": "Importer",
       "result": {
+        "passwordsCount_one": "{{count}} mot de passe ajouté",
+        "passwordsCount_many": "{{count}} mots de passe ajoutés",
+        "passwordsCount_other": "{{count}} mots de passe ajoutés",
+        "cookiesCount_one": "{{count}} cookie importé",
+        "cookiesCount_many": "{{count}} cookies importés",
+        "cookiesCount_other": "{{count}} cookies importés",
+        "historyCount_one": "{{count}} page importée",
+        "historyCount_many": "{{count}} pages importées",
+        "historyCount_other": "{{count}} pages importées",
+        "extensionsCount": "Installées : {{count}}",
+        "extensionsAlready": "Déjà installées : {{count}}",
         "passwordsCount": "Mots de passe ajoutés : {{count}}",
         "cookiesCount": "Cookies importés : {{count}}",
-        "historyCount": "Pages importées : {{count}}",
-        "passwordsCount_one": "{{count}} mot de passe ajouté",
-        "passwordsCount_other": "{{count}} mots de passe ajoutés",
-        "passwordsCount_many": "{{count}} mots de passe ajoutés",
-        "cookiesCount_one": "{{count}} cookie importé",
-        "cookiesCount_other": "{{count}} cookies importés",
-        "cookiesCount_many": "{{count}} cookies importés",
-        "historyCount_one": "{{count}} page importée",
-        "historyCount_other": "{{count}} pages importées",
-        "historyCount_many": "{{count}} pages importées",
-        "extensionsCount": "Installées : {{count}}",
-        "extensionsAlready": "Déjà installées : {{count}}"
+        "historyCount": "Pages importées : {{count}}"
       },
       "cookieWarning": {
         "undecryptable": "Cookies impossibles à déchiffrer : {{count}}. Essayez de fermer le navigateur ou d’importer un fichier de cookies.",
         "undecryptable_one": "{{count}} cookie n’a pas pu être déchiffré. Essayez de fermer le navigateur ou d’importer un fichier de cookies.",
-        "undecryptable_other": "{{count}} cookies n’ont pas pu être déchiffrés. Essayez de fermer le navigateur ou d’importer un fichier de cookies.",
         "undecryptable_many": "{{count}} cookies n’ont pas pu être déchiffrés. Essayez de fermer le navigateur ou d’importer un fichier de cookies.",
+        "undecryptable_other": "{{count}} cookies n’ont pas pu être déchiffrés. Essayez de fermer le navigateur ou d’importer un fichier de cookies.",
         "partitionSkipped": "Cookies dont la partition de site était illisible : {{count}}.",
         "partitionSkipped_one": "{{count}} cookie avait une partition de site illisible.",
-        "partitionSkipped_other": "{{count}} cookies avaient des partitions de site illisibles.",
         "partitionSkipped_many": "{{count}} cookies avaient des partitions de site illisibles.",
+        "partitionSkipped_other": "{{count}} cookies avaient des partitions de site illisibles.",
         "writeRejected": "Cookies impossibles à enregistrer dans la session : {{count}}.",
         "writeRejected_one": "{{count}} cookie n’a pas pu être enregistré dans la session.",
-        "writeRejected_other": "{{count}} cookies n’ont pas pu être enregistrés dans la session.",
-        "writeRejected_many": "{{count}} cookies n’ont pas pu être enregistrés dans la session."
+        "writeRejected_many": "{{count}} cookies n’ont pas pu être enregistrés dans la session.",
+        "writeRejected_other": "{{count}} cookies n’ont pas pu être enregistrés dans la session."
       },
       "actionShort": "Importer",
       "completeSubtitle": "Récapitulatif pour {{browser}}",
@@ -567,20 +566,20 @@
       "closeBrowserFirst": "Assurez-vous que {{browser}} est complètement fermé",
       "cookiesAppBound": "{{count}} cookies utilisent un chiffrement lié à l'application et n'ont pas pu être déchiffrés.",
       "cookiesAppBound_one": "{{count}} cookie utilise un chiffrement lié à l'application et n'a pas pu être déchiffré.",
-      "cookiesAppBound_other": "{{count}} cookies utilisent un chiffrement lié à l'application et n'ont pas pu être déchiffrés.",
       "cookiesAppBound_many": "{{count}} cookies utilisent un chiffrement lié à l'application et n'ont pas pu être déchiffrés.",
+      "cookiesAppBound_other": "{{count}} cookies utilisent un chiffrement lié à l'application et n'ont pas pu être déchiffrés.",
       "cookiesKeyringUnavailable": "{{count}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible.",
       "cookiesKeyringUnavailable_one": "{{count}} cookie n'a pas pu être déchiffré car le trousseau système était indisponible.",
-      "cookiesKeyringUnavailable_other": "{{count}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible.",
       "cookiesKeyringUnavailable_many": "{{count}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible.",
+      "cookiesKeyringUnavailable_other": "{{count}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible.",
       "cookiesPartitionSkipped": "{{count}} cookies avaient des partitions de site illisibles et ont été ignorés.",
       "cookiesPartitionSkipped_one": "{{count}} cookie avait une partition de site illisible et a été ignoré.",
-      "cookiesPartitionSkipped_other": "{{count}} cookies avaient des partitions de site illisibles et ont été ignorés.",
       "cookiesPartitionSkipped_many": "{{count}} cookies avaient des partitions de site illisibles et ont été ignorés.",
+      "cookiesPartitionSkipped_other": "{{count}} cookies avaient des partitions de site illisibles et ont été ignorés.",
       "cookiesUndecryptable": "{{count}} cookies n'ont pas pu être déchiffrés. Assurez-vous que le navigateur est complètement fermé.",
       "cookiesUndecryptable_one": "{{count}} cookie n'a pas pu être déchiffré. Assurez-vous que le navigateur est complètement fermé.",
-      "cookiesUndecryptable_other": "{{count}} cookies n'ont pas pu être déchiffrés. Assurez-vous que le navigateur est complètement fermé.",
       "cookiesUndecryptable_many": "{{count}} cookies n'ont pas pu être déchiffrés. Assurez-vous que le navigateur est complètement fermé.",
+      "cookiesUndecryptable_other": "{{count}} cookies n'ont pas pu être déchiffrés. Assurez-vous que le navigateur est complètement fermé.",
       "extensions": {
         "cantImportFromBrowser": "Les extensions ne peuvent pas être importées depuis {{browser}}.",
         "couldNotReadList": "Impossible de lire la liste des extensions de {{browser}}.",
@@ -599,9 +598,10 @@
       "passwordsFailedShort": "Échec de l'importation des mots de passe",
       "passwordsUndecryptableCsvHint": "{{count}} mots de passe enregistrés n'ont pas pu être déchiffrés. Exportez un fichier CSV depuis {{browser}} pour les importer.",
       "passwordsUndecryptableCsvHint_one": "{{count}} mot de passe enregistré n'a pas pu être déchiffré. Exportez un fichier CSV depuis {{browser}} pour l'importer.",
-      "passwordsUndecryptableCsvHint_other": "{{count}} mots de passe enregistrés n'ont pas pu être déchiffrés. Exportez un fichier CSV depuis {{browser}} pour les importer.",
       "passwordsUndecryptableCsvHint_many": "{{count}} mots de passe enregistrés n'ont pas pu être déchiffrés. Exportez un fichier CSV depuis {{browser}} pour les importer.",
-      "passwordsUnsupportedBrowser": "Les mots de passe ne peuvent pas être importés directement depuis {{browser}}."
+      "passwordsUndecryptableCsvHint_other": "{{count}} mots de passe enregistrés n'ont pas pu être déchiffrés. Exportez un fichier CSV depuis {{browser}} pour les importer.",
+      "passwordsUnsupportedBrowser": "Les mots de passe ne peuvent pas être importés directement depuis {{browser}}.",
+      "fileImported": "Cookies importés depuis le fichier : {{count}}."
     },
     "passkey": {
       "notice": {
@@ -639,11 +639,11 @@
       "retry": "Réessayer",
       "notNow": "Pas maintenant",
       "imported_one": "{{count}} cookie de {{site}} importé depuis {{browser}}",
-      "imported_other": "{{count}} cookies de {{site}} importés depuis {{browser}}",
       "imported_many": "{{count}} cookies de {{site}} importés depuis {{browser}}",
+      "imported_other": "{{count}} cookies de {{site}} importés depuis {{browser}}",
       "importedCount_one": "{{countLabel}} cookie de {{site}} importé depuis {{browser}}",
-      "importedCount_other": "{{countLabel}} cookies de {{site}} importés depuis {{browser}}",
       "importedCount_many": "{{countLabel}} cookies de {{site}} importés depuis {{browser}}",
+      "importedCount_other": "{{countLabel}} cookies de {{site}} importés depuis {{browser}}",
       "settingLabel": "Proposer d’importer les connexions sur les pages de connexion",
       "settingDescription": "Sur les pages de connexion, proposer d’importer les cookies plus récents de ce site depuis un autre navigateur local.",
       "bannerLabel": "Importation de connexion du navigateur",
@@ -661,19 +661,19 @@
       "menuItem": "Actualiser depuis {{source}}",
       "rowAllSites": "tous les sites",
       "rowSiteCount_one": "{{count}} site",
-      "rowSiteCount_other": "{{count}} sites",
       "rowSiteCount_many": "{{count}} sites",
+      "rowSiteCount_other": "{{count}} sites",
       "justNow": "à l'instant",
       "rowRefreshed": "actualisé {{time}}",
       "rowImported": "importé {{time}}",
       "rowSummary": "{{source}} · {{scope}} · {{when}}",
       "toast": {
         "refreshed_one": "{{count}} site actualisé depuis {{source}}",
-        "refreshed_other": "{{count}} sites actualisés depuis {{source}}",
         "refreshed_many": "{{count}} sites actualisés depuis {{source}}",
+        "refreshed_other": "{{count}} sites actualisés depuis {{source}}",
         "keptChanged_one": "{{count}} site modifié dans Orca conservé : {{sites}}",
-        "keptChanged_other": "{{count}} sites modifiés dans Orca conservés : {{sites}}",
         "keptChanged_many": "{{count}} sites modifiés dans Orca conservés : {{sites}}",
+        "keptChanged_other": "{{count}} sites modifiés dans Orca conservés : {{sites}}",
         "moreSites": "{{sites}} +{{count}}",
         "refreshTheseToo": "Actualiser ceux-ci aussi",
         "upToDate": "Déjà à jour",
@@ -887,7 +887,8 @@
         "gitBlameToggleDescription": "Voyez qui a modifié la ligne courante en dernier et quand. Cliquez pour ouvrir le commit.",
         "antigravityToggleDescription": "Utilisation de l’abonnement pour l’espace de travail actif.",
         "copilotToggleDescription": "Crédits IA restants sur votre compte Copilot CLI.",
-        "deepseekToggleDescription": "Solde API prépayé."
+        "deepseekToggleDescription": "Solde API prépayé.",
+        "mistralVibeToggleDescription": "Budget mensuel fourni par la CLI de Vibe."
       },
       "menuBarIcon": {
         "description": "Accédez à Orca et consultez l’activité depuis la barre de menus macOS.",
@@ -2217,7 +2218,8 @@
         "automation": "Suppression d'une automatisation",
         "title": "Confirmations",
         "running": "Fermeture d'un chat ou d'un terminal en cours d'exécution",
-        "chat": "Suppression d'un chat"
+        "chat": "Suppression d'un chat",
+        "phone": "Retrait d'un téléphone"
       },
       "pages": {
         "folder": "Dossier des espaces de travail",
@@ -2380,9 +2382,9 @@
         "foundTaken": "Déjà ajouté",
         "addMany_one": "Ajouter {{count}} serveur",
         "addMany_other": "Ajouter {{count}} serveurs",
-        "addMany_many": "Ajouter {{count}} serveurs",
         "found_one": "{{count}} serveur trouvé",
         "found_other": "{{count}} serveurs trouvés",
+        "addMany_many": "Ajouter {{count}} serveurs",
         "found_many": "{{count}} serveurs trouvés"
       },
       "empty": {
@@ -2393,9 +2395,9 @@
         "copyNote": "Copie les adresses et les commandes depuis {{host}}. Les clés enregistrées et les connexions ne sont pas copiées.",
         "copied_one": "{{count}} serveur copié depuis {{host}}",
         "copied_other": "{{count}} serveurs copiés depuis {{host}}",
-        "copied_many": "{{count}} serveurs copiés depuis {{host}}",
         "copiedPartial": "{{copied}} serveurs sur {{total}} copiés avant une erreur : {{reason}}",
-        "copyProgress": "Copie des serveurs depuis {{host}} ({{done}} sur {{total}})… Les clés enregistrées et les connexions ne sont pas copiées."
+        "copyProgress": "Copie des serveurs depuis {{host}} ({{done}} sur {{total}})… Les clés enregistrées et les connexions ne sont pas copiées.",
+        "copied_many": "{{count}} serveurs copiés depuis {{host}}"
       },
       "addServer": "Ajouter un serveur",
       "toast": {
@@ -2434,37 +2436,37 @@
         "repoOff": "{{name}} désactivé dans {{repo}}",
         "someOn_one": "{{name}} activé pour {{count}} agent",
         "someOn_other": "{{name}} activé pour {{count}} agents",
-        "someOn_many": "{{name}} activé pour {{count}} agents",
         "someOff_one": "{{name}} désactivé pour {{count}} agent",
         "someOff_other": "{{name}} désactivé pour {{count}} agents",
-        "someOff_many": "{{name}} désactivé pour {{count}} agents",
         "addedMany_one": "{{count}} serveur ajouté",
         "addedMany_other": "{{count}} serveurs ajoutés",
-        "addedMany_many": "{{count}} serveurs ajoutés",
         "newSessionsAllBusy_one": "S’applique aux nouvelles sessions. {{count}} session en cours est encore active.",
         "newSessionsAllBusy_other": "S’applique aux nouvelles sessions. {{count}} sessions en cours sont encore actives.",
-        "newSessionsAllBusy_many": "S’applique aux nouvelles sessions. {{count}} sessions en cours sont encore actives.",
         "newSessionsSomeBusy_one": "S’applique aux nouvelles sessions. {{count}} session est encore occupée.",
         "newSessionsSomeBusy_other": "S’applique aux nouvelles sessions. {{count}} sessions sont encore occupées.",
-        "newSessionsSomeBusy_many": "S’applique aux nouvelles sessions. {{count}} sessions sont encore occupées.",
         "staleTerminalsAllBusy_one": "{{count}} session en cours est encore occupée. Redémarrez-la lorsqu’elle sera inactive pour reconnecter les serveurs MCP d’Orca.",
         "staleTerminalsAllBusy_other": "{{count}} sessions en cours sont encore occupées. Redémarrez-les lorsqu’elles seront inactives pour reconnecter les serveurs MCP d’Orca.",
-        "staleTerminalsAllBusy_many": "{{count}} sessions en cours sont encore occupées. Redémarrez-les lorsqu’elles seront inactives pour reconnecter les serveurs MCP d’Orca.",
         "staleTerminalsRestartSomeAndBusy_one": "{{restartable}} inactives peuvent être reprises ici, {{busy}} encore occupées et 1 à redémarrer vous-même.",
         "staleTerminalsRestartSomeAndBusy_other": "{{restartable}} inactives peuvent être reprises ici, {{busy}} encore occupées et {{count}} à redémarrer vous-même.",
-        "staleTerminalsRestartSomeAndBusy_many": "{{restartable}} inactives peuvent être reprises ici, {{busy}} encore occupées et {{count}} à redémarrer vous-même.",
         "staleTerminalsRestartIdleBusy_one": "{{restartable}} inactives peuvent être reprises ici. {{count}} est encore occupée.",
         "staleTerminalsRestartIdleBusy_other": "{{restartable}} inactives peuvent être reprises ici. {{count}} sont encore occupées.",
-        "staleTerminalsRestartIdleBusy_many": "{{restartable}} inactives peuvent être reprises ici. {{count}} sont encore occupées.",
         "restarted_one": "{{count}} session redémarrée",
         "restarted_other": "{{count}} sessions redémarrées",
-        "restarted_many": "{{count}} sessions redémarrées",
         "restartedSkippedDetail_one": "{{count}} session a été ignorée, car elle est encore occupée ou ne peut pas être reprise.",
         "restartedSkippedDetail_other": "{{count}} sessions ont été ignorées, car elles sont encore occupées ou ne peuvent pas être reprises.",
-        "restartedSkippedDetail_many": "{{count}} sessions ont été ignorées, car elles sont encore occupées ou ne peuvent pas être reprises.",
         "restartNone": "Aucune session n’a été redémarrée",
         "restartIdle_one": "Redémarrer {{count}} session inactive",
         "restartIdle_other": "Redémarrer {{count}} sessions inactives",
+        "someOn_many": "{{name}} activé pour {{count}} agents",
+        "someOff_many": "{{name}} désactivé pour {{count}} agents",
+        "addedMany_many": "{{count}} serveurs ajoutés",
+        "newSessionsAllBusy_many": "S’applique aux nouvelles sessions. {{count}} sessions en cours sont encore actives.",
+        "newSessionsSomeBusy_many": "S’applique aux nouvelles sessions. {{count}} sessions sont encore occupées.",
+        "staleTerminalsAllBusy_many": "{{count}} sessions en cours sont encore occupées. Redémarrez-les lorsqu’elles seront inactives pour reconnecter les serveurs MCP d’Orca.",
+        "staleTerminalsRestartSomeAndBusy_many": "{{restartable}} inactives peuvent être reprises ici, {{busy}} encore occupées et {{count}} à redémarrer vous-même.",
+        "staleTerminalsRestartIdleBusy_many": "{{restartable}} inactives peuvent être reprises ici. {{count}} sont encore occupées.",
+        "restarted_many": "{{count}} sessions redémarrées",
+        "restartedSkippedDetail_many": "{{count}} sessions ont été ignorées, car elles sont encore occupées ou ne peuvent pas être reprises.",
         "restartIdle_many": "Redémarrer {{count}} sessions inactives"
       },
       "fileAgent": {
@@ -2539,10 +2541,10 @@
         "moved": "{{name}} déplacé vers Orca",
         "movedMany_one": "{{count}} serveur déplacé vers Orca",
         "movedMany_other": "{{count}} serveurs déplacés vers Orca",
-        "movedMany_many": "{{count}} serveurs déplacés vers Orca",
         "movedPartial": "{{moved}} serveurs sur {{total}} déplacés avant une erreur : {{reason}}",
         "summary_one": "{{count}} serveur trouvé dans {{agents}}",
         "summary_other": "{{count}} serveurs trouvés dans {{agents}}",
+        "movedMany_many": "{{count}} serveurs déplacés vers Orca",
         "summary_many": "{{count}} serveurs trouvés dans {{agents}}"
       },
       "signedInToast": "Connecté à {{name}}",
@@ -2803,9 +2805,9 @@
       "header": {
         "repoCount_one": "{{count}} dépôt",
         "repoCount_other": "{{count}} dépôts",
-        "repoCount_many": "{{count}} dépôts",
         "folderCount_one": "{{count}} dossier",
         "folderCount_other": "{{count}} dossiers",
+        "repoCount_many": "{{count}} dépôts",
         "folderCount_many": "{{count}} dossiers"
       },
       "dangerZone": "Zone dangereuse",
@@ -2881,7 +2883,6 @@
         "refreshNoneFound": "Aucun nouveau dépôt trouvé dans le dossier",
         "refreshAdded_one": "{{count}} dépôt ajouté depuis le dossier",
         "refreshAdded_other": "{{count}} dépôts ajoutés depuis le dossier",
-        "refreshAdded_many": "{{count}} dépôts ajoutés depuis le dossier",
         "title": "Dépôts et dossiers",
         "description": "Les nouveaux espaces de travail incluent ces membres. Les modifications dans les dossiers liés sont partagées.",
         "addMenu": "Ajouter",
@@ -2889,7 +2890,8 @@
         "refreshFolderRepos": "Analyser le dossier pour trouver des dépôts…",
         "connectGitHubRepo": "Connecter un dépôt GitHub…",
         "connectGitHubRepoSoon": "GitHub App · Bientôt disponible avec Cloud",
-        "linkExistingSubmenu": "Associer un dépôt existant"
+        "linkExistingSubmenu": "Associer un dépôt existant",
+        "refreshAdded_many": "{{count}} dépôts ajoutés depuis le dossier"
       },
       "secrets": {
         "duplicateName": "{{name}} existe déjà",
@@ -2958,11 +2960,9 @@
         "sourceControl": "Contrôle de code source et GitHub",
         "memberCount_one": "{{count}} membre",
         "memberCount_other": "{{count}} membres",
-        "memberCount_many": "{{count}} membres",
         "envCount": "{{count}} env",
         "secretCount_one": "{{count}} secret",
         "secretCount_other": "{{count}} secrets",
-        "secretCount_many": "{{count}} secrets",
         "none": "Aucun",
         "generalDesc": "Nom d’affichage, icône, projet Jira et visibilité dans la barre latérale",
         "contextGroup": "Contexte du projet",
@@ -2976,7 +2976,9 @@
         "worktreesDesc": "Chemins partagés, préréglages de sparse checkout et formateur",
         "hostsDesc": "Configurations d’hôtes et préférences locales de runtime",
         "agentsDesc": "Politique de confiance des dossiers et profil de navigateur partagé",
-        "sourceControlDesc": "Synchronisation de fork, compte GitHub et paramètres de commit IA"
+        "sourceControlDesc": "Synchronisation de fork, compte GitHub et paramètres de commit IA",
+        "memberCount_many": "{{count}} membres",
+        "secretCount_many": "{{count}} secrets"
       },
       "general": {
         "identityDesc": "Nom, icône et valeurs par défaut du projet."
@@ -3437,17 +3439,14 @@
           "localBaseRefRefreshTurnOffFailed": "Impossible de désactiver {{value0}}",
           "localBaseRefLocalOnlyCommits_one": "{{count}} commit présent uniquement sur la branche locale {{value0}}.",
           "localBaseRefLocalOnlyCommits_other": "{{count}} commits présents uniquement sur la branche locale {{value0}}.",
-          "localBaseRefLocalOnlyCommits_many": "{{count}} commits présents uniquement sur la branche locale {{value0}}.",
           "localBaseRefSync": "Synchroniser",
           "localBaseRefSyncing": "Synchronisation…",
           "localBaseRefSyncTooltip_one": "Déplacer {{count}} commit vers une nouvelle branche, puis s’aligner sur {{value0}}",
           "localBaseRefSyncTooltip_other": "Déplacer {{count}} commits vers une nouvelle branche, puis s’aligner sur {{value0}}",
-          "localBaseRefSyncTooltip_many": "Déplacer {{count}} commits vers une nouvelle branche, puis s’aligner sur {{value0}}",
           "localBaseRefStopChecking": "Ne plus vérifier {{value0}}",
           "localBaseRefSynced": "{{value0}} synchronisée",
           "localBaseRefSyncedMoved_one": "La nouvelle branche {{value0}} contient votre {{count}} commit",
           "localBaseRefSyncedMoved_other": "La nouvelle branche {{value0}} contient vos {{count}} commits",
-          "localBaseRefSyncedMoved_many": "La nouvelle branche {{value0}} contient vos {{count}} commits",
           "localBaseRefSyncedDetail": "{{value0}} correspond désormais à {{value1}}.",
           "localBaseRefUndo": "Annuler",
           "localBaseRefUndoing": "Annulation…",
@@ -3470,7 +3469,10 @@
           "localBaseRefUndoUncertain": "{{value0}} contient toujours vos commits",
           "localBaseRefSyncUnverifiable": "Orca n’a pas pu confirmer que {{value0}} est libre.",
           "localBaseRefSyncNotEligible": "La branche locale {{value0}} n’est plus éligible à la synchronisation.",
-          "localBaseRefUndoUnavailable": "L’annulation n’est plus disponible."
+          "localBaseRefUndoUnavailable": "L’annulation n’est plus disponible.",
+          "localBaseRefLocalOnlyCommits_many": "{{count}} commits présents uniquement sur la branche locale {{value0}}.",
+          "localBaseRefSyncTooltip_many": "Déplacer {{count}} commits vers une nouvelle branche, puis s’aligner sur {{value0}}",
+          "localBaseRefSyncedMoved_many": "La nouvelle branche {{value0}} contient vos {{count}} commits"
         },
         "repos": {
           "2975400634": "Mettez à jour le serveur Orca pour ouvrir des dossiers non Git sur ce runtime.",
@@ -3978,9 +3980,6 @@
             "toast": {
               "undecryptableAppBound": "Orca ne peut pas déchiffrer {{value0}} cookies de ce navigateur car ils utilisent un chiffrement lié à l'application. Vous pouvez importer des cookies depuis un fichier avec « Depuis un fichier… ».",
               "undecryptableAppBoundMixed": "Orca ne peut pas déchiffrer {{value0}} cookies de ce navigateur car ils utilisent un chiffrement lié à l'application ; {{value1}} autres n'ont pas pu être déchiffrés pour une autre raison. Vous pouvez importer des cookies depuis un fichier avec « Depuis un fichier… ».",
-              "undecryptableKeyring": "{{value0}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
-              "undecryptableKeyringMixed": "{{value0}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible ; {{value1}} autres n'ont pas pu être déchiffrés pour une autre raison. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
-              "undecryptableUnknown": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés. Fermez complètement le navigateur source, puis réessayez l'importation.",
               "undecryptableKeyring_one": "{{value0}} cookie n'a pas pu être déchiffré car le trousseau système était indisponible. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
               "undecryptableKeyring_other": "{{value0}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
               "undecryptableKeyring_many": "{{value0}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
@@ -3991,8 +3990,6 @@
               "undecryptableUnknown_other": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés. Fermez complètement le navigateur source, puis réessayez l'importation.",
               "undecryptableUnknown_many": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés. Fermez complètement le navigateur source, puis réessayez l'importation.",
               "unrecognizedWarning": "L'importation des cookies s'est terminée avec un avertissement que cette version d'Orca ne reconnaît pas. Mettez Orca à jour pour voir les détails, puis vérifiez ce profil avant de vous fier à ses cookies.",
-              "undecryptableUnrecognizedReason": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés pour une raison que cette version d'Orca ne reconnaît pas. Mettez Orca à jour pour voir les détails, puis réessayez l'importation.",
-              "cookiesSkipped": "{{value0}} cookies ignorés.",
               "undecryptableUnrecognizedReason_one": "{{value0}} cookie n'a pas pu être déchiffré et a été ignoré pour une raison que cette version d'Orca ne reconnaît pas. Mettez Orca à jour pour voir les détails, puis réessayez l'importation.",
               "undecryptableUnrecognizedReason_other": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés pour une raison que cette version d'Orca ne reconnaît pas. Mettez Orca à jour pour voir les détails, puis réessayez l'importation.",
               "undecryptableUnrecognizedReason_many": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés pour une raison que cette version d'Orca ne reconnaît pas. Mettez Orca à jour pour voir les détails, puis réessayez l'importation.",
@@ -4000,7 +3997,6 @@
               "cookiesSkipped_other": "{{value0}} cookies ignorés.",
               "cookiesSkipped_many": "{{value0}} cookies ignorés.",
               "partitionSkippedCounts": "Cookies dont la partition de site est illisible : {{value0}}. Cookies associés également ignorés : {{value1}}. Vérifiez ces sites dans ce profil avant de vous reconnecter.",
-              "partitionSkipped": "{{value0}} cookies n'ont pas été importés car leur partition de site n'a pas pu être lue. Connectez-vous à nouveau à ces sites dans Orca.",
               "partitionSkipped_one": "{{value0}} cookie n'a pas été importé car sa partition de site n'a pas pu être lue. Connectez-vous à nouveau à ce site dans Orca.",
               "partitionSkipped_other": "{{value0}} cookies n'ont pas été importés car leur partition de site n'a pas pu être lue. Connectez-vous à nouveau à ces sites dans Orca.",
               "partitionSkipped_many": "{{value0}} cookies n'ont pas été importés car leur partition de site n'a pas pu être lue. Connectez-vous à nouveau à ces sites dans Orca.",
@@ -4012,10 +4008,16 @@
               "secretToolMissing": "Orca n'a pas pu lire {{count}} des cookies chiffrés de {{browser}}, car secret-tool n'est pas installé. Installez libsecret-tools (ou l'équivalent de votre distribution), puis importez à nouveau.",
               "cookieKeyLocked": "Orca n'a pas pu lire {{count}} des cookies chiffrés de {{browser}}, car l'accès au trousseau système était verrouillé ou refusé. Déverrouillez votre trousseau de connexion, autorisez l'accès si on vous le demande, puis importez à nouveau.",
               "cookieKeyUnavailable": "Orca n'a pas pu lire {{count}} des cookies chiffrés de {{browser}}, car la clé de chiffrement des cookies n'a pas pu être lue. Réessayez l'importation, importez les cookies via « Depuis un fichier… » ou connectez-vous directement dans Orca.",
-              "otherUndecryptableCookies": "{{count}} autres cookies n'ont pas pu être déchiffrés pour une autre raison.",
               "otherUndecryptableCookies_one": "{{count}} autre cookie n'a pas pu être déchiffré pour une autre raison.",
               "otherUndecryptableCookies_other": "{{count}} autres cookies n'ont pas pu être déchiffrés pour une autre raison.",
-              "otherUndecryptableCookies_many": "{{count}} autres cookies n'ont pas pu être déchiffrés pour une autre raison."
+              "otherUndecryptableCookies_many": "{{count}} autres cookies n'ont pas pu être déchiffrés pour une autre raison.",
+              "undecryptableKeyring": "{{value0}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
+              "undecryptableKeyringMixed": "{{value0}} cookies n'ont pas pu être déchiffrés car le trousseau système était indisponible ; {{value1}} autres n'ont pas pu être déchiffrés pour une autre raison. Déverrouillez votre trousseau de connexion (ou installez un fournisseur Secret Service tel que gnome-keyring), puis importez à nouveau.",
+              "undecryptableUnknown": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés. Fermez complètement le navigateur source, puis réessayez l'importation.",
+              "undecryptableUnrecognizedReason": "{{value0}} cookies n'ont pas pu être déchiffrés et ont été ignorés pour une raison que cette version d'Orca ne reconnaît pas. Mettez Orca à jour pour voir les détails, puis réessayez l'importation.",
+              "cookiesSkipped": "{{value0}} cookies ignorés.",
+              "partitionSkipped": "{{value0}} cookies n'ont pas été importés car leur partition de site n'a pas pu être lue. Connectez-vous à nouveau à ces sites dans Orca.",
+              "otherUndecryptableCookies": "{{count}} autres cookies n'ont pas pu être déchiffrés pour une autre raison."
             }
           }
         }
@@ -5307,8 +5309,8 @@
         "statusMergedInto": "Fusionnée dans {{base}}",
         "statusChecksFailing_one": "{{count}} vérification en échec",
         "statusChecksFailing_other": "{{count}} vérifications en échec",
-        "statusChecksFailing_many": "{{count}} vérifications en échec",
         "statusNeedsLocalRepo": "Nécessite un dépôt local",
+        "statusChecksFailing_many": "{{count}} vérifications en échec",
         "mergeOptions": "Options de merge",
         "moreActions": "Plus d'actions",
         "markedReady": "Pull request marquée comme prête",
@@ -7024,8 +7026,8 @@
             "queuedPromptsTitle": "Les prompts en file d’attente ne seront pas transférés vers le terminal",
             "queuedPromptsDescription_one": "Ce chat a {{count}} prompt en file d’attente. Les sessions de terminal ne peuvent pas reprendre la file de prompts d’Orca : il reste dans le chat et peut encore s’y exécuter.",
             "queuedPromptsDescription_other": "Ce chat a {{count}} prompts en file d’attente. Les sessions de terminal ne peuvent pas reprendre la file de prompts d’Orca : ils restent dans le chat et peuvent encore s’y exécuter.",
-            "queuedPromptsDescription_many": "Ce chat a {{count}} prompts en file d’attente. Les sessions de terminal ne peuvent pas reprendre la file de prompts d’Orca : ils restent dans le chat et peuvent encore s’y exécuter.",
-            "queuedPromptsUnknownDescription": "Orca n’a pas pu vérifier si ce chat a des prompts en file d’attente. Les sessions de terminal ne peuvent pas reprendre la file de prompts d’Orca : les prompts en attente restent dans le chat et peuvent encore s’y exécuter."
+            "queuedPromptsUnknownDescription": "Orca n’a pas pu vérifier si ce chat a des prompts en file d’attente. Les sessions de terminal ne peuvent pas reprendre la file de prompts d’Orca : les prompts en attente restent dans le chat et peuvent encore s’y exécuter.",
+            "queuedPromptsDescription_many": "Ce chat a {{count}} prompts en file d’attente. Les sessions de terminal ne peuvent pas reprendre la file de prompts d’Orca : ils restent dans le chat et peuvent encore s’y exécuter."
           },
           "tabCreateEntry": {
             "fileNotFound": "Fichier introuvable : {{path}}",
@@ -7220,14 +7222,12 @@
             "retryResetTooltip": "La réinitialisation n’a pas abouti. Réessayer ne consommera pas de deuxième réinitialisation.",
             "useResetTooltip_one": "Utilise 1 réinitialisation sur {{count}}",
             "useResetTooltip_other": "Utilise 1 réinitialisation sur {{count}}",
-            "useResetTooltip_many": "Utilise 1 réinitialisation sur {{count}}",
             "4025a6f62f": "Illimité",
             "a95969101f_one": "{{value0}} crédit",
-            "a95969101f_other": "{{value0}} crédits",
             "a95969101f_many": "{{value0}} crédits",
+            "a95969101f_other": "{{value0}} crédits",
             "rateLimitResetsUnsupportedAntigravity_one": "{{count}} réinitialisation disponible · à réclamer dans Antigravity",
             "rateLimitResetsUnsupportedAntigravity_other": "{{count}} réinitialisations disponibles · à réclamer dans Antigravity",
-            "rateLimitResetsUnsupportedAntigravity_many": "{{count}} réinitialisations disponibles · à réclamer dans Antigravity",
             "resetClaudeLimitTitle": "Réinitialiser la limite Claude ?",
             "claudeUseSingleKindTooltip": "Utilise 1 des {{count}} {{kind}}",
             "claudeResetKindSessionTitle": "Réinitialisation de 5 h",
@@ -7236,16 +7236,12 @@
             "claudeResetKindFullTitle": "Réinitialisation complète",
             "claudeResetKindSession_one": "réinitialisation de 5 h",
             "claudeResetKindSession_other": "réinitialisations de 5 h",
-            "claudeResetKindSession_many": "réinitialisations de 5 h",
             "claudeResetKindWeekly_one": "réinitialisation hebdomadaire",
             "claudeResetKindWeekly_other": "réinitialisations hebdomadaires",
-            "claudeResetKindWeekly_many": "réinitialisations hebdomadaires",
             "claudeResetKindFable_one": "réinitialisation Fable",
             "claudeResetKindFable_other": "réinitialisations Fable",
-            "claudeResetKindFable_many": "réinitialisations Fable",
             "claudeResetKindFull_one": "réinitialisation complète",
             "claudeResetKindFull_other": "réinitialisations complètes",
-            "claudeResetKindFull_many": "réinitialisations complètes",
             "claudeResetEffectSession": "recharge sa limite de 5 h maintenant",
             "claudeResetEffectWeekly": "recharge sa limite hebdomadaire maintenant",
             "claudeResetEffectFable": "restitue ce que Fable a utilisé à sa limite hebdomadaire",
@@ -7261,10 +7257,17 @@
             "claudeRetryResetTooltip": "La réinitialisation n’a pas abouti. Réessayer ne consommera pas de deuxième réinitialisation.",
             "claudeUseMultiKindTooltip_one": "Utilise 1 réinitialisation sur {{count}}",
             "claudeUseMultiKindTooltip_other": "Utilise 1 réinitialisation sur {{count}}",
-            "claudeUseMultiKindTooltip_many": "Utilise 1 réinitialisation sur {{count}}",
             "claudeLimitResetsAvailable_one": "{{count}} réinitialisation disponible",
             "claudeLimitResetsAvailable_other": "{{count}} réinitialisations disponibles",
-            "claudeLimitResetsAvailable_many": "{{count}} réinitialisations disponibles"
+            "useResetTooltip_many": "Utilise 1 réinitialisation sur {{count}}",
+            "rateLimitResetsUnsupportedAntigravity_many": "{{count}} réinitialisations disponibles · à réclamer dans Antigravity",
+            "claudeResetKindSession_many": "réinitialisations de 5 h",
+            "claudeResetKindWeekly_many": "réinitialisations hebdomadaires",
+            "claudeResetKindFable_many": "réinitialisations Fable",
+            "claudeResetKindFull_many": "réinitialisations complètes",
+            "claudeUseMultiKindTooltip_many": "Utilise 1 réinitialisation sur {{count}}",
+            "claudeLimitResetsAvailable_many": "{{count}} réinitialisations disponibles",
+            "mistralVibeUsageMenu": "Utilisation de Mistral Vibe"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connecter un compte",
@@ -7492,9 +7495,15 @@
             "f21b2ba897": "Crédits",
             "56c0d70577": "Illimité",
             "87b5bda4d3_one": "{{value0}} crédit disponible",
-            "87b5bda4d3_other": "{{value0}} crédits disponibles",
             "87b5bda4d3_many": "{{value0}} crédits disponibles",
-            "remoteOwnerManagedByDesktop": "Les comptes pour {{server}} sont gérés par son ordinateur hôte."
+            "87b5bda4d3_other": "{{value0}} crédits disponibles",
+            "remoteOwnerManagedByDesktop": "Les comptes pour {{server}} sont gérés par son ordinateur hôte.",
+            "mistralVibe": {
+              "refresh": {
+                "label": "Lancez Vibe pour actualiser",
+                "message": "Lancez vibe dans un terminal sur l’ordinateur où Orca s’exécute. Attendez son démarrage, puis consultez à nouveau l’utilisation."
+              }
+            }
           },
           "SshTargetStatusRow": {
             "sshHost": "Hôte SSH"
@@ -8821,11 +8830,11 @@
           "removeWithChildrenMixed_other": "Retire cet espace de travail et {{count}} enfants d'Orca. Les worktrees Git et les branches fusionnées sont supprimés du disque ; les espaces de travail de dossier restent sur le disque.",
           "removeWithChildrenMixed_many": "Retire cet espace de travail et {{count}} enfants d'Orca. Les worktrees Git et les branches fusionnées sont supprimés du disque ; les espaces de travail de dossier restent sur le disque.",
           "alsoDeletesChildren_one": "Supprime aussi {{count}} espace de travail enfant.",
-          "alsoDeletesChildren_other": "Supprime aussi {{count}} espaces de travail enfants.",
           "alsoDeletesChildren_many": "Supprime aussi {{count}} espaces de travail enfants.",
+          "alsoDeletesChildren_other": "Supprime aussi {{count}} espaces de travail enfants.",
           "keepsChildren_one": "Conserve {{count}} espace de travail enfant.",
-          "keepsChildren_other": "Conserve {{count}} espaces de travail enfants.",
           "keepsChildren_many": "Conserve {{count}} espaces de travail enfants.",
+          "keepsChildren_other": "Conserve {{count}} espaces de travail enfants.",
           "removeSingleFolderFromOrca": "Le retire d'Orca. Le dossier sur le disque est conservé.",
           "deleteSingleWorktreeAndBranch": "Supprime cet espace de travail du disque. Les branches fusionnées sont également supprimées."
         },
@@ -9958,8 +9967,8 @@
                 "0e0379f24a": "{{count}} branches conservées",
                 "branchesToReview_one": "{{count}} branche à examiner",
                 "branchesToReview_other": "{{count}} branches à examiner",
-                "branchesToReview_many": "{{count}} branches à examiner",
-                "review": "Examiner"
+                "review": "Examiner",
+                "branchesToReview_many": "{{count}} branches à examiner"
               }
             }
           }
@@ -10394,9 +10403,7 @@
           "codexConfigSyncBlankSource": "Codex utilise toujours les derniers paramètres synchronisés car {{value0}} est vide. C'est attendu tant qu'un dossier synchronisé finit de se télécharger.",
           "codexConfigSyncManagedHomeUnavailable": "Orca n'a pas réussi à lire les fichiers Codex de ce compte à l'instant ; les paramètres peuvent donc ne plus se synchroniser. Cela se résout généralement tout seul — un antivirus ou un outil de sauvegarde les verrouille brièvement.",
           "codexConfigSyncUnreadableSource": "Codex utilise toujours les derniers paramètres synchronisés car {{value0}} n'a pas pu être lu. Vérifiez les permissions de ce fichier.",
-          "d5267cce63": "). Le cookie d'authentification couvre toujours la découverte de l'espace de travail ; l'authentification seule n'est pas suffisante pour l'utilisation. L'authentification OpenCode Go est basée sur le Web et partagée sur les terminaux Windows et WSL.",
           "62ab430f94": "Collez l'en-tête Cookie complet depuis DevTools → Réseau → toute requête opencode.ai, y compris __Host-console_session (par ex.",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "0335bd31d5": "Collez l'en-tête complet du cookie opencode.ai, y compris __Host-console_session, pour la récupération de la limite de débit.",
           "codexLoginLinkPending": "Ouvrez ce lien dans le navigateur ou le profil à utiliser pour vous connecter à Codex.",
           "codexLoginLinkCopy": "Copier le lien",
@@ -10436,7 +10443,9 @@
           "bd16d363ed": "Comptes Codex",
           "4d274a02f0": "Cookie de session OpenCode Go",
           "4d41177f74": "Cookie de session MiniMax",
-          "109431f707": "ID d’espace de travail OpenCode Go"
+          "109431f707": "ID d’espace de travail OpenCode Go",
+          "d5267cce63": "). Le cookie d'authentification couvre toujours la découverte de l'espace de travail ; l'authentification seule n'est pas suffisante pour l'utilisation. L'authentification OpenCode Go est basée sur le Web et partagée sur les terminaux Windows et WSL.",
+          "37b4b4a3f7": "auth=…; __Host-console_session=…"
         },
         "AdvancedPane": {
           "40b29e0bf3": "Redémarrer",
@@ -10834,8 +10843,8 @@
             "shellEnvTitle": "Partager les variables du shell avec les chats",
             "shellEnvCopy": "Claude et Codex héritent de toutes les variables exportées du shell de connexion. Désactivez pour choisir celles à partager.",
             "shellEnvToggleLabel": "Activer l'utilisation de l'environnement de votre shell",
-            "resumeTitle": "Reprendre les chats en cours au redémarrage",
-            "resumeCopy": "Reprenez les chats qui étaient en cours lorsque Orca a été fermé ou mis à jour.",
+            "resumeTitle": "Reprendre les agents en cours au redémarrage",
+            "resumeCopy": "Reprenez les chats interrompus au redémarrage d’Orca. Au redémarrage de cet ordinateur, rouvrez aussi les agents de terminal compatibles et demandez à ceux qui travaillaient de continuer.",
             "resumeToggleLabel": "Activer la reprise automatique après un redémarrage"
           },
           "agentDashboard": {
@@ -11198,12 +11207,10 @@
         "MobilePane": {
           "dd3cd78d04": "Scanner avec Orca Mobile",
           "ee56f1c7e4": "Taille du terminal après utilisation sur mobile",
-          "3939fd062c": "La révocation d'un appareil le déconnecte immédiatement.",
+          "3939fd062c": "Retirer un téléphone le déconnecte immédiatement.",
           "254a6d09e4": "Appairé",
           "e778ecb209": "Ou collez ce code dans l'app mobile :",
           "310924ad2c": "Scannez ce code avec l'app mobile Orca. Chaque code crée un jeton d'appareil unique.",
-          "870e1b5ca5": "Échec de la révocation de l'appareil",
-          "2e3dd0bc29": "Appareil révoqué",
           "711231348f": "Échec de la copie du code d'appairage",
           "e3c427e020": "Échec de la génération du QR code",
           "d714614dbf": "Échec de l'actualisation des interfaces réseau",
@@ -11212,8 +11219,8 @@
           "c474aa09d8": "Après 1 minute",
           "aa1263e881": "Conserver à la taille téléphone (par défaut)",
           "6436e56546": "QR code pour l'appairage mobile",
-          "1b1b70279a": "Aucun appareil appairé pour le moment.",
-          "1592afcc7a": "Aucun appareil appairé pour le moment. Scannez le QR code avec l'app mobile Orca.",
+          "1b1b70279a": "Aucun téléphone appairé pour le moment.",
+          "1592afcc7a": "Aucun téléphone appairé pour le moment. Scannez le QR code avec l'app mobile Orca.",
           "pairingQrError": "Ce code d'appairage n'a pas pu être rendu sous forme de QR code. Copiez-le plutôt dans Orca Mobile.",
           "pairingCodeReady": "Code d'appairage prêt",
           "copyPairingCode": "Copier le code d'appairage",
@@ -11222,7 +11229,9 @@
           "codeRefreshesAutomatically": "Le code se renouvelle automatiquement. Un code copié fonctionne jusqu’à 10 minutes.",
           "legacyEncryption": "Utilise un ancien chiffrement. Mettez à jour l’app Orca sur cet appareil.",
           "olderPairingMethod": "Utilise une ancienne méthode d’association. Mettez à jour l’app Orca sur ce téléphone.",
-          "5f539ff331": "Appareils appairés"
+          "5f539ff331": "Téléphones appairés",
+          "870e1b5ca5": "Échec de la révocation de l'appareil",
+          "2e3dd0bc29": "Appareil révoqué"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -11233,7 +11242,9 @@
           "174f4a3c6d": "Contrôlez les terminaux et les agents depuis votre téléphone.",
           "682293cadf": "Afficher le bouton Orca Mobile en haut de la barre latérale gauche.",
           "d4f2b65f30": "Afficher le raccourci Orca Mobile dans la barre latérale.",
-          "49089c92b3": "Afficher le bouton Orca Mobile"
+          "49089c92b3": "Afficher le bouton Orca Mobile",
+          "signInOutro": ", puis connectez-vous ou appairez ci-dessous.",
+          "accountAccessNote": "Les téléphones connectés à votre compte peuvent ouvrir cet ordinateur."
         },
         "NotificationsPane": {
           "2772d2f257": "Ignorer les notifications quand le worktree déclencheur est déjà visible.",
@@ -12761,7 +12772,9 @@
             "deepseekTitle": "Solde DeepSeek",
             "deepseekDescription": "Affiche le solde prépayé de votre API DeepSeek dans la barre d’état.",
             "deepseek": "deepseek",
-            "balance": "solde"
+            "balance": "solde",
+            "mistralVibeUsage": "Utilisation de Mistral Vibe",
+            "mistralVibeUsageDescription": "Afficher le budget mensuel de Mistral Vibe dans la barre d’état."
           }
         },
         "auto": {
@@ -14371,7 +14384,7 @@
                   "52f75876be": "Pull requests et statuts de commits pour les dépôts détectés",
                   "0b5242f8a2": "{{value0}} · Pull requests et statuts de commits",
                   "40f678df73": "Les identifiants Azure DevOps sont configurés mais l'authentification a échoué. Vérifiez le token, l'URL de base de l'API et les permissions du dépôt, puis redémarrez Orca si les variables d'environnement ont changé.",
-                  "7bd345e3f6": "uniquement quand Orca ne peut pas déduire l'URL de base de l'API depuis le remote git.",
+                  "7bd345e3f6": "si vous hébergez vous-même Azure DevOps Server ou si Orca ne peut pas déduire l’URL de base de l’API à partir du dépôt Git distant.",
                   "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Définissez",
                   "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
@@ -16093,8 +16106,8 @@
           "makeLocalDefault": "Ouvrir les nouveaux projets sur cet ordinateur",
           "updateArrow": "→ {{version}}",
           "sharedLinks_one": "Partagé · {{count}} lien",
-          "sharedLinks_other": "Partagé · {{count}} liens",
-          "sharedLinks_many": "Partagé · {{count}} liens"
+          "sharedLinks_many": "Partagé · {{count}} liens",
+          "sharedLinks_other": "Partagé · {{count}} liens"
         },
         "networkAddress": {
           "tailscale": "Tailscale · {{address}}",
@@ -16379,9 +16392,9 @@
           "fullAccessSummary": "Exécute son propre code. Il peut lire vos fichiers, utiliser vos identifiants enregistrés, vos clés SSH et le réseau, exécuter d’autres programmes et contrôler Orca, y compris vos terminaux et vos agents. Les mises à jour peuvent modifier son code.",
           "allPermissions_one": "{{count}} autorisation",
           "allPermissions_other": "Toutes les {{count}} autorisations",
-          "allPermissions_many": "Toutes les {{count}} autorisations",
           "permissionsList": "Autorisations",
-          "accessUnconfirmed": "Accès pas encore confirmé"
+          "accessUnconfirmed": "Accès pas encore confirmé",
+          "allPermissions_many": "Toutes les {{count}} autorisations"
         },
         "PluginPageAction": {
           "contentOnly": "Contenu uniquement",
@@ -16778,6 +16791,9 @@
             "71026ca2cb": "Actualisation…",
             "889cdfba04": "Créer {{value0}}",
             "98f4c37b33": "Pusher & créer {{value0}}",
+            "b6ce28da5b": "{{value0}} #{{value1}} est déjà ouvert",
+            "cf9e69f3be": "{{value0}} est déjà ouvert",
+            "192e686e57": "Ouvrir sur {{value0}}",
             "6633c7a1fb": "Publier la branche",
             "fdb27637f2": "Publication…",
             "786e3c143f": "Supprimer",
@@ -17194,8 +17210,8 @@
             "discardFailed_many": "Échec de l'abandon de {{count}} fichiers",
             "discardFailedWithSample": "{{error}} (ex. {{paths}})",
             "discardStagedKeptWorktree_one": "{{count}} fichier déstagé sans modifier sa copie de travail",
-            "discardStagedKeptWorktree_other": "{{count}} fichiers déstagés sans modifier leurs copies de travail",
             "discardStagedKeptWorktree_many": "{{count}} fichiers déstagés sans modifier leurs copies de travail",
+            "discardStagedKeptWorktree_other": "{{count}} fichiers déstagés sans modifier leurs copies de travail",
             "compareBaseCommitsAhead_one": "{{count}} commit d'avance sur {{ref}}",
             "compareBaseCommitsAhead_other": "{{count}} commits d'avance sur {{ref}}",
             "compareBaseCommitsAhead_many": "{{count}} commits d'avance sur {{ref}}",
@@ -17837,6 +17853,7 @@
                   "blockedPushFirst": "Poussez d'abord",
                   "blockedForcePushFirst": "Faites d'abord un force push",
                   "blockedSyncFirst": "Synchronisez d'abord",
+                  "blockedPullFirst": "Faites d'abord un pull",
                   "blockedUnsupportedProvider": "Fournisseur non pris en charge",
                   "blockedExistingReview": "Une {{reviewLabel}} existe déjà",
                   "blockedForkHeadUnsupported": "Head de fork non pris en charge",
@@ -18748,8 +18765,8 @@
           "0d9b33299e": "Téléchargez l’app.",
           "92ddfdfa1f": "Étape 1 sur 2",
           "ff48d9d520": "Appairer un autre appareil",
-          "f9cbf4bb53": "Révoquer l'appareil",
-          "34f878d04f": "Révoquer {{value0}}",
+          "f9cbf4bb53": "Retirer le téléphone",
+          "34f878d04f": "Retirer {{value0}}",
           "94829abdb1": "Appairé",
           "266c18c105": "Ouvrez Orca Mobile pour reprendre là où vous en étiez, ou appairez un autre appareil.",
           "5410d55d79": "Orca Mobile",
@@ -18786,9 +18803,9 @@
           "6a66e38943": "Échec de la copie du code d'appairage",
           "3c1f7168bb": "Code d'appairage copié",
           "4c8bd11c1a": "Échec de la génération du code d'appairage",
+          "diagnosticsCopyFailed": "Échec de la copie des diagnostics",
           "4e1eb5d55c": "Échec de la révocation de l'appareil",
-          "255372e6e8": "Appareil révoqué",
-          "diagnosticsCopyFailed": "Échec de la copie des diagnostics"
+          "255372e6e8": "Appareil révoqué"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Fermer · Esc",
@@ -18916,32 +18933,46 @@
           "dismiss": "Ignorer",
           "revokedTitle": "Accès révoqué",
           "revokedOfferBody": "Ce lien d’appairage ne peut plus être utilisé.",
-          "revokedDeviceBody": "{{deviceName}} a été déconnecté et ne peut plus se connecter.",
           "cliMobileTitle": "Lien d’appairage mobile créé",
           "cliRuntimeTitle": "Lien d’accès à distance créé",
-          "pairedMobileTitle": "Téléphone appairé",
+          "pairedMobileTitle": "Téléphone connecté",
           "pairedRuntimeTitle": "Client distant appairé",
-          "cliBadge": "CLI",
-          "localBadge": "Cet ordinateur",
-          "relayBadge": "Relay",
           "cliBody": "Créé depuis la ligne de commande sur cet ordinateur. Révoquez-le si vous n’avez pas exécuté <code>orca pair</code>.",
-          "pairedLoopbackBody": "{{deviceName}} s’est connecté depuis cet ordinateur. Révoquez l’accès si vous ne vous y attendiez pas.",
-          "pairedPublicBody": "{{deviceName}} s’est connecté depuis un réseau externe. Révoquez l’accès si vous ne vous y attendiez pas.",
           "pairedRelayBody": "{{deviceName}} s’est connecté via Orca Relay.",
           "pairedLocalNetworkBody": "{{deviceName}} s’est connecté sur votre réseau local.",
           "revokeError": "Impossible de révoquer l’accès. Ouvrez les Paramètres pour vérifier les appareils connectés.",
           "manage": "Gérer",
           "revoking": "Révocation…",
           "revoke": "Révoquer",
-          "publicBadge": "Réseau externe",
           "defaultDeviceName": "Un appareil",
-          "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} s’est connecté via Tailnet.",
-          "okay": "OK"
+          "okay": "OK",
+          "accountPhoneBody": "{{deviceName}} s’est connecté avec votre compte Orca.",
+          "cliManageBody": "Créé depuis la ligne de commande sur cet ordinateur. Si vous n’avez pas exécuté <code>orca pair</code>, choisissez Gérer.",
+          "loopbackManageBody": "{{deviceName}} s’est connecté depuis cet ordinateur. Si vous ne vous y attendiez pas, choisissez Gérer.",
+          "publicManageBody": "{{deviceName}} s’est connecté depuis un réseau externe. Si vous ne vous y attendiez pas, choisissez Gérer.",
+          "revokedDeviceBody": "{{deviceName}} a été déconnecté et ne peut plus se connecter.",
+          "cliBadge": "CLI",
+          "localBadge": "Cet ordinateur",
+          "relayBadge": "Relay",
+          "pairedLoopbackBody": "{{deviceName}} s’est connecté depuis cet ordinateur. Révoquez l’accès si vous ne vous y attendiez pas.",
+          "pairedPublicBody": "{{deviceName}} s’est connecté depuis un réseau externe. Révoquez l’accès si vous ne vous y attendiez pas.",
+          "publicBadge": "Réseau externe",
+          "tailnetBadge": "Tailnet"
         },
         "MobilePairingLocalPathSwitch": {
           "label": "Connexion locale",
           "relayOnly": "Relay uniquement : l’appairage n’ouvrira pas cet ordinateur à votre réseau Wi‑Fi ou Tailscale."
+        },
+        "phoneRemoval": {
+          "title": "Retirer {{deviceName}} ?",
+          "description": "Il sera déconnecté d’Orca et ne pourra plus ouvrir vos ordinateurs.",
+          "remove": "Retirer",
+          "removedHere": "Retiré de cet ordinateur",
+          "stillSignedIn": "Orca n’a pas encore pu déconnecter le téléphone de votre compte, il peut donc toujours ouvrir vos autres ordinateurs. Orca continuera d’essayer.",
+          "pairedDescription": "Il ne pourra pas se connecter tant que vous ne l’aurez pas appairé à nouveau.",
+          "removed": "Téléphone retiré",
+          "notRemoved": "Impossible de retirer le téléphone"
         }
       },
       "gitlab": {
@@ -20931,14 +20962,14 @@
             "3ccd29d771": "Profil {{value0}} activé",
             "569bce8eb1": "Créer",
             "bf648471c5": "Création…",
-            "c5f0e4d3b2a1": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
-            "d6a1f5e4c3b2": "{{value0}} cookies importés depuis {{value1}}.",
             "c5f0e4d3b2a1_one": "{{value0}} cookie importé depuis {{value1}} ({{value2}}).",
-            "c5f0e4d3b2a1_other": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_many": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
+            "c5f0e4d3b2a1_other": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
             "d6a1f5e4c3b2_one": "{{value0}} cookie importé depuis {{value1}}.",
+            "d6a1f5e4c3b2_many": "{{value0}} cookies importés depuis {{value1}}.",
             "d6a1f5e4c3b2_other": "{{value0}} cookies importés depuis {{value1}}.",
-            "d6a1f5e4c3b2_many": "{{value0}} cookies importés depuis {{value1}}."
+            "c5f0e4d3b2a1": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2": "{{value0}} cookies importés depuis {{value1}}."
           },
           "GrabConfirmationSheet": {
             "314a0aaa5b": "Joindre à l'IA",
@@ -21202,9 +21233,6 @@
           "4c22bc9913": "Automatisation externe supprimée.",
           "3a4c476aa0": "Échec de la nouvelle exécution de l'automatisation.",
           "a1bdb57008": "Exécution de l'automatisation en file d'attente.",
-          "8a3226f172": "Ouvrir les paramètres",
-          "d2a01b0b6f": "Vous pouvez changer cela dans les paramètres.",
-          "690b94da54": "Cette confirmation sera ignorée la prochaine fois.",
           "b11170a008": "Échec de l'enregistrement de l'automatisation.",
           "2a20596d6b": "Automatisation enregistrée.",
           "244727e655": "Automatisation mise à jour.",
@@ -21241,7 +21269,10 @@
           "deleteExternalAutomationDescription": "Supprimer <name/> de <provider/> sur <host/>.",
           "runUsageSummaryTokens_one": "{{cost}} (est.) · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} (est.) · {{tokens}} tokens",
-          "runUsageSummaryTokens_many": "{{cost}} (est.) · {{tokens}} tokens"
+          "runUsageSummaryTokens_many": "{{cost}} (est.) · {{tokens}} tokens",
+          "8a3226f172": "Ouvrir les paramètres",
+          "d2a01b0b6f": "Vous pouvez changer cela dans les paramètres.",
+          "690b94da54": "Cette confirmation sera ignorée la prochaine fois."
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Chargement des automatisations"
@@ -22198,10 +22229,10 @@
           "deleteNamedFailed": "Impossible de supprimer « {{name}} ».",
           "deleteBatchStopped_one": "Impossible de supprimer « {{name}} ». {{count}} autre n’a pas été supprimé.",
           "deleteBatchStopped_other": "Impossible de supprimer « {{name}} ». {{count}} autres n’ont pas été supprimés.",
-          "deleteBatchStopped_many": "Impossible de supprimer « {{name}} ». {{count}} autres n’ont pas été supprimés.",
           "deleted_one": "{{count}} artefact supprimé",
           "deleted_other": "{{count}} artefacts supprimés",
-          "deleted_many": "{{count}} artefacts supprimés"
+          "deleted_many": "{{count}} artefacts supprimés",
+          "deleteBatchStopped_many": "Impossible de supprimer « {{name}} ». {{count}} autres n’ont pas été supprimés."
         },
         "copySuccess": "Lien de l'artifact copié",
         "copyFailed": "Impossible de copier le lien de l'artifact",
@@ -22685,17 +22716,17 @@
         "resumedCount_other": "Repris : {{count}}",
         "resumedCount_many": "Repris : {{count}}",
         "groupNeedsYou_one": "A besoin de vous · {{count}}",
-        "groupNeedsYou_other": "Ont besoin de vous · {{count}}",
         "groupNeedsYou_many": "Ont besoin de vous · {{count}}",
+        "groupNeedsYou_other": "Ont besoin de vous · {{count}}",
         "groupResuming_one": "Reprise en cours · {{count}}",
-        "groupResuming_other": "Reprise en cours · {{count}}",
         "groupResuming_many": "Reprise en cours · {{count}}",
+        "groupResuming_other": "Reprise en cours · {{count}}",
         "groupStopped_one": "Arrêté · {{count}}",
-        "groupStopped_other": "Arrêtés · {{count}}",
         "groupStopped_many": "Arrêtés · {{count}}",
+        "groupStopped_other": "Arrêtés · {{count}}",
         "didntResumeOn_one": "{{count}} agent n’a pas repris sur {{machine}}.",
-        "didntResumeOn_other": "{{count}} agents n’ont pas repris sur {{machine}}.",
-        "didntResumeOn_many": "{{count}} agents n’ont pas repris sur {{machine}}."
+        "didntResumeOn_many": "{{count}} agents n’ont pas repris sur {{machine}}.",
+        "didntResumeOn_other": "{{count}} agents n’ont pas repris sur {{machine}}."
       },
       "RunTargetCombobox": {
         "noWslDistros": "Aucune distro WSL trouvée",
@@ -22719,6 +22750,36 @@
         "folderGoneShort": "Son dossier a disparu.",
         "startFailedShort": "L’agent n’a pas démarré.",
         "commandNotRunnableShort": "Sa commande dans les Réglages n’a pas démarré l’agent."
+      },
+      "ManagedSignInGate": {
+        "invalidTitle": "Erreur de politique de l’organisation",
+        "invalidDescription": "Cet appareil possède une configuration gérée Orca invalide. Contactez votre administrateur informatique pour corriger la politique.",
+        "orgMismatchTitle": "Compte d’organisation requis",
+        "orgMismatchDescription": "Votre compte actuel n’est membre d’aucune organisation approuvée pour cet appareil. Connectez-vous avec un compte professionnel approuvé.",
+        "offlineExpiredTitle": "Actualisez votre session d’organisation",
+        "offlineExpiredDescription": "Orca doit confirmer votre session d’organisation en ligne. Connectez-vous à Internet, puis actualisez la session ou reconnectez-vous.",
+        "signInTitle": "Connectez-vous pour utiliser Orca",
+        "signInDescriptionWithDomain": "Cet appareil est géré par votre organisation. Connectez-vous avec votre compte {{domain}} pour continuer.",
+        "signInDescription": "Cet appareil est géré par votre organisation. Connectez-vous avec votre compte professionnel pour continuer.",
+        "managedBadge": "Géré par l’organisation",
+        "signedInAs": "Actuellement connecté en tant que {{email}}.",
+        "refreshSession": "Actualiser la session",
+        "signInAgain": "Se reconnecter",
+        "signInAction": "Se connecter avec votre organisation",
+        "signOut": "Se déconnecter",
+        "orgSwitchTitle": "Passez à une organisation approuvée",
+        "orgSwitchDescription": "Votre organisation active n’est pas approuvée pour cet appareil. Passez à une organisation approuvée pour continuer.",
+        "switchToNamedOrg": "Passer à {{org}}",
+        "switchOrg": "Changer d’organisation",
+        "statusErrorTitle": "Impossible de vérifier l’accès à l’organisation",
+        "statusErrorDescription": "Orca n’a pas pu vérifier l’état de connexion à votre organisation. Réessayez pour continuer.",
+        "retryStatusCheck": "Réessayer"
+      },
+      "runtimeAccess": {
+        "rejectedHost": {
+          "message": "{{name}} n’accepte plus cet ordinateur. Réappairez-le pour continuer.",
+          "repaired": "Réappairé avec {{name}}."
+        }
       },
       "integrations": {
         "cnb": {
@@ -22760,36 +22821,6 @@
         "cnb": {
           "sourceLabel": "CNB",
           "noRepositoryDetail": "Select a CNB repository to browse issues and pull requests."
-        }
-      },
-      "ManagedSignInGate": {
-        "invalidTitle": "Erreur de politique de l’organisation",
-        "invalidDescription": "Cet appareil possède une configuration gérée Orca invalide. Contactez votre administrateur informatique pour corriger la politique.",
-        "orgMismatchTitle": "Compte d’organisation requis",
-        "orgMismatchDescription": "Votre compte actuel n’est membre d’aucune organisation approuvée pour cet appareil. Connectez-vous avec un compte professionnel approuvé.",
-        "offlineExpiredTitle": "Actualisez votre session d’organisation",
-        "offlineExpiredDescription": "Orca doit confirmer votre session d’organisation en ligne. Connectez-vous à Internet, puis actualisez la session ou reconnectez-vous.",
-        "signInTitle": "Connectez-vous pour utiliser Orca",
-        "signInDescriptionWithDomain": "Cet appareil est géré par votre organisation. Connectez-vous avec votre compte {{domain}} pour continuer.",
-        "signInDescription": "Cet appareil est géré par votre organisation. Connectez-vous avec votre compte professionnel pour continuer.",
-        "managedBadge": "Géré par l’organisation",
-        "signedInAs": "Actuellement connecté en tant que {{email}}.",
-        "refreshSession": "Actualiser la session",
-        "signInAgain": "Se reconnecter",
-        "signInAction": "Se connecter avec votre organisation",
-        "signOut": "Se déconnecter",
-        "orgSwitchTitle": "Passez à une organisation approuvée",
-        "orgSwitchDescription": "Votre organisation active n’est pas approuvée pour cet appareil. Passez à une organisation approuvée pour continuer.",
-        "switchToNamedOrg": "Passer à {{org}}",
-        "switchOrg": "Changer d’organisation",
-        "statusErrorTitle": "Impossible de vérifier l’accès à l’organisation",
-        "statusErrorDescription": "Orca n’a pas pu vérifier l’état de connexion à votre organisation. Réessayez pour continuer.",
-        "retryStatusCheck": "Réessayer"
-      },
-      "runtimeAccess": {
-        "rejectedHost": {
-          "message": "{{name}} n’accepte plus cet ordinateur. Réappairez-le pour continuer.",
-          "repaired": "Réappairé avec {{name}}."
         }
       }
     },
@@ -23603,7 +23634,8 @@
         "terminalChanged": "Le terminal qui exécutait {{agent}} a changé avant sa fermeture, Orca l’a donc laissé ouvert. Réessayez.",
         "terminalExitUnproven": "Orca a fermé le terminal de {{agent}} mais n’a pas pu confirmer son arrêt, le chat ne s’est donc pas ouvert. Vérifiez la connexion à l’hôte, puis ouvrez la conversation depuis l’historique des sessions.",
         "resumeFailed": "{{agent}} n’a pas pu continuer dans le chat. Vérifiez ce terminal et la connexion à l’hôte, puis réessayez.",
-        "exitUnconfirmed": "{{agent}} exécute cette conversation dans un autre terminal. Quittez-le là-bas ou fermez ce terminal, puis réessayez."
+        "exitUnconfirmed": "{{agent}} exécute cette conversation dans un autre terminal. Quittez-le là-bas ou fermez ce terminal, puis réessayez.",
+        "workerTaskOpen": "Une tâche de worker est encore ouverte dans ce terminal. Réessayez une fois la tâche terminée."
       },
       "state": {
         "loading": {
@@ -24067,8 +24099,8 @@
         "foldedCount": "{{count}} messages",
         "foldedCount_one": "{{count}} message",
         "foldedCount_other": "{{count}} messages",
-        "foldedCount_many": "{{count}} messages",
-        "foldedSinglePreview": "{{subject}}, et {{more}} de plus"
+        "foldedSinglePreview": "{{subject}}, et {{more}} de plus",
+        "foldedCount_many": "{{count}} messages"
       },
       "goal": {
         "placeholder": "Décrivez votre objectif, définissez des résultats mesurables pour de meilleurs résultats",
@@ -24769,10 +24801,10 @@
         "changes_many": "{{count}} modifications",
         "reviewChanges_one": "Examiner {{count}} modification",
         "reviewChanges_other": "Examiner {{count}} modifications",
-        "reviewChanges_many": "Examiner {{count}} modifications",
         "turnedOff_one": "Rangement désactivé : {{count}} rangement a échoué. {{error}}",
+        "turnedOff_many": "Rangement désactivé : les {{count}} derniers rangements ont échoué. {{error}}",
         "turnedOff_other": "Rangement désactivé : les {{count}} derniers rangements ont échoué. {{error}}",
-        "turnedOff_many": "Rangement désactivé : les {{count}} derniers rangements ont échoué. {{error}}"
+        "reviewChanges_many": "Examiner {{count}} modifications"
       },
       "tookOver": "A repris {{workspace}}",
       "memoryUpdated": {
@@ -25138,9 +25170,9 @@
         "workersAndSubagentsRegion": "Workers et sous-agents",
         "subagentCount_one": "{{count}} sous-agent",
         "subagentCount_other": "{{count}} sous-agents",
-        "subagentCount_many": "{{count}} sous-agents",
         "subagentsAndCommandsRegion": "Sous-agents et commandes en arrière-plan",
         "allMixedRegion": "Workers, sous-agents et commandes en arrière-plan",
+        "subagentCount_many": "{{count}} sous-agents",
         "unknownAgent": "Agent"
       },
       "webhookSetup": {
@@ -25279,6 +25311,7 @@
         "annotate": "Annoter",
         "annotateUnavailable": "Impossible de dessiner des notes sur cette image.",
         "atTime": "à {{time}}",
+        "copyToRecover": "Copiez les notes, collez-les en lieu sûr, puis sélectionnez « Supprimer » pour fermer.",
         "captureFailed": "Impossible de capturer cette image. Marquez de nouveau pour réessayer.",
         "clear": "Effacer",
         "close": "Fermer",
@@ -25309,14 +25342,14 @@
         "play": "Lire",
         "remove": "Retirer",
         "removeNote": "Retirer la note {{number}}",
+        "removed_many": "{{count}} retirées",
         "removed_one": "{{count}} retirée",
         "removed_other": "{{count}} retirées",
-        "removed_many": "{{count}} retirées",
         "save": "Enregistrer",
         "seek": "Position",
+        "showNotes_many": "Afficher les notes ({{count}})",
         "showNotes_one": "Afficher les notes ({{count}})",
         "showNotes_other": "Afficher les notes ({{count}})",
-        "showNotes_many": "Afficher les notes ({{count}})",
         "speed": "Vitesse de lecture {{speed}}×",
         "stepBlocked": "Fermez ou effacez les notes pour changer d’image",
         "title": "Notes",
@@ -25447,6 +25480,9 @@
         "hoursMinutesSeconds": "{{hours}} h {{minutes}} min {{seconds}} s",
         "minutesSeconds": "{{minutes}} min {{seconds}} s",
         "seconds": "{{seconds}} s"
+      },
+      "groupMember": {
+        "sendInRoom": "Envoyez vos messages dans le chat de groupe."
       }
     },
     "tab": {
@@ -25622,9 +25658,9 @@
           "button": "Terminé",
           "titleWithKept_one": "{{deleted}} espace(s) de travail sur {{total}} supprimé(s) · {{count}} dossier conservé pour un nouveau checkout",
           "titleWithKept_other": "{{deleted}} espace(s) de travail sur {{total}} supprimé(s) · {{count}} dossiers conservés pour de nouveaux checkouts",
-          "titleWithKept_many": "{{deleted}} espace(s) de travail sur {{total}} supprimé(s) · {{count}} dossiers conservés pour de nouveaux checkouts",
           "singleTitleWithKept_one": "{{deleted}} espace de travail sur {{total}} supprimé · {{count}} dossier conservé pour un nouveau checkout",
           "singleTitleWithKept_other": "{{deleted}} espace de travail sur {{total}} supprimé · {{count}} dossiers conservés pour de nouveaux checkouts",
+          "titleWithKept_many": "{{deleted}} espace(s) de travail sur {{total}} supprimé(s) · {{count}} dossiers conservés pour de nouveaux checkouts",
           "singleTitleWithKept_many": "{{deleted}} espace de travail sur {{total}} supprimé · {{count}} dossiers conservés pour de nouveaux checkouts"
         },
         "deleting": {
@@ -27519,7 +27555,7 @@
       "noWorkspace": "Rien n’est ouvert",
       "fullPageView": "Cette page n’a pas de ligne dans la barre latérale",
       "archived": "Les espaces de travail archivés ne sont pas listés dans la barre latérale",
-      "botsOff": "Les bots sont désactivés, ce bot n’est donc pas listé",
+      "botsOff": "Ce bot ne figure pas dans la liste, car les bots sont masqués dans la barre latérale",
       "botHidden": "Ce bot est en pause et masqué par les options des bots",
       "renameBotPage": "La page d’un bot ou d’un groupe n’est pas un worktree. Pour le renommer, utilisez Renommer dans le menu de sa ligne.",
       "renameUnlisted": "Cet espace de travail n’est pas listé dans la barre latérale pour le moment, il ne peut donc pas y être renommé."
@@ -27762,8 +27798,8 @@
     "windowMenu": {
       "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
       "openCountInNewWindow_one": "Ouvrir {{count}} espace de travail dans une nouvelle fenêtre",
-      "openCountInNewWindow_other": "Ouvrir {{count}} espaces de travail dans une nouvelle fenêtre",
       "openCountInNewWindow_many": "Ouvrir {{count}} espaces de travail dans une nouvelle fenêtre",
+      "openCountInNewWindow_other": "Ouvrir {{count}} espaces de travail dans une nouvelle fenêtre",
       "openProjectInNewWindow": "Ouvrir le projet dans une nouvelle fenêtre",
       "moveToWindow": "Déplacer vers la fenêtre",
       "showWindow": "Afficher la fenêtre",
@@ -27885,10 +27921,6 @@
       "description": "PR #{{number}} est masqué pour cet espace de travail. Liez-le à nouveau pour restaurer les vérifications et examiner les détails.",
       "relink": "Lien PR #{{number}}"
     },
-    "cnb": {
-      "lookup": "Recherche d’une pull request CNB…",
-      "empty": "Aucune pull request CNB pour cette branche"
-    },
     "diverged": {
       "title": "La branche a divergé",
       "body": "{{upstream}} contient une autre version de votre commit. Faites Pull pour fusionner les deux, ou Force Push pour garder la vôtre.",
@@ -27896,6 +27928,13 @@
     },
     "pull": {
       "pending": "Pull en cours…"
+    },
+    "summaryOnly": {
+      "viewOnProvider": "Les vérifications détaillées et les commentaires sont disponibles sur {{provider}}."
+    },
+    "cnb": {
+      "lookup": "Recherche d’une pull request CNB…",
+      "empty": "Aucune pull request CNB pour cette branche"
     }
   },
   "sourceControl": {
@@ -28313,8 +28352,6 @@
       "roots_one": "{{count}} dossier de sessions n'a pas pu être vérifié.",
       "roots_other": "{{count}} dossiers de sessions n'ont pas pu être vérifiés.",
       "roots_many": "{{count}} dossiers de sessions n'ont pas pu être vérifiés.",
-      "searchable": "{{sessions}} sessions · {{messages}} messages consultables",
-      "searchableSessions": "{{sessions}} sessions consultables",
       "searchable_one": "{{sessions}} session · {{messages}} messages consultables",
       "searchable_other": "{{sessions}} sessions · {{messages}} messages consultables",
       "searchable_many": "{{sessions}} sessions · {{messages}} messages consultables",
@@ -28322,7 +28359,9 @@
       "searchableSessions_other": "{{sessions}} sessions consultables",
       "searchableSessions_many": "{{sessions}} sessions consultables",
       "catchingUp": "{{indexed}} sur {{total}} sessions · {{messages}} messages consultables",
-      "catchingUpSessions": "{{indexed}} sessions sur {{total}} consultables"
+      "catchingUpSessions": "{{indexed}} sessions sur {{total}} consultables",
+      "searchable": "{{sessions}} sessions · {{messages}} messages consultables",
+      "searchableSessions": "{{sessions}} sessions consultables"
     },
     "settings": {
       "saveError": "Impossible d'enregistrer. Essayer à nouveau.",
@@ -28909,6 +28948,26 @@
       "openBrowser": "Ouvrir le navigateur",
       "approveAccess": "Orca ajoute le compte une fois l’accès autorisé.",
       "googleCode": "Saisissez le code fourni par Google"
+    },
+    "mistralVibe": {
+      "description": "Affiche votre budget mensuel Vibe Code avec la même session que la CLI de vibe.",
+      "docs": "Documentation de la CLI de Vibe",
+      "loading": "Chargement…",
+      "signedIn": "Connecté",
+      "disabled": "Le suivi de l’utilisation est désactivé. Activez Mistral Vibe et son indicateur dans la barre d’état pour voir votre utilisation.",
+      "notSignedIn": "Vous n’êtes pas connecté à Mistral Vibe",
+      "signInHint": "Lancez vibe et connectez-vous ou définissez MISTRAL_API_KEY sur l’hôte. Actualisez ensuite l’utilisation.",
+      "refresh": "Actualiser l’utilisation",
+      "monthlyTitle": "Budget mensuel consommé",
+      "resets": "Réinitialisation {{when}}",
+      "searchTitle": "Utilisation de Mistral Vibe",
+      "searchDescription": "Budget mensuel Vibe Code associé à la session de la CLI de vibe ou à MISTRAL_API_KEY.",
+      "source": {
+        "env": "Clé API provenant de MISTRAL_API_KEY",
+        "dotenv": "Clé API du fichier .env de Vibe",
+        "keyring": "Clé API enregistrée par Vibe dans le trousseau du système",
+        "oidc": "Connexion à Vibe via le navigateur"
+      }
     }
   },
   "osDocumentOpen": {
@@ -28923,26 +28982,26 @@
       "restarting": "Redémarrage…",
       "restartAllCount": "Tout redémarrer ({{count}})",
       "confirmTitle_one": "Redémarrer {{count}} session Codex ?",
-      "confirmTitle_other": "Redémarrer {{count}} sessions Codex ?",
       "confirmTitle_many": "Redémarrer {{count}} sessions Codex ?",
+      "confirmTitle_other": "Redémarrer {{count}} sessions Codex ?",
       "confirmWorkspaces_one": "{{count}} espace de travail",
-      "confirmWorkspaces_other": "{{count}} espaces de travail",
       "confirmWorkspaces_many": "{{count}} espaces de travail",
+      "confirmWorkspaces_other": "{{count}} espaces de travail",
       "confirmFreshSessions_one": "{{count}} démarre un nouveau chat",
-      "confirmFreshSessions_other": "{{count}} démarrent un nouveau chat",
       "confirmFreshSessions_many": "{{count}} démarrent un nouveau chat",
+      "confirmFreshSessions_other": "{{count}} démarrent un nouveau chat",
       "confirmBusySessions": "{{count}} occupée(s)",
       "confirmActivityUnverified": "Activité non vérifiée",
       "confirmRunningTasksMayStop": "Les tâches en cours pourraient s’arrêter",
       "bulkRestarting_one": "Redémarrage de {{count}} session Codex sur {{account}}.",
-      "bulkRestarting_other": "Redémarrage de {{count}} sessions Codex sur {{account}}.",
       "bulkRestarting_many": "Redémarrage de {{count}} sessions Codex sur {{account}}.",
+      "bulkRestarting_other": "Redémarrage de {{count}} sessions Codex sur {{account}}.",
       "bulkDeferredRemoteNote_one": "{{count}} session distante redémarrera à son ouverture.",
-      "bulkDeferredRemoteNote_other": "{{count}} sessions distantes redémarreront à leur ouverture.",
       "bulkDeferredRemoteNote_many": "{{count}} sessions distantes redémarreront à leur ouverture.",
+      "bulkDeferredRemoteNote_other": "{{count}} sessions distantes redémarreront à leur ouverture.",
       "bulkQueuedRemote_one": "{{count}} session Codex distante en file d’attente pour redémarrer sur {{account}} à son ouverture.",
-      "bulkQueuedRemote_other": "{{count}} sessions Codex distantes en file d’attente pour redémarrer sur {{account}} à leur ouverture.",
-      "bulkQueuedRemote_many": "{{count}} sessions Codex distantes en file d’attente pour redémarrer sur {{account}} à leur ouverture."
+      "bulkQueuedRemote_many": "{{count}} sessions Codex distantes en file d’attente pour redémarrer sur {{account}} à leur ouverture.",
+      "bulkQueuedRemote_other": "{{count}} sessions Codex distantes en file d’attente pour redémarrer sur {{account}} à leur ouverture."
     },
     "recentImages": {
       "pasted": "Image collée",
@@ -29160,16 +29219,13 @@
       "notInTab": "Sans onglet",
       "count_one": "{{count}} PTY",
       "count_other": "{{count}} PTY",
-      "count_many": "{{count}} PTY",
       "endAllNamed": "Arrêter tous les PTY dans {{group}}",
       "endAll": "Tout arrêter",
       "endAllConfirmTitle": "Arrêter tous les terminaux ?",
       "endAllRunningCount_one": "{{count}} session exécute un agent ou un autre programme.",
       "endAllRunningCount_other": "{{count}} sessions exécutent des agents ou d’autres programmes.",
-      "endAllRunningCount_many": "{{count}} sessions exécutent des agents ou d’autres programmes.",
       "endAllUnverifiableCount_one": "Impossible de vérifier si du travail est en cours dans {{count}} terminal.",
       "endAllUnverifiableCount_other": "Impossible de vérifier si du travail est en cours dans {{count}} terminaux.",
-      "endAllUnverifiableCount_many": "Impossible de vérifier si du travail est en cours dans {{count}} terminaux.",
       "checkingProcesses": "Vérification des processus…",
       "endAllConfirmWarning": "Arrêter ces terminaux met fin à leurs processus et peut entraîner la perte du travail non enregistré.",
       "refreshFailed": "Impossible d’actualiser. Affichage des derniers PTY observés.",
@@ -29180,6 +29236,9 @@
       "notEnded": "Non arrêté",
       "endRefusedCount_one": "Impossible d’arrêter {{count}} terminal.",
       "endRefusedCount_other": "Impossible d’arrêter {{count}} terminaux.",
+      "count_many": "{{count}} PTY",
+      "endAllRunningCount_many": "{{count}} sessions exécutent des agents ou d’autres programmes.",
+      "endAllUnverifiableCount_many": "Impossible de vérifier si du travail est en cours dans {{count}} terminaux.",
       "endRefusedCount_many": "Impossible d’arrêter {{count}} terminaux."
     },
     "resources": "Ressources",
@@ -29224,8 +29283,8 @@
       "cleanUpAction": "Nettoyer",
       "orphanActiveSub": "En cours sans onglet ouvert",
       "orphanCount_one": "{{count}} terminal orphelin",
-      "orphanCount_other": "{{count}} terminaux orphelins",
       "orphanCount_many": "{{count}} terminaux orphelins",
+      "orphanCount_other": "{{count}} terminaux orphelins",
       "orphanEmptySub": "Aucun terminal orphelin",
       "orphanTitle": "Terminaux orphelins",
       "tab": "Nettoyage",
@@ -29892,17 +29951,17 @@
       "rateLimitedInMinuteSignedOut": "Limite de débit GitHub atteinte. Réessayez dans environ une minute ou exécutez `gh auth login` pour qu'Orca puisse utiliser la limite plus élevée de votre compte.",
       "rateLimitedInMinutes_one": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minute.",
       "rateLimitedInMinutes_other": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes.",
-      "rateLimitedInMinutes_many": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes.",
       "rateLimitedInMinutesSignedOut_one": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minute ou exécutez `gh auth login` pour qu'Orca puisse utiliser la limite plus élevée de votre compte.",
       "rateLimitedInMinutesSignedOut_other": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes ou exécutez `gh auth login` pour qu'Orca puisse utiliser la limite plus élevée de votre compte.",
-      "rateLimitedInMinutesSignedOut_many": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes ou exécutez `gh auth login` pour qu'Orca puisse utiliser la limite plus élevée de votre compte.",
       "teamUpdatePolicy": "Votre équipe gère les mises à jour d’Orca.",
       "restartToInstallFailedMac": "Impossible de redémarrer pour installer la mise à jour. Quittez et rouvrez Orca, puis réessayez.",
       "installerStartFailed": "Impossible de démarrer le programme d'installation de la mise à jour. Orca reste ouvert.",
       "runningInstancesCheckFailed": "Impossible de vérifier si d'autres instances d'Orca sont en cours d'exécution. Orca reste ouvert. Réessayez. Si la vérification échoue encore, fermez les autres instances d'Orca et les serveurs orca serve en arrière-plan, puis quittez Orca pour laisser la mise à jour s'installer à la fermeture. Rouvrez Orca ensuite.",
       "serveRestartPrepareFailed": "Impossible de préparer le redémarrage supervisé du serveur. Orca reste en cours d'exécution.",
       "serveNotSupervised": "Ce processus orca serve n'a pas été démarré par un superviseur capable de gérer les mises à jour. Laissez-le en cours d'exécution et mettez à jour Orca via son gestionnaire de services.",
-      "serveUpdateIncomplete": "La mise à jour du serveur ne s'est pas terminée : {{reason}}"
+      "serveUpdateIncomplete": "La mise à jour du serveur ne s'est pas terminée : {{reason}}",
+      "rateLimitedInMinutes_many": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes.",
+      "rateLimitedInMinutesSignedOut_many": "Limite de débit GitHub atteinte. Réessayez dans environ {{count}} minutes ou exécutez `gh auth login` pour qu'Orca puisse utiliser la limite plus élevée de votre compte."
     },
     "automatic": {
       "downloading": "Téléchargement d'Orca {{version}}…",
@@ -30419,8 +30478,8 @@
       "moreDetails": "{{count}} de plus",
       "details": "Détails",
       "batchTitle_one": "Ajouter {{count}} extension ?",
-      "batchTitle_other": "Ajouter {{count}} extensions ?",
       "batchTitle_many": "Ajouter {{count}} extensions ?",
+      "batchTitle_other": "Ajouter {{count}} extensions ?",
       "accessLabel": "Accès",
       "extensionsLabel": "Extensions",
       "profileLabel": "Profil",
@@ -30744,8 +30803,8 @@
       "projectMenu": "Déplacer vers l'hôte {{distro}}…",
       "hostRowOfferMove": "Déplacer des projets…",
       "hostRowOffer_one": "{{count}} projet ouvre les fichiers de cette distro depuis Windows.",
-      "hostRowOffer_other": "{{count}} projets ouvrent les fichiers de cette distro depuis Windows.",
-      "hostRowOffer_many": "{{count}} projets ouvrent les fichiers de cette distro depuis Windows."
+      "hostRowOffer_many": "{{count}} projets ouvrent les fichiers de cette distro depuis Windows.",
+      "hostRowOffer_other": "{{count}} projets ouvrent les fichiers de cette distro depuis Windows."
     },
     "blockers": {
       "title": "Avant que ces projets puissent être déplacés",
@@ -30954,11 +31013,11 @@
       "autoStoppedNoticeDetail": "Vérifiez l'hôte {{distro}} dans les réglages, puis sélectionnez Revérifier.",
       "autoLeftBehindNotice": "Certains projets {{distro}} restent sur cet ordinateur.",
       "autoMovedNoticeSkipped_one": "{{count}} projet est resté sur cet ordinateur car son dossier existe déjà en tant que projet sur l’hôte WSL. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
-      "autoMovedNoticeSkipped_other": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
       "autoMovedNoticeSkipped_many": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
+      "autoMovedNoticeSkipped_other": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
       "autoMovedNoticeSkippedNamed_one": "{{count}} projet est resté sur cet ordinateur car son dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
-      "autoMovedNoticeSkippedNamed_other": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
       "autoMovedNoticeSkippedNamed_many": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
+      "autoMovedNoticeSkippedNamed_other": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
       "autoMovedNoticeSkippedNamesMore": "{{names}} et {{others}} autres"
     },
     "bridgePrompt": {
@@ -31200,14 +31259,14 @@
         "linearProject_other": "{{count}} projets Linear",
         "linearProject_many": "{{count}} projets Linear",
         "githubAccount_one": "un compte GitHub",
-        "githubAccount_other": "{{count}} comptes GitHub",
         "githubAccount_many": "{{count}} comptes GitHub",
+        "githubAccount_other": "{{count}} comptes GitHub",
         "slackWorkspace_one": "un espace de travail Slack",
-        "slackWorkspace_other": "{{count}} espaces de travail Slack",
         "slackWorkspace_many": "{{count}} espaces de travail Slack",
+        "slackWorkspace_other": "{{count}} espaces de travail Slack",
         "linearWorkspace_one": "un espace de travail Linear",
-        "linearWorkspace_other": "{{count}} espaces de travail Linear",
-        "linearWorkspace_many": "{{count}} espaces de travail Linear"
+        "linearWorkspace_many": "{{count}} espaces de travail Linear",
+        "linearWorkspace_other": "{{count}} espaces de travail Linear"
       },
       "newDraft": "Configure une automatisation qui s’exécute quand ",
       "addDraft": "Modifie l’automatisation « {{name}} » pour qu’elle s’exécute aussi quand ",
@@ -31711,16 +31770,16 @@
     "workspaces": {
       "showMore": "Afficher {{count}} de plus",
       "showFewer": "Afficher moins",
-      "moreAgents_one": "{{count}} agent de plus",
-      "moreAgents_other": "{{count}} agents de plus",
-      "moreAgents_many": "{{count}} agents de plus",
       "hideBotWorkspaces": "Masquer les espaces de travail des bots",
       "hideBotWorkspacesAria": "Lister les espaces de travail d’un bot, créés ou repris, uniquement sous le bot et non dans leur projet",
       "madeBy": "Créé par {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Déplacer vers le projet",
-      "moreAgents": "{{count}} agents de plus",
-      "heading": "Espaces de travail · {{total}}"
+      "heading": "Espaces de travail · {{total}}",
+      "moreAgents_one": "{{count}} agent de plus",
+      "moreAgents_other": "{{count}} agents de plus",
+      "moreAgents_many": "{{count}} agents de plus",
+      "moreAgents": "{{count}} agents de plus"
     },
     "connectorSetup": {
       "pill": {
@@ -31771,6 +31830,7 @@
       "emptySubtitle": "Posez n’importe quelle question à {{name}}. Il se souvient de l’essentiel d’un chat à l’autre.",
       "nothingToReport": "Rien à signaler",
       "mentionPaused": "En pause",
+      "mentionUnreachable": "Injoignable",
       "mentionPlaceholder": "Posez une question, @ ou /",
       "mentionLabel": "Bot mentionné : {{name}}",
       "mentionMissing": "Ce bot n’existe plus ; ce message ne lui parviendra pas",
@@ -31906,10 +31966,10 @@
     },
     "page": {
       "serverDownTitle": "Impossible de joindre {{host}}",
-      "serverReconnectingTitle": "Reconnexion à {{host}}",
       "serverDownBody": "Vérifiez qu’Orca s’exécute sur {{host}}, puis reconnectez-vous.",
-      "serverReconnectingBody": "La connexion au serveur a été interrompue. Orca réessaie automatiquement.",
-      "serverReconnect": "Reconnecter"
+      "serverReconnect": "Reconnecter",
+      "serverReconnectingTitle": "Reconnexion à {{host}}",
+      "serverReconnectingBody": "La connexion au serveur a été interrompue. Orca réessaie automatiquement."
     },
     "templates": {
       "browse": "Parcourir les modèles",
@@ -32355,6 +32415,7 @@
       "sortName": "Nom",
       "sortManualDescription": "Faites glisser les bots pour les organiser. Les nouveaux bots se placent en haut.",
       "sortSmartDescription": "Les bots qui ont besoin de vous passent en premier, puis le tri se fait par activité récente.",
+      "manualSortSwitchDescription": "Avec le tri « Manuel », les bots restent là où vous les déposez.",
       "hidePaused": "Masquer les bots en pause",
       "hideSleepingWorkers": "Masquer les workers en veille",
       "hideSleepingWorkersAria": "Masquer les espaces de travail de workers d’un bot dans lesquels rien ne s’exécute",
@@ -33103,6 +33164,13 @@
         "label": "Rechercher des éléments",
         "placeholder": "Rechercher des éléments…",
         "noMatches": "Aucun élément ne correspond à « {{query}} »."
+      },
+      "commentWait": {
+        "working": "Travaille dessus…",
+        "busy": "Termine autre chose…",
+        "compacting": "Compacte le chat…",
+        "starting": "Démarre…",
+        "attention": "Vous attend dans le chat"
       }
     },
     "search": {
@@ -34269,8 +34337,9 @@
       "groupAttachFailed": "Impossible de joindre les fichiers. Renvoyez dans un instant.",
       "groupMentionAmbiguous": "Corrigez la mention de bot ambiguë avant d’envoyer.",
       "groupMentionUnavailable": "Corrigez la mention de bot indisponible ou ambiguë avant d’envoyer.",
-      "groupReplierNotMember": "Choisissez un membre actuel du salon dans Réponses du salon.",
+      "groupReplierNotMember": "Choisissez d’abord un membre du salon sous « Réponses : ».",
       "groupMailNeverStarted": "Ce message n’a jamais lancé de tour.",
+      "groupRemoteCompact": "{{name}} s’exécute sur {{host}}, il est donc impossible de le compacter d’ici.",
       "groupRemoteUnreachable": "Impossible de joindre {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Impossible de joindre {{host}}. {{detail}} Publiez à nouveau pour réessayer.",
       "googleAccountsChanged": "Ses comptes Google ont changé depuis que vous les avez ouverts. Vérifiez-les et enregistrez à nouveau.",
@@ -34769,7 +34838,7 @@
         "settingUp": "Configuration de votre app Slack…",
         "create": "Créer l’app Slack",
         "waiting": "En attente de Slack…",
-        "waitingDetail": "Terminez dans Slack. Si votre espace de travail exige l’approbation d’un administrateur pour les nouvelles apps, {{name}} le rejoindra après cette approbation. En cas de refus, cliquez sur « Installer à nouveau » pour réutiliser la même app.",
+        "waitingDetail": "Terminez dans Slack. Slack peut demander qu’un administrateur approuve d’abord {{name}}. Une fois que c’est fait, revenez ici.",
         "close": "Fermer",
         "installAgain": "Installer à nouveau",
         "uncertain": "Slack a peut-être créé une app nommée {{name}} qu’Orca ne peut pas utiliser. Si elle existe, supprimez-la dans les paramètres de l’app Slack, puis relancez la configuration.",
@@ -34782,7 +34851,7 @@
         "ready": "Votre app Slack est prête. Approuvez-la dans Slack pour terminer.",
         "approve": "Approuver dans Slack",
         "approveAsYourself": "Approuvez dans Slack avec votre propre compte. Vous approuvez dans un autre navigateur ?",
-        "waitingAdmin": "Si votre espace de travail exige l’approbation d’un administrateur pour les nouvelles apps, {{name}} le rejoindra après cette approbation. En cas de refus, cliquez sur « Installer à nouveau » pour réutiliser la même app.",
+        "waitingAdmin": "Slack peut demander qu’un administrateur approuve d’abord {{name}}. Une fois que c’est fait, revenez ici pour terminer.",
         "newLink": "Obtenir un nouveau lien",
         "linkCopied": "Lien copié",
         "copyLink": "Copier le lien",
@@ -34859,7 +34928,8 @@
         "unreachable": "Impossible de joindre Orca Cloud. Vérifiez votre connexion et réessayez.",
         "handOffExpired": "Ce transfert a expiré ou a déjà été utilisé. Réessayez.",
         "tripExpired": "Slack n’a pas terminé. Une connexion plus récente l’a peut-être remplacée. Recommencez.",
-        "wrongAccount": "Cette connexion a été lancée depuis un autre compte Orca. Reconnectez-vous avec Slack depuis celui-ci."
+        "wrongAccount": "Cette connexion a été lancée depuis un autre compte Orca. Reconnectez-vous avec Slack depuis celui-ci.",
+        "orcaLimit": "Orca ne peut pas ajouter d’autres bots à cet espace de travail Slack pour le moment. Vous pouvez quand même connecter uniquement celui-ci."
       },
       "howToAsk": "Mentionnez <code>@{{name}}</code> dans un canal ou envoyez-lui un message privé.",
       "handOff": {
@@ -34936,7 +35006,15 @@
       "connect": {
         "linked": "Slack associé."
       },
-      "setupTitle": "Configurer Slack"
+      "setupTitle": "Configurer Slack",
+      "orca": {
+        "only": "Connecter uniquement {{name}}",
+        "already": "{{workspace}} a déjà Orca dans Slack. Cliquez sur Autoriser dans Slack pour ajouter {{name}}.",
+        "waitingDetail": "Terminez dans Slack. Si un administrateur doit approuver Orca, revenez ici une fois que c’est fait.",
+        "continue": "Continuer dans Slack",
+        "adding": "Ajout de {{name}} à Slack…",
+        "ownApproval": "Slack demande une approbation séparée pour {{name}}."
+      }
     },
     "whoCanAsk": {
       "searching": "Recherche…",
@@ -34973,8 +35051,8 @@
       "removeAll": "Tout retirer",
       "removeAllPrompt": "Retirer les {{count}} ?",
       "removeAllPrompt_one": "Retirer {{count}} ?",
-      "removeAllPrompt_other": "Retirer les {{count}} ?",
       "removeAllPrompt_many": "Retirer les {{count}} ?",
+      "removeAllPrompt_other": "Retirer les {{count}} ?",
       "showLess": "Afficher moins",
       "addSelected": "Ajouter {{count}}"
     },
@@ -35547,7 +35625,9 @@
         "noMatchWithGroupsDetail": "Vous trouverez ici les groupes dont {{name}} fait partie et les personnes que le bot a vues dans {{org}}.",
         "outsidersWithGroups": "Les autres personnes de {{org}} qui ne font pas partie de {{groups}} sont informées que seuls le propriétaire et les personnes invitées peuvent solliciter le bot.",
         "groupNoteOne": "Les membres de {{groups}} peuvent solliciter {{name}} en le mentionnant avec @ dans ce groupe. Ils ne peuvent ni lui envoyer de messages privés ni approuver des actions.",
-        "groupNoteMany": "Les membres de {{groups}} peuvent solliciter {{name}} en le mentionnant avec @ dans ces groupes. Ils ne peuvent ni lui envoyer de messages privés ni approuver des actions."
+        "groupNoteMany": "Les membres de {{groups}} peuvent solliciter {{name}} en le mentionnant avec @ dans ces groupes. Ils ne peuvent ni lui envoyer de messages privés ni approuver des actions.",
+        "hearAppsFeishu": "Pour recevoir les mentions de {{names}}, activez « Receive mentions from other bots and users » dans les <permissions>autorisations de Feishu</permissions>",
+        "hearAppsLark": "Pour recevoir les mentions de {{names}}, activez « Receive mentions from other bots and users » dans les <permissions>autorisations de Lark</permissions>"
       },
       "connection": {
         "diagnosticsCopied": "Diagnostics copiés dans le presse-papiers",
@@ -35598,30 +35678,30 @@
       "moveBackFailed": "Impossible de ramener le bot dans la fenêtre principale.",
       "moveBackToMainWindow": "Ramener dans la fenêtre principale",
       "openCountInNewWindow_one": "Ouvrir {{count}} bot dans une nouvelle fenêtre",
-      "openCountInNewWindow_other": "Ouvrir {{count}} bots dans une nouvelle fenêtre",
-      "openCountInNewWindow_many": "Ouvrir {{count}} bots dans une nouvelle fenêtre"
+      "openCountInNewWindow_many": "Ouvrir {{count}} bots dans une nouvelle fenêtre",
+      "openCountInNewWindow_other": "Ouvrir {{count}} bots dans une nouvelle fenêtre"
     },
     "batchMenu": {
       "pauseDisabled": "Mettre les bots en pause",
       "pauseCount_one": "Mettre {{count}} bot en pause",
-      "pauseCount_other": "Mettre {{count}} bots en pause",
       "pauseCount_many": "Mettre {{count}} bots en pause",
+      "pauseCount_other": "Mettre {{count}} bots en pause",
       "resumeCount_one": "Reprendre {{count}} bot",
-      "resumeCount_other": "Reprendre {{count}} bots",
       "resumeCount_many": "Reprendre {{count}} bots",
+      "resumeCount_other": "Reprendre {{count}} bots",
       "markCountRead": "Marquer {{count}} comme lu",
       "markCountUnread": "Marquer {{count}} comme non lu",
       "deleteDisabled": "Supprimer les bots…",
       "deleteCount_one": "Supprimer {{count}} bot…",
-      "deleteCount_other": "Supprimer {{count}} bots…",
       "deleteCount_many": "Supprimer {{count}} bots…",
+      "deleteCount_other": "Supprimer {{count}} bots…",
       "deleteTitle_one": "Supprimer {{count}} bot ?",
-      "deleteTitle_other": "Supprimer {{count}} bots ?",
       "deleteTitle_many": "Supprimer {{count}} bots ?",
+      "deleteTitle_other": "Supprimer {{count}} bots ?",
       "deleteDescription": "Leurs dossiers restent sur le disque, avec leur âme et leur mémoire : {{names}}.",
       "deleteConfirm_one": "Supprimer {{count}} bot",
-      "deleteConfirm_other": "Supprimer {{count}} bots",
       "deleteConfirm_many": "Supprimer {{count}} bots",
+      "deleteConfirm_other": "Supprimer {{count}} bots",
       "andMore": "{{names}} et {{count}} de plus",
       "muteCount": "Couper les notifications ({{count}})",
       "unmuteCount": "Réactiver les notifications ({{count}})"
@@ -36103,13 +36183,13 @@
     "hideInstructions": "Masquer les instructions",
     "machinesCount": "{{count}} machines",
     "machinesCount_one": "{{count}} machine",
-    "machinesCount_other": "{{count}} machines",
     "machinesCount_many": "{{count}} machines",
+    "machinesCount_other": "{{count}} machines",
     "popoverTitle": "Mises à jour CLI",
     "retryFailedCount": "Réessayer les échecs ({{count}})",
     "retryFailedCount_one": "Réessayer l’échec ({{count}})",
-    "retryFailedCount_other": "Réessayer les échecs ({{count}})",
     "retryFailedCount_many": "Réessayer les échecs ({{count}})",
+    "retryFailedCount_other": "Réessayer les échecs ({{count}})",
     "runInTerminal": "Exécuter dans le terminal",
     "runInTerminalWithVersion": "Exécuter dans le terminal ({{versions}})",
     "showCommand": "Afficher la commande",
@@ -36117,8 +36197,8 @@
     "showInstructions": "Afficher les instructions",
     "updateAllCount": "Tout mettre à jour ({{count}})",
     "updateAllCount_one": "Tout mettre à jour ({{count}})",
-    "updateAllCount_other": "Tout mettre à jour ({{count}})",
     "updateAllCount_many": "Tout mettre à jour ({{count}})",
+    "updateAllCount_other": "Tout mettre à jour ({{count}})",
     "updateFailedFallback": "Échec de la mise à jour.",
     "updateAvailable": "Mise à jour disponible"
   },
@@ -36143,18 +36223,18 @@
       "notChecked": "Certains de vos dossiers d'espaces de travail n'ont pas pu être vérifiés pour le moment ; rien n'a donc encore été supprimé.",
       "left_one": "{{count, number}} chat n'a pas été supprimé cette fois-ci.",
       "left_other": "{{count, number}} chats n'ont pas été supprimés cette fois-ci.",
-      "left_many": "{{count, number}} chats n'ont pas été supprimés cette fois-ci.",
       "reclaimed": "Environ {{size}} seront libérés en arrière-plan.",
       "deleted_one": "{{count, number}} ancien chat supprimé",
       "deleted_other": "{{count, number}} anciens chats supprimés",
-      "deleted_many": "{{count, number}} anciens chats supprimés",
       "confirmTitle": "Libérer {{size}} ?",
       "confirmDescription_one": "Supprime {{count, number}} chat provenant d'espaces de travail que vous avez déjà supprimés. Orca les supprimera également automatiquement à l'avenir (vous pouvez désactiver cette option dans <settingsLink>Paramètres > Agents</settingsLink>). Les chats de vos espaces de travail actuels sont conservés.",
       "confirmDescription_other": "Supprime {{count, number}} chats provenant d'espaces de travail que vous avez déjà supprimés. Orca les supprimera également automatiquement à l'avenir (vous pouvez désactiver cette option dans <settingsLink>Paramètres > Agents</settingsLink>). Les chats de vos espaces de travail actuels sont conservés.",
-      "confirmDescription_many": "Supprime {{count, number}} chats provenant d'espaces de travail que vous avez déjà supprimés. Orca les supprimera également automatiquement à l'avenir (vous pouvez désactiver cette option dans <settingsLink>Paramètres > Agents</settingsLink>). Les chats de vos espaces de travail actuels sont conservés.",
       "freeUpSpace": "Libérer de l'espace",
       "deletedWorkspacesTitle": "Vous avez environ {{size}} de chats provenant d'espaces de travail supprimés",
-      "deletedWorkspacesDescription": "Libérez de l'espace en les supprimant."
+      "deletedWorkspacesDescription": "Libérez de l'espace en les supprimant.",
+      "left_many": "{{count, number}} chats n'ont pas été supprimés cette fois-ci.",
+      "deleted_many": "{{count, number}} anciens chats supprimés",
+      "confirmDescription_many": "Supprime {{count, number}} chats provenant d'espaces de travail que vous avez déjà supprimés. Orca les supprimera également automatiquement à l'avenir (vous pouvez désactiver cette option dans <settingsLink>Paramètres > Agents</settingsLink>). Les chats de vos espaces de travail actuels sont conservés."
     },
     "hiddenTabs": {
       "title": "Économisez la mémoire des onglets inactifs",
@@ -36215,10 +36295,10 @@
       "keep": "Conserver",
       "keepFailed": "Impossible d’enregistrer la Barre d'application. Réessayez.",
       "keptTitle": "La Barre d'application et le Centre d'activité sont activés",
-      "keptDescription": "Vous pouvez les modifier ou les désactiver à tout moment dans Paramètres › Expérimental.",
+      "keptDescription": "Vous pouvez les modifier ou les désactiver à tout moment dans Paramètres.",
       "openSettings": "Ouvrir les paramètres",
       "declinedTitle": "La Barre d'application reste désactivée",
-      "declinedDescription": "Vous pouvez activer la Barre d'application à tout moment dans Paramètres › Expérimental."
+      "declinedDescription": "Vous pouvez activer la Barre d'application à tout moment dans Paramètres › Apparence."
     }
   },
   "chats": {
@@ -36332,29 +36412,29 @@
       "resumingProgress": "Reprise {{done}}/{{total}}",
       "updatesCount_one": "{{count}} mise à jour",
       "updatesCount_other": "{{count}} mises à jour",
-      "updatesCount_many": "{{count}} mises à jour",
       "ariaWithMore": "{{headline}}, d’autres en attente",
       "popoverLabel": "Agents et mises à jour",
       "actionFor": "{{action}}, {{name}}",
       "toCheck_one": "{{count}} à vérifier",
       "toCheck_other": "{{count}} à vérifier",
-      "toCheck_many": "{{count}} à vérifier",
       "failed_one": "{{count}} en échec",
       "failed_other": "{{count}} en échec",
-      "failed_many": "{{count}} en échec",
       "resumed_one": "{{count}} repris",
       "resumed_other": "{{count}} repris",
-      "resumed_many": "{{count}} repris",
       "showAgents": "Afficher les agents",
       "updatesNeedAttention_one": "{{count}} mise à jour requiert votre attention",
       "updatesNeedAttention_other": "{{count}} mises à jour requièrent votre attention",
-      "updatesNeedAttention_many": "{{count}} mises à jour requièrent votre attention",
       "updatesWithAttention": "{{updates}}, {{attention}}",
       "needAttention_one": "{{count}} requiert votre attention",
       "needAttention_other": "{{count}} requièrent votre attention",
-      "needAttention_many": "{{count}} requièrent votre attention",
       "busy": "Occupé",
-      "busyOn": "Occupé : {{names}}"
+      "busyOn": "Occupé : {{names}}",
+      "updatesCount_many": "{{count}} mises à jour",
+      "toCheck_many": "{{count}} à vérifier",
+      "failed_many": "{{count}} en échec",
+      "resumed_many": "{{count}} repris",
+      "updatesNeedAttention_many": "{{count}} mises à jour requièrent votre attention",
+      "needAttention_many": "{{count}} requièrent votre attention"
     },
     "plugins": {
       "unavailableOnPage": "Non disponible sur cette page"
@@ -36372,13 +36452,10 @@
         "failedSingle": "Impossible de supprimer « {{name}} »",
         "failedCount_one": "Impossible de supprimer {{count}} espace de travail",
         "failedCount_other": "Impossible de supprimer {{count}} espaces de travail",
-        "failedCount_many": "Impossible de supprimer {{count}} espaces de travail",
         "keptFolders_one": "{{count}} dossier conservé pour un nouveau checkout",
         "keptFolders_other": "{{count}} dossiers conservés pour de nouveaux checkouts",
-        "keptFolders_many": "{{count}} dossiers conservés pour de nouveaux checkouts",
         "moreCount_one": "+{{count}} autre",
         "moreCount_other": "+{{count}} autres",
-        "moreCount_many": "+{{count}} autres",
         "details": "Détails",
         "reason": {
           "uncommittedChanges": "Modifications non commitées",
@@ -36391,7 +36468,10 @@
           "forceNeedsApproval": "Confirmation requise avant la suppression forcée",
           "hostOwnerUnclear": "Hôte propriétaire incertain",
           "removalFailed": "Échec de la suppression"
-        }
+        },
+        "failedCount_many": "Impossible de supprimer {{count}} espaces de travail",
+        "keptFolders_many": "{{count}} dossiers conservés pour de nouveaux checkouts",
+        "moreCount_many": "+{{count}} autres"
       }
     },
     "setup": {
@@ -36402,13 +36482,10 @@
       "changeRules": "Modifier les règles",
       "deleted_one": "{{count}} espace de travail supprimé",
       "deleted_other": "{{count}} espaces de travail supprimés",
-      "deleted_many": "{{count}} espaces de travail supprimés",
       "deletedWithSize_one": "{{count}} espace de travail supprimé et {{size}} libérés",
       "deletedWithSize_other": "{{count}} espaces de travail supprimés et {{size}} libérés",
-      "deletedWithSize_many": "{{count}} espaces de travail supprimés et {{size}} libérés",
       "deleting_one": "Suppression de {{count}} espace de travail…",
       "deleting_other": "Suppression de {{count}} espaces de travail…",
-      "deleting_many": "Suppression de {{count}} espaces de travail…",
       "enabledDescription": "Aucun espace de travail ne correspond à vos règles pour le moment. {{continues}}",
       "enabledTitle": "Le nettoyage automatique est activé",
       "continues": "Orca continuera à supprimer les espaces de travail qui correspondent à vos règles de nettoyage.",
@@ -36416,13 +36493,16 @@
       "failedDescription": "Vos règles sont activées et la prochaine exécution réessaiera.",
       "kept_one": "{{count}} n'a pas été supprimé car il a été modifié ou est en cours d'utilisation. {{continues}}",
       "kept_other": "{{count}} n'ont pas été supprimés car ils ont été modifiés ou sont en cours d'utilisation. {{continues}}",
-      "kept_many": "{{count}} n'ont pas été supprimés car ils ont été modifiés ou sont en cours d'utilisation. {{continues}}",
       "noDeletions": "Aucun espace de travail n'a été supprimé",
       "notSavedDescription": "Rien n'a été supprimé et vos règles n'ont pas été modifiées.",
       "notSavedTitle": "Impossible d'activer le nettoyage automatique",
       "partialError": "{{summary}}. Vos règles sont activées et la prochaine exécution réessaiera le reste.",
       "unknownDescription": "Consultez Nettoyage des espaces de travail dans Paramètres pour voir ce qui a été supprimé.",
-      "unknownTitle": "Le nettoyage est peut-être encore en cours"
+      "unknownTitle": "Le nettoyage est peut-être encore en cours",
+      "deleted_many": "{{count}} espaces de travail supprimés",
+      "deletedWithSize_many": "{{count}} espaces de travail supprimés et {{size}} libérés",
+      "deleting_many": "Suppression de {{count}} espaces de travail…",
+      "kept_many": "{{count}} n'ont pas été supprimés car ils ont été modifiés ou sont en cours d'utilisation. {{continues}}"
     }
   },
   "files": {
@@ -36444,8 +36524,8 @@
       "include": "Inclure {{name}}",
       "selected": "{{count}} sur {{total}}",
       "selected_one": "{{count}} sur {{total}}",
-      "selected_other": "{{count}} sur {{total}}",
-      "selected_many": "{{count}} sur {{total}}"
+      "selected_many": "{{count}} sur {{total}}",
+      "selected_other": "{{count}} sur {{total}}"
     },
     "memberOnOtherFilesystem": "« {{member}} » se trouve sur {{memberPlace}}, mais le dossier de cet espace de travail est sur {{rootPlace}}, où son checkout ne fonctionnerait pas. Choisissez un dossier d’espaces de travail sur {{memberPlace}} dans les paramètres de ce projet, ou retirez « {{member}} », puis réessayez."
   },
@@ -36637,8 +36717,8 @@
     "moveBack": "Ramener",
     "moveBackFailed": "Impossible de ramener les onglets.",
     "chip_one": "{{count}} onglet dans {{window}}",
-    "chip_other": "{{count}} onglets dans {{window}}",
     "chip_many": "{{count}} onglets dans {{window}}",
+    "chip_other": "{{count}} onglets dans {{window}}",
     "hostOutdated": "Mettez à jour Orca sur le serveur de cet espace de travail pour déplacer ses onglets entre fenêtres."
   },
   "agentOptions": {
@@ -36743,7 +36823,9 @@
     "expand": "Développer les fils",
     "collapse": "Réduire les fils",
     "reopen": "Rouvrir le fil",
-    "markDone": "Marquer comme terminé",
+    "moveToDone": "Déplacer vers Terminés",
+    "finished": "Agent terminé",
+    "finishedUnread": "Agent terminé · Non lu",
     "delete": "Supprimer le fil",
     "deleteTitle": "Supprimer le fil « {{title}} » ?",
     "deleteClosed": "Le fil sera retiré de la barre latérale. Les sessions enregistrées et les fichiers de l’espace de travail seront conservés.",
@@ -36778,10 +36860,35 @@
     "projectName": "Nom du projet",
     "agentIcon": "Icône de l’agent",
     "timestamp": "Heure de la dernière activité",
-    "status": "Indicateur d’état"
+    "status": "Indicateur d’état",
+    "markDone": "Marquer comme terminé"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "La distribution WSL « {{distro}} » n’est pas en cours d’exécution.",
     "startAndRetry": "Démarrer et réessayer"
+  },
+  "agentHooks": {
+    "removeFailedTitle": "Impossible de supprimer les hooks CLI pour {{agent}}",
+    "removeFailedTitleCount": "Impossible de supprimer les hooks CLI pour {{n}} agents",
+    "tryAgain": "Réessayer",
+    "copyPath": "Copier le chemin",
+    "copyPaths": "Copier les chemins",
+    "liveStatusFailedTitle": "Impossible d’activer le statut en direct pour {{agent}}",
+    "liveStatusFailedTitleCount": "Impossible d’activer le statut en direct pour {{n}} agents",
+    "liveStatusFailedBody": "Corrigez l’erreur de syntaxe dans le <file>fichier de paramètres {{agent}}</file>, puis réessayez.",
+    "liveStatusFailedBodyMany": "Corrigez les erreurs de syntaxe dans leurs <file>fichiers de paramètres</file>, puis réessayez.",
+    "failedPermission": "Orca n’est pas autorisé à modifier le <file>fichier de paramètres {{agent}}</file>.",
+    "failedPermissionMany": "Orca n’est pas autorisé à modifier leurs <file>fichiers de paramètres</file>.",
+    "failedRead": "Orca n’a pas pu lire le <file>fichier de paramètres {{agent}}</file>.",
+    "failedReadMany": "Orca n’a pas pu lire leurs <file>fichiers de paramètres</file>.",
+    "failedDiskFull": "Votre disque est plein.",
+    "failedNotFound": "Orca n’a pas trouvé {{agent}} sur cet ordinateur.",
+    "failedVersion": "Cette version de {{agent}} ne prend pas en charge le statut en direct.",
+    "failedSave": "Orca n’a pas pu enregistrer vos paramètres.",
+    "noticeTitle": "Le statut en direct des agents est activé",
+    "noticeBody": "Orca a configuré des hooks CLI pour que vous puissiez voir quand les agents travaillent, attendent votre réponse ou ont terminé.",
+    "noticeSettingsLink": "Paramètres › Agents",
+    "turnOff": "Désactiver",
+    "gotIt": "Compris"
   }
 }

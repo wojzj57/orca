@@ -147,7 +147,8 @@
       "noWorkspace": "Nothing is open",
       "fullPageView": "This page has no row in the sidebar",
       "archived": "Archived workspaces aren’t listed in the sidebar",
-      "botsOff": "Bots are turned off, so this bot isn’t listed",
+      "botsOff": "Bots aren’t shown in the sidebar, so this bot isn’t listed",
+      "projectsHidden": "Show Projects to reveal this workspace",
       "botHidden": "This bot is paused and hidden by Bot options",
       "renameBotPage": "A bot’s or group’s page isn’t a worktree. To rename it, use Rename in its row’s menu.",
       "renameUnlisted": "This workspace isn’t listed in the sidebar right now, so it can’t be renamed there."
@@ -893,7 +894,6 @@
     "import": {
       "unavailableInWeb": "Browser data import is unavailable in the web client.",
       "menuItem": "Import browser data…",
-      "fileImported": "Imported {{count}} cookies from file.",
       "fileImported_one": "Imported {{count}} cookie from file.",
       "fileImported_other": "Imported {{count}} cookies from file.",
       "category": {
@@ -916,9 +916,6 @@
       "importing": "Importing…",
       "submit": "Import",
       "result": {
-        "passwordsCount": "{{count}} passwords added",
-        "cookiesCount": "{{count}} cookies imported",
-        "historyCount": "{{count}} pages imported",
         "passwordsCount_one": "{{count}} password added",
         "passwordsCount_other": "{{count}} passwords added",
         "cookiesCount_one": "{{count}} cookie imported",
@@ -926,7 +923,10 @@
         "historyCount_one": "{{count}} page imported",
         "historyCount_other": "{{count}} pages imported",
         "extensionsCount": "{{count}} installed",
-        "extensionsAlready": "{{count}} already installed"
+        "extensionsAlready": "{{count}} already installed",
+        "passwordsCount": "{{count}} passwords added",
+        "cookiesCount": "{{count}} cookies imported",
+        "historyCount": "{{count}} pages imported"
       },
       "cookieWarning": {
         "undecryptable": "{{count}} cookies couldn't be decrypted. Try closing the browser or importing a cookie file.",
@@ -999,7 +999,8 @@
         "cap": "You can choose up to {{max}} sites.",
         "cookieCount_one": "{{count}} cookie",
         "cookieCount_other": "{{count}} cookies"
-      }
+      },
+      "fileImported": "Imported {{count}} cookies from file."
     },
     "docPreview": {
       "permissionRequired": "This file needs permission before the preview can read it."
@@ -1136,6 +1137,27 @@
     "refreshingDetails": "Refreshing check details…"
   },
   "settings": {
+    "sidebarSections": {
+      "title": "Sidebar sections",
+      "hide": "Hide this section",
+      "customize": "Customize sidebar",
+      "open": "Sidebar settings",
+      "intro": {
+        "title": "Make the sidebar yours",
+        "body": "Show only the sections you use: Projects, Bots, or the new Threads view.",
+        "notNow": "Not now",
+        "preview": "Try it",
+        "previewTitle": "Choose your sections",
+        "previewBody": "The sidebar updates as you switch. Go back to undo your changes.",
+        "failed": "Could not save sidebar settings. Try again.",
+        "laterTitle": "Sidebar left as it was",
+        "laterDescription": "You can show or hide sections anytime in Settings › Appearance.",
+        "keptTitle": "Sidebar sections saved",
+        "keptDescription": "You can change them anytime in Settings › Appearance."
+      },
+      "description": "Keep at least one section visible.",
+      "botsUnavailable": "Bots are turned off."
+    },
     "chat": {
       "permissionsAgentsLink": "Settings → Agents",
       "permissionsTitle": "Permissions for new chats",
@@ -1932,7 +1954,8 @@
         "automation": "Deleting an automation",
         "title": "Confirmations",
         "running": "Closing a running chat or terminal",
-        "chat": "Deleting a chat"
+        "chat": "Deleting a chat",
+        "phone": "Removing a phone"
       },
       "pages": {
         "folder": "Workspace folder",
@@ -3090,6 +3113,9 @@
         "remoteHostUnsupported": "Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.",
         "loadFailed": "Could not load the saved Gitea server URL for this host.",
         "retryLoad": "Retry"
+      },
+      "azureDevOps": {
+        "selfHostedBaseUrlHint": "For self-hosted Azure DevOps Server, also set ORCA_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "deleteAccount": {
@@ -3358,36 +3384,6 @@
       "upgradeButton": "Upgrade to Multi-Repo Project",
       "upgradedToMultiRepoSessionRekeyWarning": "Upgraded \"{{name}}\" to a Multi-Repo Project, but existing chats could not be re-linked yet. Restart Orca to finish linking them."
     },
-    "commitIdentity": {
-      "connectServer": "Connect to the Orca server that hosts this repository to configure its Git commit identity.",
-      "title": "Git commit identity",
-      "description": "Set the default commit identity for this repository and its worktrees. Leave both fields blank to use Git defaults.",
-      "keywordAuthor": "git author",
-      "keywordCommitter": "git committer",
-      "keywordName": "user.name",
-      "keywordEmail": "user.email",
-      "name": "Commit name",
-      "email": "Commit email",
-      "saving": "Saving…",
-      "completePair": "Enter both values, or leave both blank to use Git defaults.",
-      "saveFailed": "Could not save Git commit identity",
-      "saveOrConfirmFailed": "Could not save or confirm Git commit identity.",
-      "readFailed": "Could not read Git commit identity.",
-      "hostUnresolved": "The project host could not be found.",
-      "invalidInput": "Enter a Git name and a valid email address without control characters.",
-      "configValueMissing": "Git setting {{key}} has no value. Correct the repository config before trying again.",
-      "gitRequired": "Open a Git repository to set its commit identity.",
-      "notRoot": "This project path is no longer the root of a Git repository.",
-      "configPath": "Git could not locate this repository’s config file.",
-      "configLinkChanged": "The repository config link changed during the save. Try again.",
-      "loading": "Reading Git identity…",
-      "retry": "Retry",
-      "conflict": "Git identity changed outside Orca. Reloading discards your unsaved input and shows the current values before you save again.",
-      "conflictOffPage": "Your draft is kept in this project’s Git commit identity settings. Return there and select Reload to review the current values.",
-      "reload": "Reload",
-      "reloading": "Reloading…",
-      "updateServer": "Update Orca on this project’s server to configure its Git commit identity."
-    },
     "experimental": {
       "bunAotRuntime": {
         "title": "Bun AOT runtime",
@@ -3504,6 +3500,36 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "commitIdentity": {
+      "connectServer": "Connect to the Orca server that hosts this repository to configure its Git commit identity.",
+      "title": "Git commit identity",
+      "description": "Set the default commit identity for this repository and its worktrees. Leave both fields blank to use Git defaults.",
+      "keywordAuthor": "git author",
+      "keywordCommitter": "git committer",
+      "keywordName": "user.name",
+      "keywordEmail": "user.email",
+      "name": "Commit name",
+      "email": "Commit email",
+      "saving": "Saving…",
+      "completePair": "Enter both values, or leave both blank to use Git defaults.",
+      "saveFailed": "Could not save Git commit identity",
+      "saveOrConfirmFailed": "Could not save or confirm Git commit identity.",
+      "readFailed": "Could not read Git commit identity.",
+      "hostUnresolved": "The project host could not be found.",
+      "invalidInput": "Enter a Git name and a valid email address without control characters.",
+      "configValueMissing": "Git setting {{key}} has no value. Correct the repository config before trying again.",
+      "gitRequired": "Open a Git repository to set its commit identity.",
+      "notRoot": "This project path is no longer the root of a Git repository.",
+      "configPath": "Git could not locate this repository’s config file.",
+      "configLinkChanged": "The repository config link changed during the save. Try again.",
+      "loading": "Reading Git identity…",
+      "retry": "Retry",
+      "conflict": "Git identity changed outside Orca. Reloading discards your unsaved input and shows the current values before you save again.",
+      "conflictOffPage": "Your draft is kept in this project’s Git commit identity settings. Return there and select Reload to review the current values.",
+      "reload": "Reload",
+      "reloading": "Reloading…",
+      "updateServer": "Update Orca on this project’s server to configure its Git commit identity."
     }
   },
   "menu": {
@@ -4388,8 +4414,6 @@
             "toast": {
               "undecryptableAppBound": "Orca cannot decrypt {{value0}} of this browser's cookies because they use app-bound encryption. You can import cookies from a file using “From File…”.",
               "undecryptableAppBoundMixed": "Orca cannot decrypt {{value0}} of this browser's cookies because they use app-bound encryption; {{value1}} more could not be decrypted for another reason. You can import cookies from a file using “From File…”.",
-              "undecryptableKeyring": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
-              "undecryptableKeyringMixed": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyring_one": "{{value0}} cookie could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyring_other": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyringMixed_one": "{{value0}} cookie could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
@@ -4397,28 +4421,30 @@
               "secretToolMissing": "Orca couldn't read {{count}} of {{browser}}'s encrypted cookies because secret-tool isn't installed. Install libsecret-tools (or your distribution's equivalent) and import again.",
               "cookieKeyLocked": "Orca couldn't read {{count}} of {{browser}}'s encrypted cookies because access to the system keyring was locked or denied. Unlock your login keyring, allow access if prompted, and import again.",
               "cookieKeyUnavailable": "Orca couldn't read {{count}} of {{browser}}'s encrypted cookies because the cookie encryption key couldn't be read. Try importing again, import cookies using “From File…”, or sign in directly in Orca.",
-              "otherUndecryptableCookies": "{{count}} more cookies could not be decrypted for another reason.",
-              "undecryptableUnknown": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
               "otherUndecryptableCookies_one": "{{count}} more cookie could not be decrypted for another reason.",
               "otherUndecryptableCookies_other": "{{count}} more cookies could not be decrypted for another reason.",
               "undecryptableUnknown_one": "{{value0}} cookie could not be decrypted and was skipped. Close the source browser completely and try the import again.",
               "undecryptableUnknown_other": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
               "unrecognizedWarning": "The cookie import finished with a warning this version of Orca does not recognize. Update Orca to see the details, then check this profile before relying on its cookies.",
-              "undecryptableUnrecognizedReason": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
-              "cookiesSkipped": "{{value0}} cookies skipped.",
               "undecryptableUnrecognizedReason_one": "{{value0}} cookie could not be decrypted and was skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
               "undecryptableUnrecognizedReason_other": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
               "cookiesSkipped_one": "{{value0}} cookie skipped.",
               "cookiesSkipped_other": "{{value0}} cookies skipped.",
               "partitionSkippedCounts": "Cookies with unreadable site partitions: {{value0}}. Related cookies also skipped: {{value1}}. Check these sites in this profile before signing in again.",
-              "partitionSkipped": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
               "partitionSkipped_one": "{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Orca.",
               "partitionSkipped_other": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
               "locationClientHosted": "Saved on this device for {{value0}}.",
               "locationRemoteHost": "Read and saved on {{value0}}.",
               "googleCookiesSkippedLocal": "Google cookies were not imported. Open a browser in Orca with this profile, then sign into Google.",
               "googleCookiesSkippedClientHosted": "Google cookies were not imported. Open a browser tab in the {{value0}} workspace with this profile — it opens on this device — then sign into Google.",
-              "googleCookiesSkippedRemoteWorkspace": "Google cookies were not imported. Open a browser tab in the {{value0}} workspace with this profile, then sign into Google."
+              "googleCookiesSkippedRemoteWorkspace": "Google cookies were not imported. Open a browser tab in the {{value0}} workspace with this profile, then sign into Google.",
+              "undecryptableKeyring": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
+              "undecryptableKeyringMixed": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
+              "otherUndecryptableCookies": "{{count}} more cookies could not be decrypted for another reason.",
+              "undecryptableUnknown": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
+              "undecryptableUnrecognizedReason": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
+              "cookiesSkipped": "{{value0}} cookies skipped.",
+              "partitionSkipped": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca."
             }
           }
         }
@@ -4740,6 +4766,11 @@
           "copilotNoWslSignIn": "No GitHub Copilot CLI sign-in found in WSL ({{distro}}) — run `copilot login` there.",
           "copilotUnexpectedUsageResponse": "Unexpected response from GitHub Copilot usage API.",
           "copilotCreditsNotReadYet": "Copilot CLI login found, but AI credits could not be read yet. Run a Copilot CLI command or sign in to the same account with `gh auth login`.",
+          "copilotCachedGhSignedOut": "Showing Copilot CLI's cached usage. Sign in with `gh auth login` to refresh.",
+          "copilotCachedGhMissing": "Showing Copilot CLI's cached usage. Install GitHub CLI and sign in to refresh.",
+          "copilotCachedGhMismatch": "Showing Copilot CLI's cached usage for @{{copilotLogin}}. GitHub CLI is signed in as @{{ghLogin}}.",
+          "copilotCachedRefreshFailed": "GitHub CLI could not refresh Copilot CLI's cached usage.",
+          "copilotCachedWslGhSetup": "Showing Copilot CLI's cached usage from WSL ({{distro}}). Sign in the Windows GitHub CLI as @{{login}} to refresh.",
           "grokRefreshCancelled": "Grok usage refresh was cancelled.",
           "grokCapabilityCheckFailed": "Grok CLI capability check failed",
           "grokUsageTimedOut": "Grok usage request timed out",
@@ -6636,6 +6667,9 @@
       "worktree": {
         "creation": {
           "WorktreeCreationPanel": {
+            "openInTerminal": "Opening {{agent}} in Terminal",
+            "queueInChat": "Queue messages while you wait.",
+            "switchToChat": "Switch to Chat",
             "dabd226118": "Dismiss",
             "34dd5ee38b": "Retry",
             "ed2a664f8b": "Couldn’t create worktree",
@@ -7565,7 +7599,6 @@
             "floatingTerminalNewActivity": "{{label}}, new activity",
             "4fba7dc1e7": "{{value0}} bal",
             "4025a6f62f": "Unlimited",
-            "a95969101f": "{{value0}} credits",
             "a95969101f_one": "{{value0}} credit",
             "a95969101f_other": "{{value0}} credits",
             "codexSignInSuccess": "Signed in to Codex",
@@ -7624,7 +7657,8 @@
             "claudeUseMultiKindTooltip_other": "Uses 1 of {{count}} resets",
             "claudeLimitResetsAvailable_one": "{{count}} reset available",
             "claudeLimitResetsAvailable_other": "{{count}} resets available",
-            "mistralVibeUsageMenu": "Mistral Vibe Usage"
+            "mistralVibeUsageMenu": "Mistral Vibe Usage",
+            "a95969101f": "{{value0}} credits"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connect an account",
@@ -7812,7 +7846,6 @@
             "473d45cd0f": "Balance {{value0}}",
             "f21b2ba897": "Credits",
             "56c0d70577": "Unlimited",
-            "87b5bda4d3": "{{value0}} credits available",
             "87b5bda4d3_one": "{{value0}} credit available",
             "87b5bda4d3_other": "{{value0}} credits available",
             "minimax": {
@@ -7860,12 +7893,18 @@
             "rateLimitResetsAvailable_one": "{{count}} reset available",
             "rateLimitResetsAvailable_other": "{{count}} resets available",
             "remoteOwnerManagedByDesktop": "Accounts for {{server}} are managed by its host desktop.",
+            "copilot": {
+              "cached": {
+                "label": "Cached usage"
+              }
+            },
             "mistralVibe": {
               "refresh": {
                 "label": "Run Vibe to refresh",
                 "message": "Run vibe in a terminal on the computer running Orca and wait for it to start, then retry usage."
               }
-            }
+            },
+            "87b5bda4d3": "{{value0}} credits available"
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH Host"
@@ -10589,9 +10628,9 @@
           "a122332371": "wrk_… (leave blank for automatic lookup)",
           "dbdb0b0bd8": "Workspace ID override",
           "d70a5287a4": "Optional workspace ID override if the automatic lookup fails.",
-          "d5267cce63": "). The auth cookie still covers workspace discovery; auth alone is not enough for usage. OpenCode Go auth is web-based and shared across Windows and WSL terminals.",
+          "d5267cce63": "). The older auth cookie alone is not enough. OpenCode Go auth is web-based and shared across Windows and WSL terminals.",
           "62ab430f94": "Paste the full Cookie header from your browser's DevTools → Network → any opencode.ai request, including __Host-console_session (e.g.",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
+          "37b4b4a3f7": "__Host-console_session=…",
           "67e3c33670": "OpenCode Go session cookie",
           "0335bd31d5": "Paste the full opencode.ai Cookie header, including __Host-console_session, for rate limit fetching.",
           "ea631977b5": "Configure OpenCode Go provider settings.",
@@ -11096,8 +11135,8 @@
           "dd6f0a1d45": "Pet",
           "0e89a574ae": "Floating animated pet in the bottom-right corner.",
           "nativeChat": {
-            "resumeTitle": "Resume running chats on restart",
-            "resumeCopy": "Resume chats that were working when Orca quit or updated.",
+            "resumeTitle": "Resume running agents on restart",
+            "resumeCopy": "Continue interrupted chats when Orca restarts. After this computer reboots, also reopen supported terminal agents and ask those that were working to continue.",
             "resumeToggleLabel": "Toggle automatic resume after a restart",
             "shellEnvNamesLabel": "Variables to pass from your shell",
             "shellEnvNamePlaceholder": "Variable name",
@@ -11469,12 +11508,10 @@
         "MobilePane": {
           "dd3cd78d04": "Scan with Orca Mobile",
           "ee56f1c7e4": "Terminal size after leaving mobile",
-          "3939fd062c": "Revoking a device disconnects it immediately.",
+          "3939fd062c": "Removing a phone disconnects it immediately.",
           "254a6d09e4": "Paired",
           "e778ecb209": "Or paste this code in the mobile app:",
           "310924ad2c": "Scan this code with the Orca mobile app. Each code creates a unique device token.",
-          "870e1b5ca5": "Failed to revoke device",
-          "2e3dd0bc29": "Device revoked",
           "711231348f": "Failed to copy pairing code",
           "e3c427e020": "Failed to generate QR code",
           "d714614dbf": "Failed to refresh network interfaces",
@@ -11483,8 +11520,8 @@
           "c474aa09d8": "After 1 minute",
           "aa1263e881": "Keep at phone size (default)",
           "6436e56546": "QR Code for mobile pairing",
-          "1b1b70279a": "No devices paired yet.",
-          "1592afcc7a": "No devices paired yet. Scan the QR code with the Orca mobile app.",
+          "1b1b70279a": "No phones paired yet.",
+          "1592afcc7a": "No phones paired yet. Scan the QR code with the Orca mobile app.",
           "pairingQrError": "This pairing code couldn’t be rendered as a QR code. Copy it into Orca Mobile instead.",
           "pairingCodeReady": "Pairing code ready",
           "copyPairingCode": "Copy pairing code",
@@ -11493,7 +11530,9 @@
           "codeRefreshesAutomatically": "Code refreshes automatically. A copied code works for up to 10 minutes.",
           "legacyEncryption": "Uses older encryption. Update the Orca app on this device.",
           "olderPairingMethod": "Uses an older pairing method. Update the Orca app on this phone.",
-          "5f539ff331": "Paired devices"
+          "5f539ff331": "Paired phones",
+          "870e1b5ca5": "Failed to revoke device",
+          "2e3dd0bc29": "Device revoked"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -11504,7 +11543,9 @@
           "174f4a3c6d": "Control terminals and agents from your phone.",
           "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
           "d4f2b65f30": "Show the Orca Mobile shortcut in the sidebar.",
-          "49089c92b3": "Show Orca Mobile button"
+          "49089c92b3": "Show Orca Mobile button",
+          "signInOutro": ", then sign in or pair below.",
+          "accountAccessNote": "Phones signed in to your account can open this computer."
         },
         "NotificationsPane": {
           "2772d2f257": "Skip notifications when the triggering worktree is already visible.",
@@ -14645,7 +14686,7 @@
                   "52f75876be": "Pull requests and commit statuses for detected repositories",
                   "0b5242f8a2": "{{value0}} · Pull requests and commit statuses",
                   "40f678df73": "Azure DevOps credentials are configured but could not authenticate. Check the token, API base URL, and repository permissions, then restart Orca if environment variables changed.",
-                  "7bd345e3f6": "only when Orca cannot derive the API base URL from the git remote.",
+                  "7bd345e3f6": "for self-hosted Azure DevOps Server or when Orca cannot derive the API base URL from the git remote.",
                   "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Set",
                   "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
@@ -16925,11 +16966,6 @@
           "bucketChat": "Chat",
           "bucketCompletions": "Completions"
         },
-        "cnbAccountEnvironments": {
-          "title": "CNB accounts",
-          "description": "Each environment keeps its own CNB CLI login. Select a paired server to see its WSL distributions.",
-          "scopeLabel": "Execution environment"
-        },
         "RemoteCliUsageAccountsSection": {
           "signedInOnHost": "Signed in on {{server}}",
           "grokSubtitle": "Shows Grok CLI usage reported by {{server}}.",
@@ -16989,6 +17025,11 @@
           "noArgs": "No args",
           "repoCustomArgs": "Repository custom args",
           "globalCustomArgs": "Global custom args"
+        },
+        "cnbAccountEnvironments": {
+          "title": "CNB accounts",
+          "description": "Each environment keeps its own CNB CLI login. Select a paired server to see its WSL distributions.",
+          "scopeLabel": "Execution environment"
         }
       },
       "right": {
@@ -17021,6 +17062,9 @@
             "71026ca2cb": "Refreshing…",
             "889cdfba04": "Create {{value0}}",
             "98f4c37b33": "Push & Create {{value0}}",
+            "b6ce28da5b": "{{value0}} #{{value1}} is already open",
+            "cf9e69f3be": "{{value0}} is already open",
+            "192e686e57": "Open on {{value0}}",
             "6633c7a1fb": "Publish Branch",
             "fdb27637f2": "Publishing…",
             "786e3c143f": "Delete",
@@ -17972,6 +18016,7 @@
                   "blockedPushFirst": "Push first",
                   "blockedForcePushFirst": "Force Push first",
                   "blockedSyncFirst": "Sync first",
+                  "blockedPullFirst": "Pull first",
                   "blockedUnsupportedProvider": "Unsupported provider",
                   "blockedExistingReview": "A {{reviewLabel}} already exists",
                   "blockedForkHeadUnsupported": "Fork head unsupported",
@@ -18063,8 +18108,7 @@
                   "rebaseFromNamedBase": "Rebase from {{baseRef}}",
                   "rebaseDirtyHint": "Try rebasing; git may require committing or stashing local changes first",
                   "statusStashFirst": "Stash first",
-                  "statusPullFirst": "Pull first",
-                  "blockedPullFirst": "Pull first"
+                  "statusPullFirst": "Pull first"
                 }
               },
               "primary": {
@@ -18968,8 +19012,8 @@
           "0d9b33299e": "Download the app.",
           "92ddfdfa1f": "Step 1 of 2",
           "ff48d9d520": "Pair another device",
-          "f9cbf4bb53": "Revoke device",
-          "34f878d04f": "Revoke {{value0}}",
+          "f9cbf4bb53": "Remove phone",
+          "34f878d04f": "Remove {{value0}}",
           "94829abdb1": "Paired",
           "266c18c105": "Open Orca Mobile to pick up where you left off, or pair another device.",
           "5410d55d79": "Orca Mobile",
@@ -19006,9 +19050,9 @@
           "6a66e38943": "Failed to copy pairing code",
           "3c1f7168bb": "Pairing code copied",
           "4c8bd11c1a": "Failed to generate pairing code",
+          "diagnosticsCopyFailed": "Failed to copy diagnostics",
           "4e1eb5d55c": "Failed to revoke device",
-          "255372e6e8": "Device revoked",
-          "diagnosticsCopyFailed": "Failed to copy diagnostics"
+          "255372e6e8": "Device revoked"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Close · Esc",
@@ -19140,28 +19184,42 @@
           "dismiss": "Dismiss",
           "revokedTitle": "Access revoked",
           "revokedOfferBody": "This pairing link can no longer be used.",
-          "revokedDeviceBody": "{{deviceName}} has been disconnected and can no longer connect.",
           "cliMobileTitle": "Mobile pairing link created",
           "cliRuntimeTitle": "Remote access link created",
-          "pairedMobileTitle": "Phone paired",
+          "pairedMobileTitle": "Phone connected",
           "pairedRuntimeTitle": "Remote client paired",
-          "cliBadge": "CLI",
-          "localBadge": "This computer",
-          "relayBadge": "Relay",
           "cliBody": "Created from the command line on this computer. Revoke it if you did not run <code>orca pair</code>.",
-          "pairedLoopbackBody": "{{deviceName}} connected from this computer. Revoke access if you did not expect this.",
-          "pairedPublicBody": "{{deviceName}} connected from an external network. Revoke access if you did not expect this.",
           "pairedRelayBody": "{{deviceName}} connected via Orca Relay.",
           "pairedLocalNetworkBody": "{{deviceName}} connected on your local network.",
           "revokeError": "Could not revoke access. Open Settings to review connected devices.",
           "manage": "Manage",
           "revoking": "Revoking…",
           "revoke": "Revoke",
-          "publicBadge": "External network",
           "defaultDeviceName": "A device",
-          "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}} connected over Tailnet.",
-          "okay": "Okay"
+          "okay": "Okay",
+          "accountPhoneBody": "{{deviceName}} connected using your Orca account.",
+          "cliManageBody": "Created from the command line on this computer. If you did not run <code>orca pair</code>, choose Manage.",
+          "loopbackManageBody": "{{deviceName}} connected from this computer. If you did not expect this, choose Manage.",
+          "publicManageBody": "{{deviceName}} connected from an external network. If you did not expect this, choose Manage.",
+          "revokedDeviceBody": "{{deviceName}} has been disconnected and can no longer connect.",
+          "cliBadge": "CLI",
+          "localBadge": "This computer",
+          "relayBadge": "Relay",
+          "pairedLoopbackBody": "{{deviceName}} connected from this computer. Revoke access if you did not expect this.",
+          "pairedPublicBody": "{{deviceName}} connected from an external network. Revoke access if you did not expect this.",
+          "publicBadge": "External network",
+          "tailnetBadge": "Tailnet"
+        },
+        "phoneRemoval": {
+          "title": "Remove {{deviceName}}?",
+          "description": "It will be signed out of Orca and can’t open your computers anymore.",
+          "remove": "Remove",
+          "removedHere": "Removed from this computer",
+          "stillSignedIn": "Orca couldn’t sign the phone out yet, so it can still open your other computers. Orca will keep trying.",
+          "pairedDescription": "It can’t connect until you pair it again.",
+          "removed": "Phone removed",
+          "notRemoved": "Couldn’t remove the phone"
         }
       },
       "gitlab": {
@@ -21126,8 +21184,6 @@
             "3ccd29d771": "Switched to {{value0}} profile",
             "569bce8eb1": "Create",
             "bf648471c5": "Creating…",
-            "c5f0e4d3b2a1": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
-            "d6a1f5e4c3b2": "Imported {{value0}} cookies from {{value1}}.",
             "c5f0e4d3b2a1_one": "Imported {{value0}} cookie from {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_other": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
             "d6a1f5e4c3b2_one": "Imported {{value0}} cookie from {{value1}}.",
@@ -21141,7 +21197,9 @@
             "appearanceLight": "Light",
             "appearanceDark": "Dark",
             "fitWidth": "Fit to Width",
-            "zoomPercent": "Zoom {{value0}}%"
+            "zoomPercent": "Zoom {{value0}}%",
+            "c5f0e4d3b2a1": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2": "Imported {{value0}} cookies from {{value1}}."
           },
           "GrabConfirmationSheet": {
             "314a0aaa5b": "Attach to AI",
@@ -21402,9 +21460,6 @@
           "4c22bc9913": "External automation deleted.",
           "3a4c476aa0": "Failed to rerun automation.",
           "a1bdb57008": "Automation run queued.",
-          "8a3226f172": "Open Settings",
-          "d2a01b0b6f": "You can change this in Settings.",
-          "690b94da54": "We'll skip this confirmation next time.",
           "b11170a008": "Failed to save automation.",
           "2a20596d6b": "Automation saved.",
           "244727e655": "Automation updated.",
@@ -21440,7 +21495,10 @@
           "deleteAutomationDescription": "Delete <name/> and its run history. Workspaces created by previous runs are not deleted.",
           "deleteExternalAutomationDescription": "Delete <name/> from <provider/> on <host/>.",
           "runUsageSummaryTokens_one": "{{cost}} est. · {{tokens}} token",
-          "runUsageSummaryTokens_other": "{{cost}} est. · {{tokens}} tokens"
+          "runUsageSummaryTokens_other": "{{cost}} est. · {{tokens}} tokens",
+          "8a3226f172": "Open Settings",
+          "d2a01b0b6f": "You can change this in Settings.",
+          "690b94da54": "We'll skip this confirmation next time."
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Loading automations"
@@ -22893,6 +22951,12 @@
         "statusErrorDescription": "Orca could not check your organization sign-in status. Try again to continue.",
         "retryStatusCheck": "Retry"
       },
+      "runtimeAccess": {
+        "rejectedHost": {
+          "message": "{{name}} no longer accepts this computer. Re-pair to continue.",
+          "repaired": "Re-paired with {{name}}."
+        }
+      },
       "integrations": {
         "cnb": {
           "statusUnavailable": "Unavailable",
@@ -22959,12 +23023,6 @@
         "cnb": {
           "sourceLabel": "CNB",
           "noRepositoryDetail": "Select a CNB repository to browse issues and pull requests."
-        }
-      },
-      "runtimeAccess": {
-        "rejectedHost": {
-          "message": "{{name}} no longer accepts this computer. Re-pair to continue.",
-          "repaired": "Re-paired with {{name}}."
         }
       }
     },
@@ -24357,6 +24415,22 @@
         "checks_one": "{{count}} check",
         "checks_other": "{{count}} checks",
         "last-check": "Last goal check"
+      },
+      "piGoal": {
+        "label": "Goal",
+        "statusLabel": "Status",
+        "objectiveLabel": "Goal",
+        "usageLabel": "Usage",
+        "tokenUsage": "{{used}} / {{budget}} tokens",
+        "status": {
+          "active": "active",
+          "continuation": "continuing",
+          "paused": "paused",
+          "resumed": "resumed",
+          "cleared": "cleared",
+          "budgetLimited": "budget reached",
+          "complete": "achieved"
+        }
       },
       "fileLinks": {
         "notFound": "File not found: {{value0}}",
@@ -25974,7 +26048,13 @@
       },
       "paste": {
         "clipboardUnpastable": "Couldn't paste the copied file. Try dragging it into the terminal."
-      }
+      },
+      "draftRestored": "Unsent draft restored in chat",
+      "draftChanged": "The pane or draft changed. Reopen the menu to try again.",
+      "restoreDraft": "Restore Previous Chat Draft",
+      "draftCopied": "Copied draft text and any file references",
+      "draftCopyFailed": "Couldn't copy the draft",
+      "copyPreviousDraft": "Copy Previous Chat Draft"
     },
     "settings": {
       "TerminalRendering": {
@@ -27504,10 +27584,6 @@
       "description": "PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.",
       "relink": "Link PR #{{number}}"
     },
-    "cnb": {
-      "lookup": "Looking for a CNB pull request…",
-      "empty": "No CNB pull request for this branch"
-    },
     "diverged": {
       "title": "Branch has diverged",
       "body": "{{upstream}} has another version of your commit. Pull to merge both, or Force Push to keep yours.",
@@ -27518,6 +27594,10 @@
     },
     "summaryOnly": {
       "viewOnProvider": "Detailed checks and comments are available on {{provider}}."
+    },
+    "cnb": {
+      "lookup": "Looking for a CNB pull request…",
+      "empty": "No CNB pull request for this branch"
     }
   },
   "newWorkspace": {
@@ -27608,6 +27688,8 @@
       },
       "baseHeadTitleRequired": "base branch, head branch, and title are required.",
       "baseAndTitleRequired": "base branch and title are required.",
+      "authRequiredAzureDevOps": "Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).",
+      "signInHintAzureDevOps": "Set ORCA_AZURE_DEVOPS_TOKEN (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)",
       "forbidden": "{{providerName}} denied access to this project. Check your project permissions.",
       "gongfengFieldsInvalid": "The Gongfeng project details are incomplete. Refresh the review and try again.",
       "gongfengFormChanged": "The Gongfeng review details changed. Refresh the review and try again.",
@@ -27999,14 +28081,14 @@
       "unreadable_other": "{{count}} sessions could not be read and will be retried.",
       "roots_one": "{{count}} session folder could not be checked.",
       "roots_other": "{{count}} session folders could not be checked.",
-      "searchable": "{{sessions}} sessions · {{messages}} messages searchable",
-      "searchableSessions": "{{sessions}} sessions searchable",
       "searchable_one": "{{sessions}} session · {{messages}} messages searchable",
       "searchable_other": "{{sessions}} sessions · {{messages}} messages searchable",
       "searchableSessions_one": "{{sessions}} session searchable",
       "searchableSessions_other": "{{sessions}} sessions searchable",
       "catchingUp": "{{indexed}} of {{total}} sessions · {{messages}} messages searchable",
-      "catchingUpSessions": "{{indexed}} of {{total}} sessions searchable"
+      "catchingUpSessions": "{{indexed}} of {{total}} sessions searchable",
+      "searchable": "{{sessions}} sessions · {{messages}} messages searchable",
+      "searchableSessions": "{{sessions}} sessions searchable"
     },
     "settings": {
       "saveError": "Could not save. Try again.",
@@ -28182,7 +28264,11 @@
       "turnOffAndStop": "Turn off and stop server"
     },
     "paneMove": {
-      "failed": "Couldn't move the pane to a new tab."
+      "failed": "Couldn't move the pane to a new tab.",
+      "pending": "Moving pane… Input is paused.",
+      "toTabFailed": "Couldn't move the pane into this tab.",
+      "unconfirmed": "Orca couldn't confirm the pane move. Check your tabs before trying again.",
+      "draftsUnavailable": "This pane can only move once Orca has loaded saved chat drafts."
     },
     "claudeOldTerminalBanner": {
       "title": "This terminal was opened before Orca's Claude account update, so claude here uses System default's login.",
@@ -29256,9 +29342,6 @@
       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes.",
       "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Orca, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Orca, and install it manually from its release page.",
       "profileStateRollbackRequired": "This build predates SQLite profile storage. Quit Orca and run the current CLI’s “{{command}}” for each profile before installing it manually.",
-      "forkManualInstallOnly": "This fork build has no public update feed. Download the installer from its release page and run it manually.",
-      "forkUnsignedOfficialRelease": "Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.",
-      "forkUpdateVerificationFailed": "The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually.",
       "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS, Windows, and Linux.",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Orca's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
       "linuxPackageMissing": "The downloaded package is no longer in the update cache. Download the update again, or get it from the official release page.",
@@ -29291,13 +29374,10 @@
       "runningInstancesCheckFailed": "Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background orca serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.",
       "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Orca remains running.",
       "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.",
-      "serveUpdateIncomplete": "The server update did not complete: {{reason}}"
-    },
-    "fork": {
-      "newReleaseTitle": "New official release found",
-      "newReleaseSummary": "Orca {{version}} is available from {{source}}. Download the installer from its release page and run it manually.",
-      "signatureUnconfigured": "Signature verification is not configured on this client, so automatic installation is unavailable.",
-      "openReleasePage": "Open release page"
+      "serveUpdateIncomplete": "The server update did not complete: {{reason}}",
+      "forkManualInstallOnly": "This fork build has no public update feed. Download the installer from its release page and run it manually.",
+      "forkUnsignedOfficialRelease": "Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.",
+      "forkUpdateVerificationFailed": "The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually."
     },
     "automatic": {
       "downloading": "Downloading Orca {{version}}…",
@@ -29319,7 +29399,13 @@
       "deadline": "Restart by {{deadline}}. Orca saves your sessions before restarting.",
       "download": "Open downloads"
     },
-    "remoteUpdateBusy": "This server is already updating. Check again once it finishes."
+    "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
+    "fork": {
+      "newReleaseTitle": "New official release found",
+      "newReleaseSummary": "Orca {{version}} is available from {{source}}. Download the installer from its release page and run it manually.",
+      "signatureUnconfigured": "Signature verification is not configured on this client, so automatic installation is unavailable.",
+      "openReleasePage": "Open release page"
+    }
   },
   "jira": {
     "connect": {
@@ -31394,7 +31480,7 @@
         "settingUp": "Setting up your Slack app…",
         "create": "Create Slack app",
         "waiting": "Waiting for Slack…",
-        "waitingDetail": "Finish in Slack. If your workspace needs an admin to approve new apps, {{name}} joins once they do. If they decline, Install again reuses the same app.",
+        "waitingDetail": "Finish in Slack. Slack may ask an admin to approve {{name}} first. Once they do, come back here.",
         "close": "Close",
         "installAgain": "Install again",
         "uncertain": "Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.",
@@ -31407,7 +31493,7 @@
         "ready": "Your Slack app is ready. Approve it in Slack to finish.",
         "approve": "Approve in Slack",
         "approveAsYourself": "Approve in Slack as yourself. Approving in another browser?",
-        "waitingAdmin": "If your workspace needs an admin to approve new apps, {{name}} joins once they do. If they decline, Install again reuses the same app.",
+        "waitingAdmin": "Slack may ask an admin to approve {{name}} first. Once they do, come back here to finish.",
         "newLink": "Get a new link",
         "linkCopied": "Link copied",
         "copyLink": "Copy link",
@@ -31484,7 +31570,8 @@
         "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
         "handOffExpired": "That hand-off expired or was already used. Try again.",
         "tripExpired": "Slack didn’t finish. A newer sign-in may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one."
+        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one.",
+        "orcaLimit": "Orca can’t add more bots to this Slack workspace right now. You can still connect only this one."
       },
       "howToAsk": "Mention <code>@{{name}}</code> in a channel, or send it a direct message.",
       "handOff": {
@@ -31561,7 +31648,15 @@
       "connect": {
         "linked": "Slack linked."
       },
-      "setupTitle": "Set up Slack"
+      "setupTitle": "Set up Slack",
+      "orca": {
+        "only": "Connect only {{name}}",
+        "already": "{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.",
+        "waitingDetail": "Finish in Slack. If an admin has to approve Orca, come back here once they do.",
+        "continue": "Continue in Slack",
+        "ownApproval": "Slack wants {{name}} approved separately.",
+        "adding": "Adding {{name}} to Slack…"
+      }
     },
     "whoCanAsk": {
       "searching": "Searching…",
@@ -31637,15 +31732,15 @@
     "workspaces": {
       "showMore": "Show {{count}} more",
       "showFewer": "Show fewer",
-      "moreAgents_one": "{{count}} more agent",
-      "moreAgents_other": "{{count}} more agents",
       "hideBotWorkspaces": "Hide bot workspaces",
       "hideBotWorkspacesAria": "List a bot's workspaces, made or taken over, only under the bot, not in their project",
       "madeBy": "Made by {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Move to Project",
-      "moreAgents": "{{count}} more agents",
-      "heading": "Workspaces · {{total}}"
+      "heading": "Workspaces · {{total}}",
+      "moreAgents_one": "{{count}} more agent",
+      "moreAgents_other": "{{count}} more agents",
+      "moreAgents": "{{count}} more agents"
     },
     "connectorSetup": {
       "pill": {
@@ -31695,6 +31790,7 @@
       "emptySubtitle": "Ask {{name}} anything. It remembers what matters across chats.",
       "nothingToReport": "Nothing to report",
       "mentionPaused": "Paused",
+      "mentionUnreachable": "Unreachable",
       "mentionPlaceholder": "Ask anything, @ or /",
       "mentionLabel": "Mentioned bot: {{name}}",
       "mentionMissing": "This bot no longer exists; this message won't reach it",
@@ -31752,7 +31848,8 @@
         "face": "Generate a picture",
         "agent": "Generate with {{agent}}",
         "setupAgents": "Set up Codex, Grok or Antigravity to generate pictures.",
-        "signInForPicture": "Sign in to generate a picture"
+        "signInForPicture": "Sign in to generate a picture",
+        "checking": "Checking…"
       }
     },
     "linear": {
@@ -33940,10 +34037,10 @@
     },
     "page": {
       "serverDownTitle": "Can’t reach {{host}}",
-      "serverReconnectingTitle": "Reconnecting to {{host}}",
       "serverDownBody": "Check that Orca is running on {{host}}, then reconnect.",
-      "serverReconnectingBody": "The connection to the server dropped. Orca is retrying automatically.",
-      "serverReconnect": "Reconnect"
+      "serverReconnect": "Reconnect",
+      "serverReconnectingTitle": "Reconnecting to {{host}}",
+      "serverReconnectingBody": "The connection to the server dropped. Orca is retrying automatically."
     },
     "host": {
       "errors": {
@@ -34425,6 +34522,13 @@
         "label": "Search items",
         "placeholder": "Search items…",
         "noMatches": "No items match “{{query}}”."
+      },
+      "commentWait": {
+        "working": "Working on this…",
+        "busy": "Finishing something else…",
+        "compacting": "Compacting the chat…",
+        "starting": "Starting up…",
+        "attention": "Waiting for you in the chat"
       }
     },
     "search": {
@@ -34559,8 +34663,9 @@
       "groupAttachFailed": "Couldn't attach the files. Try sending again in a moment.",
       "groupMentionAmbiguous": "Correct the ambiguous bot mention before sending.",
       "groupMentionUnavailable": "Correct the unavailable or ambiguous bot mention before sending.",
-      "groupReplierNotMember": "Choose a current room member in Room replies.",
+      "groupReplierNotMember": "Choose a room member under Replies: first.",
       "groupMailNeverStarted": "This mail never started a turn.",
+      "groupRemoteCompact": "{{name}} runs on {{host}}, so it can't be compacted from here.",
       "groupRemoteUnreachable": "Couldn't reach {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Couldn't reach {{host}}. {{detail}} Post again to retry.",
       "composioKeyCantCreateSessions": "This Composio key can’t create sessions. It needs {{permission}}.",
@@ -35055,7 +35160,9 @@
         "noMatchWithGroupsDetail": "Groups {{name}} is in and people it has seen in {{org}} appear here.",
         "outsidersWithGroups": "Everyone else in {{org}} outside {{groups}} is told that only the owner or invited people can ask.",
         "groupNoteOne": "Everyone in {{groups}} can ask by @mentioning {{name}} in that group. They can’t message it directly or approve actions.",
-        "groupNoteMany": "Everyone in {{groups}} can ask by @mentioning {{name}} in those groups. They can’t message it directly or approve actions."
+        "groupNoteMany": "Everyone in {{groups}} can ask by @mentioning {{name}} in those groups. They can’t message it directly or approve actions.",
+        "hearAppsFeishu": "To hear {{names}}, turn on “Receive mentions from other bots and users” in <permissions>Feishu permissions</permissions>",
+        "hearAppsLark": "To hear {{names}}, turn on “Receive mentions from other bots and users” in <permissions>Lark permissions</permissions>"
       },
       "connection": {
         "diagnosticsCopied": "Diagnostics copied to clipboard",
@@ -35768,10 +35875,10 @@
       "keep": "Keep it",
       "keepFailed": "Couldn’t save the App rail. Try again.",
       "keptTitle": "App rail and Activity Center are on",
-      "keptDescription": "You can change or turn them off anytime in Settings › Experimental.",
+      "keptDescription": "You can change or turn them off anytime in Settings.",
       "openSettings": "Open Settings",
       "declinedTitle": "App rail stays off",
-      "declinedDescription": "You can turn on App rail anytime in Settings › Experimental."
+      "declinedDescription": "You can turn on App rail anytime in Settings › Appearance."
     }
   },
   "chats": {
@@ -36044,146 +36151,6 @@
       "cancel": "Cancel"
     }
   },
-  "gongfeng": {
-    "status": {
-      "open": "Open",
-      "closed": "Closed",
-      "merged": "Merged",
-      "draft": "Draft",
-      "success": "Passed",
-      "failure": "Failed",
-      "running": "Running",
-      "pending": "Pending",
-      "cancelled": "Cancelled",
-      "skipped": "Skipped",
-      "unknown": "Unknown",
-      "noMr": "No merge request for this branch."
-    },
-    "checks": {
-      "missingBranch": "The remote source branch could not be found.",
-      "missingHead": "The remote source commit could not be verified.",
-      "changed": "The merge request or source commit changed. Refresh to read its checks.",
-      "forbidden": "This account cannot read checks for the source project.",
-      "signedOut": "Sign in with the Gongfeng CLI on the repository host, then refresh.",
-      "notFound": "The merge request or its source branch is unavailable.",
-      "disconnected": "The repository host is disconnected.",
-      "network": "Could not reach Gongfeng. Check the connection and refresh.",
-      "timeout": "The Gongfeng checks request timed out.",
-      "unsupported": "This repository host does not support Gongfeng checks.",
-      "cli": "A compatible Gongfeng CLI is required on the repository host.",
-      "unavailable": "Could not read Gongfeng checks.",
-      "heading": "Checks",
-      "loading": "Loading checks…",
-      "none": "No checks reported for this commit.",
-      "noLog": "No log available.",
-      "unresolvedMR": "Merge request details are unavailable."
-    },
-    "review": {
-      "number": "Gongfeng MR !{{iid}}",
-      "forbidden": "This account cannot read merge requests in this project.",
-      "signedOut": "Sign in with the Gongfeng CLI on the repository host, then refresh.",
-      "network": "Could not reach Gongfeng. Check the connection and refresh.",
-      "timeout": "The Gongfeng merge request lookup timed out.",
-      "unconfirmed": "Could not confirm a merge request for this branch and project.",
-      "unavailable": "Could not load the Gongfeng merge request. Refresh to try again."
-    },
-    "folder": {
-      "hide": "Hide {{name}} MR check details",
-      "show": "Show {{name}} MR check details"
-    }
-  },
-  "forgeTasks": {
-    "search": "Search by title or number",
-    "refresh": "Refresh tasks",
-    "loading": "Loading…",
-    "query": {
-      "unsupported": "Unsupported filters for this provider: {{filters}}",
-      "pageSearch": "Text search checks only the loaded page."
-    },
-    "noSource": "No {{provider}} source detected for {{project}}.",
-    "loadFailed": "Could not load {{project}}. {{reason}}",
-    "state": {
-      "label": "State",
-      "open": "Open",
-      "closed": "Closed",
-      "merged": "Merged"
-    },
-    "empty": {
-      "noProjects": "Select a {{provider}} repository to see its tasks.",
-      "searchMore": "No matches on loaded pages. Continue to the next page to search more tasks.",
-      "noMatch": "No tasks match your search or filters."
-    },
-    "errors": {
-      "forbidden": "Your account does not have permission for this action.",
-      "account": "Check the connection under Settings → Integrations.",
-      "connection": "Reconnect the host or check the network and retry.",
-      "changed": "The source changed. Refresh the task before retrying.",
-      "unavailable": "The provider could not complete the request.",
-      "start": "Could not start a workspace for this task.",
-      "update": "Could not update the task.",
-      "openAttached": "Unable to open the attached workspace.",
-      "unsupportedId": "This task has an unsupported identifier.",
-      "hostUnavailable": "The project host is unavailable. Refresh the project and retry.",
-      "repoUnavailable": "The project repository is unavailable. Refresh the project and retry.",
-      "reviewIdentityIncomplete": "The review identity is incomplete. Refresh the task and retry.",
-      "reviewRepositoryMismatch": "This host does not have the repository for the selected review. Choose another project host.",
-      "reviewSourceIncomplete": "The review source is incomplete. Refresh the task and retry.",
-      "prepareReview": "Unable to prepare the review source."
-    }
-  },
-  "gongfengTasks": {
-    "name": "Gongfeng",
-    "description": "Browse issues and merge requests using the CLI account on each project’s host.",
-    "perProject": "Per project",
-    "perProjectHelp": "Select a Gongfeng project to check access, or open Integrations to check a host’s CLI account.",
-    "projectAccess": "Check CLI access to {{project}} on its host."
-  },
-  "gongfengIntegration": {
-    "powerShell": "PowerShell 7",
-    "bash": "Bash",
-    "keywordGongfeng": "gongfeng",
-    "keywordSite": "git.woa.com",
-    "keywordCli": "studyzy/gongfeng-cli",
-    "keywordWsl": "WSL",
-    "name": "Gongfeng",
-    "searchTitle": "Gongfeng integration",
-    "description": "Issues, merge requests, and checks on git.woa.com via the Gongfeng CLI.",
-    "desktop": "Open Integrations in Orca desktop to check a Gongfeng CLI account.",
-    "desktopOnly": "Desktop only",
-    "checking": "Checking connection…",
-    "scopeLabel": "Account scope",
-    "scopeWsl": "WSL: {{distro}}",
-    "scopeWslDescription": "The Gongfeng CLI runs as this distribution’s Linux user.",
-    "wslStopped": "WSL is stopped",
-    "wslStoppedHint": "Select Re-check to start this distribution and check the connection.",
-    "scopeServerDescription": "The Gongfeng CLI runs as this server’s execution user.",
-    "scopeNativeDescription": "The Gongfeng CLI runs as this computer’s current OS user.",
-    "learnMore": "Learn more",
-    "recheck": "Re-check",
-    "reconnectAction": "Reconnect",
-    "identity": "Gongfeng account: {{account}} · OS user: {{user}} · CLI {{version}}",
-    "cliMissing": "CLI not found",
-    "install": "Install the Gongfeng CLI in this environment and make sure gongfeng is on PATH.",
-    "cliIncompatible": "Incompatible CLI",
-    "upgradeCli": "Update the Gongfeng CLI in this environment, then check again.",
-    "signedOut": "Signed out",
-    "login": "Run the login command in this account scope’s terminal. Enter your private token at the hidden prompt, then re-check.",
-    "forbidden": "Access denied",
-    "checkAccess": "Verify that this CLI account can access git.woa.com. For a paired host, also check that the pairing permits account checks.",
-    "disconnected": "Host disconnected",
-    "reconnect": "Reconnect this server, then re-check its account.",
-    "scopeUnavailable": "Environment unavailable",
-    "selectScope": "Open Remote Servers to inspect this account scope, then re-check.",
-    "oldHost": "Host update required",
-    "updateHost": "Update Orca on the selected host, reconnect it, then check again.",
-    "timeout": "Check timed out",
-    "network": "Network error",
-    "retryNetwork": "Check that the selected host can reach git.woa.com, then try again.",
-    "unverified": "Unable to verify",
-    "retry": "Verify the CLI version and sign-in on the selected host, then try again.",
-    "copyLogin": "Copy login command",
-    "releases": "Get Gongfeng CLI"
-  },
   "orcaProfiles": {
     "reopenNotice": {
       "okButton": "OK",
@@ -36373,7 +36340,9 @@
     "expand": "Expand threads",
     "collapse": "Collapse threads",
     "reopen": "Reopen thread",
-    "markDone": "Mark as done",
+    "moveToDone": "Move to Done",
+    "finished": "Agent finished",
+    "finishedUnread": "Agent finished · Unread",
     "delete": "Delete thread",
     "deleteTitle": "Delete thread “{{title}}”?",
     "deleteClosed": "This removes the thread from the sidebar. Saved sessions and workspace files are kept.",
@@ -36408,10 +36377,175 @@
     "projectName": "Project name",
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
-    "status": "Status indicator"
+    "status": "Status indicator",
+    "markDone": "Mark as done"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
     "startAndRetry": "Start and retry"
+  },
+  "agentHooks": {
+    "removeFailedTitle": "Couldn’t remove CLI hooks for {{agent}}",
+    "removeFailedTitleCount": "Couldn’t remove CLI hooks for {{n}} agents",
+    "tryAgain": "Try again",
+    "copyPath": "Copy path",
+    "copyPaths": "Copy paths",
+    "liveStatusFailedTitle": "Couldn’t turn on live status for {{agent}}",
+    "liveStatusFailedTitleCount": "Couldn’t turn on live status for {{n}} agents",
+    "liveStatusFailedBody": "Fix the syntax error in the <file>{{agent}} settings file</file>, then try again.",
+    "liveStatusFailedBodyMany": "Fix the syntax errors in their <file>settings files</file>, then try again.",
+    "failedPermission": "Orca doesn’t have permission to change the <file>{{agent}} settings file</file>.",
+    "failedPermissionMany": "Orca doesn’t have permission to change their <file>settings files</file>.",
+    "failedRead": "Orca couldn’t read the <file>{{agent}} settings file</file>.",
+    "failedReadMany": "Orca couldn’t read their <file>settings files</file>.",
+    "failedDiskFull": "Your disk is full.",
+    "failedNotFound": "Orca couldn’t find {{agent}} on this computer.",
+    "failedVersion": "This {{agent}} version doesn’t support live status.",
+    "failedSave": "Orca couldn’t save your settings.",
+    "noticeTitle": "Live agent status is on",
+    "noticeBody": "Orca set up CLI hooks so you can see when agents are working, waiting for your input, or done.",
+    "noticeSettingsLink": "Settings › Agents",
+    "turnOff": "Turn off",
+    "gotIt": "Got it"
+  },
+  "gongfeng": {
+    "status": {
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged",
+      "draft": "Draft",
+      "success": "Passed",
+      "failure": "Failed",
+      "running": "Running",
+      "pending": "Pending",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped",
+      "unknown": "Unknown",
+      "noMr": "No merge request for this branch."
+    },
+    "checks": {
+      "missingBranch": "The remote source branch could not be found.",
+      "missingHead": "The remote source commit could not be verified.",
+      "changed": "The merge request or source commit changed. Refresh to read its checks.",
+      "forbidden": "This account cannot read checks for the source project.",
+      "signedOut": "Sign in with the Gongfeng CLI on the repository host, then refresh.",
+      "notFound": "The merge request or its source branch is unavailable.",
+      "disconnected": "The repository host is disconnected.",
+      "network": "Could not reach Gongfeng. Check the connection and refresh.",
+      "timeout": "The Gongfeng checks request timed out.",
+      "unsupported": "This repository host does not support Gongfeng checks.",
+      "cli": "A compatible Gongfeng CLI is required on the repository host.",
+      "unavailable": "Could not read Gongfeng checks.",
+      "heading": "Checks",
+      "loading": "Loading checks…",
+      "none": "No checks reported for this commit.",
+      "noLog": "No log available.",
+      "unresolvedMR": "Merge request details are unavailable."
+    },
+    "review": {
+      "number": "Gongfeng MR !{{iid}}",
+      "forbidden": "This account cannot read merge requests in this project.",
+      "signedOut": "Sign in with the Gongfeng CLI on the repository host, then refresh.",
+      "network": "Could not reach Gongfeng. Check the connection and refresh.",
+      "timeout": "The Gongfeng merge request lookup timed out.",
+      "unconfirmed": "Could not confirm a merge request for this branch and project.",
+      "unavailable": "Could not load the Gongfeng merge request. Refresh to try again."
+    },
+    "folder": {
+      "hide": "Hide {{name}} MR check details",
+      "show": "Show {{name}} MR check details"
+    }
+  },
+  "forgeTasks": {
+    "search": "Search by title or number",
+    "refresh": "Refresh tasks",
+    "loading": "Loading…",
+    "query": {
+      "unsupported": "Unsupported filters for this provider: {{filters}}",
+      "pageSearch": "Text search checks only the loaded page."
+    },
+    "noSource": "No {{provider}} source detected for {{project}}.",
+    "loadFailed": "Could not load {{project}}. {{reason}}",
+    "state": {
+      "label": "State",
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged"
+    },
+    "empty": {
+      "noProjects": "Select a {{provider}} repository to see its tasks.",
+      "searchMore": "No matches on loaded pages. Continue to the next page to search more tasks.",
+      "noMatch": "No tasks match your search or filters."
+    },
+    "errors": {
+      "forbidden": "Your account does not have permission for this action.",
+      "account": "Check the connection under Settings → Integrations.",
+      "connection": "Reconnect the host or check the network and retry.",
+      "changed": "The source changed. Refresh the task before retrying.",
+      "unavailable": "The provider could not complete the request.",
+      "start": "Could not start a workspace for this task.",
+      "update": "Could not update the task.",
+      "openAttached": "Unable to open the attached workspace.",
+      "unsupportedId": "This task has an unsupported identifier.",
+      "hostUnavailable": "The project host is unavailable. Refresh the project and retry.",
+      "repoUnavailable": "The project repository is unavailable. Refresh the project and retry.",
+      "reviewIdentityIncomplete": "The review identity is incomplete. Refresh the task and retry.",
+      "reviewRepositoryMismatch": "This host does not have the repository for the selected review. Choose another project host.",
+      "reviewSourceIncomplete": "The review source is incomplete. Refresh the task and retry.",
+      "prepareReview": "Unable to prepare the review source."
+    }
+  },
+  "gongfengTasks": {
+    "name": "Gongfeng",
+    "description": "Browse issues and merge requests using the CLI account on each project’s host.",
+    "perProject": "Per project",
+    "perProjectHelp": "Select a Gongfeng project to check access, or open Integrations to check a host’s CLI account.",
+    "projectAccess": "Check CLI access to {{project}} on its host."
+  },
+  "gongfengIntegration": {
+    "powerShell": "PowerShell 7",
+    "bash": "Bash",
+    "keywordGongfeng": "gongfeng",
+    "keywordSite": "git.woa.com",
+    "keywordCli": "studyzy/gongfeng-cli",
+    "keywordWsl": "WSL",
+    "name": "Gongfeng",
+    "searchTitle": "Gongfeng integration",
+    "description": "Issues, merge requests, and checks on git.woa.com via the Gongfeng CLI.",
+    "desktop": "Open Integrations in Orca desktop to check a Gongfeng CLI account.",
+    "desktopOnly": "Desktop only",
+    "checking": "Checking connection…",
+    "scopeLabel": "Account scope",
+    "scopeWsl": "WSL: {{distro}}",
+    "scopeWslDescription": "The Gongfeng CLI runs as this distribution’s Linux user.",
+    "wslStopped": "WSL is stopped",
+    "wslStoppedHint": "Select Re-check to start this distribution and check the connection.",
+    "scopeServerDescription": "The Gongfeng CLI runs as this server’s execution user.",
+    "scopeNativeDescription": "The Gongfeng CLI runs as this computer’s current OS user.",
+    "learnMore": "Learn more",
+    "recheck": "Re-check",
+    "reconnectAction": "Reconnect",
+    "identity": "Gongfeng account: {{account}} · OS user: {{user}} · CLI {{version}}",
+    "cliMissing": "CLI not found",
+    "install": "Install the Gongfeng CLI in this environment and make sure gongfeng is on PATH.",
+    "cliIncompatible": "Incompatible CLI",
+    "upgradeCli": "Update the Gongfeng CLI in this environment, then check again.",
+    "signedOut": "Signed out",
+    "login": "Run the login command in this account scope’s terminal. Enter your private token at the hidden prompt, then re-check.",
+    "forbidden": "Access denied",
+    "checkAccess": "Verify that this CLI account can access git.woa.com. For a paired host, also check that the pairing permits account checks.",
+    "disconnected": "Host disconnected",
+    "reconnect": "Reconnect this server, then re-check its account.",
+    "scopeUnavailable": "Environment unavailable",
+    "selectScope": "Open Remote Servers to inspect this account scope, then re-check.",
+    "oldHost": "Host update required",
+    "updateHost": "Update Orca on the selected host, reconnect it, then check again.",
+    "timeout": "Check timed out",
+    "network": "Network error",
+    "retryNetwork": "Check that the selected host can reach git.woa.com, then try again.",
+    "unverified": "Unable to verify",
+    "retry": "Verify the CLI version and sign-in on the selected host, then try again.",
+    "copyLogin": "Copy login command",
+    "releases": "Get Gongfeng CLI"
   }
 }
