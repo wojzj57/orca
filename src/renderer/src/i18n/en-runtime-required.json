@@ -463,6 +463,10 @@
           }
         }
       },
+      "mobile": {
+        "DesktopPairingNotificationToast": {},
+        "MobilePage": {}
+      },
       "onboarding": {
         "AgentStep": {
           "showMoreAgents": "Show {{value0}} more agents →",
@@ -516,6 +520,7 @@
             "selectedCount_one": "{{count}} selected",
             "selectedCount_other": "{{count}} selected"
           },
+          "ChecksPanel": {},
           "SourceControl": {
             "branchFilesChangedVsBase_one": "{{count}} file changed vs {{ref}}",
             "branchFilesChangedVsBase_other": "{{count}} files changed vs {{ref}}",
@@ -768,6 +773,7 @@
           "detectedServers_one": "{{detected}} detected · {{count}} server",
           "detectedServers_other": "{{detected}} detected · {{count}} servers"
         },
+        "MobilePane": {},
         "OrchestrationSkillAgentCoverage": {
           "fullCoverage_one": "All 1 detected agent has the skill.",
           "fullCoverage_other": "All {{value0}} detected agents have the skill."
@@ -2061,6 +2067,7 @@
       "activeFilters_one": "Bot options ({{count}} filter active)",
       "activeFilters_other": "Bot options ({{count}} filters active)"
     },
+    "page": {},
     "palette": {
       "scopedStatus_one": "Showing only bots. {{count}} result found.",
       "scopedStatus_other": "Showing only bots. {{count}} results found.",
@@ -2148,7 +2155,8 @@
     "windowMenu": {
       "openCountInNewWindow_one": "Open {{count}} Bot in New Window",
       "openCountInNewWindow_other": "Open {{count}} Bots in New Window"
-    }
+    },
+    "workspaces": {}
   },
   "browser": {
     "cookieImport": {
@@ -2871,7 +2879,6 @@
         "accountSwitchToUnknown": "Finishing this turn on {{from}}. Your next message uses the selected account.",
         "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
         "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
-        "dshSandboxKept": "This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Orca automatically approves requests to run outside it. To work without the sandbox, start a new chat.",
         "codexModelRerouted": "Codex switched models: {{from}} → {{to}}.",
         "compaction": "Context compacted",
         "contextCleared": "Context cleared",
@@ -3781,6 +3788,9 @@
         "sendingNotConfigured": "sending diagnostics is not configured for this build"
       }
     },
+    "experimental": {
+      "threadsView": {}
+    },
     "mcp": {
       "serverCount_one": "{{count}} server",
       "serverCount_other": "{{count}} servers"
@@ -4299,6 +4309,7 @@
       "count_other": "{{count}} running terminals"
     }
   },
+  "threads": {},
   "updates": {
     "failure": {
       "automaticInstallCheckpointFailed": "Orca could not save the current window before restarting. Try installing the update again.",

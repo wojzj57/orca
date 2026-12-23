@@ -3435,10 +3435,7 @@
           "items": "items"
         }
       },
-      "threadsView": {
-        "title": "Threads view",
-        "description": "Show agent conversations across workspaces in the sidebar."
-      }
+      "threadsView": {}
     },
     "recoverServer": {
       "errors": {
@@ -11530,9 +11527,7 @@
           "codeRefreshesAutomatically": "Code refreshes automatically. A copied code works for up to 10 minutes.",
           "legacyEncryption": "Uses older encryption. Update the Orca app on this device.",
           "olderPairingMethod": "Uses an older pairing method. Update the Orca app on this phone.",
-          "5f539ff331": "Paired phones",
-          "870e1b5ca5": "Failed to revoke device",
-          "2e3dd0bc29": "Device revoked"
+          "5f539ff331": "Paired phones"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -17062,9 +17057,6 @@
             "71026ca2cb": "Refreshing…",
             "889cdfba04": "Create {{value0}}",
             "98f4c37b33": "Push & Create {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} is already open",
-            "cf9e69f3be": "{{value0}} is already open",
-            "192e686e57": "Open on {{value0}}",
             "6633c7a1fb": "Publish Branch",
             "fdb27637f2": "Publishing…",
             "786e3c143f": "Delete",
@@ -19050,9 +19042,7 @@
           "6a66e38943": "Failed to copy pairing code",
           "3c1f7168bb": "Pairing code copied",
           "4c8bd11c1a": "Failed to generate pairing code",
-          "diagnosticsCopyFailed": "Failed to copy diagnostics",
-          "4e1eb5d55c": "Failed to revoke device",
-          "255372e6e8": "Device revoked"
+          "diagnosticsCopyFailed": "Failed to copy diagnostics"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Close · Esc",
@@ -19201,15 +19191,7 @@
           "accountPhoneBody": "{{deviceName}} connected using your Orca account.",
           "cliManageBody": "Created from the command line on this computer. If you did not run <code>orca pair</code>, choose Manage.",
           "loopbackManageBody": "{{deviceName}} connected from this computer. If you did not expect this, choose Manage.",
-          "publicManageBody": "{{deviceName}} connected from an external network. If you did not expect this, choose Manage.",
-          "revokedDeviceBody": "{{deviceName}} has been disconnected and can no longer connect.",
-          "cliBadge": "CLI",
-          "localBadge": "This computer",
-          "relayBadge": "Relay",
-          "pairedLoopbackBody": "{{deviceName}} connected from this computer. Revoke access if you did not expect this.",
-          "pairedPublicBody": "{{deviceName}} connected from an external network. Revoke access if you did not expect this.",
-          "publicBadge": "External network",
-          "tailnetBadge": "Tailnet"
+          "publicManageBody": "{{deviceName}} connected from an external network. If you did not expect this, choose Manage."
         },
         "phoneRemoval": {
           "title": "Remove {{deviceName}}?",
@@ -21495,10 +21477,7 @@
           "deleteAutomationDescription": "Delete <name/> and its run history. Workspaces created by previous runs are not deleted.",
           "deleteExternalAutomationDescription": "Delete <name/> from <provider/> on <host/>.",
           "runUsageSummaryTokens_one": "{{cost}} est. · {{tokens}} token",
-          "runUsageSummaryTokens_other": "{{cost}} est. · {{tokens}} tokens",
-          "8a3226f172": "Open Settings",
-          "d2a01b0b6f": "You can change this in Settings.",
-          "690b94da54": "We'll skip this confirmation next time."
+          "runUsageSummaryTokens_other": "{{cost}} est. · {{tokens}} tokens"
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Loading automations"
@@ -31737,10 +31716,7 @@
       "madeBy": "Made by {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Move to Project",
-      "heading": "Workspaces · {{total}}",
-      "moreAgents_one": "{{count}} more agent",
-      "moreAgents_other": "{{count}} more agents",
-      "moreAgents": "{{count}} more agents"
+      "heading": "Workspaces · {{total}}"
     },
     "connectorSetup": {
       "pill": {
@@ -34038,9 +34014,7 @@
     "page": {
       "serverDownTitle": "Can’t reach {{host}}",
       "serverDownBody": "Check that Orca is running on {{host}}, then reconnect.",
-      "serverReconnect": "Reconnect",
-      "serverReconnectingTitle": "Reconnecting to {{host}}",
-      "serverReconnectingBody": "The connection to the server dropped. Orca is retrying automatically."
+      "serverReconnect": "Reconnect"
     },
     "host": {
       "errors": {
@@ -36377,8 +36351,7 @@
     "projectName": "Project name",
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
-    "status": "Status indicator",
-    "markDone": "Mark as done"
+    "status": "Status indicator"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",

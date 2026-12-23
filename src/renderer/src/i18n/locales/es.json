@@ -2396,10 +2396,7 @@
           "items": "elementos"
         }
       },
-      "threadsView": {
-        "title": "Vista de hilos",
-        "description": "Mostrar en la barra lateral las conversaciones con agentes de todos los espacios de trabajo."
-      }
+      "threadsView": {}
     },
     "recoverServer": {
       "errors": {
@@ -10533,9 +10530,7 @@
           "codeRefreshesAutomatically": "El código se actualiza automáticamente. Un código copiado funciona hasta 10 minutos.",
           "legacyEncryption": "Usa un cifrado anterior. Actualiza la app de Orca en este dispositivo.",
           "olderPairingMethod": "Usa un método de vinculación antiguo. Actualiza la app de Orca en este teléfono.",
-          "5f539ff331": "Teléfonos emparejados",
-          "870e1b5ca5": "No se pudo revocar el dispositivo",
-          "2e3dd0bc29": "Dispositivo revocado"
+          "5f539ff331": "Teléfonos emparejados"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -16133,9 +16128,6 @@
             "71026ca2cb": "Actualizando…",
             "889cdfba04": "Crear {{value0}}",
             "98f4c37b33": "Hacer push y crear {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} ya está abierto",
-            "cf9e69f3be": "{{value0}} ya está abierto",
-            "192e686e57": "Abrir en {{value0}}",
             "6633c7a1fb": "Publicar rama",
             "fdb27637f2": "Publicando…",
             "786e3c143f": "Eliminar",
@@ -18145,9 +18137,7 @@
           "6a66e38943": "No se pudo copiar el código de emparejamiento",
           "3c1f7168bb": "Código de emparejamiento copiado",
           "4c8bd11c1a": "No se pudo generar el código de emparejamiento",
-          "diagnosticsCopyFailed": "No se pudieron copiar los diagnósticos",
-          "4e1eb5d55c": "No se pudo revocar el dispositivo",
-          "255372e6e8": "Dispositivo revocado"
+          "diagnosticsCopyFailed": "No se pudieron copiar los diagnósticos"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Cerrar · Esc",
@@ -18292,15 +18282,7 @@
           "accountPhoneBody": "{{deviceName}} se conectó con tu cuenta de Orca.",
           "cliManageBody": "Creado desde la línea de comandos en este equipo. Si no ejecutaste <code>orca pair</code>, elige Gestionar.",
           "loopbackManageBody": "{{deviceName}} se conectó desde este equipo. Si no lo esperabas, elige Gestionar.",
-          "publicManageBody": "{{deviceName}} se conectó desde una red externa. Si no lo esperabas, elige Gestionar.",
-          "revokedDeviceBody": "{{deviceName}} se ha desconectado y ya no puede conectarse.",
-          "cliBadge": "CLI",
-          "localBadge": "Este equipo",
-          "relayBadge": "Relay",
-          "pairedLoopbackBody": "{{deviceName}} se conectó desde este equipo. Revoca el acceso si no lo esperabas.",
-          "pairedPublicBody": "{{deviceName}} se conectó desde una red externa. Revoca el acceso si no lo esperabas.",
-          "publicBadge": "Red externa",
-          "tailnetBadge": "Tailnet"
+          "publicManageBody": "{{deviceName}} se conectó desde una red externa. Si no lo esperabas, elige Gestionar."
         },
         "MobilePairingLocalPathSwitch": {
           "label": "Conexión local",
@@ -20637,10 +20619,7 @@
           "runUsageSummaryTokens_one": "{{cost}} aprox. · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} aprox. · {{tokens}} tokens",
           "runUsageSummaryTokens_many": "{{cost}} aprox. · {{tokens}} tokens",
-          "setupSkippedChanged": "La configuración no se ejecutó: la rama de esta ejecución tiene comandos de configuración de orca.yaml distintos de los aprobados cuando se guardó la automatización. Vuelve a guardar la automatización para revisar los comandos actuales.",
-          "8a3226f172": "Abrir configuración",
-          "d2a01b0b6f": "Puedes cambiar esto en Configuración.",
-          "690b94da54": "Omitiremos esta confirmación la próxima vez."
+          "setupSkippedChanged": "La configuración no se ejecutó: la rama de esta ejecución tiene comandos de configuración de orca.yaml distintos de los aprobados cuando se guardó la automatización. Vuelve a guardar la automatización para revisar los comandos actuales."
         },
         "CreateFromPicker": {
           "f061f49e3f": "Buscar ramas del repositorio...",
@@ -31777,11 +31756,7 @@
       "madeBy": "Creado por {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Mover al proyecto",
-      "heading": "Espacios de trabajo · {{total}}",
-      "moreAgents_one": "{{count}} agente más",
-      "moreAgents_other": "{{count}} agentes más",
-      "moreAgents_many": "{{count}} agentes más",
-      "moreAgents": "{{count}} agentes más"
+      "heading": "Espacios de trabajo · {{total}}"
     },
     "connectorSetup": {
       "pill": {
@@ -32202,9 +32177,7 @@
     "page": {
       "serverDownTitle": "No se puede conectar con {{host}}",
       "serverDownBody": "Comprueba que Orca se esté ejecutando en {{host}} y vuelve a conectar.",
-      "serverReconnect": "Reconectar",
-      "serverReconnectingTitle": "Reconectando con {{host}}",
-      "serverReconnectingBody": "Se perdió la conexión con el servidor. Orca está reintentando automáticamente."
+      "serverReconnect": "Reconectar"
     },
     "templates": {
       "browse": "Explorar plantillas",
@@ -36862,8 +36835,7 @@
     "projectName": "Nombre del proyecto",
     "agentIcon": "Icono del agente",
     "timestamp": "Hora de la última actividad",
-    "status": "Indicador de estado",
-    "markDone": "Marcar como completado"
+    "status": "Indicador de estado"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "La distribución de WSL '{{distro}}' no se está ejecutando.",

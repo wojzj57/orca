@@ -2343,10 +2343,7 @@
           "items": "アイテム"
         }
       },
-      "threadsView": {
-        "title": "スレッド表示",
-        "description": "各ワークスペースの Agent との会話をサイドバーに表示します。"
-      }
+      "threadsView": {}
     },
     "recoverServer": {
       "errors": {
@@ -10334,9 +10331,7 @@
           "codeRefreshesAutomatically": "コードは自動的に更新されます。コピーしたコードは最大10分間有効です。",
           "legacyEncryption": "古い暗号化方式を使用しています。このデバイスの Orca アプリを更新してください。",
           "olderPairingMethod": "古いペアリング方式を使用しています。このスマートフォンの Orca アプリを更新してください。",
-          "5f539ff331": "ペアリングされたスマートフォン",
-          "870e1b5ca5": "デバイスの取り消しに失敗しました",
-          "2e3dd0bc29": "デバイスが取り消されました"
+          "5f539ff331": "ペアリングされたスマートフォン"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "アプリストア",
@@ -15874,9 +15869,6 @@
             "71026ca2cb": "更新中…",
             "889cdfba04": "{{value0}} を作成",
             "98f4c37b33": "プッシュして{{value0}}を作成",
-            "b6ce28da5b": "{{value0}} #{{value1}} はすでに開いています",
-            "cf9e69f3be": "{{value0}} はすでに開いています",
-            "192e686e57": "{{value0}} で開く",
             "6633c7a1fb": "ブランチを公開",
             "fdb27637f2": "公開中…",
             "786e3c143f": "削除",
@@ -17852,9 +17844,7 @@
           "6a66e38943": "ペアリングコードのコピーに失敗しました",
           "3c1f7168bb": "ペアリングコードをコピーしました",
           "4c8bd11c1a": "ペアリングコードの生成に失敗しました",
-          "diagnosticsCopyFailed": "診断情報のコピーに失敗しました",
-          "4e1eb5d55c": "デバイスの取り消しに失敗しました",
-          "255372e6e8": "デバイスが取り消されました"
+          "diagnosticsCopyFailed": "診断情報のコピーに失敗しました"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "閉じる・Esc",
@@ -17999,15 +17989,7 @@
           "accountPhoneBody": "{{deviceName}} が Orca アカウントで接続しました。",
           "cliManageBody": "このコンピューターのコマンドラインから作成されました。<code>orca pair</code> を実行した覚えがない場合は、「管理」を選択してください。",
           "loopbackManageBody": "{{deviceName}} がこのコンピューターから接続しました。心当たりがない場合は、「管理」を選択してください。",
-          "publicManageBody": "{{deviceName}} が外部ネットワークから接続しました。心当たりがない場合は、「管理」を選択してください。",
-          "revokedDeviceBody": "{{deviceName}} を切断しました。今後は接続できません。",
-          "cliBadge": "CLI",
-          "localBadge": "このコンピューター",
-          "relayBadge": "Relay",
-          "pairedLoopbackBody": "{{deviceName}} がこのコンピューターから接続しました。心当たりがない場合はアクセス権を取り消してください。",
-          "pairedPublicBody": "{{deviceName}} が外部ネットワークから接続しました。心当たりがない場合はアクセス権を取り消してください。",
-          "publicBadge": "外部ネットワーク",
-          "tailnetBadge": "Tailnet"
+          "publicManageBody": "{{deviceName}} が外部ネットワークから接続しました。心当たりがない場合は、「管理」を選択してください。"
         },
         "MobilePairingLocalPathSwitch": {
           "label": "ローカル経路",
@@ -20320,10 +20302,7 @@
           "deleteAutomationDescription": "<name/> とその実行履歴を削除します。過去の実行で作成されたワークスペースは削除されません。",
           "deleteExternalAutomationDescription": "<host/> 上の <provider/> から <name/> を削除します。",
           "runUsageSummaryTokens_other": "推定 {{cost}} · {{tokens}} トークン",
-          "runUsageSummaryTokens_one": "推定 {{cost}} · {{tokens}} トークン",
-          "8a3226f172": "設定を開く",
-          "d2a01b0b6f": "これは設定で変更できます。",
-          "690b94da54": "次回からはこの確認は省略させていただきます。"
+          "runUsageSummaryTokens_one": "推定 {{cost}} · {{tokens}} トークン"
         },
         "CreateFromPicker": {
           "f061f49e3f": "リポジトリブランチを検索…",
@@ -31234,10 +31213,7 @@
       "madeBy": "作成: {{name}}",
       "botHeader": "ボット",
       "moveToProject": "プロジェクトに移動",
-      "heading": "ワークスペース · {{total}}",
-      "moreAgents_other": "ほか {{count}} 個の Agent",
-      "moreAgents": "ほか {{count}} 個の Agent",
-      "moreAgents_one": "他 {{count}} 個の Agent"
+      "heading": "ワークスペース · {{total}}"
     },
     "connectorSetup": {
       "pill": {
@@ -31652,9 +31628,7 @@
     "page": {
       "serverDownTitle": "{{host}} に接続できません",
       "serverDownBody": "{{host}} で Orca が実行されているか確認してから、再接続してください。",
-      "serverReconnect": "再接続",
-      "serverReconnectingTitle": "{{host}} に再接続しています",
-      "serverReconnectingBody": "サーバーとの接続が切れました。Orca が自動的に再試行しています。"
+      "serverReconnect": "再接続"
     },
     "templates": {
       "browse": "テンプレートを見る",
@@ -36187,8 +36161,7 @@
     "projectName": "プロジェクト名",
     "agentIcon": "Agent アイコン",
     "timestamp": "最終アクティビティの時刻",
-    "status": "ステータス表示",
-    "markDone": "完了にする"
+    "status": "ステータス表示"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL ディストリビューション '{{distro}}' は実行されていません。",

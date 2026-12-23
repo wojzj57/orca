@@ -59,9 +59,9 @@ describe('manual rebuild of a trusted fork commit', () => {
     expect(await plan(dispatchEnv)).toMatchObject({
       shouldBuild: true,
       commit: TRUSTED_SHA,
-      tag: 'v1.4.319-a1',
-      version: '1.4.319-a1',
-      baseVersion: '1.4.319'
+      tag: 'v1.4.320-a1',
+      version: '1.4.320-a1',
+      baseVersion: '1.4.320'
     })
   })
   it('plan refuses a wrong repository, a foreign base repo and a foreign head repo', async () => {
@@ -87,7 +87,7 @@ describe('manual rebuild of a trusted fork commit', () => {
     expect(await plan(pullRequestEnv)).toMatchObject({
       shouldBuild: true,
       commit: TRUSTED_SHA,
-      tag: 'v1.4.319-a1'
+      tag: 'v1.4.320-a1'
     })
     expect(await plan({ ...pullRequestEnv, PR_MERGED: 'false' })).toMatchObject({
       shouldBuild: false
@@ -112,7 +112,7 @@ describe('manual rebuild of a trusted fork commit', () => {
     }
     expect(await planPrerelease({ env: pullRequestEnv, api, git: bigGit })).toMatchObject({
       shouldBuild: true,
-      tag: 'v1.4.319-a1'
+      tag: 'v1.4.320-a1'
     })
   })
   it('a shallow checkout with no parent makes the PR-event diff gate fail closed', async () => {

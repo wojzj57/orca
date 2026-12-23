@@ -3056,10 +3056,7 @@
           "items": "éléments"
         }
       },
-      "threadsView": {
-        "title": "Vue des fils",
-        "description": "Afficher dans la barre latérale les conversations avec les agents de tous les espaces de travail."
-      }
+      "threadsView": {}
     },
     "recoverServer": {
       "errors": {
@@ -11229,9 +11226,7 @@
           "codeRefreshesAutomatically": "Le code se renouvelle automatiquement. Un code copié fonctionne jusqu’à 10 minutes.",
           "legacyEncryption": "Utilise un ancien chiffrement. Mettez à jour l’app Orca sur cet appareil.",
           "olderPairingMethod": "Utilise une ancienne méthode d’association. Mettez à jour l’app Orca sur ce téléphone.",
-          "5f539ff331": "Téléphones appairés",
-          "870e1b5ca5": "Échec de la révocation de l'appareil",
-          "2e3dd0bc29": "Appareil révoqué"
+          "5f539ff331": "Téléphones appairés"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -16791,9 +16786,6 @@
             "71026ca2cb": "Actualisation…",
             "889cdfba04": "Créer {{value0}}",
             "98f4c37b33": "Pusher & créer {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} est déjà ouvert",
-            "cf9e69f3be": "{{value0}} est déjà ouvert",
-            "192e686e57": "Ouvrir sur {{value0}}",
             "6633c7a1fb": "Publier la branche",
             "fdb27637f2": "Publication…",
             "786e3c143f": "Supprimer",
@@ -18803,9 +18795,7 @@
           "6a66e38943": "Échec de la copie du code d'appairage",
           "3c1f7168bb": "Code d'appairage copié",
           "4c8bd11c1a": "Échec de la génération du code d'appairage",
-          "diagnosticsCopyFailed": "Échec de la copie des diagnostics",
-          "4e1eb5d55c": "Échec de la révocation de l'appareil",
-          "255372e6e8": "Appareil révoqué"
+          "diagnosticsCopyFailed": "Échec de la copie des diagnostics"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Fermer · Esc",
@@ -18950,15 +18940,7 @@
           "accountPhoneBody": "{{deviceName}} s’est connecté avec votre compte Orca.",
           "cliManageBody": "Créé depuis la ligne de commande sur cet ordinateur. Si vous n’avez pas exécuté <code>orca pair</code>, choisissez Gérer.",
           "loopbackManageBody": "{{deviceName}} s’est connecté depuis cet ordinateur. Si vous ne vous y attendiez pas, choisissez Gérer.",
-          "publicManageBody": "{{deviceName}} s’est connecté depuis un réseau externe. Si vous ne vous y attendiez pas, choisissez Gérer.",
-          "revokedDeviceBody": "{{deviceName}} a été déconnecté et ne peut plus se connecter.",
-          "cliBadge": "CLI",
-          "localBadge": "Cet ordinateur",
-          "relayBadge": "Relay",
-          "pairedLoopbackBody": "{{deviceName}} s’est connecté depuis cet ordinateur. Révoquez l’accès si vous ne vous y attendiez pas.",
-          "pairedPublicBody": "{{deviceName}} s’est connecté depuis un réseau externe. Révoquez l’accès si vous ne vous y attendiez pas.",
-          "publicBadge": "Réseau externe",
-          "tailnetBadge": "Tailnet"
+          "publicManageBody": "{{deviceName}} s’est connecté depuis un réseau externe. Si vous ne vous y attendiez pas, choisissez Gérer."
         },
         "MobilePairingLocalPathSwitch": {
           "label": "Connexion locale",
@@ -21269,10 +21251,7 @@
           "deleteExternalAutomationDescription": "Supprimer <name/> de <provider/> sur <host/>.",
           "runUsageSummaryTokens_one": "{{cost}} (est.) · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} (est.) · {{tokens}} tokens",
-          "runUsageSummaryTokens_many": "{{cost}} (est.) · {{tokens}} tokens",
-          "8a3226f172": "Ouvrir les paramètres",
-          "d2a01b0b6f": "Vous pouvez changer cela dans les paramètres.",
-          "690b94da54": "Cette confirmation sera ignorée la prochaine fois."
+          "runUsageSummaryTokens_many": "{{cost}} (est.) · {{tokens}} tokens"
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "Chargement des automatisations"
@@ -31775,11 +31754,7 @@
       "madeBy": "Créé par {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Déplacer vers le projet",
-      "heading": "Espaces de travail · {{total}}",
-      "moreAgents_one": "{{count}} agent de plus",
-      "moreAgents_other": "{{count}} agents de plus",
-      "moreAgents_many": "{{count}} agents de plus",
-      "moreAgents": "{{count}} agents de plus"
+      "heading": "Espaces de travail · {{total}}"
     },
     "connectorSetup": {
       "pill": {
@@ -31967,9 +31942,7 @@
     "page": {
       "serverDownTitle": "Impossible de joindre {{host}}",
       "serverDownBody": "Vérifiez qu’Orca s’exécute sur {{host}}, puis reconnectez-vous.",
-      "serverReconnect": "Reconnecter",
-      "serverReconnectingTitle": "Reconnexion à {{host}}",
-      "serverReconnectingBody": "La connexion au serveur a été interrompue. Orca réessaie automatiquement."
+      "serverReconnect": "Reconnecter"
     },
     "templates": {
       "browse": "Parcourir les modèles",
@@ -36860,8 +36833,7 @@
     "projectName": "Nom du projet",
     "agentIcon": "Icône de l’agent",
     "timestamp": "Heure de la dernière activité",
-    "status": "Indicateur d’état",
-    "markDone": "Marquer comme terminé"
+    "status": "Indicateur d’état"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "La distribution WSL « {{distro}} » n’est pas en cours d’exécution.",

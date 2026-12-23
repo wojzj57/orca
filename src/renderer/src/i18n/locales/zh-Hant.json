@@ -3441,10 +3441,7 @@
           "items": "項目"
         }
       },
-      "threadsView": {
-        "title": "討論串檢視",
-        "description": "在側邊欄顯示各工作區的代理程式對話。"
-      }
+      "threadsView": {}
     },
     "recoverServer": {
       "errors": {
@@ -11505,9 +11502,7 @@
           "codeRefreshesAutomatically": "配對碼會自動重新整理。複製的配對碼最多可使用 10 分鐘。",
           "legacyEncryption": "使用舊版加密。請在此裝置上更新 Orca 應用程式。",
           "olderPairingMethod": "使用較舊的配對方式。請更新這支手機上的 Orca App。",
-          "5f539ff331": "已配對的手機",
-          "870e1b5ca5": "撤銷裝置失敗",
-          "2e3dd0bc29": "裝置已撤銷"
+          "5f539ff331": "已配對的手機"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -17037,9 +17032,6 @@
             "71026ca2cb": "重新整理中…",
             "889cdfba04": "建立 {{value0}}",
             "98f4c37b33": "推送並建立 {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} 已開啟",
-            "cf9e69f3be": "{{value0}} 已開啟",
-            "192e686e57": "開啟於 {{value0}}",
             "6633c7a1fb": "發布分支",
             "fdb27637f2": "發布中…",
             "786e3c143f": "刪除",
@@ -19025,9 +19017,7 @@
           "6a66e38943": "複製配對碼失敗",
           "3c1f7168bb": "配對碼已複製",
           "4c8bd11c1a": "產生配對碼失敗",
-          "diagnosticsCopyFailed": "無法複製診斷資訊",
-          "4e1eb5d55c": "撤銷裝置失敗",
-          "255372e6e8": "裝置已撤銷"
+          "diagnosticsCopyFailed": "無法複製診斷資訊"
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "關閉 · Esc",
@@ -19172,15 +19162,7 @@
           "accountPhoneBody": "{{deviceName}} 已使用你的 Orca 帳戶連線。",
           "cliManageBody": "由這台電腦的命令列建立。如果你並未執行 <code>orca pair</code>，請選擇「管理」。",
           "loopbackManageBody": "{{deviceName}} 已從這台電腦連線。如果這不是你預期的連線，請選擇「管理」。",
-          "publicManageBody": "{{deviceName}} 已從外部網路連線。如果這不是你預期的連線，請選擇「管理」。",
-          "revokedDeviceBody": "{{deviceName}} 已中斷連線，且無法再連線。",
-          "cliBadge": "CLI",
-          "localBadge": "此電腦",
-          "relayBadge": "Relay",
-          "pairedLoopbackBody": "{{deviceName}} 已從這台電腦連線。若非你預期的連線，請撤銷存取權限。",
-          "pairedPublicBody": "{{deviceName}} 已從外部網路連線。若非你預期的連線，請撤銷存取權限。",
-          "publicBadge": "外部網路",
-          "tailnetBadge": "Tailnet"
+          "publicManageBody": "{{deviceName}} 已從外部網路連線。如果這不是你預期的連線，請選擇「管理」。"
         },
         "MobilePairingLocalPathSwitch": {
           "label": "本機連線",
@@ -21468,10 +21450,7 @@
           "deleteAutomationDescription": "刪除 <name/> 及其執行歷程。不會刪除先前執行所建立的工作區。",
           "deleteExternalAutomationDescription": "從 <host/> 上的 <provider/> 中刪除 <name/>。",
           "runUsageSummaryTokens_other": "預估 {{cost}} · {{tokens}} token",
-          "runUsageSummaryTokens_one": "預估 {{cost}} · {{tokens}} token",
-          "8a3226f172": "開啟設定",
-          "d2a01b0b6f": "你可以在「設定」中變更此設定。",
-          "690b94da54": "下次我們將跳過此確認。"
+          "runUsageSummaryTokens_one": "預估 {{cost}} · {{tokens}} token"
         },
         "AutomationsPageSkeleton": {
           "55527b7bcf": "正在載入自動化"
@@ -31210,10 +31189,7 @@
       "madeBy": "由 {{name}} 建立",
       "botHeader": "Bot",
       "moveToProject": "移至專案",
-      "heading": "工作區 · {{total}}",
-      "moreAgents_other": "另有 {{count}} 個代理程式",
-      "moreAgents": "另有 {{count}} 個代理程式",
-      "moreAgents_one": "另有 {{count}} 個代理程式"
+      "heading": "工作區 · {{total}}"
     },
     "connectorSetup": {
       "pill": {
@@ -31633,9 +31609,7 @@
     "page": {
       "serverDownTitle": "無法連線至 {{host}}",
       "serverDownBody": "請確認 {{host}} 上的 Orca 正在執行，然後重新連線。",
-      "serverReconnect": "重新連線",
-      "serverReconnectingTitle": "正在重新連線至 {{host}}",
-      "serverReconnectingBody": "與伺服器的連線已中斷。Orca 正在自動重試。"
+      "serverReconnect": "重新連線"
     },
     "templates": {
       "browse": "瀏覽範本",
@@ -36318,8 +36292,7 @@
     "projectName": "專案名稱",
     "agentIcon": "代理程式圖示",
     "timestamp": "上次活動時間",
-    "status": "狀態指示器",
-    "markDone": "標示為已完成"
+    "status": "狀態指示器"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL 發行版「{{distro}}」未在執行。",

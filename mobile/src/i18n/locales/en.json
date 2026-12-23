@@ -1061,12 +1061,7 @@
       "readFailed": "Couldn’t load bots on {{host}}.",
       "invites": "Invites",
       "cantReachMany": "Can’t reach {{count}} computers. Their bots show when they’re back.",
-      "allBots": "All bots",
-      "seeAll": "See all bots",
-      "filterNeedsYou": "Needs you only",
-      "filterPaused": "Paused",
-      "filterPausedLabel": "Show paused bots",
-      "clearSearchAndFilters": "Clear search and filters"
+      "allBots": "All bots"
     },
     "computers": {
       "pairComputer": "Pair a computer"
@@ -1124,11 +1119,6 @@
         "useTool": "Wants to use {{tool}}"
       },
       "moreWaiting": "{{count}} more waiting"
-    },
-    "activeAgents": {
-      "heading": "Active",
-      "nothingRunning": "Nothing running",
-      "seeAll": "See all agents"
     }
   },
   "hooks": {
@@ -1590,12 +1580,7 @@
     "jiraConnectPrompt": {
       "credentialUnreadable": "Jira is saved but unreadable: {{credentialError}}",
       "connectHint": "Add your Jira site in Orca desktop under Settings → Integrations, then check again.",
-      "checkAgain": "Check again",
-      "connectOnDesktop": "Connect Jira on your desktop",
-      "connectTitle": "Connect your Jira account",
-      "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",
-      "connect": "Connect Jira",
-      "needsNewerOrca": "Jira needs a newer version."
+      "checkAgain": "Check again"
     },
     "dictationSetupSheet": {
       "loadFailed": "Failed to load",
@@ -5423,9 +5408,7 @@
     "botContext": {
       "soulUpdated": "Soul updated",
       "bothUpdated": "Soul and memory updated",
-      "memoryUpdated": "Memory updated",
-      "memory": "Memory edited outside this chat",
-      "soul": "Updated soul applied"
+      "memoryUpdated": "Memory updated"
     },
     "sessionDivider": {
       "newAgentSession": "New {{agent}} session",
@@ -6089,13 +6072,7 @@
       "nothingForYou": "Nothing assigned to you",
       "cnbDesktop": "Open CNB tasks in the desktop app",
       "gongfengDesktop": "Open Gongfeng tasks in the desktop app",
-      "noGitHubTasks": "No GitHub tasks",
-      "noGitLabTasks": "No GitLab tasks",
-      "noJiraTasks": "No Jira tasks",
-      "assignedSubtitle": "Unresolved issues assigned to you",
-      "reportedSubtitle": "Unresolved issues you reported",
-      "allSubtitle": "Unresolved issues across the selected sites",
-      "doneSubtitle": "Your recently resolved issues"
+      "noTasks": "No tasks"
     },
     "tasksCreateDrawers": {
       "repository": "Repository",
@@ -6266,10 +6243,7 @@
     },
     "listSurface": {
       "jiraStatusFailed": "Failed to read Jira status",
-      "needsNewerOrca": "Tasks needs a newer version.",
-      "connectLinearTitle": "Connect your Linear account",
-      "connectLinearMessage": "Browse and start work on your assigned Linear issues directly from Tasks.",
-      "connectLinearButton": "Connect Linear"
+      "needsNewerOrca": "Tasks needs a newer version."
     },
     "options": {
       "openState": "Open",
@@ -6294,38 +6268,7 @@
       "issues": "Issues",
       "repository": "Repository",
       "newest": "Newest",
-      "pullRequests": "Pull requests",
-      "githubDescription": "Issues and pull requests",
-      "gitlabDescription": "Issues and merge requests",
-      "linearDescription": "Assigned and team issues",
-      "jiraDescription": "Assigned and reported issues",
-      "gitlabOpenDescription": "Open issues and merge requests",
-      "gitlabMergedDescription": "Merged merge requests",
-      "gitlabClosedDescription": "Closed issues and merge requests",
-      "gitlabAllDescription": "Any GitLab state",
-      "list": "List",
-      "listDescription": "Compact issue rows",
-      "board": "Board",
-      "boardDescription": "Grouped columns",
-      "githubIssuesDescription": "GitHub issues",
-      "githubPullRequestsDescription": "GitHub pull requests",
-      "projects": "Projects",
-      "githubProjectsDescription": "GitHub Projects views",
-      "githubOpenIssuesDescription": "Open GitHub issues",
-      "assignedToMe": "Assigned to me",
-      "githubAssignedIssuesDescription": "Open issues assigned to you",
-      "openPullRequestsDescription": "Open pull requests",
-      "mine": "Mine",
-      "myPullRequestsDescription": "Pull requests authored by you",
-      "needsReview": "Needs review",
-      "reviewRequestsDescription": "Review requests assigned to you",
-      "projectMergeRequests": "Project MRs",
-      "projectMergeRequestsDescription": "Merge requests and issues by repository",
-      "myTodos": "My Todos",
-      "myTodosDescription": "Pending GitLab todos",
-      "updatedSortDescription": "Newest activity first",
-      "repositorySortDescription": "Group by repository, then newest activity",
-      "pullRequestsKind": "Pull requests"
+      "pullRequests": "Pull requests"
     },
     "projectComments": {
       "comments_one": "{{count}} comment",
@@ -6423,10 +6366,7 @@
       "issues": "Issues"
     },
     "screenChrome": {
-      "title": "Tasks",
-      "newGitHubIssue": "New GitHub issue",
-      "newLinearIssue": "New Linear issue",
-      "more": "More"
+      "title": "Tasks"
     },
     "workspaceCreateDrawer": {
       "repository": "Repository",
@@ -6511,8 +6451,7 @@
       "currentlyAscending": "Currently asc · tap for descending",
       "sortAscending": "Sort ascending",
       "viewNumber": "View #{{number}}",
-      "unsupportedLayout": "Unsupported layout on mobile",
-      "updatedSort": "Updated"
+      "unsupportedLayout": "Unsupported layout on mobile"
     },
     "providerViewProjection": {
       "allSites": "All sites",
@@ -6522,12 +6461,7 @@
       "teams_one": "{{count}} team",
       "teams_other": "{{count}} teams",
       "pullRequests": "PRs",
-      "chooseProject": "Choose project",
-      "default": "Default",
-      "openState": "Open",
-      "all": "All",
-      "projects": "Projects",
-      "issues": "Issues"
+      "chooseProject": "Choose project"
     },
     "workspaceCreateProjection": {
       "nameRequired": "Name is required.",
@@ -6592,9 +6526,7 @@
       "jiraSite": "Jira site",
       "linearTeams": "Linear teams",
       "linearWorkspace": "Linear workspace",
-      "sources": "Sources",
-      "layout": "Layout",
-      "whichAfterSearch": "Which (clear the search to change)"
+      "sources": "Sources"
     },
     "itemComments": {
       "noComments": "No comments yet",
@@ -6651,8 +6583,7 @@
       "openIssues": "Open issues",
       "closedIssues": "Closed issues",
       "closedPullRequests": "Closed pull requests",
-      "mergedPullRequests": "Merged pull requests",
-      "todos": "To-dos"
+      "mergedPullRequests": "Merged pull requests"
     },
     "itemDetailPage": {
       "checkPassed": "Passed",
@@ -6790,9 +6721,6 @@
     },
     "tabs": {
       "forYou": "For you"
-    },
-    "jiraFilters": {
-      "reported": "Reported"
     }
   },
   "terminal": {

@@ -4495,10 +4495,7 @@
           "items": "itens"
         }
       },
-      "threadsView": {
-        "title": "Visualização de threads",
-        "description": "Mostrar na barra lateral as conversas com agentes de todos os espaços de trabalho."
-      }
+      "threadsView": {}
     },
     "recoverServer": {
       "errors": {
@@ -10357,9 +10354,7 @@
           "codeRefreshesAutomatically": "O código é atualizado automaticamente. Um código copiado funciona por até 10 minutos.",
           "legacyEncryption": "Usa uma criptografia mais antiga. Atualize o app Orca neste dispositivo.",
           "olderPairingMethod": "Usa um método de pareamento antigo. Atualize o app Orca neste telefone.",
-          "5f539ff331": "Celulares pareados",
-          "870e1b5ca5": "Falha ao revogar o dispositivo",
-          "2e3dd0bc29": "Dispositivo revogado"
+          "5f539ff331": "Celulares pareados"
         },
         "SshPane": {
           "c0f1c80166": "Nenhum destino SSH configurado.",
@@ -14373,9 +14368,6 @@
             "71026ca2cb": "Atualizando…",
             "889cdfba04": "Criar {{value0}}",
             "98f4c37b33": "Fazer Push e Criar {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} já está aberto(a)",
-            "cf9e69f3be": "{{value0}} já está aberto(a)",
-            "192e686e57": "Abrir em {{value0}}",
             "6633c7a1fb": "Publicar Branch",
             "fdb27637f2": "Publicando…",
             "786e3c143f": "Excluir",
@@ -18130,10 +18122,7 @@
           "runUsageSummaryTokens_one": "{{cost}} (est.) · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} (est.) · {{tokens}} tokens",
           "runUsageSummaryTokens_many": "{{cost}} (est.) · {{tokens}} tokens",
-          "setupSkippedChanged": "A configuração não foi executada: a branch desta execução tem comandos de configuração do orca.yaml diferentes dos aprovados quando a automação foi salva. Salve a automação novamente para revisar os comandos atuais.",
-          "8a3226f172": "Abrir Configurações",
-          "d2a01b0b6f": "Você pode alterar isso nas Configurações.",
-          "690b94da54": "Vamos pular esta confirmação na próxima vez."
+          "setupSkippedChanged": "A configuração não foi executada: a branch desta execução tem comandos de configuração do orca.yaml diferentes dos aprovados quando a automação foi salva. Salve a automação novamente para revisar os comandos atuais."
         },
         "hostStatus": {
           "authority": {
@@ -20865,9 +20854,7 @@
           "6a66e38943": "Falha ao copiar o código de pareamento",
           "3c1f7168bb": "Código de pareamento copiado",
           "4c8bd11c1a": "Falha ao gerar o código de pareamento",
-          "diagnosticsCopyFailed": "Falha ao copiar os diagnósticos",
-          "4e1eb5d55c": "Falha ao revogar o dispositivo",
-          "255372e6e8": "Dispositivo revogado"
+          "diagnosticsCopyFailed": "Falha ao copiar os diagnósticos"
         },
         "MobileRelayMintFailureNotice": {
           "retryingTitle": "Tentando o Orca Relay novamente…",
@@ -20951,15 +20938,7 @@
           "accountPhoneBody": "{{deviceName}} conectou-se com sua conta do Orca.",
           "cliManageBody": "Criado pela linha de comando neste computador. Se você não executou <code>orca pair</code>, escolha Gerenciar.",
           "loopbackManageBody": "{{deviceName}} conectou-se a partir deste computador. Se você não esperava por isso, escolha Gerenciar.",
-          "publicManageBody": "{{deviceName}} conectou-se a partir de uma rede externa. Se você não esperava por isso, escolha Gerenciar.",
-          "revokedDeviceBody": "{{deviceName}} foi desconectado e não pode mais se conectar.",
-          "cliBadge": "CLI",
-          "localBadge": "Este computador",
-          "relayBadge": "Relay",
-          "pairedLoopbackBody": "{{deviceName}} conectou-se a partir deste computador. Revogue o acesso se você não esperava isso.",
-          "pairedPublicBody": "{{deviceName}} conectou-se de uma rede externa. Revogue o acesso se você não esperava isso.",
-          "publicBadge": "Rede externa",
-          "tailnetBadge": "Tailnet"
+          "publicManageBody": "{{deviceName}} conectou-se a partir de uma rede externa. Se você não esperava por isso, escolha Gerenciar."
         },
         "MobilePairingLocalPathSwitch": {
           "label": "Conexão local",
@@ -34955,11 +34934,7 @@
       "madeBy": "Criado por {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Mover para o projeto",
-      "heading": "Espaços de trabalho · {{total}}",
-      "moreAgents_one": "{{count}} agente a mais",
-      "moreAgents_other": "{{count}} agentes a mais",
-      "moreAgents_many": "{{count}} agentes a mais",
-      "moreAgents": "{{count}} agentes a mais"
+      "heading": "Espaços de trabalho · {{total}}"
     },
     "paused": {
       "banner": "Pausado. Nada é executado para você até que você o reative.",
@@ -35095,9 +35070,7 @@
     "page": {
       "serverDownTitle": "Não é possível acessar {{host}}",
       "serverDownBody": "Verifique se o Orca está em execução em {{host}} e reconecte.",
-      "serverReconnect": "Reconectar",
-      "serverReconnectingTitle": "Reconectando a {{host}}",
-      "serverReconnectingBody": "A conexão com o servidor caiu. O Orca está tentando reconectar automaticamente."
+      "serverReconnect": "Reconectar"
     },
     "search": {
       "open": "Buscar bots",
@@ -36872,8 +36845,7 @@
     "projectName": "Nome do projeto",
     "agentIcon": "Ícone do agente",
     "timestamp": "Horário da última atividade",
-    "status": "Indicador de status",
-    "markDone": "Marcar como concluída"
+    "status": "Indicador de status"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "A distribuição WSL '{{distro}}' não está em execução.",
