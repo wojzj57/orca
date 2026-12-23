@@ -27,8 +27,14 @@ release asset + SHA-256 | outcome.
   three typechecks, 85-anchor contract, full localization suite.
 - Known environmental exception: Cloud Verify `hono@4.13.24` low advisory
   (GHSA-fchq-xxfc-3c5m), not in the `PR checks passed` aggregate.
-- Release assets and SHA-256: follow the existing automatic a-series prerelease flow
-  after the merge; add the installer digest here once verified.
+- Release assets and SHA-256: automatic prerelease run `51262605742` (all four jobs
+  success) published [v1.4.319-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.319-a1)
+  on `2026-12-23T06:25:23Z` with `target_commitish` equal to the merge commit
+  `1a39f47696ba558510e31701e94f7453e6378ae0`. Only asset `orca-windows-setup.exe`
+  (206,762,499 bytes); GitHub asset digest and the Release body's Installer SHA-256 are both
+  `4fe67d54fca27c6ba95ac34a1e71d68f4b6a57c24aeb72853d2df28867225487`. Unsigned Windows x64
+  NSIS, public updates disabled, no automatic update feed; no promotion to stable and no
+  public b release.
 
 ## v1.4.318 — merged via PR #12 (2026-12-22/23)
 
