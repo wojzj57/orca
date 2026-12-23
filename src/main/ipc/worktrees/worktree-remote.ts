@@ -70,7 +70,8 @@ import { addSparseWorktree } from '../../git/worktrees/creation/worktree-sparse-
 import { removeWorktree } from '../../git/worktrees/removal/worktree-removal'
 import type {
   AddWorktreeOptions,
-  AddWorktreeResult
+  AddWorktreeResult,
+  VerifiedWorktreeBase
 } from '../../git/worktrees/worktree-operation-options'
 import {
   consumePreparedWorktreeCreate,
@@ -85,7 +86,12 @@ import {
 import { readDefaultBaseRefWithLocalGit } from '../../git/refs/resolution/repo-default-base-ref'
 import { WorktreeCreateCollisionError } from '../../../shared/new-workspace/worktree-create-collision'
 import { resolveLocalGitUsername } from '../../git/repositories/git-username'
-import { hasLocalWorktreeBaseRef } from '../../git/worktrees/creation/worktree-base-ref-probe'
+import {
+  hasLocalWorktreeBaseRef,
+  probeLocalExactCommitRef,
+  probeLocalWorktreeBaseRef,
+  resolveExactLocalBranchRef
+} from '../../git/worktrees/creation/worktree-base-ref-probe'
 import { resolveWorktreeCreateBase } from '../../workspaces/creation/worktree-create-base'
 import { getHostedReviewForBranch } from '../../source-control/hosted-review'
 import type { ForgeProviderId } from '../../source-control/forge-provider'
@@ -96,6 +102,7 @@ import type {
   RemoteFetchResult,
   RemoteTrackingBase
 } from '../../runtime/repositories/runtime-remote-fetch-controller'
+import { resolveRemoteOnlyBase } from '../../runtime/repositories/remote-tracking-base-resolution'
 import { staleRemoteTrackingBaseWarning } from '../../runtime/repositories/runtime-remote-tracking-base-fetch'
 import { getProjectHostSetupWorktreeMeta } from '../../../shared/project/host-setup/project-host-setup-lookup'
 import { getEffectiveHooksAsync, loadHooksAsync } from '../../workspace-hooks/hooks'
@@ -1241,6 +1248,7 @@ async function performLocalWorktreeCreate(
     promise: Promise<RemoteFetchResult>
   } | null = null
   let legacyFetchPromise: Promise<void> | null = null
+  let verifiedBase: VerifiedWorktreeBase | undefined
 
   if (runtime) {
     remoteTrackingBase = await runtime.resolveRemoteTrackingBase(
@@ -1249,44 +1257,104 @@ async function performLocalWorktreeCreate(
       ...localWorktreeGitOptionArgs
     )
     if (remoteTrackingBase) {
-      const [hasRemoteTrackingBaseRef, hasNamedLocalBaseRef] = await Promise.all([
-        runtime.hasRemoteTrackingRef(repo.path, remoteTrackingBase, ...localWorktreeGitOptionArgs),
-        hasLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions)
-      ])
-      const hasFallbackLocalBaseRef =
-        !hasNamedLocalBaseRef &&
-        (await hasLocalWorktreeBaseRef(repo.path, remoteTrackingBase.branch, localGitExecOptions))
-      const hasLocalBaseRef =
-        hasRemoteTrackingBaseRef || hasNamedLocalBaseRef || hasFallbackLocalBaseRef
-      if (!hasRemoteTrackingBaseRef && hasLocalBaseRef) {
-        // Offline creation can still use a local base when tracking refresh fails.
-        if (hasFallbackLocalBaseRef) {
-          baseBranch = remoteTrackingBase.branch
+      let hasRemoteTrackingBaseRef = await runtime.hasRemoteTrackingRef(
+        repo.path,
+        remoteTrackingBase,
+        ...localWorktreeGitOptionArgs
+      )
+      if (!hasRemoteTrackingBaseRef) {
+        // Confirm true absence before switching to a local fallback so a transient object read error never picks a different branch.
+        const exactProbe = await probeLocalExactCommitRef(
+          repo.path,
+          remoteTrackingBase.ref,
+          localGitExecOptions
+        )
+        if (exactProbe.status === 'present') {
+          hasRemoteTrackingBaseRef = true
+        } else if (exactProbe.status === 'unknown') {
+          throw new Error(
+            `Could not verify base ref "${baseBranch}". Check your repository and try again.`
+          )
         }
-        baseFallback = {
-          requestedRef: remoteTrackingBase.base,
-          localRef: baseBranch
-        }
-        remoteTrackingBase = null
-      } else {
+      }
+      if (hasRemoteTrackingBaseRef) {
         emitCreateWorktreeProgress(mainWindow, 'fetching', args.creationId)
         remoteTrackingRefresh = {
           base: remoteTrackingBase,
-          hadLocalBaseRef: hasRemoteTrackingBaseRef,
+          hadLocalBaseRef: true,
           promise: runtime.getOrStartRemoteTrackingBaseRefresh(
             repo.path,
             remoteTrackingBase,
             ...localWorktreeGitOptionArgs
           )
         }
+      } else {
+        const namedLocalRef = await resolveExactLocalBranchRef(
+          repo.path,
+          baseBranch,
+          localGitExecOptions
+        )
+        const fallbackLocalRef = !namedLocalRef
+          ? await resolveExactLocalBranchRef(
+              repo.path,
+              remoteTrackingBase.branch,
+              localGitExecOptions
+            )
+          : null
+        if (namedLocalRef || fallbackLocalRef) {
+          // Offline creation can still use an exact local branch when tracking ref is missing.
+          const localDisplayRef = fallbackLocalRef ? remoteTrackingBase.branch : baseBranch
+          baseBranch = fallbackLocalRef ?? namedLocalRef!
+          baseFallback = {
+            requestedRef: remoteTrackingBase.base,
+            localRef: localDisplayRef
+          }
+          remoteTrackingBase = null
+        } else {
+          emitCreateWorktreeProgress(mainWindow, 'fetching', args.creationId)
+          remoteTrackingRefresh = {
+            base: remoteTrackingBase,
+            hadLocalBaseRef: false,
+            promise: runtime.getOrStartRemoteTrackingBaseRefresh(
+              repo.path,
+              remoteTrackingBase,
+              ...localWorktreeGitOptionArgs
+            )
+          }
+        }
       }
-    } else if (!(await hasLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions))) {
-      // Local bases retain best-effort origin refresh; verified review SHAs already have their objects.
-      legacyFetchPromise = runtime
-        .fetchRemoteWithCache(repo.path, 'origin', ...localWorktreeGitOptionArgs)
-        .then(() => undefined)
-        .catch(() => undefined)
-      emitCreateWorktreeProgress(mainWindow, 'fetching', args.creationId)
+    } else {
+      const localBase = await probeLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions)
+      verifiedBase = localBase.verified
+      if (!localBase.usable) {
+        emitCreateWorktreeProgress(mainWindow, 'fetching', args.creationId)
+        const refreshBase = (base: RemoteTrackingBase): Promise<RemoteFetchResult> =>
+          runtime.getOrStartRemoteTrackingBaseRefresh(
+            repo.path,
+            base,
+            ...localWorktreeGitOptionArgs
+          )
+        remoteTrackingBase = await resolveRemoteOnlyBase(
+          repo.path,
+          baseBranch,
+          localGitExecOptions,
+          refreshBase
+        )
+        if (remoteTrackingBase) {
+          baseBranch = remoteTrackingBase.base
+          remoteTrackingRefresh = {
+            base: remoteTrackingBase,
+            hadLocalBaseRef: true,
+            promise: refreshBase(remoteTrackingBase)
+          }
+        } else {
+          // Local bases retain best-effort origin refresh; verified review SHAs already have their objects.
+          legacyFetchPromise = runtime
+            .fetchRemoteWithCache(repo.path, 'origin', ...localWorktreeGitOptionArgs)
+            .then(() => undefined)
+            .catch(() => undefined)
+        }
+      }
     }
   } else {
     if (!(await hasLocalWorktreeBaseRef(repo.path, baseBranch, localGitExecOptions))) {
@@ -1704,7 +1772,8 @@ async function performLocalWorktreeCreate(
       ? addProjectGitOptions(existingBranchOption)
       : preparedWorktreeOptions),
     // pathIsAvailable only picks a path that does not exist and claims it.
-    pathProvenAbsent: true
+    pathProvenAbsent: true,
+    ...(verifiedBase ? { verifiedBase } : {})
   }
   let addResult: AddWorktreeResult
   try {
