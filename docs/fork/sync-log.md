@@ -3,6 +3,70 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.320 — merged via PR #20 (2026-12-23)
+
+- Release: `v1.4.320`, published `2026-12-23T03:52:33Z`, `draft=false`,
+  `prerelease=false`, Release id `493948098`, Windows x64 installer present.
+- Annotated tag object `83b34d571523d2dd384464a2bb52776b680580fa`, tagger date
+  `2026-12-23T03:52:51Z`, dereferences to source commit
+  `c8fecc7869c364120d9b0c0b45bdf128e4a5a538` (`release: v1.4.320`), parent
+  `f7761c5c8bdda95edea73b979b2835828cf67fd6`.
+- Fork `main` at start and before merge: `d1d8c387358259bdb7d6a6a535b42f6d765f7a69`;
+  common ancestor `07d5250b8d6876de61dbc4e79e0c78a7e6598e7a`; the source commit was not an
+  ancestor of fork main (compare diverged), so this is a real update. Scale: 618 upstream
+  commits / 3514 changed files, 93 fork commits / 652 changed files, 84 files changed on both
+  sides (80 M/M, 3 A/A, 1 D/D), 20 conflicted files.
+- Merge commit: `118e0b0d73ece64e17369bf72ab531fb04783fb7`, parents
+  `d1d8c387358259bdb7d6a6a535b42f6d765f7a69` and
+  `c8fecc7869c364120d9b0c0b45bdf128e4a5a538`. Both histories retained; hooks isolated
+  for the merge commit (decision D8) with equivalent checks run manually. Follow-up
+  adaptations on the branch: `b4f2ce712a0` (worktree base resolution port),
+  `aca82137c19` (localization catalogs and fork release test), `71e1d773357`
+  (journal SQL reader worker closure budget for upstream code growth).
+- Resolutions: i18n key union per decision D4; six protected anchors changed upstream
+  (`config/electron-builder.config.cjs`, generated RPC params catalog, both git-identity
+  preload anchors, `computer-e2e.yml`, `pr.yml`) auto-merged with fork markers intact;
+  three A/A collisions were identical blobs or upstream's evolution of a fork-added helper
+  (no feature duplication); fork `cnb`/`gongfeng` mobile cases and `linkedGongfengMR`
+  wiring ported onto upstream's newer flow. No customization was removed or downgraded;
+  no architecture, interaction, data-migration, credential/permission or release-policy
+  change requiring user approval.
+- PR: [#20](https://github.com/wojzj57/orca/pull/20), branch
+  `wojzj57/fork-upgrade-v1.4.320`, head `71e1d773357c49538761575c0cbf610dcf2ab299`.
+- Independent review: dispatch `ctx_b1bcd36ef8a5` (same `claude` /
+  `lightbox/hy4-eval.db46495ab794492b[1m]` model, isolated worktree, reviewer-only),
+  verdict PASS: both histories, 85 anchors, 84 both-modified paths, D4 i18n union,
+  A/A collisions, fork wiring; three typechecks, six localization gates, ratchets,
+  22 fork regression files / 159 tests and 9 Gongfeng/workspace-creation files / 25 tests.
+- Author-side gates before PR: `pnpm tc:node` (25,793 files), `pnpm tc:web` (21,176),
+  `pnpm tc:cli` (6,599), `pnpm check:ratchets`, root/JS-plugin/type-aware lint,
+  full localization suite, `node tests/fork/check-fork-contract.mjs` (8 capabilities,
+  85 anchors), fork regression 22 files / 159 tests, Windows x64
+  `electron-builder --dir` packaging with prepared MSVC environment, packaged CLI smoke
+  and Windows PTY native capability smoke. Windows environment exception: local
+  `pnpm check:changed` cannot pass ~3495 changed path arguments (ENAMETOOLONG) and
+  hit a 30-minute timeout; every equivalent gate was run individually and CI runs the
+  full aggregate.
+- CI run `51305833187` (PR Checks on final head `ef82d30b4c9`): `PR checks passed`,
+  typecheck, static analysis, code quality, localization and generated files, ratchets,
+  cross-version wire compatibility, fork customization contract, package (windows),
+  package tests (windows) and all 32 test shards pass. One merge-resolution failure on
+  the first run (hardcoded 96 backend catalog channels vs 97 on the fork) was fixed by
+  ordinary push `ef82d30b4c9` (dynamic assertion, local 3 tests pass) and re-verified.
+  Known environmental exceptions: Cloud Verify `hono@4.13.24` low advisory
+  (GHSA-fchq-xxfc-3c5m) fails `build` and both `Container security` checks; macOS arm64
+  runner capacity cancels ZCode credentials, runtime and smoke jobs; none is in the
+  `PR checks passed` aggregate, and the E2E advisory is explicitly excluded from it.
+- Release assets and SHA-256: automatic prerelease run `51310001352` (all four jobs
+  success) published [v1.4.320-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.320-a1)
+  on `2026-12-23T10:54:07Z` with `target_commitish` equal to the merge commit
+  `8349b5c8a6f59898da19a6664036fbfc34300f8d`. Only asset `orca-windows-setup.exe`
+  (206,362,673 bytes); GitHub asset digest, the Release body’s Installer SHA-256 and
+  the downloaded installer’s computed SHA-256 are all
+  `3eae7e1f857b39cb90403fc624c9eb20e92bddd95bc35ad28eac84a04489213d`. Unsigned Windows
+  x64 NSIS, public updates disabled, no automatic update feed; no promotion to stable
+  and no public b release.
+
 ## v1.4.319 — merged via PR #18 (2026-12-23)
 
 - Release: `v1.4.319`, published `2026-12-22T11:31:19Z`, `draft=false`, `prerelease=false`.
