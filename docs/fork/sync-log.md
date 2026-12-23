@@ -3,6 +3,33 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.319 — merged via PR #18 (2026-12-23)
+
+- Release: `v1.4.319`, published `2026-12-22T11:31:19Z`, `draft=false`, `prerelease=false`.
+- Annotated tag `v1.4.319` dereferences to source commit
+  `1039097d43420466f3316995617c5ae525066317` (`release: v1.4.319`).
+- Fork `main` at start and before merge: `875d87163d48f636d32829d3df381b792d6e94c5`;
+  common ancestor `dafc1aecf371077e0115cd1889263b9491440877`; the source commit was not an
+  ancestor of fork main, so this is a real update.
+- Scale: 19 upstream commits / 133 changed files, 15 both-modified files (mostly i18n
+  catalogs, `package.json` version and one selector ratchet baseline). Only conflict was
+  the `package.json` version bump, resolved to `1.4.319`.
+- Merge commit: `80dd460eeea352f3c1e5b1955fd23d97ace060bb`, parents
+  `875d87163d48f636d32829d3df381b792d6e94c5` and
+  `1039097d43420466f3316995617c5ae525066317`. Both histories retained; hooks isolated
+  for the merge commit (decision D8) with equivalent checks run manually.
+- PR: [#18](https://github.com/wojzj57/orca/pull/18), branch
+  `wojzj57/fork-upgrade-v1.4.319`, head `bcbc215d06323050dbd6c0b1b889ce501bc56243`.
+- CI run `51251611125`: `PR checks passed`, typecheck, static analysis, code quality,
+  localization, ratchets, cross-version wire compatibility, fork customization contract,
+  package (windows) and all 32 test shards pass. Independent review dispatch
+  `ctx_77e74351a0f9` (same `claude` model) concluded pass: 30 fork test files / 183 tests,
+  three typechecks, 85-anchor contract, full localization suite.
+- Known environmental exception: Cloud Verify `hono@4.13.24` low advisory
+  (GHSA-fchq-xxfc-3c5m), not in the `PR checks passed` aggregate.
+- Release assets and SHA-256: follow the existing automatic a-series prerelease flow
+  after the merge; add the installer digest here once verified.
+
 ## v1.4.318 — merged via PR #12 (2026-12-22/23)
 
 - Release: `v1.4.318`, published `2026-12-22T00:09:52Z`, `draft=false`, `prerelease=false`,
