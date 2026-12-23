@@ -26,7 +26,13 @@ function output(name, value) {
 }
 
 function git(args) {
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true }).trim()
+  // An upstream release merge can name tens of thousands of paths; Node's 1 MiB default throws ENOBUFS.
+  return execFileSync('git', args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    windowsHide: true,
+    maxBuffer: 64 * 1024 * 1024
+  }).trim()
 }
 
 // GitHub sets PR-only expressions to empty strings on workflow_dispatch, not to absent variables.

@@ -96,6 +96,25 @@ describe('manual rebuild of a trusted fork commit', () => {
       shouldBuild: false
     })
   })
+  it('classifies a release-merge diff larger than the default exec buffer', async () => {
+    const paths = Array.from({ length: 21139 }, (_, i) => `src/main/generated/file-${i}.ts`)
+    const bigGit = (args) => {
+      if (args[0] === 'rev-parse' && args[1] === 'HEAD') {
+        return TRUSTED_SHA
+      }
+      if (args[0] === 'rev-parse' && args[1] === `${TRUSTED_SHA}^1`) {
+        return 'b'.repeat(40)
+      }
+      if (args[0] === 'diff') {
+        return paths.join('\n')
+      }
+      throw new Error(`Unexpected git call: ${args.join(' ')}`)
+    }
+    expect(await planPrerelease({ env: pullRequestEnv, api, git: bigGit })).toMatchObject({
+      shouldBuild: true,
+      tag: 'v1.4.318-a1'
+    })
+  })
   it('a shallow checkout with no parent makes the PR-event diff gate fail closed', async () => {
     const shallowGit = (args) =>
       args[0] === 'rev-parse' && args[1] === 'HEAD'
