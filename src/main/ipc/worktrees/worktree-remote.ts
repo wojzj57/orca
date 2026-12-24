@@ -1548,134 +1548,132 @@ async function performLocalWorktreeCreate(
         }
         lastExistingReviewNumber = null
 
-  
-
-      branchName = await resolveCreateBranchName(
-        repo.path,
-        selectedExistingLocalBranchName
-          ? selectedExistingLocalBranchName
-          : getBranchNameOverrideCandidate(args.branchNameOverride, suffix),
-        shouldRetireGeneratedName
-          ? effectiveSanitizedName
-          : getWorktreeCreateCandidate(branchSafeName, suffix),
-        settings,
-        username,
-        localWorktreeGitOptions
-      )
-      const tryExistingBranch = async (candidateBranch: string): Promise<boolean> => {
-        checkoutExistingBranch = await canCheckoutExistingLocalBranch(
+        branchName = await resolveCreateBranchName(
           repo.path,
-          candidateBranch,
-          baseBranch,
+          selectedExistingLocalBranchName
+            ? selectedExistingLocalBranchName
+            : getBranchNameOverrideCandidate(args.branchNameOverride, suffix),
+          shouldRetireGeneratedName
+            ? effectiveSanitizedName
+            : getWorktreeCreateCandidate(branchSafeName, suffix),
+          settings,
+          username,
           localWorktreeGitOptions
         )
-        return checkoutExistingBranch
-      }
-      // Explicit branch selections retain the adoption-first path.
-      const preferExistingBranch = Boolean(
-        args.branchNameOverride || selectedExistingLocalBranchName
-      )
-      const allowImplicitReuse = args.branchIntent !== 'create-new' && !exactName
-      checkoutExistingBranch =
-        allowImplicitReuse && preferExistingBranch && (await tryExistingBranch(branchName))
-      if (exactName) {
-        lastBranchConflictKind = exactNameBranchConflict(
-          await getBranchConflictKindStrict(
+        const tryExistingBranch = async (candidateBranch: string): Promise<boolean> => {
+          checkoutExistingBranch = await canCheckoutExistingLocalBranch(
             repo.path,
-            branchName,
-            undefined,
+            candidateBranch,
+            baseBranch,
             localWorktreeGitOptions
-          ),
-          branchName
+          )
+          return checkoutExistingBranch
+        }
+        // Explicit branch selections retain the adoption-first path.
+        const preferExistingBranch = Boolean(
+          args.branchNameOverride || selectedExistingLocalBranchName
         )
-      } else if (checkoutExistingBranch) {
-        lastBranchConflictKind = null
-      } else {
-        const branchResolution = await resolveBranchConflictOrFlatten({
-          branchName,
-          checkConflict: (candidateBranch) =>
-            getBranchConflictKind(
+        const allowImplicitReuse = args.branchIntent !== 'create-new' && !exactName
+        checkoutExistingBranch =
+          allowImplicitReuse && preferExistingBranch && (await tryExistingBranch(branchName))
+        if (exactName) {
+          lastBranchConflictKind = exactNameBranchConflict(
+            await getBranchConflictKindStrict(
               repo.path,
-              candidateBranch,
-              allowImplicitReuse ? baseBranch : undefined,
-              localWorktreeGitOptions,
-              allowImplicitReuse && (!preferExistingBranch || candidateBranch !== branchName)
-                ? () => tryExistingBranch(candidateBranch)
-                : undefined
-            )
-        })
-        branchName = branchResolution.branchName
-        lastBranchConflictKind = branchResolution.conflict
-      }
-      if (checkoutExistingBranch && !selectedExistingLocalBranchName) {
-        // Path retries must retain the adopted branch.
-        selectedExistingLocalBranchName = branchName
-      }
-      // A selected review may adopt its remote branch, but exact mode only creates a new one.
-      const allowedPushTargetRemoteConflict =
-        !exactName &&
-        lastBranchConflictKind &&
-        isAllowedPushTargetRemoteConflict(lastBranchConflictKind, branchName, args)
-      if (lastBranchConflictKind) {
-        if (allowedPushTargetRemoteConflict) {
-          lastExistingPR = null
-          let lookupFailed = false
-          const selectedReview = getSelectedReviewBranch(args)
-          if (selectedReview?.provider === 'github') {
-            try {
-              lastExistingPR = await getLocalGitHubPrForBranch(
+              branchName,
+              undefined,
+              localWorktreeGitOptions
+            ),
+            branchName
+          )
+        } else if (checkoutExistingBranch) {
+          lastBranchConflictKind = null
+        } else {
+          const branchResolution = await resolveBranchConflictOrFlatten({
+            branchName,
+            checkConflict: (candidateBranch) =>
+              getBranchConflictKind(
                 repo.path,
-                branchName,
-                localWorktreeGitOptions
+                candidateBranch,
+                allowImplicitReuse ? baseBranch : undefined,
+                localWorktreeGitOptions,
+                allowImplicitReuse && (!preferExistingBranch || candidateBranch !== branchName)
+                  ? () => tryExistingBranch(candidateBranch)
+                  : undefined
               )
-            } catch {
-              lookupFailed = true
-            }
-            if (!lookupFailed && isMatchingSelectedGitHubPr(lastExistingPR, args, branchName)) {
-              lastBranchConflictKind = null
-            } else if (lastExistingPR) {
-              lastExistingReviewNumber = lastExistingPR.number
-            }
-          } else if (selectedReview) {
-            let hostedReview: Awaited<ReturnType<typeof getSelectedHostedReviewForBranch>> = null
-            try {
-              hostedReview = await getSelectedHostedReviewForBranch(repo, branchName, args)
-            } catch {
-              lookupFailed = true
-            }
-            if (!lookupFailed && hostedReview?.matchesSelected) {
-              lastBranchConflictKind = null
-            } else if (hostedReview) {
-              lastExistingReviewNumber = hostedReview.number
+          })
+          branchName = branchResolution.branchName
+          lastBranchConflictKind = branchResolution.conflict
+        }
+        if (checkoutExistingBranch && !selectedExistingLocalBranchName) {
+          // Path retries must retain the adopted branch.
+          selectedExistingLocalBranchName = branchName
+        }
+        // A selected review may adopt its remote branch, but exact mode only creates a new one.
+        const allowedPushTargetRemoteConflict =
+          !exactName &&
+          lastBranchConflictKind &&
+          isAllowedPushTargetRemoteConflict(lastBranchConflictKind, branchName, args)
+        if (lastBranchConflictKind) {
+          if (allowedPushTargetRemoteConflict) {
+            lastExistingPR = null
+            let lookupFailed = false
+            const selectedReview = getSelectedReviewBranch(args)
+            if (selectedReview?.provider === 'github') {
+              try {
+                lastExistingPR = await getLocalGitHubPrForBranch(
+                  repo.path,
+                  branchName,
+                  localWorktreeGitOptions
+                )
+              } catch {
+                lookupFailed = true
+              }
+              if (!lookupFailed && isMatchingSelectedGitHubPr(lastExistingPR, args, branchName)) {
+                lastBranchConflictKind = null
+              } else if (lastExistingPR) {
+                lastExistingReviewNumber = lastExistingPR.number
+              }
+            } else if (selectedReview) {
+              let hostedReview: Awaited<ReturnType<typeof getSelectedHostedReviewForBranch>> = null
+              try {
+                hostedReview = await getSelectedHostedReviewForBranch(repo, branchName, args)
+              } catch {
+                lookupFailed = true
+              }
+              if (!lookupFailed && hostedReview?.matchesSelected) {
+                lastBranchConflictKind = null
+              } else if (hostedReview) {
+                lastExistingReviewNumber = hostedReview.number
+              }
             }
           }
         }
-      }
-      if (lastBranchConflictKind) {
-        continue
-      }
-
-      // Probe PR conflicts only after collision (or for an exact name); avoid the common-path gh network round trip.
-      if ((suffix > 1 || exactName) && !checkoutExistingBranch) {
-        lastExistingPR = null
-        try {
-          lastExistingPR = await getLocalGitHubPrForBranch(
-            repo.path,
-            branchName,
-            localWorktreeGitOptions
-          )
-        } catch {
-          // GitHub API may be unreachable, rate-limited, or token missing
-        }
-        if (lastExistingPR && !isMatchingSelectedGitHubPr(lastExistingPR, args, branchName)) {
-          lastExistingReviewNumber = lastExistingPR.number
+        if (lastBranchConflictKind) {
           continue
         }
-      }
 
-      if (!pathIsAvailable()) {
-        continue
-      }
+        // Probe PR conflicts only after collision (or for an exact name); avoid the common-path gh network round trip.
+        if ((suffix > 1 || exactName) && !checkoutExistingBranch) {
+          lastExistingPR = null
+          try {
+            lastExistingPR = await getLocalGitHubPrForBranch(
+              repo.path,
+              branchName,
+              localWorktreeGitOptions
+            )
+          } catch {
+            // GitHub API may be unreachable, rate-limited, or token missing
+          }
+          if (lastExistingPR && !isMatchingSelectedGitHubPr(lastExistingPR, args, branchName)) {
+            lastExistingReviewNumber = lastExistingPR.number
+            continue
+          }
+        }
+
+        if (!pathIsAvailable()) {
+          continue
+        }
 
         resolved = true
         break
