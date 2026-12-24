@@ -79,6 +79,7 @@ export function useSourceControlCreatePrIntentFlows(
     updateWorktreeGitIdentity
   })
   const createPrIntentRun = useSourceControlCreatePrIntentRun({
+    initialHead: foundation.activeGitStatusHead,
     activeRepo,
     activeWorktreeId,
     branchName,

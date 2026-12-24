@@ -23,6 +23,9 @@ import {
   WORKTREE_RECEIPT_OWNER_CHANGED,
   type WorktreeReceiptWriteGuard
 } from './worktree-meta-update-options'
+import { sharedBotHostFor } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { trackWorkspaceUnreadWrite } from '../../workspace-attention/saved-workspace-unread'
+import { isLocalSharedUnreadUpdate } from '../../workspace-attention/shared-workspace-unread'
 
 type PendingDisplayNameWrite = {
   worktreeId: string
@@ -112,6 +115,9 @@ export function persistWorktreeMeta(
       () => pendingManualOrderWrites.delete(write)
     )
   }
+  if ('isUnread' in updates) {
+    trackWorkspaceUnreadWrite(worktreeId, operation)
+  }
   return operation
 }
 
@@ -142,6 +148,10 @@ async function persistWorktreeMetaUntracked(
       ...(executionHostId ? { executionHostId } : {}),
       updates: updates
     })
+    return
+  }
+  // Shared-agent unread marks stay local; the owner's host refuses writes and owns its own marks.
+  if (sharedBotHostFor(target) !== null && isLocalSharedUnreadUpdate(updates)) {
     return
   }
   await assertWorkspaceAttachmentWriteCapability(target, updates)

@@ -191,7 +191,21 @@ export function ChecksList(
                       showInlineDetails && 'cursor-pointer transition-colors hover:bg-accent/40',
                       expanded && 'bg-accent/25'
                     )}
+                    role={showInlineDetails ? 'button' : undefined}
+                    tabIndex={showInlineDetails ? 0 : undefined}
+                    aria-expanded={showInlineDetails ? expanded : undefined}
                     onClick={showInlineDetails ? () => toggleCheckExpanded(row) : undefined}
+                    onKeyDown={(event) => {
+                      // Only the row's own keys: its link button keeps Enter and Space.
+                      if (
+                        showInlineDetails &&
+                        event.target === event.currentTarget &&
+                        (event.key === 'Enter' || event.key === ' ')
+                      ) {
+                        event.preventDefault()
+                        toggleCheckExpanded(row)
+                      }
+                    }}
                   >
                     <CheckStatusIcon check={check} />
                     <span className="flex-1 truncate @[19rem]:min-w-9 text-[12px] text-foreground">
