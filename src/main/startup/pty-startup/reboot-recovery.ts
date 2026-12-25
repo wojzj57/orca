@@ -2,6 +2,7 @@ import type { AgentHookServer } from '../../agent-hooks/server/agent-hook-server
 import type { Store } from '../../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { readSystemBootId } from '../../system/system-boot'
+import { startupAllowsReplayCapableWork } from '../../orcab-recovery/data/startup-side-effects'
 
 /** Capture before desktop's dead-terminal sweep retires the rows. Never block startup on launches. */
 export async function scheduleRebootRecovery(
@@ -10,6 +11,9 @@ export async function scheduleRebootRecovery(
   server: AgentHookServer,
   provider: { probePtyLiveness(ptyId: string): Promise<boolean | null> } | null | undefined
 ): Promise<void> {
+  if (!startupAllowsReplayCapableWork('scheduleRebootRecovery')) {
+    return
+  }
   if (!runtime || !provider) {
     return
   }

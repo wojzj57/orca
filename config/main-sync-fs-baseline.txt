@@ -4,6 +4,7 @@
 # This is a RATCHET: counts may only go DOWN.
 # Prune after removing calls: pnpm check:main-sync-fs-ratchet --prune
 1 src/main/agent-hooks/installation/configuration/crash-nul-filled-hook-config-backup.ts # one-shot hook install/status read: lstat of the rolling .bak only when a crash NUL-filled the hook config (#53927)
+1 src/main/app-lifecycle/identity/fork-brand.ts # one-shot startup identity read: readForkBrandFromResources reads the packaged resources marker once before any window is created
 2 src/main/agent-hooks/installation/configuration/hook-config-write-path.ts
 5 src/main/agent-hooks/installation/configuration/hooks-json-write.ts
 2 src/main/agent-hooks/installation/scripts/locked-executable-rename.ts

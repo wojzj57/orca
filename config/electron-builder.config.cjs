@@ -196,6 +196,10 @@ const isWindowsBuild = isWindowsElectronBuilderTarget()
 // Only the fork's Windows x64 release packages carry this identity file.
 const FORK_IDENTITY_SOURCE = 'resources/orca-fork-identity.json'
 const FORK_IDENTITY_FILE = 'orca-fork-identity.json'
+const {
+  ORCAB_DISPLAY_NAME,
+  orcabRecoveryExtraResources
+} = require('./scripts/orcab-recovery/orcab-installer-contract.cjs')
 // The verify gate loads this config on a Linux runner with only ORCA_FORK_RELEASE set, so the
 // identity resource cannot depend on the host platform; keep it off explicit non-Windows targets.
 const isWindowsX64ForkRelease =
@@ -375,7 +379,9 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
+  // Windows x64 Fork releases display Orcab; the executable, CLI, protocol, app.name and
+  // userData path remain Orca so commands, identity checks and existing habits keep working.
+  productName: isWindowsX64ForkRelease ? ORCAB_DISPLAY_NAME : 'Orca',
   protocols: [{ name: 'Orca', schemes: ['orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
@@ -466,7 +472,9 @@ module.exports = {
     '!resources/{gremlin,opencode,claude}.webp',
     '!resources/ghostty.svg',
     '!resources/openclaude-logo.png',
-    '!resources/icon-source{,/**/*}'
+    '!resources/icon-source{,/**/*}',
+    // The NSIS preflight exe is staged here for makensis File only, never an app resource.
+    '!resources/build/orcab-recovery{,/**/*}'
   ],
   // Node-mode CLI/daemon/foreign SQLite reader/serve entries cannot read asar; unpack their shared/main dependencies too.
   // Keep out/package.json’s CommonJS boundary and remote CLI WebSocket/E2EE deps. Electron-only workers may stay packed.
@@ -532,7 +540,9 @@ module.exports = {
     'out/main/chunks/!(*.js)',
     'out/renderer/**',
     'out/mobile-web/**',
-    'resources/**'
+    'resources/**',
+    // NSIS carries the staged recovery exe as its own File payload; never duplicate build inputs.
+    '!resources/build/**'
   ],
   artifactBuildCompleted: async ({ file, arch, target }) => {
     if (file.endsWith('.AppImage')) {
@@ -1010,6 +1020,9 @@ module.exports = {
         to: 'computer-use-windows/runtime.ps1'
       },
       ...(isWindowsX64ForkRelease ? [{ from: FORK_IDENTITY_SOURCE, to: FORK_IDENTITY_FILE }] : []),
+      // Independent recovery entry: outside app.asar, user data and the updater cache, so a
+      // damaged main program cannot take the offline rollback UI with it.
+      ...(isWindowsX64ForkRelease ? orcabRecoveryExtraResources() : []),
       featureWallResources
     ]
   },

@@ -1,4 +1,5 @@
 import type { PreloadApi } from '../../../../../preload/api-types'
+import { ORCA_APP_NAME } from '../../../../../shared/app-lifecycle/identity/fork-brand'
 import { sanitizeWebRuntimeWorkspaceSession } from '../workspaces/web-workspace-session'
 import { sessionStorageKeyForHost } from '../workspaces/web-workspace-session-api'
 import { mergeWebUIState, readLocalWebUIState } from '../preferences/web-ui-state'
@@ -24,6 +25,7 @@ export function createWebAppApi(): Partial<PreloadApi> {
           devRepoRoot: null,
           dockBadgeLabel: null
         }),
+      getDisplayAppName: () => ORCA_APP_NAME,
       getFeatureWallAssetBaseUrl: () => Promise.resolve('/'),
       getLocalHostname: () => Promise.resolve(''),
       setWindowMaterialSuppressed: () => Promise.resolve(),

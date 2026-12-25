@@ -18,6 +18,7 @@ import { findPaneSleepingRecord } from '../../session-lifecycle/projection/pane-
 import { storedPaneBindingIn } from '../../session-lifecycle/projection/stored-pane-binding'
 import { waitForWorkerAgentReady } from '../wait/launched-agent-composer-readiness'
 import { isPtyIdMintedForAnotherWorkspace } from './foreign-pane-bindings'
+import { startupAllowsReplayCapableWork } from '../../../orcab-recovery/data/startup-side-effects'
 
 type RecoveryHost = {
   runtime: OrcaRuntimeService
@@ -32,6 +33,9 @@ export async function recoverRebootedTerminalTurns(
   turns: readonly EnrichedAgentHookEventPayload[]
 ): Promise<void> {
   const { runtime, store } = host
+  if (!startupAllowsReplayCapableWork('recoverRebootedTerminalTurns')) {
+    return
+  }
   if (!store.getSettings().nativeChatResumeWorkOnRestart) {
     return
   }

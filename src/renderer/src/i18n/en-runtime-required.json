@@ -3529,9 +3529,9 @@
     "liveTerminals_other": "{{count}} live terminals will reconnect after restart."
   },
   "menu": {
-    "about": "About Orca",
+    "about": "About {{appName}}",
     "bringAllToFront": "Bring All to Front",
-    "hide": "Hide Orca",
+    "hide": "Hide {{appName}}",
     "hideOthers": "Hide Others",
     "minimize": "Minimize",
     "quitApp": "Quit {{appName}}",

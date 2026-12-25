@@ -2434,8 +2434,8 @@
   "menu": {
     "checkForUpdates": "Buscar actualizaciones...",
     "settings": "Ajustes",
-    "exploreOrca": "Explorar Orca",
-    "gettingStarted": "Primeros pasos con Orca",
+    "exploreOrca": "Explorar {{appName}}",
+    "gettingStarted": "Primeros pasos con {{appName}}",
     "reportCrash": "Informar fallo...",
     "file": "Archivo",
     "exit": "Salir",
@@ -2464,9 +2464,9 @@
     "selectAll": "Seleccionar todo",
     "quitAndStopAllSessions": "Salir por completo...",
     "quitAndStopAllSessionsTooltip": "También detiene todas las sesiones de terminal, incluidos los agentes en ejecución. Salir sin más las mantiene activas para que Orca se vuelva a conectar en el próximo inicio.",
-    "about": "Acerca de Orca",
+    "about": "Acerca de {{appName}}",
     "cut": "Cortar",
-    "hide": "Ocultar Orca",
+    "hide": "Ocultar {{appName}}",
     "hideOthers": "Ocultar otros",
     "minimize": "Minimizar",
     "redo": "Rehacer",
@@ -2480,15 +2480,15 @@
     "moveWorkspaceToNewWindow": "Mover espacio de trabajo a una ventana nueva",
     "moveTabToNewWindow": "Mover pestaña a una ventana nueva",
     "moveBackToMainWindow": "Devolver a la ventana principal",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Abrir Orca",
+    "openOrca": "Abrir {{appName}}",
     "quit": "Salir",
     "minimizeNotice": {
-      "body": "Orca sigue ejecutándose en la bandeja del sistema"
+      "body": "{{appName}} sigue ejecutándose en la bandeja del sistema"
     },
-    "activityWaiting": "Orca: actividad en espera",
+    "activityWaiting": "{{appName}}: actividad en espera",
     "activityWaitingSuffix": "activity waiting"
   },
   "worktreeJumpPalette": {
@@ -2585,7 +2585,6 @@
       "df1d56bf87": "La vista del espacio de trabajo tuvo un error.",
       "9e0b441a91": "Alternar barra lateral derecha",
       "e81217c1b7": "Ocultar nombre de la aplicación",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "Menú de aplicaciones",
       "caea5b51b9": "Reiniciar ahora",
       "0a9e810705": "Hasta que reinicies, los cambios no se guardarán. Tus pestañas anteriores siguen guardadas en disco.",
@@ -22275,7 +22274,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Panel de agentes de Orca"
+              "title": "Panel de agentes de {{appName}}"
             }
           }
         }
@@ -30574,8 +30573,8 @@
     },
     "dialog": {
       "importCookies": "Importar cookies",
-      "spaceTitle": "Espacio de Orca (beta)",
-      "dashboardTitle": "Panel de agentes de Orca",
+      "spaceTitle": "Espacio de {{appName}} (beta)",
+      "dashboardTitle": "Panel de agentes de {{appName}}",
       "cookieFiles": "Archivos de cookies",
       "allFiles": "Todos los archivos",
       "importPetBundle": "Seleccionar un paquete .codex-pet",

@@ -102,7 +102,13 @@ function PopoutSettingsSync(): null {
 function PopoutRoot(): React.JSX.Element {
   const t = useTranslate()
   useEffect(() => {
-    document.title = t('auto.main.window.dashboard.popout.window.title', 'Orca Agent Dashboard')
+    document.title = t(
+      'auto.main.window.dashboard.popout.window.title',
+      '{{appName}} Agent Dashboard',
+      {
+        appName: window.api?.app?.getDisplayAppName?.() ?? 'Orca'
+      }
+    )
   }, [t])
   return (
     <RecoverableRenderErrorBoundary

@@ -61,6 +61,7 @@ import type { MainWindowOpenOptions } from '../../window/main-window/main-window
 import { installedBundleRestart } from '../quit/installed-bundle-restart'
 import { isCrashReportReason } from '../../../shared/crash-reporting/crash-reporting'
 import { argvRequestsBackgroundOpen } from '../../../shared/app-lifecycle/launch/background-open-argv'
+import { getDisplayAppName } from '../../app-lifecycle/identity/fork-brand'
 
 const TRAY_CREATE_FALLBACK_MS = 12_000
 const AGENT_STATE_CRASH_BREADCRUMB_MIN_INTERVAL_MS = 30_000
@@ -175,7 +176,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     deferLoad: true,
     ...(options.revealOnDidFinishLoad === true ? { revealOnDidFinishLoad: true } : {}),
     revealInBackground,
-    title: state.devInstanceIdentity?.name ?? app.name,
+    title: state.devInstanceIdentity?.name ?? getDisplayAppName(),
     getKeybindings: () => keybindings?.getOverrides() ?? {},
     getFloatingWorkspaceShortcutsActive: () =>
       keybindings?.committedFloatingWorkspaceShortcutsActive() ?? false,

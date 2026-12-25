@@ -94,6 +94,9 @@ export class AutomationService {
   }
 
   start(): void {
+    if (this.opts.shouldSuspendAutomationLaunches?.()) {
+      return
+    }
     if (this.timer) {
       return
     }
@@ -241,7 +244,11 @@ export class AutomationService {
     const now = Date.now()
     return this.duePasses('due', 'due', async () => {
       // A run started in a dark wake is cut off by the next sleep.
-      if (this.stopped || !this.wakeGate.admits(this.store)) {
+      if (
+        this.stopped ||
+        this.opts.shouldSuspendAutomationLaunches?.() ||
+        !this.wakeGate.admits(this.store)
+      ) {
         return
       }
       const generation = this.dispatchGeneration

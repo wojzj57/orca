@@ -2381,8 +2381,8 @@
   "menu": {
     "checkForUpdates": "アップデートを確認…",
     "settings": "設定",
-    "exploreOrca": "Orca を探索",
-    "gettingStarted": "Orca を使い始める",
+    "exploreOrca": "{{appName}} を探索",
+    "gettingStarted": "{{appName}} を使い始める",
     "reportCrash": "クラッシュを報告…",
     "file": "ファイル",
     "exit": "終了",
@@ -2411,9 +2411,9 @@
     "selectAll": "すべて選択",
     "quitAndStopAllSessions": "完全に終了…",
     "quitAndStopAllSessionsTooltip": "実行中の Agent を含む、すべてのターミナルセッションも停止します。通常の終了ではセッションは実行されたままになり、次回起動時に Orca が再接続します。",
-    "about": "Orca について",
+    "about": "{{appName}} について",
     "cut": "切り取り",
-    "hide": "Orca を非表示",
+    "hide": "{{appName}} を非表示",
     "hideOthers": "ほかを非表示",
     "minimize": "最小化",
     "redo": "やり直す",
@@ -2427,15 +2427,15 @@
     "moveWorkspaceToNewWindow": "ワークスペースを新規ウィンドウへ移動",
     "moveTabToNewWindow": "タブを新規ウィンドウへ移動",
     "moveBackToMainWindow": "メインウィンドウに戻す",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Orca を開く",
+    "openOrca": "{{appName}} を開く",
     "quit": "終了",
     "minimizeNotice": {
-      "body": "Orca はシステムトレイで実行中です"
+      "body": "{{appName}} はシステムトレイで実行中です"
     },
-    "activityWaiting": "Orca - アクティビティ待機中",
+    "activityWaiting": "{{appName}} - アクティビティ待機中",
     "activityWaitingSuffix": "件のアクティビティが待機中"
   },
   "worktreeJumpPalette": {
@@ -2531,7 +2531,6 @@
       "df1d56bf87": "ワークスペースシェルでエラーが発生しました。",
       "9e0b441a91": "右サイドバーを切り替えます",
       "e81217c1b7": "アプリ名を非表示",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "アプリケーションメニュー",
       "caea5b51b9": "今すぐ再起動",
       "0a9e810705": "変更は再起動するまで保存されません。以前のタブはディスク上に安全に保存されています。",
@@ -21924,7 +21923,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca Agent ダッシュボード"
+              "title": "{{appName}} Agent ダッシュボード"
             }
           }
         }
@@ -29992,8 +29991,8 @@
     },
     "dialog": {
       "importCookies": "Cookie のインポート",
-      "spaceTitle": "Orca スペースベータ",
-      "dashboardTitle": "Orca Agent ダッシュボード",
+      "spaceTitle": "{{appName}} スペースベータ",
+      "dashboardTitle": "{{appName}} Agent ダッシュボード",
       "cookieFiles": "Cookie ファイル",
       "allFiles": "すべてのファイル",
       "importPetBundle": ".codex-pet バンドルを選択",

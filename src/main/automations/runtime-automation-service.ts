@@ -44,6 +44,8 @@ export function createRuntimeAutomationService(input: {
   /** Only server processes execute remote_host_service schedules. */
   allowRemoteHostScheduling: boolean
   isHostQuitting?: () => boolean
+  /** Injected by the host from the recovery data adapter's suspension sentinel check. */
+  shouldSuspendAutomationLaunches?: () => boolean
 }): AutomationService {
   const { store, runtime, claudeUsage, codexUsage } = input
   // Launch handles remain usable before pane-key lookup resolves.
@@ -265,6 +267,7 @@ export function createRuntimeAutomationService(input: {
       }
     },
     isHostQuitting: input.isHostQuitting,
+    shouldSuspendAutomationLaunches: input.shouldSuspendAutomationLaunches,
     onAutomationsChanged: (payload) => runtime.notifyAutomationsChanged(payload),
     allowRemoteHostScheduling: input.allowRemoteHostScheduling,
     ...botAutomationServiceOptions(runtime),

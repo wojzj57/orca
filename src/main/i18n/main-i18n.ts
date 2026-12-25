@@ -1,7 +1,7 @@
 import { getSystemLanguageDetection } from './system-language'
 import type { i18n as I18nInstance } from 'i18next'
 
-import { createOrcaI18n } from '../../shared/i18n/orca-i18n-instance'
+import { createOrcaI18n, type OrcaI18n } from '../../shared/i18n/orca-i18n-instance'
 import {
   DEFAULT_UI_LOCALE,
   resolveUiLocale,
@@ -38,7 +38,7 @@ const orcaI18n = createOrcaI18n({
 })
 
 export const mainI18n: I18nInstance = orcaI18n.i18n
-export const translateMain = orcaI18n.translate
+export const translateMain: OrcaI18n['translate'] = orcaI18n.translate
 export const setMainPluginLanguagePacks = orcaI18n.setPluginLanguagePacks
 
 export function getMainSystemLocale(): string {

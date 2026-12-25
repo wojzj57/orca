@@ -4,6 +4,7 @@
 # Prune: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
 1 src/main/acp/conversation-copy/acp-conversation-copies.ts
 1 src/main/acp/conversation-copy/acp-conversation-copy.ts
+1 src/main/app-lifecycle/identity/fork-brand.ts # one-shot startup identity read: detectForkBrand only wraps readFileSync for the packaged marker
 3 src/main/acp/launch/acp-launch-command.ts
 2 src/main/acp/launch/acp-private-temp.ts
 1 src/main/acp/launch/acp-structured-launch-preparation.ts # moved from acp-structured-acquire.ts with the private-temp connect call

@@ -33,6 +33,7 @@ import { BotItemWaitingCheckBacks } from './bot-item-waiting-check-back'
 import { sendOwedBotItemMailOnce } from './bot-item-owed-mail'
 import type { BotItemSlackDrain } from './bot-item-slack-drain'
 import { BotItemWriteRevisions } from './bot-item-write-revisions'
+import { startupAllowsReplayCapableWork } from '../orcab-recovery/data/startup-side-effects'
 
 export type BotItemsHostDeps = {
   workRuntime: BotWorkRuntime
@@ -150,6 +151,9 @@ export class BotItemsHost {
   /** Once the runtime has its bot hooks: an existing items file sends what a crash left owed and
    *  catches up worker and PR evidence, scheduler or not. */
   startRecovery(): void {
+    if (!startupAllowsReplayCapableWork('botItemsStartRecovery')) {
+      return
+    }
     void this.existingStore()
       .then(
         (store) => store && Promise.all([this.sendOwedMail(), this.slackDrain?.startRecovery()])

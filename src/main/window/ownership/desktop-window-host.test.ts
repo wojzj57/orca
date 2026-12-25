@@ -115,7 +115,11 @@ vi.mock('electron', () => ({
 }))
 vi.mock('../../i18n/main-i18n', () => ({
   translateMain: (_key: string, fallback: string, vars?: Record<string, string>) =>
-    vars ? fallback.replace('{{title}}', vars.title ?? '') : fallback
+    vars
+      ? fallback
+          .replace('{{title}}', vars.title ?? '')
+          .replace('{{appName}}', vars.appName ?? 'Orca')
+      : fallback
 }))
 vi.mock('../app-window-factory', () => ({
   openAppWindow: (opts: {

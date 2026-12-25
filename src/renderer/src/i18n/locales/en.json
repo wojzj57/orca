@@ -3532,8 +3532,8 @@
   "menu": {
     "checkForUpdates": "Check for Updates...",
     "settings": "Settings",
-    "exploreOrca": "Explore Orca",
-    "gettingStarted": "Getting Started with Orca",
+    "exploreOrca": "Explore {{appName}}",
+    "gettingStarted": "Getting Started with {{appName}}",
     "reportCrash": "Report Crash...",
     "file": "File",
     "exit": "Exit",
@@ -3562,9 +3562,9 @@
     "selectAll": "Select All",
     "quitAndStopAllSessions": "Quit Completely...",
     "quitAndStopAllSessionsTooltip": "Also stops every terminal session, including running agents. Plain Quit keeps them running so Orca reattaches on next launch.",
-    "about": "About Orca",
+    "about": "About {{appName}}",
     "cut": "Cut",
-    "hide": "Hide Orca",
+    "hide": "Hide {{appName}}",
     "hideOthers": "Hide Others",
     "minimize": "Minimize",
     "redo": "Redo",
@@ -3578,15 +3578,15 @@
     "moveWorkspaceToNewWindow": "Move Workspace to New Window",
     "moveTabToNewWindow": "Move Tab to New Window",
     "moveBackToMainWindow": "Move Back to Main Window",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Open Orca",
+    "openOrca": "Open {{appName}}",
     "quit": "Quit",
     "minimizeNotice": {
-      "body": "Orca is still running in the system tray"
+      "body": "{{appName}} is still running in the system tray"
     },
-    "activityWaiting": "Orca - activity waiting",
+    "activityWaiting": "{{appName}} - activity waiting",
     "activityWaitingSuffix": "activity waiting"
   },
   "worktreeJumpPalette": {
@@ -3682,7 +3682,6 @@
       "df1d56bf87": "The workspace shell hit an error.",
       "9e0b441a91": "Toggle right sidebar",
       "e81217c1b7": "Hide App Name",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "Application menu",
       "caea5b51b9": "Restart now",
       "0a9e810705": "Changes won't be saved until restart. Your previous tabs are safe on disk.",
@@ -23135,7 +23134,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca Agent Dashboard"
+              "title": "{{appName}} Agent Dashboard"
             }
           }
         }
@@ -30481,8 +30480,8 @@
       }
     },
     "dialog": {
-      "spaceTitle": "Orca Space Beta",
-      "dashboardTitle": "Orca Agent Dashboard",
+      "spaceTitle": "{{appName}} Space Beta",
+      "dashboardTitle": "{{appName}} Agent Dashboard",
       "importCookies": "Import Cookies",
       "cookieFiles": "Cookie Files",
       "allFiles": "All Files",

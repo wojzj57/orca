@@ -20,6 +20,9 @@ export type AutomationServiceOptions = {
   chatDispatcher?: Launch.AutomationLauncher
   terminalObserver?: AutomationRunTerminalObserver
   isHostQuitting?: () => boolean
+  /** Offline recovery sentinel: a declared-support build must not catch up runs or deliver
+   *  pending results while the recovery switch is suspended. Never evidence of stopped writers. */
+  shouldSuspendAutomationLaunches?: () => boolean
   onAutomationsChanged?: PublishAutomationsChanged
   runTerminalRetention?: (service: AutomationService) => RunTerminalRetention
 }

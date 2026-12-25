@@ -21,6 +21,7 @@ import { StructuredAgentSessionClientDelivery } from '../publication/subscribers
 import { createStructuredAgentSessionPublicationWiring } from './structured-agent-session-publication-wiring'
 import * as resume from '../recovery/structured-agent-session-restart-resume-host'
 import { structuredAgentSessionHostRestartResumeSurfaces } from '../recovery/structured-agent-session-restart-resume-wiring'
+import { startupAllowsReplayCapableWork } from '../../../orcab-recovery/data/startup-side-effects'
 import * as conversation from '../delivery/structured-agent-session-host-delivery'
 import { wireStructuredAgentSessionQueuedMessages as wireQueuedMessages } from '../delivery/structured-agent-session-queued-wiring'
 import * as sessionLogger from './structured-agent-session-logger'
@@ -145,6 +146,9 @@ export class StructuredAgentSessionHost {
     })
     this.continuationContext = contextReader(deps, this.lifetime.conversation)
     this.usageLimitContinue = usageLimit.start(this.mutationContext(), this, this.collaborators())
+    if (!startupAllowsReplayCapableWork('usageLimitContinueStart')) {
+      this.usageLimitContinue.dispose()
+    }
     this.runtimeState.startLeaseRenewal()
     this.lifetime.idleSweep.start()
   }

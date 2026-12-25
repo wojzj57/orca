@@ -3462,8 +3462,8 @@
   "menu": {
     "checkForUpdates": "Güncellemeleri Kontrol Et...",
     "settings": "Ayarlar",
-    "exploreOrca": "Orca'yı Keşfet",
-    "gettingStarted": "Orca ile Başlarken",
+    "exploreOrca": "{{appName}}'yı Keşfet",
+    "gettingStarted": "{{appName}} ile Başlarken",
     "reportCrash": "Çökme Bildir...",
     "file": "Dosya",
     "exit": "Çıkış",
@@ -3492,9 +3492,9 @@
     "selectAll": "Tümünü Seç",
     "quitAndStopAllSessions": "Tamamen çık…",
     "quitAndStopAllSessionsTooltip": "Çalışan ajanlar da dahil olmak üzere tüm terminal oturumlarını da durdurur. Çık komutu bunları çalışır durumda tutar; böylece Orca bir sonraki açılışta yeniden bağlanır.",
-    "about": "Orca hakkında",
+    "about": "{{appName}} hakkında",
     "cut": "Kes",
-    "hide": "Orca’yı gizle",
+    "hide": "{{appName}}’yı gizle",
     "hideOthers": "Diğerlerini gizle",
     "minimize": "Simge durumuna küçült",
     "redo": "Yinele",
@@ -3508,15 +3508,15 @@
     "moveWorkspaceToNewWindow": "Çalışma Alanını Yeni Pencereye Taşı",
     "moveTabToNewWindow": "Sekmeyi Yeni Pencereye Taşı",
     "moveBackToMainWindow": "Ana Pencereye Geri Taşı",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Orca'yı Aç",
+    "openOrca": "{{appName}}'yı Aç",
     "quit": "Çıkış",
     "minimizeNotice": {
-      "body": "Orca sistem tepsisinde çalışmaya devam ediyor"
+      "body": "{{appName}} sistem tepsisinde çalışmaya devam ediyor"
     },
-    "activityWaiting": "Orca - etkinlik bekleniyor",
+    "activityWaiting": "{{appName}} - etkinlik bekleniyor",
     "activityWaitingSuffix": "etkinlik bekleniyor"
   },
   "worktreeJumpPalette": {
@@ -3612,7 +3612,6 @@
       "df1d56bf87": "Çalışma alanı kabuğu bir hatayla karşılaştı.",
       "9e0b441a91": "Sağ kenar çubuğunu aç/kapat",
       "e81217c1b7": "Uygulama Adını Gizle",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "Uygulama menüsü",
       "caea5b51b9": "Şimdi yeniden başlat",
       "0a9e810705": "Değişiklikler yeniden başlatana kadar kaydedilmeyecek. Önceki sekmeleriniz diskte güvende.",
@@ -23006,7 +23005,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca Ajan Panosu"
+              "title": "{{appName}} Ajan Panosu"
             }
           }
         }
@@ -29864,7 +29863,7 @@
       "allFiles": "Tüm Dosyalar",
       "audio": "Ses",
       "cookieFiles": "Çerez Dosyaları",
-      "dashboardTitle": "Orca Ajan Panosu",
+      "dashboardTitle": "{{appName}} Ajan Panosu",
       "images": "Görseller",
       "importCookies": "Çerezleri İçe Aktar",
       "importPetBundle": "Bir .codex-pet paketi seçin",
@@ -29873,7 +29872,7 @@
       "petImage": "Evcil hayvan görseli",
       "pickPet": "Evcil hayvan seçin",
       "repoIconImages": "Repo simgesi görselleri",
-      "spaceTitle": "Orca Space Beta",
+      "spaceTitle": "{{appName}} Space Beta",
       "warpThemeYaml": "Warp teması YAML dosyası",
       "importGhosttyConfig": "Ghostty yapılandırmasını içe aktar",
       "importKittyConfig": "Kitty yapılandırmasını içe aktar",

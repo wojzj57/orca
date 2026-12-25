@@ -1,5 +1,9 @@
 import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from './subscribe-to-ipc'
+import {
+  readForkBrandArgument,
+  resolveDisplayAppName
+} from '../../shared/app-lifecycle/identity/fork-brand'
 import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identity'
 import type { MacosUpgradeSupport } from '../../shared/updater/requirements/macos-upgrade-support'
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
@@ -39,6 +43,7 @@ export const appApi = {
     return subscribeToIpc('app:profileStateSaveDelayChanged', listener)
   },
   getIdentity: (): Promise<AppIdentity> => ipcRenderer.invoke('app:getIdentity'),
+  getDisplayAppName: (): string => resolveDisplayAppName(readForkBrandArgument(process.argv)),
   getWindowsAdministratorStatus: (): Promise<boolean | null> =>
     ipcRenderer.invoke('app:getWindowsAdministratorStatus'),
   getMacosUpgradeSupport: (minimumMacosVersion: string): Promise<MacosUpgradeSupport> =>

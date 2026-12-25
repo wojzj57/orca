@@ -2380,8 +2380,8 @@
   "menu": {
     "checkForUpdates": "업데이트 확인...",
     "settings": "설정",
-    "exploreOrca": "Orca 둘러보기",
-    "gettingStarted": "Orca 시작하기",
+    "exploreOrca": "{{appName}} 둘러보기",
+    "gettingStarted": "{{appName}} 시작하기",
     "reportCrash": "크래시 신고...",
     "file": "파일",
     "exit": "종료",
@@ -2410,9 +2410,9 @@
     "selectAll": "모두 선택",
     "quitAndStopAllSessions": "완전히 종료...",
     "quitAndStopAllSessionsTooltip": "실행 중인 에이전트를 포함한 모든 터미널 세션도 중지합니다. 일반 종료는 세션을 계속 실행해 두어 다음 실행 시 Orca가 다시 연결합니다.",
-    "about": "Orca 정보",
+    "about": "{{appName}} 정보",
     "cut": "잘라내기",
-    "hide": "Orca 숨기기",
+    "hide": "{{appName}} 숨기기",
     "hideOthers": "기타 숨기기",
     "minimize": "최소화",
     "redo": "다시 실행",
@@ -2426,15 +2426,15 @@
     "moveWorkspaceToNewWindow": "워크스페이스를 새 창으로 이동",
     "moveTabToNewWindow": "탭을 새 창으로 이동",
     "moveBackToMainWindow": "기본 창으로 되돌리기",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Orca 열기",
+    "openOrca": "{{appName}} 열기",
     "quit": "종료",
     "minimizeNotice": {
-      "body": "Orca가 시스템 트레이에서 계속 실행 중입니다"
+      "body": "{{appName}}가 시스템 트레이에서 계속 실행 중입니다"
     },
-    "activityWaiting": "Orca - 활동 대기 중",
+    "activityWaiting": "{{appName}} - 활동 대기 중",
     "activityWaitingSuffix": "활동 대기 중"
   },
   "worktreeJumpPalette": {
@@ -2530,7 +2530,6 @@
       "df1d56bf87": "워크스페이스 셸에 오류가 발생했습니다.",
       "9e0b441a91": "오른쪽 사이드바 표시/숨기기",
       "e81217c1b7": "앱 이름 숨기기",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "애플리케이션 메뉴",
       "caea5b51b9": "지금 다시 시작",
       "0a9e810705": "다시 시작할 때까지 변경사항이 저장되지 않습니다. 이전 탭은 디스크에 안전합니다.",
@@ -21920,7 +21919,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca 에이전트 대시보드"
+              "title": "{{appName}} 에이전트 대시보드"
             }
           }
         }
@@ -29988,8 +29987,8 @@
     },
     "dialog": {
       "importCookies": "쿠키 가져오기",
-      "spaceTitle": "Orca 저장 공간 (베타)",
-      "dashboardTitle": "Orca 에이전트 대시보드",
+      "spaceTitle": "{{appName}} 저장 공간 (베타)",
+      "dashboardTitle": "{{appName}} 에이전트 대시보드",
       "cookieFiles": "쿠키 파일",
       "allFiles": "모든 파일",
       "importPetBundle": ".codex-pet 번들 선택",

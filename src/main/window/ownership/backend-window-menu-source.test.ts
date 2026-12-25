@@ -153,7 +153,9 @@ vi.mock('../../i18n/main-i18n', async () => {
     mainI18n: emitter,
     translateMain: (key: string, fb: string, vars?: Record<string, string>) => {
       const tpl = harness.translations[key] ?? fb
-      return vars ? tpl.replace('{{title}}', vars.title ?? '') : tpl
+      return vars
+        ? tpl.replace('{{title}}', vars.title ?? '').replace('{{appName}}', vars.appName ?? 'Orca')
+        : tpl
     }
   }
 })

@@ -3462,8 +3462,8 @@
   "menu": {
     "checkForUpdates": "Nach Updates suchen…",
     "settings": "Einstellungen",
-    "exploreOrca": "Orca erkunden",
-    "gettingStarted": "Erste Schritte mit Orca",
+    "exploreOrca": "{{appName}} erkunden",
+    "gettingStarted": "Erste Schritte mit {{appName}}",
     "reportCrash": "Absturz melden…",
     "file": "Datei",
     "exit": "Beenden",
@@ -3492,9 +3492,9 @@
     "selectAll": "Alles auswählen",
     "quitAndStopAllSessions": "Vollständig beenden…",
     "quitAndStopAllSessionsTooltip": "Beendet auch alle Terminal-Sitzungen einschließlich laufender Agenten. Beim einfachen Beenden laufen sie weiter, sodass Orca beim nächsten Start die Verbindung wiederherstellt.",
-    "about": "Über Orca",
+    "about": "Über {{appName}}",
     "cut": "Ausschneiden",
-    "hide": "Orca ausblenden",
+    "hide": "{{appName}} ausblenden",
     "hideOthers": "Andere ausblenden",
     "minimize": "Minimieren",
     "redo": "Wiederholen",
@@ -3508,15 +3508,15 @@
     "moveWorkspaceToNewWindow": "Arbeitsbereich in neues Fenster verschieben",
     "moveTabToNewWindow": "Tab in neues Fenster verschieben",
     "moveBackToMainWindow": "Zurück ins Hauptfenster verschieben",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Orca öffnen",
+    "openOrca": "{{appName}} öffnen",
     "quit": "Beenden",
     "minimizeNotice": {
-      "body": "Orca läuft weiterhin im Infobereich"
+      "body": "{{appName}} läuft weiterhin im Infobereich"
     },
-    "activityWaiting": "Orca - Ausstehende Aktivität",
+    "activityWaiting": "{{appName}} - Ausstehende Aktivität",
     "activityWaitingSuffix": "ausstehende Aktivität"
   },
   "worktreeJumpPalette": {
@@ -3612,7 +3612,6 @@
       "df1d56bf87": "In der Arbeitsbereichs-Shell ist ein Fehler aufgetreten.",
       "9e0b441a91": "Rechte Seitenleiste ein-/ausblenden",
       "e81217c1b7": "App-Namen ausblenden",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "Anwendungsmenü",
       "caea5b51b9": "Jetzt neu starten",
       "0a9e810705": "Änderungen werden erst nach einem Neustart gespeichert. Die bisherigen Tabs sind sicher auf dem Datenträger gespeichert.",
@@ -23003,7 +23002,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca-Agenten-Dashboard"
+              "title": "{{appName}}-Agenten-Dashboard"
             }
           }
         }
@@ -30234,7 +30233,7 @@
       "allFiles": "Alle Dateien",
       "audio": "Audio",
       "cookieFiles": "Cookie-Dateien",
-      "dashboardTitle": "Orca-Agenten-Dashboard",
+      "dashboardTitle": "{{appName}}-Agenten-Dashboard",
       "images": "Bilder",
       "importCookies": "Cookies importieren",
       "importPetBundle": "Ein .codex-pet-Paket auswählen",
@@ -30243,7 +30242,7 @@
       "petImage": "Haustierbild",
       "pickPet": "Haustier auswählen",
       "repoIconImages": "Bilder für Repository-Symbole",
-      "spaceTitle": "Orca Space Beta",
+      "spaceTitle": "{{appName}} Space Beta",
       "warpThemeYaml": "Warp-Design-YAML",
       "importGhosttyConfig": "Ghostty-Konfiguration importieren",
       "importKittyConfig": "Kitty-Konfiguration importieren",

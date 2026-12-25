@@ -3667,8 +3667,8 @@
   "menu": {
     "checkForUpdates": "Проверить обновления…",
     "settings": "Настройки",
-    "exploreOrca": "Возможности Orca",
-    "gettingStarted": "Начало работы с Orca",
+    "exploreOrca": "Возможности {{appName}}",
+    "gettingStarted": "Начало работы с {{appName}}",
     "reportCrash": "Сообщить о сбое…",
     "file": "Файл",
     "exit": "Выход",
@@ -3697,9 +3697,9 @@
     "selectAll": "Выделить всё",
     "quitAndStopAllSessions": "Выйти полностью…",
     "quitAndStopAllSessionsTooltip": "Также останавливает все сессии терминалов, в том числе с запущенными агентами. При обычном выходе сессии продолжают работать, и Orca подключается к ним при следующем запуске.",
-    "about": "О программе Orca",
+    "about": "О программе {{appName}}",
     "cut": "Вырезать",
-    "hide": "Скрыть Orca",
+    "hide": "Скрыть {{appName}}",
     "hideOthers": "Скрыть остальные",
     "minimize": "Свернуть",
     "redo": "Повторить",
@@ -3713,15 +3713,15 @@
     "moveWorkspaceToNewWindow": "Переместить рабочее пространство в новое окно",
     "moveTabToNewWindow": "Переместить вкладку в новое окно",
     "moveBackToMainWindow": "Вернуть в главное окно",
-    "windowTitleFormat": "{{title}} — Orca"
+    "windowTitleFormat": "{{title}} — {{appName}}"
   },
   "tray": {
-    "openOrca": "Открыть Orca",
+    "openOrca": "Открыть {{appName}}",
     "quit": "Выход",
     "minimizeNotice": {
-      "body": "Orca продолжает работать в системном трее"
+      "body": "{{appName}} продолжает работать в системном трее"
     },
-    "activityWaiting": "Orca — ожидает вашего ответа",
+    "activityWaiting": "{{appName}} — ожидает вашего ответа",
     "activityWaitingSuffix": "ожидает вашего ответа"
   },
   "worktreeJumpPalette": {
@@ -3819,7 +3819,6 @@
       "df1d56bf87": "Ошибка интерфейса рабочего пространства.",
       "9e0b441a91": "Показать или скрыть правую панель",
       "e81217c1b7": "Скрыть название приложения",
-      "5096cbbc86": "Orca",
       "8b0b8eb54f": "Меню приложения",
       "caea5b51b9": "Перезапустить сейчас",
       "0a9e810705": "Изменения не сохранятся до перезапуска. Предыдущие вкладки сохранены на диске.",
@@ -23802,7 +23801,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Панель агентов Orca"
+              "title": "Панель агентов {{appName}}"
             }
           }
         }
@@ -31091,7 +31090,7 @@
       "allFiles": "Все файлы",
       "audio": "Аудио",
       "cookieFiles": "Файлы cookie",
-      "dashboardTitle": "Панель агентов Orca",
+      "dashboardTitle": "Панель агентов {{appName}}",
       "images": "Изображения",
       "importCookies": "Импортировать файлы cookie",
       "importPetBundle": "Выбрать пакет .codex-pet",
@@ -31100,7 +31099,7 @@
       "petImage": "Изображение питомца",
       "pickPet": "Выбрать питомца",
       "repoIconImages": "Изображения для значка репозитория",
-      "spaceTitle": "Orca Space (бета)",
+      "spaceTitle": "{{appName}} Space (бета)",
       "warpThemeYaml": "YAML темы Warp",
       "importGhosttyConfig": "Импортировать конфигурацию Ghostty",
       "importKittyConfig": "Импортировать конфигурацию Kitty",

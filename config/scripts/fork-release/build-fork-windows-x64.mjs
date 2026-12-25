@@ -32,6 +32,10 @@ import {
   assertBuildArtifactTree,
   writeBuildManifestAssets
 } from './fork-build-artifacts.mjs'
+import {
+  assembleRecoveryPayload,
+  verifyAssembledInstaller
+} from '../orcab-recovery/assemble-fork-recovery.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const require = createRequire(import.meta.url)
@@ -55,7 +59,7 @@ function runBootstrap(program, args, options = {}) {
   return result.stdout?.trim()
 }
 
-async function packageInstaller({ env, root, version, skipInstall, lane }) {
+async function packageInstaller({ env, root, version, skipInstall, lane, tag }) {
   const pnpm = resolvePnpmCliInvocation()
   if (!skipInstall) {
     runBootstrap(
@@ -71,6 +75,12 @@ async function packageInstaller({ env, root, version, skipInstall, lane }) {
     env,
     shell: pnpm.shell
   })
+  if (env.ORCA_FORK_RECOVERY_ASSEMBLED !== '1') {
+    const payload = assembleRecoveryPayload({ root })
+    if (!payload.ok) {
+      throw new Error(`Recovery payload assembly failed: ${payload.problems.join('; ')}`)
+    }
+  }
 
   const { runProcessSync } = await import('@orca/process-host')
   function run(program, args, stdio = 'inherit') {
@@ -124,17 +134,8 @@ async function packageInstaller({ env, root, version, skipInstall, lane }) {
   // carries stale payload into the next NSIS archive.
   const { rmSync } = await import('node:fs')
   rmSync(join(root, 'dist'), { recursive: true, force: true })
-  runPnpm(
-    'exec',
-    'electron-builder',
-    '--config',
-    'config/electron-builder.config.cjs',
-    '--win',
-    'nsis',
-    '--x64',
-    '--publish',
-    'never'
-  )
+  // Programmatic build injects NSIS recovery defines via real PackagerOptions hook; publish never.
+  run(process.execPath, ['config/scripts/orcab-recovery/run-electron-builder-fork.mjs'])
 
   const dist = join(root, 'dist')
   if (readPeMachine(join(dist, appPath)) !== PE_MACHINE.x64) {
@@ -153,6 +154,12 @@ async function packageInstaller({ env, root, version, skipInstall, lane }) {
   }
   const packagedUpdateConfig = join(dist, 'win-unpacked/resources/app-update.yml')
   assertForkUpdateFeed(readFileSync(packagedUpdateConfig, 'utf8'))
+  const verdict = verifyAssembledInstaller({ root, tag })
+  if (!verdict.ok) {
+    throw new Error(
+      `Assembled installer failed static verification: ${verdict.problems.join('; ')}`
+    )
+  }
   return { dist: join(root, 'dist'), packagedVersion }
 }
 
@@ -210,6 +217,7 @@ async function build(
     env,
     root,
     version,
+    tag,
     lane: parsed.lane,
     skipInstall: workflowEnv.ORCA_FORK_SKIP_INSTALL === '1'
   })

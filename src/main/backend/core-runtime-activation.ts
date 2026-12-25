@@ -28,6 +28,13 @@ import {
 } from '../../shared/ai-vault/search/ai-vault-search-settings'
 import { adoptWslHostLoginEnvironmentLogged } from '../orcad/host-runtime/orcad-wsl-host-login-environment'
 import { createOrcadStartupTimingForHost } from '../orcad/diagnostics/orcad-startup-timing'
+import {
+  startupAllowsReplayCapableWork,
+  installStartupControl
+} from '../orcab-recovery/data/startup-side-effects'
+import { primeStartupControl } from '../orcab-recovery/data/startup-control-precheck'
+import { createRecoveryAdapter } from '../orcab-recovery/data'
+import { resolveOrcabRecoveryRoot } from '../../shared/orcab-recovery/recovery-root'
 import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
 import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
 import { registerRuntimeMetadataCleanup } from './runtime-metadata-cleanup'
@@ -56,6 +63,12 @@ export async function activateBackendRuntime(
   setObservabilityCleanup: (close: () => Promise<void>) => void
 ): Promise<Pick<OrcadHandle, 'readiness'>> {
   const { time: timed, report } = createOrcadStartupTimingForHost(host.onProgress)
+  const startupRoot =
+    resolveOrcabRecoveryRoot(process.env) ?? getAppEnvironment().getPath('userData')
+  installStartupControl(
+    await primeStartupControl(createRecoveryAdapter().fs, startupRoot),
+    startupRoot
+  )
   // Overlap login-shell probing with imports and store startup.
   const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
   const { ready: daemonStartup } = await prepareBackendDaemon(
@@ -298,7 +311,9 @@ export async function activateBackendRuntime(
   rpc.openCommittedAdmission()
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
-  worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+  if (!startupAllowsReplayCapableWork('finishInterruptedWorktreeRemovals')) {
+    worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+  }
   sweepOrcadWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
   const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()

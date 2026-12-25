@@ -252,6 +252,15 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
       await import('./linux-runtime/linux-realtime-scheduling-guard')
     await refuseRealtimeSchedulingUnderZeroRtTime()
   }
+  const { createRecoveryAdapter } = await import('../orcab-recovery/data')
+  const { primeStartupControl } = await import('../orcab-recovery/data/startup-control-precheck')
+  const { installStartupControl } = await import('../orcab-recovery/data/startup-side-effects')
+  const { resolveOrcabRecoveryRoot } = await import('../../shared/orcab-recovery/recovery-root')
+  const startupRoot = resolveOrcabRecoveryRoot(process.env) ?? app.getPath('userData')
+  installStartupControl(
+    await primeStartupControl(createRecoveryAdapter().fs, startupRoot),
+    startupRoot
+  )
   await Promise.all([codexRolloutReady, bunAotReady])
   await composeDesktopCore(state.core, {
     store,
