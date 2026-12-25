@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { FORK_REPOSITORY, shouldBuildPrerelease } from './fork-release-policy.mjs'
 import { planPrerelease } from './plan-fork-prerelease.mjs'
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 const api = { listReleases: async () => [] }
+const ROOT = join(import.meta.dirname, '..', '..', '..')
+const BASE_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version
+const PRERELEASE_TAG = `v${BASE_VERSION}-a1`
 const TRUSTED_SHA = 'a'.repeat(40)
 // Decouple the plan from the checkout's real history, parents and working-tree contents.
 const git = (args) => {
@@ -59,9 +65,9 @@ describe('manual rebuild of a trusted fork commit', () => {
     expect(await plan(dispatchEnv)).toMatchObject({
       shouldBuild: true,
       commit: TRUSTED_SHA,
-      tag: 'v1.4.321-a1',
-      version: '1.4.321-a1',
-      baseVersion: '1.4.321'
+      tag: PRERELEASE_TAG,
+      version: `${BASE_VERSION}-a1`,
+      baseVersion: BASE_VERSION
     })
   })
   it('plan refuses a wrong repository, a foreign base repo and a foreign head repo', async () => {
@@ -87,7 +93,7 @@ describe('manual rebuild of a trusted fork commit', () => {
     expect(await plan(pullRequestEnv)).toMatchObject({
       shouldBuild: true,
       commit: TRUSTED_SHA,
-      tag: 'v1.4.321-a1'
+      tag: PRERELEASE_TAG
     })
     expect(await plan({ ...pullRequestEnv, PR_MERGED: 'false' })).toMatchObject({
       shouldBuild: false
@@ -112,7 +118,7 @@ describe('manual rebuild of a trusted fork commit', () => {
     }
     expect(await planPrerelease({ env: pullRequestEnv, api, git: bigGit })).toMatchObject({
       shouldBuild: true,
-      tag: 'v1.4.321-a1'
+      tag: PRERELEASE_TAG
     })
   })
   it('a shallow checkout with no parent makes the PR-event diff gate fail closed', async () => {

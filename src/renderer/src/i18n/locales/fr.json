@@ -911,7 +911,7 @@
         "textSize": "Taille du texte",
         "textSizeDescription": "S’applique aux messages, à l’activité et à la saisie. Ajustez dans le chat avec {{increase}} ou {{decrease}}.",
         "codeTextSize": "Taille du texte du code",
-        "codeTextSizeDescription": "Blocs de code, code en ligne, commandes et sortie des outils.",
+        "codeTextSizeDescription": "Blocs de code, commandes et sortie des outils.",
         "lineHeight": "Hauteur de ligne",
         "lineHeightDescription": "Interligne des paragraphes et listes de messages.",
         "lineHeightKeywordLineHeight": "hauteur de ligne",
@@ -992,7 +992,10 @@
       },
       "worktreeCardStyle": {
         "prFocused": "Centré sur les PR",
-        "minimal": "Minimal"
+        "minimal": "Minimal",
+        "preview": "Aperçu",
+        "sampleTitle": "Corriger le total du paiement",
+        "sampleAgentMessage": "Les totaux incluent désormais les taxes"
       },
       "warpThemes": {
         "couldNotReadFile": "Impossible de lire le fichier.",
@@ -1121,7 +1124,8 @@
           "profileUnavailable": "Le profil du navigateur n'est pas disponible pour les extensions",
           "alreadyAdded": "L’extension {{name}} a déjà été ajoutée"
         },
-        "enabledToggleLabel": "Activer ou désactiver les extensions du navigateur"
+        "enabledToggleLabel": "Activer ou désactiver les extensions du navigateur",
+        "teamDisabled": "Votre équipe a désactivé les extensions du navigateur."
       },
       "passwords": {
         "importFromBrowser": "Depuis un autre navigateur…",
@@ -1363,7 +1367,8 @@
       "reasoningEffort": "Effort de raisonnement",
       "search": {
         "duration": "durée"
-      }
+      },
+      "fullAccessTeamDisabled": "Votre équipe a désactivé l’accès complet. Les agents configurés pour ce mode demanderont une approbation à la place."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "lien symbolique",
@@ -1630,8 +1635,8 @@
       "useExample": "Utiliser cet exemple",
       "description": "S’exécute dans le dossier partagé à la création d’un espace de travail. Les scripts locaux restent ici. Votre équipe partage `orca.yaml`.",
       "invalidSetup": "Le fichier est présent, mais Orca n'a pas trouvé de script de setup valide.",
-      "supportedKeys": "Définissez uniquement les clés prises en charge : `scripts` et `setup`.",
-      "supportedArchiveKeys": "Ne définissez que les clés prises en charge : `scripts`, `setup` et `archive`.",
+      "supportedKeys": "Les clés de premier niveau prises en charge incluent {{keys}}. Placez `setup` sous `scripts`.",
+      "supportedArchiveKeys": "Les clés de premier niveau prises en charge incluent {{keys}}. Placez `setup` et `archive` sous `scripts`.",
       "invalidArchive": "Le fichier est présent, mais Orca n'a trouvé aucun script de configuration ou d'archivage valide."
     },
     "uninstall": {
@@ -1767,7 +1772,8 @@
           "dock": "dock",
           "badge": "badge",
           "unread": "non lu"
-        }
+        },
+        "taskbarLabel": "Nombre de non-lus sur l’icône de la barre des tâches"
       }
     },
     "bots": {
@@ -1813,7 +1819,8 @@
         "secret": "{{author}} · Annulation impossible : une ligne contenait un secret",
         "undoAction": "Annuler",
         "nothingToUndo": "Plus rien à annuler : ces lignes ont changé depuis.",
-        "empty": "Aucune modification pour l’instant."
+        "empty": "Aucune modification pour l’instant.",
+        "cli": "Depuis la CLI d’Orca"
       },
       "tidyUp": {
         "readChats_one": "{{count}} chat lu",
@@ -1954,7 +1961,11 @@
         "notLoaded": "Aucun agent ne la charge",
         "searchList": "Rechercher des skills",
         "noSkillsMatch": "Aucune skill correspondante",
-        "showLess": "Afficher moins"
+        "showLess": "Afficher moins",
+        "noProjects": "Aucun projet sur l’hôte de ce bot pour le moment.",
+        "loadingProjects": "Chargement des projets…",
+        "projectsFailed": "Impossible de charger les projets de cet hôte.",
+        "otherHost": "Ce projet se trouve sur un autre hôte. {{bot}} ne peut charger que les skills des projets de son propre hôte."
       },
       "memoryAlreadySaved": "Ce fait est déjà en mémoire.",
       "memoryNoFact": "Ajoutez d’abord quelques mots.",
@@ -2037,7 +2048,7 @@
           "urlPlaceholder": "https://example.com/mcp",
           "transport": "Streamable HTTP · localhost désigne l’ordinateur de ce bot.",
           "headers": "En-têtes",
-          "authHint": "Si le serveur exige une connexion via le navigateur, le bouton « Se connecter » apparaît après sa vérification native.",
+          "authHint": "Si une connexion via le navigateur est nécessaire, « Se connecter » apparaît une fois qu’Orca a vérifié le serveur.",
           "executable": "Exécutable",
           "commandPlaceholder": "npx",
           "args": "Arguments",
@@ -2057,7 +2068,7 @@
           "disclosure": "Modifier les détails",
           "nameTaken": "Un outil nommé {{name}} existe déjà. Choisissez un autre nom.",
           "useName": "Utiliser {{name}}",
-          "commandWarning": "La commande s'exécute dans le dossier personnel de ce bot sur cet ordinateur. L'ajout ou l'enregistrement peut la lancer pendant la vérification native. N'ajoutez que des logiciels de confiance.",
+          "commandWarning": "La commande s’exécute dans le dossier personnel de ce bot sur cet ordinateur. Orca peut aussi exécuter cette commande pour tester l’outil lorsque vous l’ajoutez ou l’enregistrez. N’ajoutez que des logiciels de confiance.",
           "cancel": "Annuler",
           "saving": "Enregistrement…",
           "save": "Enregistrer les modifications",
@@ -2076,7 +2087,7 @@
           "unconfirmed": "Non confirmé",
           "checkAgain": "Revérifier",
           "executionContextOnHost": "{{agent}} · {{host}}",
-          "commandWarningOnHost": "La commande s'exécute dans le dossier personnel de ce bot sur {{host}}. L'ajout ou l'enregistrement peut la lancer pendant la vérification native. N'ajoutez que des logiciels de confiance.",
+          "commandWarningOnHost": "La commande s’exécute dans le dossier personnel de ce bot sur {{host}}. Orca peut aussi exécuter cette commande pour tester l’outil lorsque vous l’ajoutez ou l’enregistrez. N’ajoutez que des logiciels de confiance.",
           "hideValue": "Masquer la valeur",
           "showValue": "Afficher la valeur"
         },
@@ -2120,7 +2131,8 @@
       "queueFollowUps": "Mettre les messages en attente pendant le travail du bot",
       "queueFollowUpsDescription": "Attendez que le bot ait terminé. Sinon, il lit les messages suivants à sa prochaine étape. Slack n’est pas concerné.",
       "askAgentSwitch": "Demander avant de changer l’agent d’un bot",
-      "askAgentSwitchDescription": "Changer d’agent dans Home Chat modifie aussi l’agent par défaut du bot."
+      "askAgentSwitchDescription": "Changer d’agent dans Home Chat modifie aussi l’agent par défaut du bot.",
+      "permissionDefaultTooltipTeamDisabled": "Votre équipe a désactivé « {{configured}} ». Le bot démarre donc en mode « {{mode}} »."
     },
     "windowMaterial": {
       "description": "Ce qui apparaît derrière les terminaux translucides. Nécessite un redémarrage.",
@@ -2264,7 +2276,10 @@
           "orcaUpdates": "Mises à jour d’Orca",
           "aboutTitle": "À propos",
           "nest": "imbriquer",
-          "nonOrca": "hors Orca"
+          "nonOrca": "hors Orca",
+          "dotfiles": "fichiers de configuration cachés",
+          "sync": "synchroniser",
+          "backup": "sauvegarde"
         }
       },
       "cli": {
@@ -2347,7 +2362,20 @@
         "keywordSsh": "ssh"
       },
       "diffEncodingKeywordGbk": "GBK",
-      "diffEncodingKeywordGb18030": "GB18030"
+      "diffEncodingKeywordGb18030": "GB18030",
+      "settingsFile": {
+        "edit": "Modifier le fichier",
+        "unreadable": "Orca ne peut pas lire ce fichier et conserve donc les paramètres précédents.",
+        "unwritable": "Orca ne peut pas enregistrer les modifications dans ce fichier.",
+        "pending": "Les modifications apportées ici sont conservées sur cet ordinateur.",
+        "invalid": "Paramètres non appliqués en raison de valeurs incorrectes : {{keys}}",
+        "ignored": "Impossible de définir ces paramètres depuis ce fichier : {{keys}}",
+        "openFailed": "Impossible d’ouvrir settings.json",
+        "title": "Fichier de paramètres",
+        "description": "Vous pouvez synchroniser ce fichier de préférences ou le conserver avec vos fichiers de configuration cachés (dotfiles). Il ne contient ni comptes, ni dossiers, ni commandes.",
+        "repeated": "La clé {{key}} apparaît de nouveau à la ligne {{line}}.",
+        "mistake": "Vérifiez le JSON autour de la ligne {{line}}."
+      }
     },
     "openInApp": {
       "preset": {
@@ -2472,7 +2500,8 @@
       "fileAgent": {
         "title": "Autoriser Orca à modifier le fichier MCP de {{agent}} ?",
         "line": "Orca gère ses serveurs dans les paramètres de {{agent}} ({{file}}) et conserve vos entrées.",
-        "allow": "Autoriser"
+        "allow": "Autoriser",
+        "terminalsWait": "Indisponible dans les terminaux de l’agent {{agent}} tant qu’Orca ne peut pas modifier son fichier MCP"
       },
       "agents": {
         "title": "Agents",
@@ -2713,7 +2742,8 @@
     },
     "shareSkills": {
       "hostReadFailed": "Impossible de charger les paramètres de publication de compétences depuis {{host}}.",
-      "hostUnsupported": "{{host}} a besoin d’une version plus récente d’Orca pour partager des compétences. Mettez à jour Orca sur {{host}}."
+      "hostUnsupported": "{{host}} a besoin d’une version plus récente d’Orca pour partager des compétences. Mettez à jour Orca sur {{host}}.",
+      "teamDisabled": "Votre équipe a désactivé le partage de skills."
     },
     "linkedAccounts": {
       "unlink": "Dissocier",
@@ -3056,7 +3086,20 @@
           "items": "éléments"
         }
       },
-      "threadsView": {}
+      "threadsView": {},
+      "macTerminalHostIdentity": {
+        "title": "Conserver l’accès au réseau local dans les terminaux",
+        "description": "Évite que les terminaux de ce Mac perdent votre réseau local après une mise à jour ou un plantage d’Orca.",
+        "copy": "Sans cette option, les terminaux de ce Mac peuvent perdre votre réseau local (« No route to host ») après une mise à jour d’Orca ou un plantage de son service de terminaux. L’activation ou la désactivation s’applique après le redémarrage du service de terminaux. Cela met fin aux sessions en cours ; quitter Orca ne suffit pas.",
+        "restartBanner": "Redémarrez le service de terminaux pour appliquer la modification. Cela met fin aux sessions en cours.",
+        "restart": "Redémarrer les terminaux",
+        "kw": {
+          "localNetwork": "réseau local",
+          "lan": "lan",
+          "noRoute": "no route to host",
+          "terminal": "terminal"
+        }
+      }
     },
     "recoverServer": {
       "errors": {
@@ -3139,7 +3182,7 @@
     "mainWindow": "Fenêtre principale",
     "moveWorkspaceToNewWindow": "Déplacer l’espace de travail vers une nouvelle fenêtre",
     "moveTabToNewWindow": "Déplacer l’onglet vers une nouvelle fenêtre",
-    "moveBackToMainWindow": "Ramener dans la fenêtre principale",
+    "moveBackToMainWindow": "Déplacer vers la fenêtre principale",
     "windowTitleFormat": "{{title}} — Orca"
   },
   "tray": {
@@ -3380,7 +3423,9 @@
             "gitStatusUnavailable": "Orca n'a pas pu vérifier le statut git de cet espace de travail. Réessayez, ou supprimez-le depuis la barre latérale propre à son hôte ou depuis la liste des projets.",
             "gitStatusUnavailableOlderPeer": "Orca n'a pas pu rattacher cet échec de statut git à un hôte. Mettez à jour l'homologue connecté le plus ancien, ou supprimez l'espace de travail depuis la barre latérale propre à son hôte ou depuis la liste des projets.",
             "forceNeedsApproval": "Examinez et confirmez cet espace de travail avant de le supprimer de force.",
-            "agentStartedSinceConfirmation": "Un agent est en cours d’exécution dans cet espace de travail. Supprimez-le à nouveau pour vérifier l’arrêt de l’agent."
+            "agentStartedSinceConfirmation": "Un agent est en cours d’exécution dans cet espace de travail. Supprimez-le à nouveau pour vérifier l’arrêt de l’agent.",
+            "hostCollisionUpdateNamedServer": "Le chemin de cet espace de travail est identique sur plusieurs hôtes. Pour supprimer cet espace de travail en toute sécurité, mettez à jour Orca sur {{server}}.",
+            "hostCollisionUpdateServer": "Le chemin de cet espace de travail est identique sur plusieurs hôtes. Pour supprimer cet espace de travail en toute sécurité, mettez à jour Orca sur le serveur associé."
           }
         },
         "worktrees": {
@@ -4347,7 +4392,8 @@
           "antigravityCliTooOld": "L’utilisation d’Antigravity nécessite agy {{minVersion}} ou une version ultérieure (version détectée : {{detectedVersion}}). Mettez à jour agy CLI pour afficher le quota dans la barre d’état.",
           "antigravityCliVersionUnreadable": "L’utilisation d’Antigravity n’est pas disponible, car la version d’agy CLI n’a pas pu être lue. Mettez à jour agy vers la version {{minVersion}} ou ultérieure.",
           "antigravityUnifiedSessionCliTooOld": "L’utilisation d’Antigravity nécessite agy {{minVersion}} ou une version ultérieure pour la session unifiée active (version détectée : {{detectedVersion}}). Exécutez `agy update` pour afficher le quota exact.",
-          "zcodeAccountChanged": "Le compte ZCode Coding Plan a changé pendant l'actualisation"
+          "zcodeAccountChanged": "Le compte ZCode Coding Plan a changé pendant l'actualisation",
+          "museUsageNotReported": "Muse n'a pas encore signalé d'utilisation dans cette fenêtre. Elle s'affichera après votre prochaine utilisation de Muse."
         }
       },
       "executionHostFacts": {
@@ -7500,6 +7546,11 @@
                 "label": "Lancez Vibe pour actualiser",
                 "message": "Lancez vibe dans un terminal sur l’ordinateur où Orca s’exécute. Attendez son démarrage, puis consultez à nouveau l’utilisation."
               }
+            },
+            "muse": {
+              "notReported": {
+                "label": "Pas encore d'utilisation dans cette fenêtre"
+              }
             }
           },
           "SshTargetStatusRow": {
@@ -7545,7 +7596,8 @@
             "refreshing": "Actualisation…",
             "apiSpendTokens": "{{tokens}} tok",
             "apiKeyEstimate": "Clé API · est.",
-            "apiSpendToday": "aujourd’hui {{value}}"
+            "apiSpendToday": "aujourd’hui {{value}}",
+            "earlierReading": "Relevé antérieur du {{time}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Mise à jour de {{value0}}/{{value1}}",
@@ -11446,7 +11498,7 @@
           "175daba180": "Exemple",
           "623e0c9f31": "`orca.yaml` n'a pas pu être analysé",
           "07ba35bc68": "Vérifiez l'indentation sous `scripts:`. Les clés de hook doivent être indentées de deux espaces, et les lignes de commande de quatre.",
-          "787ca433ef": "Définissez uniquement les clés prises en charge : `scripts`, `setup`, `archive` et `issueCommand`.",
+          "787ca433ef": "Les clés de premier niveau prises en charge incluent {{keys}}. Placez `setup` et `archive` sous `scripts`.",
           "ecc73d9125": "Comparez votre fichier au modèle fonctionnel ci-dessous et recopiez cette structure si besoin.",
           "0cc712b823": "Le fichier de configuration principal existe à la racine du dépôt, mais Orca n'a pas encore pu analyser les définitions de hooks prises en charge.",
           "aba825233f": "Le fichier contient des clés de configuration que cette version d'Orca ne reconnaît pas. Vous devrez peut-être mettre à jour Orca, ou vérifier le fichier pour écarter une faute de frappe.",
@@ -13074,7 +13126,7 @@
             },
             "worktreeCardStyle": {
               "title": "Style des cartes",
-              "description": "Choisissez l'apparence des cartes d'espace de travail dans la barre latérale."
+              "description": "Apparence des cartes d'espace de travail."
             },
             "appRail": {
               "title": "Barre d'application",
@@ -14280,11 +14332,6 @@
           }
         },
         "WorkspaceDirectorySetting": {
-          "1a2b3c4d5e": "Valeur par défaut du client",
-          "2b3c4d5e6f": "Appliquer à",
-          "3c4d5e6f7a": "Remplace la valeur par défaut du client",
-          "4d5e6f7a8b": "Hérite de la valeur par défaut du client",
-          "5e6f7a8b9c": "Réinitialiser",
           "6f7a8b9cad": "Utilisez un chemin relatif comme .orca/worktrees pour chaque projet, ou un chemin absolu pour un dossier partagé."
         },
         "agent-awake-copy": {
@@ -14431,8 +14478,6 @@
           "projectOnThisHost": "Projet sur cette machine",
           "repositorySourceControlAi": "Ce projet hérite des réglages IA par défaut du contrôle de code source de cet appareil, sauf personnalisation.",
           "agentLaunchDefaults": "L’hôte sélectionné enregistre les réglages par défaut des agents, commandes, arguments et variables de lancement.",
-          "hostOverride": "Substitution par hôte",
-          "workspaceDirectory": "La valeur par défaut du client est héritée tant qu'un hôte n'a pas besoin de son propre répertoire de worktrees.",
           "providerHost": "Hôte du fournisseur",
           "providerAccounts": "L’hôte qui gère chaque intégration conserve ses identifiants et vérifie ses comptes.",
           "hostCollectionProjectScopes": "Portée des commandes",
@@ -14864,7 +14909,7 @@
           "description": "Ouvrez les liens web dans Orca. Les pages de connexion et {{shortcut}} utilisent votre navigateur système.",
           "descriptionBase": "Ouvrez les liens web dans Orca. Les pages de connexion utilisent toujours votre navigateur système.",
           "shortcutMac": "⇧⌘-clic",
-          "shortcutOther": "Maj+Ctrl+clic"
+          "shortcutOther": "⇧+Ctrl+clic"
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Maintenez Shift pour ouvrir dans votre navigateur web",
@@ -15678,7 +15723,8 @@
             "updateAnyway": "Mettre à jour quand même",
             "notNow": "Pas maintenant",
             "forceUpdate": "Les terminaux continuent de fonctionner et se reconnectent après le redémarrage du serveur.",
-            "forceUpdateUncounted": "Orca n'a pas pu compter les terminaux de cet hôte. La mise à jour n'a lieu que si aucun démon de terminal n'y est en cours d'exécution, et tous les terminaux exécutés par le serveur d'Orca lui-même seront fermés."
+            "forceUpdateUncounted": "Orca n'a pas pu compter les terminaux de cet hôte. La mise à jour n'a lieu que si aucun démon de terminal n'y est en cours d'exécution, et tous les terminaux exécutés par le serveur d'Orca lui-même seront fermés.",
+            "forceUpdateLegacyChats": "Les chats et terminaux en cours peuvent rester actifs. Cet ancien serveur risque d’interrompre la transmission des messages envoyés pendant la mise à jour. Attendez la fin de la mise à jour avant d’envoyer d’autres messages."
           },
           "description": "Orca s’installe sur un hôte SSH vide et se maintient à jour.",
           "deploy": {
@@ -15760,8 +15806,9 @@
             "hostNewer": "Non effectué : le serveur de cet hôte a été exécuté en dernier par une version plus récente d'Orca. Mettez Orca à jour, puis réessayez.",
             "preflightFailed": "Non effectué : le nouveau serveur Orca a échoué à sa vérification de démarrage sur cet hôte, donc Orca a laissé l'hôte tel quel.",
             "defaultServerRowMenu": "Non effectué : ce serveur est l’hôte par défaut des nouveaux projets. Changez l’hôte par défaut depuis le menu ⋯ d’un serveur avant de l’arrêter.",
-            "chatsRunning": "Pas encore terminé : des chats sont en cours sur cet hôte. Mettez à jour une fois qu’ils sont terminés.",
-            "chatsUncounted": "Pas encore terminé : le serveur de cet hôte ne peut pas indiquer si des chats sont en cours, et la mise à jour y mettrait fin. Mettez à jour lorsque l’hôte est inactif."
+            "chatsRunning": "La mise à jour redémarre le serveur et pourrait interrompre un chat. Réessayez quand les agents auront terminé. Les anciens serveurs peuvent aussi compter les chats inactifs.",
+            "chatsUncounted": "Orca n’a pas pu déterminer si un redémarrage interromprait un chat. Réessayez la mise à jour quand cet hôte sera inactif.",
+            "chatInterrupted": "La mise à jour pourrait interrompre « {{title}} ». Réessayez quand le chat sera inactif. Sur les anciens serveurs, il faut parfois attendre que l’agent s’arrête."
           },
           "reassurance": "Connectez-vous via SSH. Seule la liste des projets, onglets et terminaux d’Orca passe sur l’hôte. Le code et les fichiers restent en place."
         },
@@ -17297,7 +17344,11 @@
             "operationRunUnknown": "Impossible de savoir quelle exécution est en pause : Abandonner est désactivé ici. Actualisez le contrôle de code source ou abandonnez-la dans un terminal.",
             "generateCommitFailed": "Échec de la génération du message de commit",
             "loadCommitsFailed": "Échec du chargement des commits",
-            "pullAutostashConflict": "Pull effectué. Vos modifications non commitées n’ont pas pu être réappliquées proprement ; elles sont conservées dans le stash."
+            "pullAutostashConflict": "Pull effectué. Vos modifications non commitées n’ont pas pu être réappliquées proprement ; elles sont conservées dans le stash.",
+            "memberPushSkipped": "Le commit a été créé en local. Une autre opération est en cours. Faites un push une fois celle-ci terminée.",
+            "memberReviewChanged": "Le dépôt a changé. Actualisez la vue et vérifiez les modifications avant de réessayer.",
+            "incompleteTaskIndex": "Le contrôle de code source ne peut pas afficher toutes les modifications. Réduisez le nombre de modifications et actualisez la vue avant de créer le commit.",
+            "createPrIntentReviewStaged": "Vérifiez les modifications indexées, puis réessayez « Créer une PR »."
           },
           "SourceControlAgentActionDialog": {
             "8e856842d1": "Impossible de démarrer l'agent sélectionné.",
@@ -22131,6 +22182,7 @@
           "clearSearch": "Effacer la recherche",
           "notInstalled": "Non installé"
         },
+        "PluginListGroup": {},
         "PluginListRow": {
           "official": "Officiel"
         }
@@ -23423,7 +23475,8 @@
         "uploadNotSent": "Non envoyé : impossible de joindre {{host}}.",
         "uploadHostUnreachable": "Impossible de joindre {{host}}.",
         "uploadIncomplete": "Le téléversement de {{name}} n’a pas abouti. {{reason}}",
-        "searchBotChats": "Rechercher un chat"
+        "searchBotChats": "Rechercher un chat",
+        "sendShortcutHint": "{{shortcut}} pour envoyer"
       },
       "tool": {
         "result": "Résultat",
@@ -23589,7 +23642,13 @@
         "temporaryErrorWithHttpStatusRetryingIn": "Erreur temporaire · nouvelle tentative dans {{duration}} (HTTP {{httpStatus}})",
         "temporaryErrorWithHttpStatusRetryingAttempts": "Erreur temporaire · nouvelle tentative ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
         "temporaryErrorWithHttpStatusRetrying": "Erreur temporaire · nouvelle tentative (HTTP {{httpStatus}})",
-        "switchingAccounts": "{{agent}} a atteint sa limite d’utilisation · changement de compte…"
+        "switchingAccounts": "{{agent}} a atteint sa limite d’utilisation · changement de compte…",
+        "retryWithAttemptNumber": "{{label}} (#{{attempt}})",
+        "retryReasonStreamIdleTimeout": "Délai d'inactivité du flux dépassé",
+        "retryReasonRequestTimedOut": "Délai d'attente de la requête dépassé",
+        "retryReasonConnectionRefused": "Connexion refusée",
+        "retryReasonConnectionClosed": "Connexion fermée",
+        "retryReasonNetworkError": "Erreur réseau"
       },
       "jumpToLatest": "Aller au dernier message",
       "newRowsAnnouncement": "De nouveaux messages sont arrivés en votre absence",
@@ -23855,7 +23914,9 @@
         "automaticSwitchOnwardMoved": "{{from}} n’est pas connecté. Basculé sur {{to}}",
         "permissionNextMessage": "{{mode}} s’appliquera à partir de votre prochain message. Arrêtez cette réponse pour l’appliquer maintenant.",
         "permissionOwnNextMessage": "Les paramètres de {{agent}} s’appliqueront à partir de votre prochain message. Arrêtez cette réponse pour les appliquer maintenant.",
-        "codexModelRerouted": "Codex a changé de modèle : {{from}} → {{to}}."
+        "codexModelRerouted": "Codex a changé de modèle : {{from}} → {{to}}.",
+        "configurationWarning": "{{agent}} : avertissement de configuration. Voir les détails.",
+        "deprecationNotice": "{{agent}} : avis de dépréciation. Voir les détails."
       },
       "providerFrame": {
         "byteCount_one": "{{count}} octet",
@@ -24091,7 +24152,7 @@
         "expand": "Afficher l'objectif complet",
         "pause": "Suspendre l'objectif",
         "resume": "Reprendre l'objectif",
-        "pursuing": "Objectif en cours",
+        "pursuing": "Objectif",
         "paused": "Objectif suspendu",
         "blocked": "Objectif bloqué",
         "limited": "Objectif limité",
@@ -24100,7 +24161,7 @@
         "checks_other": "{{count}} vérifications",
         "checks_many": "{{count}} vérifications",
         "last-check": "Dernière vérification de l’objectif",
-        "set": "Objectif défini"
+        "set": "Objectif"
       },
       "fileLinks": {
         "notFound": "Fichier introuvable : {{value0}}",
@@ -25035,9 +25096,12 @@
         "alwaysAllow": "Toujours autoriser",
         "thisServer": "ce serveur",
         "title": "{{from}} veut envoyer un message à {{to}} sur cet ordinateur",
-        "notNow": "Pas maintenant",
-        "serverTitle": "Autoriser les agents de {{server}} à écrire aux bots d’ici ?",
-        "serverTitlePills": "Autoriser les agents de <server>{{server}}</server> à écrire aux bots d’ici ?"
+        "accessTitle": "Autoriser {{server}} à écrire à vos bots ?",
+        "about": "À propos de cette demande",
+        "aboutBody": "Un agent sur {{server}} a envoyé un message à l’un de vos bots. Il attend votre décision.",
+        "onceEffect": "Remettre ce message",
+        "alwaysAllowEffect": "Remettre tous les messages de {{server}}",
+        "denyEffect": "Rejeter ce message"
       },
       "clientAsk": {
         "declined": "Refusé",
@@ -26043,7 +26107,19 @@
         "backgroundCompactionCopy": "Prépare des résumés du contexte pendant que l’agent travaille dans Codex, Claude, Pi et OpenCode 2.3.1 ou version ultérieure. Ces résumés sont décomptés de votre quota même si le chat se termine avant la compaction du contexte.",
         "backgroundCompactionSearchCompact": "compacter",
         "backgroundCompactionSearchBackground": "arrière-plan",
-        "backgroundCompactionSearchContext": "contexte"
+        "backgroundCompactionSearchContext": "contexte",
+        "followUpBehaviorShortcutCopy": "Gardez les messages et images en attente jusqu’à la fin du tour. {{shortcut}} inverse ce comportement pour un message. Si la zone est vide, cela envoie immédiatement le premier message en attente.",
+        "sendShortcutTitle": "Envoyer les messages avec",
+        "sendShortcutCopy": "Choisissez {{shortcut}} ou {{shiftShortcut}} pour ajouter des lignes avec Entrée.",
+        "sendShortcutSearchNewLine": "nouvelle ligne",
+        "sendShortcutSearchShortcut": "raccourci clavier",
+        "promptSuggestionsFallbackTitle": "Suggérer le prochain prompt pour les autres agents",
+        "promptSuggestionsFallbackCopy": "Prédire le prochain prompt pour Antigravity, OpenCode, Grok et les autres chats ACP via une requête rapide supplémentaire à un agent activé.",
+        "promptSuggestionsFallbackRemoteCopy": "Prédire le prochain prompt sur {{host}} pour Antigravity, OpenCode, Grok et les autres chats ACP. L’option « Prompts suggérés » doit être activée sur {{host}}.",
+        "promptSuggestionsPredictorTitle": "Agent de suggestion",
+        "promptSuggestionsPredictorCopy": "Choisissez quel agent activé génère les suggestions via une requête supplémentaire lorsqu’il est disponible. Les chats Claude et Codex conservent toujours leurs propres suggestions.",
+        "promptSuggestionsPredictorAuto": "Automatique (le plus rapide disponible)",
+        "promptSuggestionsPredictorDisabled": "{{agent}} (désactivé)"
       },
       "voice": {
         "dictationLanguage": {
@@ -26130,7 +26206,8 @@
             "whisperTurbo": "Le plus de langues, environ 100. Lent sans GPU.",
             "senseVoice": "Rapide. Pour le chinois, le japonais et le coréen.",
             "nemotron": "{{languages}} langues, dont l’arabe, l’hindi et le japonais."
-          }
+          },
+          "teamLocalOnly": "Votre équipe a désactivé les modèles de reconnaissance vocale dans le cloud et la correction par IA."
         },
         "vocabulary": {
           "title": "Vocabulaire",
@@ -26272,7 +26349,8 @@
         "folderSetupDescription": "Scripts locaux et partagés exécutés après la création d'un espace de travail.",
         "folderArchiveDescription": "Scripts locaux et partagés exécutés avant la suppression d'un espace de travail.",
         "folderSetupFieldDescription": "S'exécute après la création d'un espace de travail : créer des worktrees enfants, installer les dépendances, copier les fichiers d'environnement.",
-        "folderArchiveFieldDescription": "S'exécute avant la suppression d'un espace de travail."
+        "folderArchiveFieldDescription": "S'exécute avant la suppression d'un espace de travail.",
+        "orcaYamlApprovalUnavailable": "Statut d’approbation indisponible"
       },
       "workspaceCleanup": {
         "folderCluster": {
@@ -27783,10 +27861,10 @@
       "moveToWindow": "Déplacer vers la fenêtre",
       "showWindow": "Afficher la fenêtre",
       "mainWindow": "Fenêtre principale",
-      "moveBackToMainWindow": "Ramener dans la fenêtre principale",
-      "moveCountBackToMainWindow": "Ramener {{count}} dans la fenêtre principale",
+      "moveBackToMainWindow": "Déplacer vers la fenêtre principale",
+      "moveCountBackToMainWindow": "Déplacer {{count}} vers la fenêtre principale",
       "showHostWindow": "{{host}} (Afficher la fenêtre)",
-      "moveHostBackToMain": "{{host}} (Ramener dans la fenêtre principale)",
+      "moveHostBackToMain": "{{host}} (Déplacer vers la fenêtre principale)",
       "floatingTerminal": "Terminal flottant",
       "busy": "L’espace de travail est déjà en cours de déplacement entre les fenêtres.",
       "archived": "Les espaces de travail archivés ne peuvent pas être ouverts dans une nouvelle fenêtre.",
@@ -27794,7 +27872,11 @@
       "failed": "Impossible de déplacer l’espace de travail vers la fenêtre.",
       "projectOpenFailed": "Impossible d’ouvrir le projet dans une nouvelle fenêtre.",
       "moveBackFailed": "Impossible de ramener le projet dans la fenêtre principale.",
-      "thisComputer": "Cet ordinateur"
+      "thisComputer": "Cet ordinateur",
+      "andMore_one": "et {{count}} de plus",
+      "andMore_many": "et {{count}} de plus",
+      "andMore_other": "et {{count}} de plus",
+      "moveAllBackToMainWindow": "Déplacer les {{count}} vers la fenêtre principale"
     },
     "projectWindow": {
       "searchProject": "Rechercher dans {{project}}",
@@ -27805,7 +27887,8 @@
     },
     "botWindow": {
       "offlineNotice": "L’hôte est hors ligne. Les actions sont indisponibles jusqu’à sa reconnexion.",
-      "offlineBot": "Bot hors ligne"
+      "offlineBot": "Bot hors ligne",
+      "hostFullNotice": "L’ordinateur de {{bot}} a atteint sa limite de connexions. Orca va continuer d’essayer."
     },
     "tabWindow": {
       "deletedBotFallback": "Bot",
@@ -27817,6 +27900,16 @@
     },
     "threadsSplit": {
       "resize": "Redimensionner la section des fils"
+    },
+    "hoverCard": {
+      "pullRequest": "Pull request {{reference}}",
+      "mergeRequest": "Merge request {{reference}}",
+      "issue": "Issue {{reference}}",
+      "startedByAutomation": "Lancé par une automatisation",
+      "startedBy": "Lancé par {{name}}",
+      "madeWithCli": "Créé avec la CLI Orca",
+      "stopPort": "Arrêter",
+      "stopNamedPort": "Arrêter {{name}}"
     }
   },
   "editor": {
@@ -28207,7 +28300,10 @@
       },
       "authenticationFailed": "Échec de l'authentification. Vérifiez vos identifiants d'accès au dépôt distant.",
       "divergedTwinsPull": "{{upstream}} contient une autre version de votre commit. Faites un Pull pour fusionner les deux, ou un Force Push pour garder la vôtre.",
-      "divergedTwinsForcePush": "Faites un Force Push pour mettre à jour {{upstream}} après le rebase."
+      "divergedTwinsForcePush": "Faites un Force Push pour mettre à jour {{upstream}} après le rebase.",
+      "forcePushDestinationUnverified": "Définissez une branche amont ou choisissez explicitement la destination du push. Actualisez ensuite la vue et vérifiez la branche distante.",
+      "forcePushDestinationChanged": "La destination du push a changé. Actualisez la vue et vérifiez la branche distante.",
+      "trackingIncomplete": "Le push a réussi. Vérifiez la configuration de la branche distante suivie avant le prochain push."
     },
     "submodule": {
       "worktreeOnlyLabel": "Indexer dans le sous-module",
@@ -28909,7 +29005,7 @@
       "more": "Plus de fournisseurs",
       "multiple": "{{value0}} actifs",
       "noWsl": "WSL n’est pas disponible sur cet hôte.",
-      "order": "Faites glisser pour définir la priorité. Vous pouvez toujours passer manuellement aux comptes en pause.",
+      "order": "Faites glisser pour définir la priorité lorsque Claude, Codex ou Antigravity a au moins deux comptes enregistrés. Vous pouvez toujours passer manuellement aux comptes en pause.",
       "pending": "Terminez ou annulez d’abord la connexion en cours.",
       "reapply": "Réappliquer le compte",
       "refresh": "Actualiser l’utilisation de Claude et Codex",
@@ -29148,7 +29244,8 @@
       "toggle": "Afficher ou masquer les détails de la recherche",
       "active": "{{count}} actifs",
       "includeSummary": "Inclure : {{patterns}}",
-      "excludeSummary": "Exclure : {{patterns}}"
+      "excludeSummary": "Exclure : {{patterns}}",
+      "textOnlyNote": "Les filtres et les options de correspondance s’appliquent uniquement à « Texte », pas à « Fichiers »."
     },
     "includePatternTooLong": "Le motif d’inclusion est trop long",
     "excludePatternTooLong": "Le motif d’exclusion est trop long",
@@ -29477,7 +29574,12 @@
   },
   "projectViews": {
     "empty": {
-      "repoSelection": "Aucun des éléments renvoyés par GitHub ne correspond aux dépôts sélectionnés dans Orca."
+      "unmatchedRepos_one": "{{count}} élément est masqué car son dépôt n’a pas été ajouté à Orca ou n’a pas pu être associé à un dépôt distant GitHub.",
+      "unmatchedRepos_many": "{{count}} éléments sont masqués car leurs dépôts n’ont pas été ajoutés à Orca ou n’ont pas pu être associés à un dépôt distant GitHub.",
+      "unmatchedRepos_other": "{{count}} éléments sont masqués car leurs dépôts n’ont pas été ajoutés à Orca ou n’ont pas pu être associés à un dépôt distant GitHub.",
+      "unselectedRepos_one": "{{count}} élément est masqué car son dépôt n’est pas sélectionné dans Orca.",
+      "unselectedRepos_many": "{{count}} éléments sont masqués car leurs dépôts ne sont pas sélectionnés dans Orca.",
+      "unselectedRepos_other": "{{count}} éléments sont masqués car leurs dépôts ne sont pas sélectionnés dans Orca."
     },
     "layout": {
       "board": "Board",
@@ -29555,7 +29657,8 @@
     },
     "columns": {
       "type": "Tapez"
-    }
+    },
+    "hiddenByRepoScope": "Masqués par le périmètre des dépôts : {{count}}"
   },
   "projectField": {
     "updateFailed": "Échec de la mise à jour du champ du projet"
@@ -30405,7 +30508,9 @@
       "unreadable": "Orca n’a pas pu lire ces dossiers d’espace de travail : {{paths}}. Vérifiez que leur lecteur est disponible, puis réessayez.",
       "otherRepo": "Ces dossiers d’espace de travail appartiennent désormais à un autre dépôt : {{paths}}. Corrigez-les ou supprimez-les avec git dans un terminal WSL, puis réessayez."
     },
-    "reviewWorktreeLinks": "Orca met en pause les terminaux de ce projet, redémarre et le rouvre à {{drivePath}}. Les onglets, les terminaux avec leur historique, les discussions et les paramètres sont conservés."
+    "reviewWorktreeLinks": "Orca met en pause les terminaux de ce projet, redémarre et le rouvre à {{drivePath}}. Les onglets, les terminaux avec leur historique, les discussions et les paramètres sont conservés.",
+    "chatsBusy": "Certains chats de ce projet sont en cours. Laissez-les finir ou arrêtez-les, puis réessayez.",
+    "reviewSiblings": "Les autres dépôts du projet rouvrent aussi à leurs chemins Windows : {{paths}}."
   },
   "localBuild": {
     "chooseTitle": "Choisir une build locale d'Orca",
@@ -30807,7 +30912,8 @@
       "blockedWindowsGit": "Tous les worktrees doivent pouvoir être réparés. Ce n’est pas le cas des suivants : {{list}}. Si le dossier d’un worktree a disparu, exécutez dans le projet avec Git pour Windows git worktree remove --force suivi de son chemin. Dans les autres cas, consultez au même endroit la sortie de git worktree list. Choisissez ensuite de nouveau « Réparer ».",
       "blockedWslGit": "Tous les worktrees doivent pouvoir être réparés. Ce n’est pas le cas des suivants : {{list}}. Si le dossier d’un worktree a disparu, exécutez dans le projet depuis WSL git worktree remove --force suivi de son chemin. Dans les autres cas, consultez au même endroit la sortie de git worktree list. Choisissez ensuite de nouveau « Réparer ».",
       "done": "Les liens des worktrees ont été réparés.",
-      "failed": "Orca n’a pas pu réparer ces worktrees. Rien n’a été supprimé. Vérifiez-les avec git worktree list, puis réessayez."
+      "failed": "Orca n’a pas pu réparer ces worktrees. Rien n’a été supprimé. Vérifiez-les avec git worktree list, puis réessayez.",
+      "partial": "Certains liens de worktrees ont été réparés, mais pas ceux-ci : {{paths}}. Choisissez de nouveau « Réparer »."
     },
     "title": "Déplacer des projets vers l'hôte {{distro}}",
     "loading": "Vérification des projets dans {{distro}}…",
@@ -30896,7 +31002,17 @@
       "cancelled": "Déplacement annulé. Rien n'a été déplacé.",
       "finishedEarlierMove": "Orca a d'abord terminé un déplacement précédent vers {{distro}}. Rechargez la fenêtre, puis relancez ce déplacement.",
       "mappedDriveUnverifiable": "Orca n'a pas pu vérifier une lettre de lecteur sur laquelle certains projets sont enregistrés. Assurez-vous que le lecteur est connecté, puis réessayez.",
-      "nothingMovable": "Aucun de ces projets ne peut encore être déplacé vers l'hôte {{distro}}. Chacun indique pourquoi."
+      "nothingMovable": "Aucun de ces projets ne peut encore être déplacé vers l'hôte {{distro}}. Chacun indique pourquoi.",
+      "terminalsStillOpen": "Rien n'a été déplacé, car ces terminaux sont encore ouverts dans les dossiers des projets : {{names}}. Fermez-les, puis réessayez.",
+      "unknownTerminalsNamed": "Rien n'a été déplacé, car Orca ne peut pas déterminer dans quel dossier se trouvent ces terminaux : {{names}}. Fermez-les, puis réessayez.",
+      "unknownTerminals": "Rien n'a été déplacé, car Orca ne peut pas déterminer dans quel dossier se trouvent certains terminaux ouverts. Fermez les terminaux flottants, de configuration et de connexion, puis réessayez.",
+      "outsideTerminalsNamed": "Rien n'a été déplacé, car Orca ne peut pas déterminer dans quel dossier se trouvent ces terminaux : {{names}}. Fermez-les, ou redémarrez Orca pour les fermer, puis réessayez.",
+      "outsideTerminals": "Rien n'a été déplacé, car Orca ne peut pas déterminer dans quel dossier se trouvent certains terminaux ouverts. Redémarrez Orca pour les fermer, puis réessayez.",
+      "terminalServiceSilent": "Rien n'a été déplacé, car le service de terminaux d'Orca n'a pas répondu. Réessayez dans une minute. Si le problème persiste, redémarrez Orca.",
+      "newerTerminalService": "Rien n'a été déplacé, car des terminaux d'une version plus récente d'Orca sont encore en cours d'exécution. Rouvrez-les depuis un terminal indiquant qu'il a été ouvert dans une version plus récente, ou mettez Orca à jour. Réessayez ensuite.",
+      "newerTerminalServiceChats": "Rien n'a été déplacé, car une version plus récente d'Orca exécute encore des terminaux et des discussions. Mettez Orca à jour ou mettez fin à ces discussions, puis réessayez.",
+      "olderTerminalService": "Rien n'a été déplacé, car des terminaux d'une version antérieure d'Orca sont encore en cours d'exécution. Redémarrez Orca pour vous y reconnecter, puis réessayez.",
+      "unknownTerminalService": "Rien n'a été déplacé, car Orca ne peut pas déterminer si une autre version de son service de terminaux est encore en cours d'exécution. Réessayez dans une minute. Si le problème persiste, redémarrez votre ordinateur."
     },
     "step": {
       "preparing": "Préparation",
@@ -30920,7 +31036,11 @@
       "dispatchRunningOne": "Une tâche d'agent est en cours",
       "dispatchRunningMany": "{{n}} tâches d'agent sont en cours",
       "scrollbackTooLargeOne": "Un terminal a un historique de sortie trop volumineux pour être déplacé",
-      "scrollbackTooLargeMany": "{{n}} terminaux ont un historique de sortie trop volumineux pour être déplacés"
+      "scrollbackTooLargeMany": "{{n}} terminaux ont un historique de sortie trop volumineux pour être déplacés",
+      "chatWorking": "Un chat est en cours ou attend une réponse",
+      "chatWorkingNamed": "Chats en cours ou en attente d’une réponse : {{names}}",
+      "chatUnverifiable": "Orca ne peut pas vérifier un chat pour le moment",
+      "chatUnverifiableNamed": "Orca ne peut pas vérifier ces chats pour le moment : {{names}}"
     },
     "blockerHint": {
       "agentWorking": "Laissez-le terminer, ou arrêtez-le dans son terminal, puis revérifiez.",
@@ -30928,7 +31048,8 @@
       "agentNotResumable": "Quittez l'agent dans son terminal, puis revérifiez.",
       "unverifiable": "Patientez un instant, puis revérifiez. Rien n'est arrêté pour permettre le déplacement.",
       "wait": "Attendez la fin, puis revérifiez.",
-      "scrollbackTooLarge": "Effacez la sortie de ces terminaux, puis revérifiez."
+      "scrollbackTooLarge": "Effacez la sortie de ces terminaux, puis revérifiez.",
+      "chatWorking": "Laissez-le finir ou arrêtez-le dans le chat, puis vérifiez à nouveau."
     },
     "scopeRefused": {
       "windowsDrive": "Son dossier se trouve sur un lecteur Windows : il reste donc sur cet ordinateur.",
@@ -30968,7 +31089,7 @@
       "distroReplacedFoldersUnreadable": "Impossible de vérifier quels dossiers de projet sont dans {{distro}}, rien n’a donc été déplacé. Choisissez à nouveau Déplacer vers l’hôte.",
       "distroReplacedRegistryUnreadable": "Impossible de lire la liste des distributions WSL de Windows, rien n’a donc été déplacé. Choisissez à nouveau Déplacer vers l’hôte.",
       "distroReplacedMoveRunning": "Un déplacement vers l’hôte de {{distro}} est déjà en cours. Choisissez à nouveau Déplacer vers l’hôte quand il sera terminé.",
-      "deferred": "Finalisation de votre déplacement vers l'hôte {{distro}} : certains terminaux sont encore occupés.",
+      "deferred": "Finalisation de votre déplacement vers l'hôte {{distro}} : certains terminaux ou chats sont encore occupés.",
       "stuck": "Un déplacement précédent vers l'hôte {{distro}} n'est pas encore entièrement finalisé.",
       "declined": "Le déplacement est en pause, car vous avez ramené ces projets sur cet ordinateur.",
       "stateLost": "Orca a perdu votre choix précédent pour {{distro}} et ne déplacera donc pas ces projets de lui-même.",
@@ -30997,7 +31118,9 @@
       "autoMovedNoticeSkippedNamed_one": "{{count}} projet est resté sur cet ordinateur car son dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
       "autoMovedNoticeSkippedNamed_many": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
       "autoMovedNoticeSkippedNamed_other": "{{count}} projets sont restés sur cet ordinateur car leur dossier existe déjà en tant que projet sur l’hôte WSL : {{names}}. Supprimez la copie inutile. Pour conserver celle de cet ordinateur, supprimez d’abord le projet sur l’hôte {{distro}}, puis utilisez Déplacer des projets pour cet hôte dans les Paramètres.",
-      "autoMovedNoticeSkippedNamesMore": "{{names}} et {{others}} autres"
+      "autoMovedNoticeSkippedNamesMore": "{{names}} et {{others}} autres",
+      "chatNotOpened": "Orca n’a pas pu ouvrir ce chat. Vérifiez à nouveau pour actualiser.",
+      "showChat": "Afficher le chat"
     },
     "bridgePrompt": {
       "label": "Déplacer les projets vers l'hôte {{distro}}",
@@ -31752,7 +31875,6 @@
       "hideBotWorkspaces": "Masquer les espaces de travail des bots",
       "hideBotWorkspacesAria": "Lister les espaces de travail d’un bot, créés ou repris, uniquement sous le bot et non dans leur projet",
       "madeBy": "Créé par {{name}}",
-      "botHeader": "Bot",
       "moveToProject": "Déplacer vers le projet",
       "heading": "Espaces de travail · {{total}}"
     },
@@ -32842,7 +32964,8 @@
       "waitingForUntil": "Attend {{label}} · jusqu’à {{time}}",
       "connecting": "Connexion…",
       "share": "Partager…",
-      "permissionNeeded": "Autorisation requise"
+      "permissionNeeded": "Autorisation requise",
+      "hostFull": "Limite de connexions atteinte"
     },
     "items": {
       "chatDeletedFallback": "Le chat d’origine a été supprimé. Ouvre Home Chat à la place.",
@@ -33246,7 +33369,10 @@
         "everyone": "Tout le monde"
       },
       "kindConnector": "Chat {{source}}",
-      "emptyHint": "Les nouveaux chats, les exécutions d’automatisations et leurs workers apparaîtront ici."
+      "emptyHint": "Les nouveaux chats, les exécutions d’automatisations et leurs workers apparaîtront ici.",
+      "moreRuns_one": "{{count}} autre exécution",
+      "moreRuns_many": "{{count}} autres exécutions",
+      "moreRuns_other": "{{count}} autres exécutions"
     },
     "needs": {
       "access": "{{person}} a demandé l’accès",
@@ -34983,6 +35109,12 @@
         "continue": "Continuer dans Slack",
         "adding": "Ajout de {{name}} à Slack…",
         "ownApproval": "Slack demande une approbation séparée pour {{name}}."
+      },
+      "admin": {
+        "ask": "Demander à l’administrateur",
+        "asked": "Votre administrateur Slack a été prévenu.",
+        "check": "Revérifier",
+        "denied": "Slack ne l’a pas autorisé. Seul votre administrateur Slack peut changer cela."
       }
     },
     "whoCanAsk": {
@@ -35267,7 +35399,7 @@
       "errors": {
         "capacityReached": "Orca ne peut pas être ajouté à d’autres serveurs Discord pour le moment. Réessayez plus tard.",
         "off": "Discord n’est pas encore disponible.",
-        "notAllowed": "Discord n’est pas encore activé pour ce compte Orca.",
+        "notAllowed": "Discord n’est pas disponible pour ce compte.",
         "notLinked": "Associez d’abord votre compte Discord, puis réessayez.",
         "notInstalled": "Orca n’est pas installé sur ce serveur Discord.",
         "notConnected": "Ce serveur Discord est déjà déconnecté.",
@@ -35645,10 +35777,10 @@
       "notFound": "Le bot n’est plus disponible.",
       "failed": "Impossible d’ouvrir le bot dans une nouvelle fenêtre.",
       "moveBackFailed": "Impossible de ramener le bot dans la fenêtre principale.",
-      "moveBackToMainWindow": "Ramener dans la fenêtre principale",
       "openCountInNewWindow_one": "Ouvrir {{count}} bot dans une nouvelle fenêtre",
       "openCountInNewWindow_many": "Ouvrir {{count}} bots dans une nouvelle fenêtre",
-      "openCountInNewWindow_other": "Ouvrir {{count}} bots dans une nouvelle fenêtre"
+      "openCountInNewWindow_other": "Ouvrir {{count}} bots dans une nouvelle fenêtre",
+      "openItemsInNewWindow": "Ouvrir {{count}} dans une nouvelle fenêtre"
     },
     "batchMenu": {
       "pauseDisabled": "Mettre les bots en pause",
@@ -36436,7 +36568,8 @@
           "workspaceMissing": "L'espace de travail n'existe plus",
           "forceNeedsApproval": "Confirmation requise avant la suppression forcée",
           "hostOwnerUnclear": "Hôte propriétaire incertain",
-          "removalFailed": "Échec de la suppression"
+          "removalFailed": "Échec de la suppression",
+          "pairedServerUpdateRequired": "Le serveur associé doit être mis à jour"
         },
         "failedCount_many": "Impossible de supprimer {{count}} espaces de travail",
         "keptFolders_many": "{{count}} dossiers conservés pour de nouveaux checkouts",
@@ -36496,7 +36629,9 @@
       "selected_many": "{{count}} sur {{total}}",
       "selected_other": "{{count}} sur {{total}}"
     },
-    "memberOnOtherFilesystem": "« {{member}} » se trouve sur {{memberPlace}}, mais le dossier de cet espace de travail est sur {{rootPlace}}, où son checkout ne fonctionnerait pas. Choisissez un dossier d’espaces de travail sur {{memberPlace}} dans les paramètres de ce projet, ou retirez « {{member}} », puis réessayez."
+    "memberOnOtherFilesystem": "« {{member}} » se trouve sur {{memberPlace}}, mais le dossier de cet espace de travail est sur {{rootPlace}}, où son checkout ne fonctionnerait pas. Choisissez un dossier d’espaces de travail sur {{memberPlace}} dans les paramètres de ce projet, ou retirez « {{member}} », puis réessayez.",
+    "looseFilesAcrossDrives": "Orca n’a pas pu lier certains fichiers hors Git entre deux lecteurs. Ouvrez-les dans le dossier du projet ou créez un espace de travail sur le même lecteur que le projet.",
+    "looseFilesUnavailable": "Orca n’a pas pu lier certains fichiers hors Git à cet espace de travail. Ouvrez-les dans le dossier du projet."
   },
   "orchestration": {
     "progressNote": {
@@ -36632,7 +36767,6 @@
   "window": {
     "workspaceHeader": {
       "moveBack": "Ramener",
-      "moveBackToMain": "Ramener dans la fenêtre principale",
       "moveBackToProject": "Ramener dans la fenêtre du projet",
       "moveBackToBot": "Ramener dans la fenêtre du bot"
     },
@@ -36649,6 +36783,14 @@
       "reparentedTitle": "{{name}} a été déplacé vers {{window}} avec son parent",
       "moveFailedNoActiveWorkspace": "Sélectionnez un espace de travail avant de le déplacer vers une nouvelle fenêtre",
       "moveFailedArchived": "Les espaces de travail archivés ne peuvent pas être ouverts dans une nouvelle fenêtre"
+    },
+    "dropHighlight": {
+      "dropHere": "Déposer ici",
+      "dropNamed": "Déposer {{name}} ici",
+      "dropBots": "Déposer {{count}} bots ici",
+      "dropWorkspaces": "Déposer {{count}} espaces de travail ici",
+      "dropItems": "Déposer {{count}} éléments ici",
+      "cannotDropHere": "Impossible de déposer ici"
     }
   },
   "ownership": {

@@ -193,7 +193,6 @@ export function useSourceControlPanelModel() {
     hostedReviewReviewLabel: hostedReviewCreateCopy.reviewLabel,
     hasSuppressedGitHubPRState: suppressedGitHubPRState !== null,
     conflictOperation,
-    effectiveBaseRef,
     rebaseMenu: rebaseModel,
     suppressPullAfterRebase,
     divergedTwinsNextStep
