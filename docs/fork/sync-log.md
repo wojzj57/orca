@@ -3,6 +3,86 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.322 — merged via PR #24 (2026-12-25)
+
+- Release: `v1.4.322`, published `2026-12-24T15:06:49Z`, `draft=false`,
+  `prerelease=false`, Release id `496229059`, Windows x64 `orca-windows-setup.exe`
+  digest `sha256:3dd5730b7ff805ef843936bdc295ee6bbc9e5a4b2f7e92a917434c9aa7123326`.
+- Annotated tag object `911a8842fce5a9fa23db10dd8d63741bfe704d5a`, tagger date
+  `2026-12-24T14:35:14Z`, dereferences to source commit
+  `c5ec58c36a9a914e56abd73b93273a5717efbe80` (`release: v1.4.322`), parent
+  `c229899e0acefb1d3ec1b94236a91a8cc725e96d`.
+- Fork `main` at start and before merge: `a9eaf9332c03bbdd6dbd147ea159a6ac3d625e25`;
+  common ancestor `6c93cf17db317b10d62aa231676ebae7b4557ed4`; source commit not an
+  ancestor of fork main (real update). Scale: 1,047 upstream commits / 5,123 changed
+  files (1,085 A, 4,009 M, 28 D, 1 R), fork side 669 changed files, 123 both-modified
+  files, 21 conflicts.
+- Merge commit: `99db9398c61ad2e735e5483dfaea8498a0c35948`, parents
+  `a9eaf9332c03bbdd6dbd147ea159a6ac3d625e25` and
+  `c5ec58c36a9a914e56abd73b93273a5717efbe80`. Both histories retained; hooks isolated
+  for the merge commit (decision D8) with equivalent checks run manually. Follow-up
+  adaptations on the branch: `e20db0933da` (upstream task-folder/setup contracts),
+  `ed1027a890b` (blocking-helper baseline to 5,249), `b37552f8703` (recursive three-way
+  i18n key union), `ae28a3d2767` (planner version derived from `package.json`),
+  `69dc0cbe0af` (`package.json` key order for the CI format gate).
+- Resolutions: recursive three-way i18n key union per decision D4 — independent audit of
+  426,414 leaf keys found zero lost fork-only keys, zero retained upstream-deleted keys
+  and zero conflict-precedence violations; `sameHostedReviewRemoteUrl` kept CNB/Gongfeng
+  remote-identity semantics on upstream's new cleanup contract; fork metadata receipts
+  and setup guards ported onto upstream's task-folder contracts; `package.json` version
+  `1.4.322` keeps the fork's `TableOfContents.tsx` lint override. No customization
+  removed or downgraded; no feature duplication (upstream GitHub PR reviews are
+  disjoint from fork CNB/Gongfeng bindings).
+- User decision: item 51 accepted upstream `feat(windows): let users choose the install
+  folder (#79922)` — `nsis.oneClick=false` plus `config/nsis/orca-install-directory.nsh`,
+  manual installs show a folder page while updates stay unattended. Fork's inert update
+  feed and a/b release policy are unchanged.
+- PR: [#24](https://github.com/wojzj57/orca/pull/24), branch
+  `wojzj57/fork-upgrade-v1.4.322`, head `69dc0cbe0af3d83cfe7ad15d0935d5ff9fc4495d`.
+- Independent review: dispatch `ctx_a6a7eadc3247` (same `claude` /
+  `lightbox/hy4-eval.db46495ab794492b[1m]` model, isolated worktree, read-only),
+  verdict PASS: both histories, 8 capabilities / 85 anchors, 123 both-modified paths,
+  21 conflicts, D3/D4/D5 resolutions, 426,414-key i18n audit, no other D7 escalation.
+  Full report kept outside the public repo.
+- Author-side gates: `pnpm tc:node` (26,384), `pnpm tc:web` (21,561), `pnpm tc:cli`
+  (6,721), `pnpm check:ratchets`, root/JS-plugin/code-quality lint, full localization
+  suite, generated-file gates, `node tests/fork/check-fork-contract.mjs` (8
+  capabilities / 85 anchors), fork regression 22 files / 158 tests, Windows x64 NSIS
+  packaging (207,204,831 bytes, SHA-256
+  `3acec6172f778a99d34014fc637b5dc7c017054c3527ed0269517165af8dbd04`), packaged CLI
+  smoke and offline release gates. Windows environment exception: local
+  `pnpm check:changed` passes 55 of 58 checks; `format` fails on CRLF checkouts
+  (`core.autocrlf=true`, git blobs are LF), `changed-code quality` and
+  `unit tests (related)` hit `ENAMETOOLONG` / the 30-minute timeout with 5,097 changed
+  paths. Equivalent gates were run individually and CI runs the full aggregate.
+- Isolated UI acceptance: silent install (`/S /D=<scratch>`) of the local NSIS,
+  hidden launch with `ORCA_BACKGROUND_LAUNCH=1`, isolated HOME/APPDATA/user-data,
+  CDP renderer at 1440x900, Chinese onboarding, sidebar workspace cards and chat
+  surfaces; two screenshots kept as evidence outside the public repo.
+- CI run `51730952491` (PR Checks on final head `69dc0cbe0af`): `PR checks passed`,
+  typecheck, static analysis, code quality, localization and generated files, ratchets,
+  cross-version wire compatibility, package (windows), package tests (windows),
+  `e2e / changed e2e specs` and all 32 test shards pass; `fork customization contract`
+  run `51730952430`, Windows typecheck parity `51730952975`, Required sections pass.
+  First head `ae28a3d2767` had one real failure (`static analysis` on `package.json`
+  key order), fixed by ordinary push `69dc0cbe0af` and re-verified. Known
+  environmental exceptions: four macOS/round-trip jobs cancelled by runner capacity
+  (`runtime (macos-latest)`, `ZCode credentials (macos-15)`, `smoke (arm64, macos-15)`,
+  `round-trip`); none is in the `PR checks passed` aggregate.
+- Merged as Merge Commit `228d35b1cd7f0e50b9e830192b51da8d468c6adf`
+  (`Merge pull request #24`), parents `a9eaf9332c03bbdd6dbd147ea159a6ac3d625e25` and
+  `69dc0cbe0af3d83cfe7ad15d0935d5ff9fc4495d`; source commit
+  `c5ec58c36a9a914e56abd73b93273a5717efbe80` is an ancestor of the resulting `main`.
+- Automatic prerelease run `51733911340` (all four jobs success) published
+  [v1.4.322-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.322-a1) on
+  `2026-12-25T06:03:19Z` with `target_commitish` equal to the merge commit
+  `228d35b1cd7f0e50b9e830192b51da8d468c6adf`. Only asset `orca-windows-setup.exe`
+  (207,219,723 bytes); GitHub asset digest, the Release body's Installer SHA-256 and
+  the downloaded installer's computed SHA-256 are all
+  `9a79bef748d0d5db83e4964120de873ac5814aaa57f6fea6275756177ee4f388`. Unsigned Windows
+  x64 NSIS, public updates disabled, no automatic update feed; no promotion to stable
+  and no public b release.
+
 ## v1.4.321 — merged via PR #22 (2026-12-23)
 
 - Release: `v1.4.321`, published `2026-12-23T11:59:45Z`, `draft=false`,
