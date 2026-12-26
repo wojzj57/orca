@@ -9,6 +9,7 @@ import {
   foldAgentLeadStatus
 } from '../../../agent-status/lifecycle/agent-lead-status-fold'
 import { readMuseStartingEffort, settleMuseEffortChange } from './muse-live-effort'
+import { readMuseStartingEffort } from './muse-live-effort'
 import {
   applyMuseChildHook,
   hideMuseChildApprovals,

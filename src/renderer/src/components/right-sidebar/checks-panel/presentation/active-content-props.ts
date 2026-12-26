@@ -32,8 +32,6 @@ export type ChecksPanelActiveContentModel = Pick<
   | 'detachedHeadDisplay'
   | 'editingTitle'
   | 'gitLabPipelineCheck'
-  | 'isFixingChecksWithAI'
-  | 'isPanelVisible'
   | 'isRefreshing'
   | 'isResolvingConflictsWithAI'
   | 'pendingCommentResolutionRef'
@@ -51,7 +49,7 @@ export type ChecksPanelActiveContentModel = Pick<
     | 'activeConflictReview'
     | 'activeGitLabReview'
     | 'activeReview'
-    | 'linkedGitLabMR'
+    | 'hostedReviewActionState'
     | 'pr'
     | 'setChecksPanelContentRef'
   > &
@@ -88,6 +86,7 @@ export type ChecksPanelActiveContentModel = Pick<
     | 'handleOpenPR'
     | 'handleOpenStackPR'
     | 'handleUnlinkReview'
+    | 'isFixingChecksWithAI'
   > &
   Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
   Pick<ChecksPanelAiQueueState, 'handleResolveCommentsWithAI' | 'handleResolveConflictsWithAI'> &

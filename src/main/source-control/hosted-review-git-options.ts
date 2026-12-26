@@ -20,7 +20,7 @@ export type HostedReviewExecutionOptions = {
   localGitExecOptions?: HostedReviewLocalGitOptions
   cnbPlatformScope?: CnbHostedReviewPlatformScope
   /** Configured Orca shared links are clean only when untracked real symlinks, never user files. */
-  sharedLinkPaths?: readonly string[]
+  sharedLinks?: { repoPath: string; paths: readonly string[] }
 }
 
 export function hostedReviewReadExecutionOptions(

@@ -107,15 +107,116 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
         ]
       : [])
   ])
-  const requestIdentityRef = useRef(requestIdentity)
-  useLayoutEffect(() => {
-    requestIdentityRef.current = requestIdentity
-  }, [requestIdentity])
-  const { fetchChecks, gongfengChecksRead } = useChecksPanelProviderChecks(
-    modelRef,
-    requestIdentity,
-    requestIdentityRef,
-    policyRef
+  const gitLabDetailsLoadingGenerationRef = useRef(0)
+  const sameFlushGitLabReadRef = useRef<{
+    key: string
+    read: ReturnType<typeof fetchGitLabMRDetailsForChecks>
+  } | null>(null)
+  const fetchChecks = useCallback(
+    async ({
+      force = false,
+      prNumberOverride,
+      wakeWslDistro = false,
+      background = false
+    }: {
+      force?: boolean
+      prNumberOverride?: number | null
+      /** Refresh or a check action: a user act that may start a stopped WSL distro. */
+      wakeWslDistro?: boolean
+      /** The panel's own timer: a paired host may answer from its last read at its cadence. */
+      background?: boolean
+    } = {}) => {
+      const {
+        repo,
+        prNumber,
+        branch,
+        pr,
+        prCacheKey,
+        fetchPRChecks,
+        isCurrentAsyncResult,
+        setChecksLoading,
+        setChecks,
+        setChecksError,
+        pollIntervalRef,
+        prevChecksRef
+      } = modelRef.current
+      const targetPRNumber = prNumberOverride ?? prNumber
+      if (!repo || !targetPRNumber) {
+        return
+      }
+      setChecksLoading(true)
+      await runWithFinally(
+        async () => {
+          try {
+            const requestKey = checksPanelAsyncResultKey(
+              prCacheKey,
+              branch,
+              targetPRNumber,
+              pr?.prRepo,
+              pr?.headSha
+            )
+            const result = await fetchPRChecks(
+              repo.path,
+              targetPRNumber,
+              branch,
+              pr?.headSha,
+              pr?.prRepo,
+              {
+                force,
+                throwOnError: true,
+                repoId: repo.id,
+                repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
+                ...(wakeWslDistro ? { wakeWslDistro: true } : {}),
+                ...(background ? { background: true } : {})
+              }
+            )
+            if (!isCurrentAsyncResult(requestKey)) {
+              return
+            }
+            setChecks(result)
+
+            // Unchanged details back off; a changed result restores the selected cadence.
+            const signature = policyRef.current.accept(result)
+            pollIntervalRef.current = nextChecksPollBackoffMs(
+              pollIntervalRef.current,
+              signature === prevChecksRef.current ? 'unchanged' : 'changed'
+            )
+            prevChecksRef.current = signature
+          } catch (err) {
+            if (
+              !isCurrentAsyncResult(
+                checksPanelAsyncResultKey(
+                  prCacheKey,
+                  branch,
+                  targetPRNumber,
+                  pr?.prRepo,
+                  pr?.headSha
+                )
+              )
+            ) {
+              return
+            }
+            // A stopped WSL distro is refused, not failed: the shown checks stay, Refresh starts it.
+            if (!isWslDistroNotRunningRefusal(err)) {
+              console.warn('Failed to fetch PR checks:', err)
+            }
+            setChecksError(checksPanelLoadErrorMessage(err, getRepoExecutionHostId(repo)))
+            policyRef.current.fail()
+            pollIntervalRef.current = nextChecksPollBackoffMs(pollIntervalRef.current, 'failed')
+          }
+        },
+        () => {
+          if (
+            isCurrentAsyncResult(
+              checksPanelAsyncResultKey(prCacheKey, branch, targetPRNumber, pr?.prRepo, pr?.headSha)
+            )
+          ) {
+            setChecksLoading(false)
+          }
+        }
+      )
+    },
+    []
   )
   const gitLabDetailsLoadingGenerationRef = useRef(0)
 
@@ -202,14 +303,26 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
       await runWithFinally(
         async () => {
           try {
-            const details = await fetchGitLabMRDetailsForChecks({
+            const readArgs = {
               repoPath: repo.path,
               repoId: repo.id,
               iid: targetMRNumber,
               repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree),
               projectRef: targetProjectRef,
               background
-            })
+            }
+            const readKey = JSON.stringify(readArgs)
+            const shared = background ? sameFlushGitLabReadRef.current : null
+            const read =
+              shared?.key === readKey ? shared.read : fetchGitLabMRDetailsForChecks(readArgs)
+            if (background && read !== shared?.read) {
+              // The timer and tab entry read in one effects flush; a later read must start fresh.
+              sameFlushGitLabReadRef.current = { key: readKey, read }
+              queueMicrotask(() => {
+                sameFlushGitLabReadRef.current = null
+              })
+            }
+            const details = await read
             if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
               return
             }

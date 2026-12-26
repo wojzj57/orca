@@ -22,7 +22,7 @@ import {
   resolveGitHubPRStackMergeDecision
 } from '../../../../../../shared/github/pull-requests/merge/pull-request-stack-merge'
 import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
-import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
+import { getDeleteStateForWorktreeHost } from '@/store/slices/worktrees/teardown/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
 import {
   ClosedReviewActions,
@@ -31,6 +31,7 @@ import {
   MergedReviewActions
 } from './HostedReviewStateActions'
 import { useHostedReviewActions, type HostedReviewActionInfo } from './use-hosted-review-actions'
+import type { HostedReviewActionState } from './use-hosted-review-action-state'
 import {
   RIGHT_SIDEBAR_MERGE_PRIMARY_BUTTON_CLASS,
   RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS,
@@ -41,11 +42,19 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { getGitHubPRStackMergeBlocker, getGitHubPRStackMergeScope } from './github-pr-stack-merge'
 
-type HostedReviewActionsProps = {
+export default function HostedReviewActions({
+  review,
+  githubPR,
+  repo,
+  worktree,
+  actionState,
+  onRefreshReview
+}: {
   review: HostedReviewActionInfo
   githubPR?: PRInfo | null
   repo: Repo
   worktree: Worktree
+  actionState: HostedReviewActionState
   onRefreshReview: () => Promise<void>
 }
 
@@ -155,11 +164,8 @@ function MutableHostedReviewActions({
     () => resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
     [githubPR?.mergeMethodSettings, isGitLab]
   )
+  const { merging, readying, stateUpdating, actionError } = actionState
   const {
-    merging,
-    readying,
-    stateUpdating,
-    actionError,
     handleMerge,
     handleAutoMerge,
     handleMarkReadyForReview,
@@ -174,6 +180,7 @@ function MutableHostedReviewActions({
     reviewLabel,
     defaultMergeMethod: mergeMethods.defaultMethod,
     autoMergeAction: mergePresentation.autoMergeAction,
+    actionState,
     onRefreshReview
   })
   const isUpdatingReviewState = stateUpdating !== null

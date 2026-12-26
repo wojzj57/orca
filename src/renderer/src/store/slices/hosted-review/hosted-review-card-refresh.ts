@@ -40,8 +40,7 @@ export function refreshHostedReviewCard(
     currentHeadOid: args.currentHeadOid ?? null,
     ...(args.admissionTier ? { admissionTier: args.admissionTier } : {}),
     repoOwnerExecutionHostId: args.repoOwnerExecutionHostId,
-    ...(args.currentHeadOid !== undefined ? { currentHeadOid: args.currentHeadOid } : {}),
-    // Every caller follows a user act (Refresh, or a review created, linked or edited), so it may start a stopped WSL distro (E9).
+    // Every caller follows a user act (Refresh, or a review created, linked or edited), so it may start a stopped WSL distro.
     wakeWslDistro: true,
     linkedGitHubPR: args.linkedGitHubPR ?? null,
     ...(fallbackGitHubPR !== null ? { fallbackGitHubPR } : {}),

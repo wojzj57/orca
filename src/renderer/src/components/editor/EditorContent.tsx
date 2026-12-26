@@ -3,7 +3,6 @@ import { appStoreActions } from '@/store/actions'
 import type { ActivePluginCustomEditor } from '@/store/plugins/file-editors/plugin-custom-editors'
 import type { MarkdownViewMode, OpenFile } from '@/store/slices/editor/types/open-file'
 import type { PendingEditorReveal } from '@/store/slices/editor/types/pending-editor-reveal'
-import type { GitDiffResult } from '../../../../shared/git/diff/git-diff-compare-types'
 import type { GitStatusEntry } from '../../../../shared/git/status/git-status-types'
 import { CheckRunDetailsPanel } from './check-details/panel/CheckRunDetailsPanel'
 import { CombinedDiffViewer, MarkdownPreview } from './editor-lazy-views'
@@ -16,10 +15,11 @@ import { markdownPreviewContent } from './markdown-preview/markdown-preview-cont
 import {
   HOST_STARTED,
   USER_RETRY,
+  type DiffContent,
   type FileContent,
   type ReloadContentOptions
 } from './loading/editor-panel-content-types'
-import { buildFileViewPreferenceKey as buildPdfScalePreferenceKey } from './view-mode/file-view-preference-storage'
+import { buildFileViewPreferenceKey as buildPdfScalePreferenceKey } from '@/lib/editor/appearance/file-view-preference-storage'
 import { useTranslate } from '@/i18n/use-translate'
 import { useEditorConflictNavigation } from './conflict-review/useEditorConflictNavigation'
 import { useMarkdownDocuments } from './markdown/documents/useMarkdownDocuments'
@@ -83,7 +83,7 @@ export function EditorContent({
   viewStateScopeId: string
   isVisible?: boolean
   fileContents: Record<string, FileContent>
-  diffContents: Record<string, GitDiffResult>
+  diffContents: Record<string, DiffContent>
   editBuffers: Record<string, string>
   openFiles: OpenFile[]
   worktreeEntries: GitStatusEntry[]

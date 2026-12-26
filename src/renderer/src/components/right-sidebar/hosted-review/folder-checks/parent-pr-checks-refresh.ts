@@ -8,6 +8,11 @@ import type { GitHubRepositoryIdentity } from '../../../../../../shared/github/r
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { AppState } from '@/store/types'
+import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
+import { hasUniqueIndexedRepositoryHost } from '@/lib/workspace/ownership/repository-owner-index'
+import { reviewRepositoryOf } from '@/lib/source-control/review/review-owner'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { compareWorktreeDisplayName } from '../../../../../../shared/worktree/display-name-order'
@@ -26,7 +31,6 @@ type FetchHostedReview = (
     force?: boolean
     repoId?: string
     repoOwnerExecutionHostId?: string
-    linkedGongfengMR?: StoredGongfengReview | null
     staleWhileRevalidate?: boolean
     linkedGitHubPR?: number | null
     linkedGitLabMR?: number | null
@@ -44,13 +48,24 @@ type FetchPRChecks = (
   branch?: string,
   headSha?: string,
   prRepo?: GitHubRepositoryIdentity | null,
-  options?: { repoId?: string; force?: boolean; throwOnError?: boolean; wakeWslDistro?: boolean }
+  options?: { repoId?: string; repoOwnerExecutionHostId?: string; force?: boolean }
 ) => Promise<PRCheckDetail[]>
+
+type ReviewFetchOwner = { repoId: string; repoOwnerExecutionHostId?: string }
+
+/** Pins a read to the row's host. Left out when that host has several rows for the id, since reads then reject it. */
+export function reviewFetchOwner(repos: readonly Repo[], repo: Repo): ReviewFetchOwner {
+  const hostId = getRepoExecutionHostId(repo)
+  return hasUniqueIndexedRepositoryHost(repos, repo.id, hostId)
+    ? { repoId: repo.id, repoOwnerExecutionHostId: hostId }
+    : { repoId: repo.id }
+}
 
 export type ParentPrChecksRefreshCandidate = {
   identity: string
   worktree: Worktree
   repo: Repo
+  fetchOwner: ReviewFetchOwner
   branch: string
   linkedReview: boolean
   knownReview: boolean
@@ -73,13 +88,13 @@ export function getParentPrChecksRefreshCandidates({
   knownReviewIdentities = new Set()
 }: {
   worktrees: readonly Worktree[]
-  repos: readonly Repo[]
-  reviewScopes?: ReadonlyMap<string, string | null>
+  repos: AppState['repos']
   knownReviewIdentities?: ReadonlySet<string>
 }): ParentPrChecksRefreshCandidate[] {
+  const repoMap = getIndexedRepoMap(repos)
   return worktrees
     .map((worktree) => {
-      const repo = resolveReviewRepository(repos, worktree)
+      const repo = reviewRepositoryOf(repoMap, worktree)
       const branch = getBranchName(worktree)
       if (!repo || isFolderRepo(repo) || worktree.isBare || !branch) {
         return null
@@ -93,6 +108,7 @@ export function getParentPrChecksRefreshCandidates({
         identity,
         worktree,
         repo,
+        fetchOwner: reviewFetchOwner(repos, repo),
         branch,
         linkedReview: hasLinkedReview(worktree, repo),
         knownReview: knownReviewIdentities.has(identity)
@@ -148,11 +164,12 @@ async function refreshParentPrChecksCandidate(
   try {
     const review = await fetchHostedReviewForBranch(candidate.repo.path, candidate.branch, {
       force,
-      repoId: candidate.repo.id,
-      repoOwnerExecutionHostId: getRepoExecutionHostId(candidate.repo),
-      ...getLinkedReviewHints(candidate.worktree, candidate.repo),
-      userRefresh: force,
-      ...(force && { wakeWslDistro: true }),
+      ...candidate.fetchOwner,
+      linkedGitHubPR: candidate.worktree.linkedPR ?? null,
+      linkedGitLabMR: candidate.worktree.linkedGitLabMR ?? null,
+      linkedBitbucketPR: candidate.worktree.linkedBitbucketPR ?? null,
+      linkedAzureDevOpsPR: candidate.worktree.linkedAzureDevOpsPR ?? null,
+      linkedGiteaPR: candidate.worktree.linkedGiteaPR ?? null,
       currentHeadOid: candidate.worktree.head ?? null,
       staleWhileRevalidate: !force
     })
@@ -188,7 +205,7 @@ async function refreshParentPrChecksCandidate(
         candidate.branch,
         review.headSha,
         review.githubRepository ?? null,
-        { repoId: candidate.repo.id, force }
+        { ...candidate.fetchOwner, force }
       )
     }
     return { kind: 'found', review }

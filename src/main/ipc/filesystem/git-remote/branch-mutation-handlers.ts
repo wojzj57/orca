@@ -1,10 +1,3 @@
-import { ipcMain } from 'electron'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import {
-  forgeReviewPublishProvider,
-  resolveForgeReviewPublishTarget
-} from '../../../../shared/source-control/hosted-review/forge-review-publish-target'
-import { splitWorktreeId, worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { GitPushTarget } from '../../../../shared/worktree/types'
 import { gitFastForward, gitPull, gitPush } from '../../../git/remotes/remote'
@@ -76,7 +69,7 @@ function publishedReviewTargetForPath(
 
 export function registerGitRemoteBranchMutationHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   const { store } = context
 

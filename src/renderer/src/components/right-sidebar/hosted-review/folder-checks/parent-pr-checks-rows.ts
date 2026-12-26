@@ -6,6 +6,11 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { getRepoHostIdentity } from '../../../../../../shared/repository/repo-host-identity'
+import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
+import { reviewRepositoryOf } from '@/lib/source-control/review/review-owner'
+import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { getWorktreeCardPrDisplay } from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { linkedReviewHintKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
@@ -37,13 +42,7 @@ type ParentPrChecksRowSourceArgs = Omit<BuildParentPrChecksRowsArgs, 'repos'>
 export function buildParentPrChecksProjection(
   args: BuildParentPrChecksRowsArgs
 ): ParentPrChecksProjection {
-  const rows = args.worktrees.map((worktree) =>
-    buildParentPrChecksRow({
-      ...args,
-      worktree,
-      repo: resolveReviewRepository(args.repos, worktree)
-    })
-  )
+  const rows = buildParentPrChecksRows({ ...args, repoMap: getIndexedRepoMap(args.repos) })
   const groups = PARENT_PR_CHECKS_GROUP_ORDER.map((key) => ({
     key,
     label: PARENT_PR_CHECKS_GROUP_LABELS[key],
@@ -53,13 +52,13 @@ export function buildParentPrChecksProjection(
 }
 
 export function buildParentPrChecksRows(
-  args: ParentPrChecksRowSourceArgs & { repoById: ReadonlyMap<string, Repo> }
+  args: ParentPrChecksRowSourceArgs & { repoMap: Map<string, Repo> }
 ): ParentPrChecksRow[] {
   return args.worktrees.map((worktree) =>
     buildParentPrChecksRow({
       ...args,
       worktree,
-      repo: args.repoById.get(worktree.repoId) ?? null
+      repo: reviewRepositoryOf(args.repoMap, worktree)
     })
   )
 }
@@ -94,19 +93,9 @@ export function getParentPrChecksRefreshIdentity(
   scope?: string | null
 ): string {
   return [
-    scope ?? '',
-    worktree.id,
+    getWorktreeHostIdentity(worktree),
     worktree.instanceId ?? '',
-    worktree.hostId ?? '',
-    worktree.runtimeOwnerEnvironmentId ?? '',
-    worktree.head ?? '',
-    repo?.executionHostId ?? '',
-    repo?.connectionId ?? '',
-    repo?.path ?? '',
-    repo?.gitRemoteIdentity?.canonicalKey ?? '',
-    worktree.pushTarget?.remoteUrl ?? '',
-    worktree.pushTarget?.branchName ?? '',
-    repo?.id ?? worktree.repoId,
+    repo ? getRepoHostIdentity(repo) : worktree.repoId,
     branch ?? '',
     linkedReviewHintKey(getLinkedReviewHints(worktree, repo)),
     ...(parseCnbRepository(repo?.gitRemoteIdentity?.remoteUrl ?? '') ? [worktree.head ?? ''] : [])
@@ -161,11 +150,7 @@ function buildParentPrChecksRow(
   const detailNames = getCheckDetailNames(checkDetails, status)
 
   return {
-    id: JSON.stringify([
-      args.worktree.hostId,
-      args.worktree.runtimeOwnerEnvironmentId,
-      args.worktree.id
-    ]),
+    id: getWorktreeHostIdentity(args.worktree),
     refreshIdentity,
     worktree: args.worktree,
     repo: args.repo,

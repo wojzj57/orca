@@ -38,7 +38,7 @@ export function useSourceControlCreatePrIntentFlows(
     setGitBranchCompareResult,
     setGitStatus,
     setHostedReviewCreationState,
-    setIsExecutingBulk,
+    bulkOperation,
     setUpstreamStatus,
     updateCommitDraft,
     updateWorktreeGitIdentity,
@@ -102,14 +102,10 @@ export function useSourceControlCreatePrIntentFlows(
     refreshGitStatusForCreatePrIntent: createPrIntentProbes.refreshGitStatusForCreatePrIntent,
     remoteStatus,
     runRemoteAction,
-    setIsExecutingBulk,
+    bulkOperation,
     updateCommitDraft,
     worktreePath
   })
 
   return { ...createPrIntentReview, ...createPrIntentProbes, ...createPrIntentRun }
 }
-
-export type SourceControlCreatePrIntentFlows = ReturnType<
-  typeof useSourceControlCreatePrIntentFlows
->

@@ -20,6 +20,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { hostedReviewBaseNeedsExactRefSupport } from '../../../../../shared/source-control/hosted-review/hosted-review-refs'
+import { hostedReviewCreateReplyBudget } from '../../../../../shared/source-control/hosted-review/hosted-review-create-timeout'
 import {
   HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY,
   HOSTED_REVIEW_EXACT_BASE_UPDATE_REQUIRED_MESSAGE
@@ -81,8 +82,9 @@ async function callHostedReviewCreation<T>(
   }
   return callRuntimeRpc<T>(target, method, params, {
     timeoutMs,
-    ...route.execution,
-    expectedEnvironmentRuntimeId: proof?.runtimeId ?? route.execution.expectedEnvironmentRuntimeId
+    ...hostedReviewCreateReplyBudget(params.provider),
+    expectedEnvironmentPairingRevision: proof?.pairingRevision,
+    expectedEnvironmentRuntimeId: proof?.runtimeId
   })
 }
 

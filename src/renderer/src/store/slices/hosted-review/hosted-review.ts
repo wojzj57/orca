@@ -157,15 +157,26 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
       const request = (async () => {
         try {
           const args = hostedReviewBranchLookupArgs(branch, options)
-          const route =
-            target.kind === 'environment'
-              ? await pairedHostedReviewRoute(
-                  target,
-                  origin,
-                  linkedGongfeng,
-                  repoPath,
-                  currentHeadOid,
-                  options?.background || options?.admissionTier === 'background'
+          const { review, readOutcome } = await requestHostedReviewForBranch(
+            target,
+            {
+              repo: repo?.id ?? options?.repoId ?? repoPath,
+              repoPath,
+              ...args,
+              // The user's Refresh may start the host's stopped WSL distro; a poll never does.
+              ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+            },
+            { repoPath, ...hostedReviewOwnerIpcArgs(options), ...args },
+            options?.background
+          )
+          if (requestGenerations.get(cacheKey) === generation) {
+            set((state) => {
+              if (
+                hasNewerHostedReviewCacheEntry(
+                  state.hostedReviewCache,
+                  cacheKey,
+                  requestStartedAt,
+                  requestStartedEntry
                 )
               : undefined
           const routeError =
@@ -241,22 +252,8 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
           }
           return review
         } catch (error) {
-          if (cnbScope && !isCurrentCnbRequest()) {
-            throw createRuntimeRpcAbortError()
-          }
-          const currentGongfengRead =
-            gongfeng && scope === readScope() && requestGenerations.get(cacheKey) === generation
-          if (currentGongfengRead || cnbScope) {
-            set((state) =>
-              recordFailedHostedReviewLookup(state, {
-                cacheKey,
-                cnbScope,
-                gongfeng: currentGongfengRead,
-                gongfengScope: scope,
-                target
-              })
-            )
-          }
+          // Transient timeout/rate-limit/git failures are not definitive misses: preserve last review and retry next visible poll instead of hiding for TTL.
+          // A stopped WSL distro's refusal also lands here; it is logged too, and the review kept.
           console.error('Failed to fetch hosted review:', error)
           throw error
         } finally {

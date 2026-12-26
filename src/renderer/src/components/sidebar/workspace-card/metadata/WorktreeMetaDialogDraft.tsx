@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
+import { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending-workspace-emoji-shortcodes'
 import { useWorktreeMetaWorkspace } from './use-worktree-meta-workspace'
 import {
   getScreenSubmitShortcutLabel,
@@ -28,7 +29,6 @@ import {
   parseExecutionHostId,
   toRuntimeExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
-import '@/lib/workspace/ownership/worktree-runtime-owner-index'
 import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owner-index'
 import { getWorkspaceAttachments } from '../../../../../../shared/workspace-attachments/workspace-attachments'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
@@ -104,6 +104,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     items: getWorkspaceAttachments(worktree ?? {})
   }))
   const [displayNameInput, setDisplayNameInput] = useState(initial.displayName)
+  const [pendingShortcodes] = useState(() => new PendingWorkspaceEmojiShortcodes())
   // Why: retyping the automatic branch name is still an explicit name, so editing pins it.
   const [displayNameEdited, setDisplayNameEdited] = useState(false)
   const [commentInput, setCommentInput] = useState(initial.comment)
@@ -112,6 +113,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     Boolean(initial.comment.trim()) || focusField === 'comment'
   )
   const [saving, setSaving] = useState(false)
+  const [awaitingEmoji, setAwaitingEmoji] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [dialogElement, setDialogElement] = useState<HTMLElement | null>(null)
   const displayNameInputRef = useRef<HTMLInputElement>(null)
@@ -129,32 +131,15 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
     setSaveError(null)
     await runWithFinally(
       async () => {
-        const verified = await verifyGongfengAttachments(
-          initial.items,
-          items,
-          repo,
-          executionHostId ?? getWorktreeExecutionHostId(worktree, undefined),
-          useAppStore.getState()
-        )
-        if (
-          !mountedRef.current ||
-          getWorktreeMetaDialogOwner(useAppStore.getState()) !== dialogOwner
-        ) {
-          return
+        let settledName = displayNameInput
+        if (displayNameEdited && pendingShortcodes.isAwaited(displayNameInput)) {
+          setAwaitingEmoji(true)
+          settledName = await pendingShortcodes.resolve(displayNameInput)
+          setAwaitingEmoji(false)
         }
-        if (!verified) {
-          setSaveError(
-            t(
-              'sourceControl.gongfengReview04.verifyLink',
-              'Could not verify the original Gongfeng MR URL in its repository. Check the repository and try again.'
-            )
-          )
-          return
-        }
+        const displayName = settledName.trim()
         const updates = {
-          ...(displayNameEdited || displayNameInput.trim() !== initial.displayName
-            ? { displayName: displayNameInput.trim() }
-            : {}),
+          ...(displayNameEdited || displayName !== initial.displayName ? { displayName } : {}),
           ...(commentInput.trim() !== initial.comment ? { comment: commentInput.trim() } : {}),
           ...buildWorkspaceAttachmentEdits({
             initial: initial.items,
@@ -264,7 +249,10 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
               setDisplayNameInput(value)
               setDisplayNameEdited(true)
             }}
+            pendingShortcodes={pendingShortcodes}
             portalContainer={dialogElement}
+            // Not disabled: that drops focus, so a failed save could not be retried from the keyboard.
+            readOnly={awaitingEmoji}
             value={displayNameInput}
           />
           <WorktreeLinkedItemsField

@@ -1,7 +1,4 @@
-import { sameStoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../../../types'
-import type { WorktreeSlice } from '../worktree-slice-contract'
+import type { AppStoreSet } from '../../../types'
 import {
   clearCopyReviewLinks,
   deleteCopyTombstones,
@@ -281,7 +278,7 @@ export function sanitizeHostedReviewLinksForBranchClears<
 }
 
 export function applyHostedReviewLinkClear(
-  set: Parameters<StateCreator<AppState, [], [], WorktreeSlice>>[0],
+  set: AppStoreSet,
   worktreeId: string,
   copy: WorktreeCopyClear,
   updates: HostedReviewClearUpdates = CLEARED_HOSTED_REVIEW_LINK_UPDATES

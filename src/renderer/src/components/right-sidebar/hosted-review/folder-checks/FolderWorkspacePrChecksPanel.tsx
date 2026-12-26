@@ -20,6 +20,7 @@ import { useFolderGongfengChecks } from './use-folder-gongfeng-checks'
 import type { ParentPrChecksRefreshOutcome, ParentPrChecksRow } from './parent-pr-checks-row-types'
 import {
   getParentPrChecksRefreshCandidates,
+  reviewFetchOwner,
   runLimitedParentPrChecksRefreshes
 } from './parent-pr-checks-refresh'
 import { createParentPrChecksProjectionSelector } from './parent-pr-checks-projection-selector'
@@ -251,10 +252,13 @@ export default function FolderWorkspacePrChecksPanel({
           url: check.url,
           prRepo: row.githubRepository ?? null
         },
-        { repoId: row.repo.id }
+        {
+          ...reviewFetchOwner(repos, row.repo),
+          ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+        }
       )
     },
-    [fetchPRCheckDetails]
+    [fetchPRCheckDetails, repos]
   )
 
   if (!folderWorkspace) {

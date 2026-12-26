@@ -40,7 +40,7 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'isRefreshing'
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
-    | 'isSyncingBranch'
+    | 'orcaRebase'
     | 'panelContextKey'
     | 'setEmptyRefreshing'
   > &
@@ -91,6 +91,15 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'stackParentReview'
   > &
   Pick<ChecksPanelCreateReviewState, 'handleCreatePullRequest'> &
-  Pick<ChecksPanelBranchActionsState, 'handlePublishBranch' | 'handleSyncBranch'> &
+  Pick<
+    ChecksPanelBranchActionsState,
+    | 'handlePublishBranch'
+    | 'handleSyncBranch'
+    | 'handlePullBranch'
+    | 'handleForcePushBranch'
+    | 'isSyncingBranch'
+    | 'isPullingBranch'
+    | 'isForcePushingBranch'
+  > &
   Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
   Pick<ChecksPanelCheckAndReviewActionsState, 'handleLinkSuppressedPullRequest'>

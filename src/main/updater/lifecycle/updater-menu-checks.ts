@@ -95,12 +95,12 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     const targetTag = options?.targetTag?.trim() || undefined
     const checkVariant = this.getUpdateCheckVariant(options)
     if (checkVariant === 'prerelease') {
-      this.clearPrereleaseFallbackContext()
+      this.prereleaseFallback.clear()
       if (team?.updateChannel === undefined) {
         this.enableIncludePrerelease()
       }
     } else if (checkVariant === 'perf') {
-      this.clearPrereleaseFallbackContext()
+      this.prereleaseFallback.clear()
       // Perf checks need prerelease manifests without changing future default/background channels.
       this.enablePrereleaseManifestChecks()
     }
@@ -109,12 +109,12 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       this.backgroundCheckLaunchPending || this.currentStatus.state === 'checking'
     this.userInitiatedCheck = true
     // Manual checks are campaign-independent; clear the marker so dismiss cannot consume a nudge.
-    this.activeUpdateNudgeId = null
+    this.nudgeCampaign.setActive(null)
     // Acknowledge before feed pinning/events; status equality dedupes broadcasts.
     this.sendStatus({ state: 'checking', userInitiated: true })
     if (checkAlreadyInFlight) {
       this.backgroundCheckPromotedToUserInitiated = true
-      this.rearmActiveUpdateCheckStallTimer()
+      this.checkAttempts.rearmStallTimer()
       if (
         checkVariant !== 'default' ||
         options?.ignoreUpdateDelay !== undefined ||
@@ -163,7 +163,7 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
         this.handleSettledUpdateCheckPromise(attemptId)
       })
       .catch((err) => {
-        if (!this.isActiveUpdateCheckAttempt(attemptId)) {
+        if (!this.checkAttempts.isActive(attemptId)) {
           return
         }
         this.userInitiatedCheck = false
@@ -188,7 +188,7 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       includePrereleaseActive: this.includePrereleaseActive,
       memberChannel: this.getReleaseChannelOverride?.() ?? null,
       getUpdateDelayDays: this.getUpdateDelayDays,
-      isStillActive: () => this.isActiveUpdateCheckAttempt(attemptId)
+      isStillActive: () => this.checkAttempts.isActive(attemptId)
     })
     if (result.kind === 'invalid-tag') {
       throw new UpdaterCodedError('invalidReleaseTag', { tag: result.tag })
@@ -220,7 +220,7 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     } else if (result.includePrerelease) {
       this.enablePrereleaseManifestChecks()
     }
-    this.clearPrereleaseFallbackContext()
+    this.prereleaseFallback.clear()
     this.clearPublishingWindowLastGoodCheck()
     const url = getReleaseDownloadUrl(result.tag)
     console.info(

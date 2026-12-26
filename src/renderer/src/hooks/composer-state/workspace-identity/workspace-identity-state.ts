@@ -4,15 +4,19 @@ import type { ComposerAgentRows } from '../card-projection/composer-agent-rows-t
 type WorkspaceIdentityStateInput = Pick<
   ComposerModel,
   | 'initialBaseBranch'
-  | 'initialForgeReviewStartPoint'
+  | 'initialBaseBranchStartPoint'
   | 'initialParentWorktreeId'
   | 'initialLinearBranchName'
+  | 'initialRepoId'
+  | 'initialWorkspaceTarget'
   | 'initialLinkedWorkItem'
   | 'linkedWorkItem'
   | 'linkedWorkItemSeedIdentity'
   | 'name'
   | 'newWorkspaceDraft'
   | 'persistDraft'
+  | 'selectedEphemeralVmRecipeId'
+  | 'selectedRepo'
   | 'selectedRepoConnectionId'
   | 'selectedRepoRuntimeEnvironmentId'
   | 'settings'
@@ -39,6 +43,7 @@ import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useAgentMenuLaunchFacts } from '@/components/agent/launch-menu/agent-menu-launch-facts'
 import { useHostAgentMenuSettings } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import { appStoreActions } from '@/store/actions'
+import { useComposerBaseBranch } from '../workspace-start-point/parent-branch-start-point'
 
 /** Older drafts lack naming intent; restore baseBranch as the branch pick it represented when saved. */
 export function resolveDraftBaseBranchNamesWorkspace(args: {
@@ -52,15 +57,19 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   const {
     agentLaunchWorkspace,
     initialBaseBranch,
-    initialForgeReviewStartPoint,
+    initialBaseBranchStartPoint,
     initialParentWorktreeId,
     initialLinearBranchName,
     initialLinkedWorkItem,
+    initialRepoId,
+    initialWorkspaceTarget,
     linkedWorkItem,
     linkedWorkItemSeedIdentity,
     name,
     newWorkspaceDraft,
     persistDraft,
+    selectedEphemeralVmRecipeId,
+    selectedRepo,
     selectedRepoConnectionId,
     selectedRepoRuntimeEnvironmentId,
     settings
@@ -117,15 +126,20 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
       : null
   })
 
-  const [baseBranch, setBaseBranch] = useState<string | undefined>(
-    persistDraft
-      ? newWorkspaceDraft?.baseBranch
-      : (initialForgeReviewStartPoint?.baseBranch ?? initialBaseBranch)
-  )
+  const { baseBranch, setBaseBranch, parentBranchPrefill } = useComposerBaseBranch({
+    initialBaseBranch,
+    initialBaseBranchStartPoint,
+    initialRepoId,
+    initialWorkspaceTarget,
+    newWorkspaceDraft,
+    persistDraft,
+    selectedEphemeralVmRecipeId,
+    selectedRepo
+  })
   // Branch-as-name selections get source pills; checkout-base picks must not hide the typed name.
   const [baseBranchNamesWorkspace, setBaseBranchNamesWorkspace] = useState(
     () =>
-      Boolean(initialForgeReviewStartPoint) ||
+      !initialBaseBranchStartPoint &&
       resolveDraftBaseBranchNamesWorkspace({
         persistDraft,
         draftValue: newWorkspaceDraft?.baseBranchNamesWorkspace
@@ -250,6 +264,7 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     setLinkedGitLabMR,
     baseBranch,
     setBaseBranch,
+    parentBranchPrefill,
     baseBranchNamesWorkspace,
     setBaseBranchNamesWorkspace,
     compareBaseRef,
