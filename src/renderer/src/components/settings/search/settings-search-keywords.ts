@@ -82,7 +82,9 @@ export function searchKeywords(
   t: Translate = translate
 ): string[] {
   return uniqueKeywords(
-    terms.flatMap((term) => (typeof term === 'string' ? term : translateSearchKeywordTuple(term, t)))
+    terms.flatMap((term) =>
+      typeof term === 'string' ? term : translateSearchKeywordTuple(term, t)
+    )
   )
 }
 
