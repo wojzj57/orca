@@ -97,11 +97,13 @@ export async function enforceReleasePolicy({ github, context, core }) {
   const { release, action } = context.payload
   const tag = release.tag_name
   // Fork a/b releases are outside upstream's tag families; never delete them or force Latest stable.
-  if (context.repo.repo === 'orca' && context.repo.owner !== 'stablyai') {
-    if (context.repo.owner === FORK_OWNER && isForkWindowsReleaseTag(tag)) {
-      core.info(`Fork Windows release ${tag} is outside upstream release policy; left untouched.`)
-      return
-    }
+  if (
+    context.repo.repo === 'orca' &&
+    context.repo.owner === FORK_OWNER &&
+    isForkWindowsReleaseTag(tag)
+  ) {
+    core.info(`Fork Windows release ${tag} is outside upstream release policy; left untouched.`)
+    return
   }
   const author = release.author?.login
   const repoRef = context.repo

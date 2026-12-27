@@ -365,10 +365,11 @@ export function assertStableReleaseAssets(release, { tag, version, sha256, bytes
     ) {
       fail(`Release ${tag} asset ${asset.name} has an unexpected public download URL.`)
     }
-    if (asset.name === FORK_INSTALLER_NAME) {
-      if (asset.size !== bytes || asset.digest !== `sha256:${sha256}`) {
-        fail(`Release ${tag} installer state, size, or digest differs from build evidence.`)
-      }
+    if (
+      asset.name === FORK_INSTALLER_NAME &&
+      (asset.size !== bytes || asset.digest !== `sha256:${sha256}`)
+    ) {
+      fail(`Release ${tag} installer state, size, or digest differs from build evidence.`)
     }
   }
   return { version, name: FORK_MANIFEST_NAME }
