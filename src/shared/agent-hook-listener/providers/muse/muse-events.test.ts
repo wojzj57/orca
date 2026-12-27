@@ -108,7 +108,7 @@ describe('a pane with a Muse 1.5.5 child agent', () => {
   })
 })
 
-describe('a pane with a Muse 1.5.5 child agent', () => {
+describe('a pane with fork Muse effort settling and child hooks', () => {
   const PANE_KEY = 'tab-1:11111111-1111-4111-8111-111111111111'
   const AGENT = '01a2a55b-f01b-7ce2-9820-a197a74564d5'
   const SIBLING = '01a2a55b-f01b-7ce2-9820-a197a74564d6'
