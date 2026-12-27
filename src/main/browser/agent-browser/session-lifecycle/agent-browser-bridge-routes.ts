@@ -16,6 +16,7 @@ import { AgentBrowserBridgeTabs } from '../session-routing/agent-browser-bridge-
 import type { AgentBrowserExecOptions } from '../helper-process/agent-browser-exec-options'
 import type { QueuedCommand } from '../command-queue/agent-browser-queued-command'
 
+// class-chain-ok: v1.4.323 upstream browser bridge route/tab/execution split, preserved verbatim
 export abstract class AgentBrowserBridgeRoutes extends AgentBrowserBridgeTabs {
   // Enabled routes belong to the page and outlive any one guest or helper.
   protected readonly unconfirmedDisables = new Set<string>()
