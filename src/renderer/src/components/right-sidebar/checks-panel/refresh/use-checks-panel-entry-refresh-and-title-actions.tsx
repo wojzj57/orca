@@ -2,7 +2,7 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import React, { useCallback, useEffect, useRef } from 'react'
-import { ENTRY_REFRESH_GRACE_MS } from './checks-entry-refresh'
+import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { toast } from 'sonner'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
@@ -140,7 +140,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         })
         // Tab entry is automatic, so it never starts a stopped WSL distro; Refresh does.
         if (activeGitLabReview) {
-          void fetchGitLabDetails()
+          void fetchGitLabDetails({ background: true })
         }
         return
       }
@@ -200,6 +200,17 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     }
     lastEntryKeyRef.current = entryKey
     const now = Date.now()
+    const stale = shouldEntryRefresh({
+      prFetchedAt,
+      checksFetchedAt,
+      commentsFetchedAt,
+      prNumber,
+      now,
+      graceMs: ENTRY_REFRESH_GRACE_MS
+    })
+    if (!stale) {
+      return
+    }
     const cutoff = now - ENTRY_REFRESH_GRACE_MS
     const refreshChecks =
       prNumber !== null && (checksFetchedAt === undefined || checksFetchedAt < cutoff)

@@ -39,6 +39,7 @@ export type ComposerTargetStoreModel = {
   initialWorkspaceStatus: WorkspaceStatus | undefined
   initialBaseBranch: string | undefined
   initialBaseBranchStartPoint?: BaseBranchStartPoint
+  initialForgeReviewStartPoint: ForgeComposerStartPoint | undefined
   initialParentWorktreeId?: string
   persistDraft: boolean
   onCreated: (() => void) | undefined

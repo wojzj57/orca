@@ -1,3 +1,9 @@
+import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import {
+  forgeReviewPublishProvider,
+  resolveForgeReviewPublishTarget
+} from '../../../../shared/source-control/hosted-review/forge-review-publish-target'
+import { splitWorktreeId, worktreeIdsEqual } from '../../../../shared/worktree/id'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { GitPushTarget } from '../../../../shared/worktree/types'
 import { gitFastForward, gitPull, gitPush } from '../../../git/remotes/remote'
@@ -147,14 +153,23 @@ export function registerGitRemoteBranchMutationHandlers(
         args.worktreePath,
         worktreePath
       )
-      const materializedPushTarget = args.pushTarget
+      const reviewTarget = publishedReviewTargetForPath(
+        store,
+        worktreePath,
+        args.pushTarget,
+        args.worktreeId
+      )
+      const materializedPushTarget = reviewTarget.pushTarget
         ? await materializeWorktreePushTargetRemote(
             worktreePath,
-            args.pushTarget,
+            reviewTarget.pushTarget,
             store,
             undefined,
             gitOptions,
-            ipcGitWorktreeTarget(args)
+            ipcGitWorktreeTarget({
+              worktreeId: reviewTarget.verifiedWorktreeId ?? args.worktreeId,
+              connectionId: args.connectionId
+            })
           )
         : undefined
       if (materializedPushTarget) {

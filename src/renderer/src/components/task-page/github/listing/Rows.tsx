@@ -32,15 +32,7 @@ import { PRReviewCell } from '../pull-requests/ReviewCell'
 import { PRChecksCell } from '../pull-requests/ChecksCell'
 import { PRMergeCell } from '../pull-requests/MergeCell'
 import { GHStatusCell } from '../issue-status/StatusCell'
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem
-} from '@/components/ui/dropdown-menu'
-import { ButtonGroup } from '@/components/ui/button-group'
-import { Button } from '@/components/ui/button'
-import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { TaskRowActions } from '../../forge/TaskRowActions'
 import { useNowSnapshot } from '@/lib/window-activity/use-now'
 
 function TaskPageGitHubUpdatedLabel({ updatedAt }: { updatedAt: string }): React.JSX.Element {

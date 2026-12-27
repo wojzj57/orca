@@ -38,6 +38,8 @@ type ChecksPanelContextStateInput = Pick<
   | 'commentResolutionLaunchAcceptedRef'
   | 'conflictSummaryRefreshKeyRef'
   | 'createPrInFlightRef'
+  | 'fetchHostedReviewForBranch'
+  | 'isPanelVisible'
   | 'ownerCopyHostId'
   | 'panelContextKey'
   | 'panelContextKeyRef'

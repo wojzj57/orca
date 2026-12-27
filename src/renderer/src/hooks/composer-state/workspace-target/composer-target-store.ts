@@ -41,6 +41,7 @@ export type ComposerStateInput = {
   initialWorkspaceStatus?: WorkspaceStatus
   initialBaseBranch?: string
   initialBaseBranchStartPoint?: BaseBranchStartPoint
+  initialForgeReviewStartPoint?: ForgeComposerStartPoint
   initialParentWorktreeId?: string
   persistDraft: boolean
   onCreated?: () => void
@@ -81,6 +82,7 @@ export function useComposerTargetStore(options: ComposerStateInput) {
     initialWorkspaceStatus,
     initialBaseBranch,
     initialBaseBranchStartPoint,
+    initialForgeReviewStartPoint,
     initialParentWorktreeId,
     persistDraft,
     onCreated,
@@ -216,6 +218,7 @@ export function useComposerTargetStore(options: ComposerStateInput) {
     initialWorkspaceStatus,
     initialBaseBranch,
     initialBaseBranchStartPoint,
+    initialForgeReviewStartPoint,
     initialParentWorktreeId,
     persistDraft,
     onCreated,

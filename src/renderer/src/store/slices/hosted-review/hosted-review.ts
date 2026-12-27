@@ -1,29 +1,30 @@
+import type { StateCreator } from 'zustand'
+import { createHostedReviewCreationWiring } from './hosted-review-creation-wiring'
+import { readTaskFolderHostedReview } from './hosted-review-task-folder-read'
+import type {
+  CreateHostedReviewResult,
+  CreateStackedHostedReviewResult,
+  HostedReviewCreationEligibilityArgs,
+  HostedReviewForBranchOutcome,
+  HostedReviewInfo
+} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { catalogReviewOrigin, pairedHostedReviewRoute } from './hosted-review-origin'
-
-import { createHostedReviewCreation } from './hosted-review-creation'
-import { createPairedGongfengReview } from './paired-gongfeng-review-creation'
 import {
   publishHostedReviewLookupResult,
   recordFailedHostedReviewLookup
 } from './hosted-review-cache-publication'
-import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import {
-  repoGongfengReviewScope,
-  currentRepoGongfengReviewScope,
   currentGongfengReviewEntry,
-  matchesGongfengRead
+  currentRepoGongfengReviewScope,
+  matchesGongfengRead,
+  repoGongfengReviewScope
 } from './gongfeng-review-scope'
+import type { RendererReviewEligibility } from './gongfeng-form-owner'
 import { needsHostedReviewRefetch } from './hosted-review-cache-freshness'
-import type { StateCreator } from 'zustand'
-import type {
-  HostedReviewForBranchOutcome,
-  HostedReviewInfo
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { HostedReviewSlice } from './hosted-review-slice-contract'
 import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import type { AppState } from '../../types'
 import { nextLookupGeneration } from './refresh/lookup-generation-sequence'
-import { linkedReviewHintKey } from './hosted-review-cache-identity'
+import { linkedReviewHintKey, type LinkedReviewHints } from './hosted-review-cache-identity'
 import {
   findHostedReviewRepoForFetch,
   hostedReviewLookupCacheKey,
@@ -32,7 +33,11 @@ import {
   hostedReviewBranchLookupArgs,
   isFreshHostedReview,
   requestHostedReviewForBranch,
-  hostedReviewRepoOwnerTarget
+  hostedReviewRepoOwnerTarget,
+  type CreateHostedReviewStoreInput,
+  type CreateStackedHostedReviewStoreInput,
+  type HostedReviewCacheEntry,
+  type HostedReviewFetchOptions
 } from './hosted-review-cache-state'
 import {
   cnbHostedReviewScopeInputsChanged,
@@ -49,20 +54,43 @@ import {
   registerInflightHostedReviewRequest,
   releaseHostedReviewRequest
 } from './hosted-review-request-state'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
-export type { HostedReviewSlice } from './hosted-review-slice-contract'
+/** Task-folder members can be path-only; route their read to the owning runtime's own cache. */
+type HostedReviewTaskFolderRoute = {
+  taskFolderRoute?: { target: RuntimeClientTarget; worktreeId: string }
+}
+
+export type HostedReviewSlice = {
+  hostedReviewCache: Record<string, HostedReviewCacheEntry<HostedReviewInfo>>
+  getHostedReviewCreationEligibility: (
+    args: HostedReviewCreationEligibilityArgs
+  ) => Promise<RendererReviewEligibility>
+  createHostedReview: (
+    repoPath: string,
+    input: CreateHostedReviewStoreInput
+  ) => Promise<CreateHostedReviewResult>
+  createStackedHostedReview: (
+    repoPath: string,
+    input: CreateStackedHostedReviewStoreInput
+  ) => Promise<CreateStackedHostedReviewResult>
+  fetchHostedReviewForBranch: (
+    repoPath: string,
+    branch: string,
+    options?: HostedReviewFetchOptions & LinkedReviewHints & HostedReviewTaskFolderRoute
+  ) => Promise<HostedReviewInfo | null>
+}
 
 export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedReviewSlice> = (
   set,
   get,
   store
 ) => {
-  const pairedGongfeng = createPairedGongfengReview()
+  const { pairedGongfeng, readRuntimeStatuses, ...creationWiring } =
+    createHostedReviewCreationWiring(get, store)
   return {
     hostedReviewCache: {},
-    ...createHostedReviewCreation(get, pairedGongfeng, () =>
-      runtimeStatusSubscriptionsFor(store).readStatuses()
-    ),
+    ...creationWiring,
     fetchHostedReviewForBranch
   }
   async function fetchHostedReviewForBranch(
@@ -70,20 +98,22 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
     branch: string,
     options?: Parameters<HostedReviewSlice['fetchHostedReviewForBranch']>[2]
   ): Promise<HostedReviewInfo | null> {
+    if (options?.taskFolderRoute) {
+      return readTaskFolderHostedReview(repoPath, branch, options.taskFolderRoute, options)
+    }
     const repo = findHostedReviewRepoForFetch(get().repos, repoPath, options)
     if (repo === null) {
       return null
     }
     const target = hostedReviewRepoOwnerTarget(repo)
-    const statuses = runtimeStatusSubscriptionsFor(store)
-    const scope = repoGongfengReviewScope(repo, get().runtimeEnvironments, statuses.readStatuses())
+    const scope = repoGongfengReviewScope(repo, get().runtimeEnvironments, readRuntimeStatuses())
     const readScope = () => {
       const state = get()
       return currentRepoGongfengReviewScope(
         repo,
         state.repos,
         state.runtimeEnvironments,
-        statuses.readStatuses(),
+        readRuntimeStatuses(),
         repoPath,
         options
       )
@@ -157,26 +187,15 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
       const request = (async () => {
         try {
           const args = hostedReviewBranchLookupArgs(branch, options)
-          const { review, readOutcome } = await requestHostedReviewForBranch(
-            target,
-            {
-              repo: repo?.id ?? options?.repoId ?? repoPath,
-              repoPath,
-              ...args,
-              // The user's Refresh may start the host's stopped WSL distro; a poll never does.
-              ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
-            },
-            { repoPath, ...hostedReviewOwnerIpcArgs(options), ...args },
-            options?.background
-          )
-          if (requestGenerations.get(cacheKey) === generation) {
-            set((state) => {
-              if (
-                hasNewerHostedReviewCacheEntry(
-                  state.hostedReviewCache,
-                  cacheKey,
-                  requestStartedAt,
-                  requestStartedEntry
+          const route =
+            target.kind === 'environment'
+              ? await pairedHostedReviewRoute(
+                  target,
+                  origin,
+                  linkedGongfeng,
+                  repoPath,
+                  currentHeadOid,
+                  options?.background || options?.admissionTier === 'background'
                 )
               : undefined
           const routeError =
@@ -252,8 +271,22 @@ export const createHostedReviewSlice: StateCreator<AppState, [], [], HostedRevie
           }
           return review
         } catch (error) {
-          // Transient timeout/rate-limit/git failures are not definitive misses: preserve last review and retry next visible poll instead of hiding for TTL.
-          // A stopped WSL distro's refusal also lands here; it is logged too, and the review kept.
+          if (cnbScope && !isCurrentCnbRequest()) {
+            throw createRuntimeRpcAbortError()
+          }
+          const currentGongfengRead =
+            gongfeng && scope === readScope() && requestGenerations.get(cacheKey) === generation
+          if (currentGongfengRead || cnbScope) {
+            set((state) =>
+              recordFailedHostedReviewLookup(state, {
+                cacheKey,
+                cnbScope,
+                gongfeng: currentGongfengRead,
+                gongfengScope: scope,
+                target
+              })
+            )
+          }
           console.error('Failed to fetch hosted review:', error)
           throw error
         } finally {

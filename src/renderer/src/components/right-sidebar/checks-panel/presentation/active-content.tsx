@@ -21,6 +21,7 @@ import { prCommentImageUploadAddresses } from '../comments/pr-comment-image-uplo
 import { ChecksPanelReviewHeader } from './review-header'
 import { ChecksPanelReviewTitle } from './review-title'
 import { SummaryOnlyHostedReviewChecks } from './summary-only-review-section'
+import { GongfengChecksList } from './gongfeng-checks-list'
 
 export function ChecksPanelActiveContent({
   model,
@@ -47,6 +48,7 @@ export function ChecksPanelActiveContent({
     aiActionDisabledReason,
     fixChecksDisabledReason,
     canTargetPRComments,
+    canUnlinkReview,
     checks,
     checksError,
     checksLoaded,
@@ -63,6 +65,7 @@ export function ChecksPanelActiveContent({
     editingTitle,
     getGitLabProjectRef,
     gitLabPipelineCheck,
+    gongfengChecksRead,
     handleAddPRComment,
     handleCancelEdit,
     handleDeleteComment,
@@ -86,7 +89,6 @@ export function ChecksPanelActiveContent({
     isFixingChecksWithAI,
     isRefreshing,
     isResolvingConflictsWithAI,
-    linkedGitLabMR,
     manualRefreshError,
     pendingCommentResolutionRef,
     pr,
@@ -107,6 +109,17 @@ export function ChecksPanelActiveContent({
   if (!activeReview) {
     return null
   }
+  const isDetailedReviewProvider = isDetailedChecksPanelReviewProvider(activeReview.provider)
+  const isCnbReview = activeReview.provider === 'cnb'
+  const isGongfengReview = activeReview.provider === 'gongfeng'
+  const isReadOnlyReview = isCnbReview || isGongfengReview
+  const reviewShortLabel = activeReview.provider === 'gitlab' || isGongfengReview ? 'MR' : 'PR'
+  // A failed GitLab parent leads even when its partial job list passes; failed jobs keep their Fix.
+  const shouldShowReviewTriageStrip =
+    !isGongfengReview &&
+    (activeConflictReview !== null ||
+      (gitLabPipelineCheck !== null && isBrokenCheck(gitLabPipelineCheck)) ||
+      getBrokenChecks(checks).length > 0)
   const hostedReviewModifierHintDestination = resolveChecksPanelHostedReviewModifierDestination(
     settings,
     Boolean(activeWorktreeId)
@@ -139,7 +152,7 @@ export function ChecksPanelActiveContent({
         <ChecksPanelReviewHeader
           review={activeReview}
           isRefreshing={isRefreshing}
-          canUnlinkReview={activeReview.provider === 'github' ? true : linkedGitLabMR !== null}
+          canUnlinkReview={canUnlinkReview}
           modifierHintDestination={hostedReviewModifierHintDestination}
           onRefresh={() => void handleRefresh()}
           onOpenReview={handleOpenPR}
@@ -224,7 +237,35 @@ export function ChecksPanelActiveContent({
           />
         </>
       )}
-      {!isDetailedReviewProvider ? (
+      {activeReview.provider === 'gongfeng' ? (
+        model.isPanelVisible && repo && activeWorktree ? (
+          <GongfengChecksList
+            read={gongfengChecksRead}
+            worktreeId={activeWorktree.id}
+            contextKey={stateRequestKey}
+          />
+        ) : null
+      ) : isCnbReview ? (
+        (!activeConflictReview ||
+          checks.length > 0 ||
+          gitLabPipelineCheck ||
+          coldChecks ||
+          (checksError && !manualRefreshError)) && (
+          <ChecksList
+            checks={checks}
+            pipelineCheck={gitLabPipelineCheck}
+            checksError={manualRefreshError ? null : checksError}
+            checksLoading={checksLoading}
+            loadingSkeleton={coldChecks}
+            checksRead={checksLoaded}
+            showInlineDetails={false}
+            checkDetailsContextKey={stateRequestKey}
+            onLoadCheckDetails={handleLoadCheckDetails}
+            githubRepository={pr?.prRepo ?? null}
+            getGitLabProjectRef={getGitLabProjectRef}
+          />
+        )
+      ) : !isDetailedReviewProvider ? (
         <SummaryOnlyHostedReviewChecks review={activeReview} />
       ) : (
         <>
@@ -282,94 +323,7 @@ export function ChecksPanelActiveContent({
                 : undefined
             }
           />
-        ) : null
-      ) : (
-        (!activeConflictReview ||
-          checks.length > 0 ||
-          gitLabPipelineCheck ||
-          coldChecks ||
-          (checksError && !manualRefreshError)) && (
-          <ChecksList
-            checks={checks}
-            pipelineCheck={gitLabPipelineCheck}
-            checksError={manualRefreshError ? null : checksError}
-            checksLoading={checksLoading}
-            loadingSkeleton={coldChecks}
-            checksRead={checksLoaded}
-            showInlineDetails={!isCnbReview}
-            checkDetailsContextKey={stateRequestKey}
-            onLoadCheckDetails={handleLoadCheckDetails}
-            githubRepository={pr?.prRepo ?? null}
-            getGitLabProjectRef={getGitLabProjectRef}
-          />
-        )
-      )}
-      {!isReadOnlyReview && (
-        <PRCommentsList
-          imageUploadAddress={
-            pr && model.repo
-              ? () => ({
-                  runtime: forgeCredentialTarget({
-                    repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
-                      model.repo!,
-                      activeWorktree
-                    )
-                  }),
-                  target: {
-                    kind: 'repo',
-                    repo: model.repo!.id,
-                    source: 'origin',
-                    ownerRepo: pr.prRepo ?? undefined
-                  }
-                })
-              : undefined
-          }
-          editImageUploadAddress={
-            pr?.prRepo && model.repo
-              ? () => ({
-                  runtime: forgeCredentialTarget({
-                    repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(
-                      model.repo!,
-                      activeWorktree
-                    )
-                  }),
-                  target: { kind: 'slug', ...pr.prRepo!, wakeWslDistro: true }
-                })
-              : undefined
-          }
-          comments={comments}
-          commentsError={manualRefreshError ? null : commentsError}
-          commentsLoading={commentsLoading}
-          loadingSkeleton={coldComments}
-          commentsRead={commentsLoaded}
-          reviewKind={reviewShortLabel}
-          commentsDisabled={!canTargetPRComments}
-          commentsDisabledReason={commentsDisabledReason}
-          selectionContextKey={stateRequestKey}
-          selectionClearRequest={commentsSelectionClearRequest}
-          resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
-          resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
-          onAddComment={pr ? handleAddPRComment : undefined}
-          onResolveSelectedCommentsWithAI={
-            sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
-          }
-          onReply={pr ? handleReplyToComment : undefined}
-          onResolve={pr || activeGitLabReview ? handleResolve : undefined}
-          onEditComment={pr ? handleEditComment : undefined}
-          onDeleteComment={pr ? handleDeleteComment : undefined}
-          onSetReaction={canTargetPRComments ? handleSetReaction : undefined}
-          onOpenLocation={
-            activeWorktree
-              ? (path, line) =>
-                  openAnnotationLocation({
-                    worktreeId: activeWorktree.id,
-                    executionHostId: activeWorktree.hostId,
-                    path,
-                    line
-                  })
-              : undefined
-          }
-        />
+        </>
       )}
       <ChecksPanelAgentActionDialog
         open={sourceControlAiActionsVisible && agentComposerState !== null}

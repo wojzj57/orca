@@ -35,6 +35,7 @@ export type UseComposerStateOptions = {
   initialWorkspaceStatus?: WorkspaceStatus
   initialBaseBranch?: string
   initialBaseBranchStartPoint?: BaseBranchStartPoint
+  initialForgeReviewStartPoint?: ForgeComposerStartPoint
   initialParentWorktreeId?: string
   persistDraft: boolean
   onCreated?: () => void

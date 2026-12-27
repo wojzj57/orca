@@ -107,6 +107,7 @@ export async function executeWorktreeCreation(
         ...(preparedRequest.linkedWorkItem !== undefined
           ? { linkedWorkItem: preparedRequest.linkedWorkItem }
           : {}),
+        ...(linkedGongfengMR && { linkedGongfengMR }),
         ...(preparedRequest.linkedTaskSourceContext !== undefined
           ? { linkedTaskSourceContext: preparedRequest.linkedTaskSourceContext }
           : {}),

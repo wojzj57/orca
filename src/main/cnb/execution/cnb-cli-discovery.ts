@@ -8,7 +8,7 @@ import {
   type CnbCliLocation,
   type CnbCliStatusPayload
 } from '../../../shared/cnb/contracts/cnb-cli-contract'
-import { listLocalCommandPaths } from '../../ipc/command-path/command-path-resolver'
+import { listLocalCommandPaths } from '../../command-path/command-path-resolver'
 import {
   cnbCliStatusFromEligibility,
   verifyCnbCliCandidate,

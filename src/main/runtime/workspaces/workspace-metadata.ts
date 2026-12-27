@@ -1,4 +1,8 @@
 import type {
+  ForgeReviewBaseArgs,
+  ForgeReviewBaseResult
+} from '../../../shared/work-items/forge-review-start-point'
+import type {
   RemoteFetchResult,
   RemoteTrackingBase
 } from '../repositories/runtime-remote-fetch-controller'
@@ -104,6 +108,12 @@ export abstract class RuntimeWorkspaceMetadata extends OrcaRuntimeWithActivateMa
 
   releaseBotHome(...args: Parameters<ManagedWorktreeMetadataUpdates['releaseBotHome']>) {
     return this.metadataUpdates.releaseBotHome(...args)
+  }
+
+  resolveManagedForgeReviewBase(
+    args: ForgeReviewBaseArgs & { repoSelector: string; wakeWslDistro?: boolean }
+  ): Promise<ForgeReviewBaseResult> {
+    return this.reviewBase.resolveManagedForgeReviewBase(args)
   }
 
   resolveManagedPrBase(

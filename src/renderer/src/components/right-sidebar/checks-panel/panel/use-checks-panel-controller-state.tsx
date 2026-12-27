@@ -6,10 +6,11 @@ import { appStoreActions } from '@/store/actions'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { repoGongfengReviewScope } from '@/store/slices/hosted-review/gongfeng-review-scope'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { useStore } from 'zustand'
+import { getWorktreeOperationStore } from '../../source-control/panel/worktree-operation-store'
+import type { ChecksPanelHostTarget } from '@/lib/source-control/review/pull-request-tab'
 import type { AppState } from '@/store/types'
-import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { selectReviewRepositoryForWorkspace } from '@/store/slices/hosted-review/workspace-review-repository'
-import { useChecksPanelTerminalWorktree } from '../refresh/use-checks-panel-terminal-worktree'
 import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
 import { readDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { useMountedRef } from '@/hooks/useMountedRef'
@@ -38,19 +39,11 @@ import type { ChecksAgentComposerState, HostedReviewCreationSnapshot } from './p
 const EMPTY_CHECKS: PRCheckDetail[] = []
 const EMPTY_COMMENTS: PRComment[] = []
 
-export function useChecksPanelControllerState() {
-  // The sidebar remains mounted while closed; stop hidden checks/comments/cwd polling.
-  const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
-  const rightSidebarTab = useAppStoreKey('rightSidebarTab')
-  const isPanelVisible = rightSidebarOpen && rightSidebarTab === 'checks'
+export type { ChecksPanelHostTarget }
 
-  // Follow terminal cwd across worktrees/stacks, falling back to sidebar selection.
-  const defaultActiveWorktree = useActiveWorktree()
-  const { worktree: activeWorktree } = useChecksPanelTerminalWorktree({
-    defaultActiveWorktree,
-    isPanelVisible
-  })
-  const activeWorktreeId = activeWorktree?.id ?? null
+export function useChecksPanelControllerState(target: ChecksPanelHostTarget) {
+  const { rightSidebarOpen, rightSidebarTab, isPanelVisible, activeWorktree, activeWorktreeId } =
+    target
   const repo = useAppStore((s) => selectReviewRepositoryForWorkspace(s, activeWorktree))
   const activeConnectionId = activeWorktreeId
     ? (getConnectionId(activeWorktreeId) ?? repo?.connectionId ?? null)
@@ -238,6 +231,11 @@ export function useChecksPanelControllerState() {
   // Route Git by workspace ownership rather than focused server.
   const ownerTarget = useWorktreeGitOwnerTarget(activeWorktreeId)
   const ownerCopyHostId = useWorktreeGitCopyHostId(activeWorktreeId)
+  // Read-only view of Source Control's record for this copy; Source Control owns marker retirement.
+  const orcaRebase = useStore(
+    getWorktreeOperationStore(activeWorktreeId, ownerCopyHostId, activeWorktree?.instanceId),
+    (s) => s.orcaRebase
+  )
   const repoConnectionId = repo?.connectionId?.trim() || null
   const localExecutionScope = useMemo<string | null>(() => {
     if (runtimeEnvironmentId != null || repoConnectionId != null) {
@@ -397,6 +395,7 @@ export function useChecksPanelControllerState() {
     ownerSettings,
     ownerTarget,
     ownerCopyHostId,
+    orcaRebase,
     repoConnectionId,
     localExecutionScope,
     sshConnectionStatus,

@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react'
 
+import { appStoreActions } from '@/store/actions'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import { runWithFinally } from '@/lib/run-with-finally'
@@ -36,6 +37,7 @@ export function useChecksPanelBranchActions(model: ChecksPanelBranchActionsInput
     syncBranch,
     worktreeActionKey
   } = model
+  const pullBranch = appStoreActions.pullBranch
   const [isSyncingBranch, setIsSyncingBranch] = useStateByKey<boolean>(worktreeActionKey, false)
   const [isForcePushingBranch, setIsForcePushingBranch] = useStateByKey<boolean>(
     worktreeActionKey,

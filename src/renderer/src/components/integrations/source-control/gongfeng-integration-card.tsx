@@ -6,7 +6,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { Button } from '@/components/ui/button'
 import { appStoreActions } from '@/store/actions'
-import { connectRuntimeEnvironmentAndRecordStatus } from '@/components/status-bar/host-connections/runtime-environment-explicit-connect'
+import { connectRuntimeEnvironmentAndRecordStatus } from '@/runtime/hosts/connections/runtime-environment-explicit-connect'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import {
   IntegrationCardDetails,

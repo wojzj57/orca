@@ -5,6 +5,7 @@ type WorkspaceIdentityStateInput = Pick<
   ComposerModel,
   | 'initialBaseBranch'
   | 'initialBaseBranchStartPoint'
+  | 'initialForgeReviewStartPoint'
   | 'initialParentWorktreeId'
   | 'initialLinearBranchName'
   | 'initialRepoId'
@@ -58,6 +59,7 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     agentLaunchWorkspace,
     initialBaseBranch,
     initialBaseBranchStartPoint,
+    initialForgeReviewStartPoint,
     initialParentWorktreeId,
     initialLinearBranchName,
     initialLinkedWorkItem,
@@ -127,8 +129,10 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   })
 
   const { baseBranch, setBaseBranch, parentBranchPrefill } = useComposerBaseBranch({
-    initialBaseBranch,
-    initialBaseBranchStartPoint,
+    initialBaseBranch: initialForgeReviewStartPoint?.baseBranch ?? initialBaseBranch,
+    initialBaseBranchStartPoint: initialForgeReviewStartPoint
+      ? ('chosen' as const)
+      : initialBaseBranchStartPoint,
     initialRepoId,
     initialWorkspaceTarget,
     newWorkspaceDraft,
@@ -139,11 +143,12 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   // Branch-as-name selections get source pills; checkout-base picks must not hide the typed name.
   const [baseBranchNamesWorkspace, setBaseBranchNamesWorkspace] = useState(
     () =>
-      !initialBaseBranchStartPoint &&
-      resolveDraftBaseBranchNamesWorkspace({
-        persistDraft,
-        draftValue: newWorkspaceDraft?.baseBranchNamesWorkspace
-      })
+      Boolean(initialForgeReviewStartPoint) ||
+      (!initialBaseBranchStartPoint &&
+        resolveDraftBaseBranchNamesWorkspace({
+          persistDraft,
+          draftValue: newWorkspaceDraft?.baseBranchNamesWorkspace
+        }))
   )
 
   const [compareBaseRef, setCompareBaseRef] = useState<string | undefined>(

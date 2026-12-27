@@ -62,7 +62,7 @@ export function getLocalizedSearchKeywordMap(
 }
 
 // Index localized copy alongside English aliases users still type.
-function translateSearchKeyword(
+function translateSearchKeywordTuple(
   [key, fallback, options]: SearchKeywordTuple,
   t: Translate
 ): string[] {
@@ -82,7 +82,7 @@ export function searchKeywords(
   t: Translate = translate
 ): string[] {
   return uniqueKeywords(
-    terms.flatMap((term) => (typeof term === 'string' ? term : translateSearchKeyword(term, t)))
+    terms.flatMap((term) => (typeof term === 'string' ? term : translateSearchKeywordTuple(term, t)))
   )
 }
 
@@ -98,4 +98,32 @@ export function uniqueKeywords(values: string[]): string[] {
     result.push(trimmed)
   }
   return result
+}
+
+export type SearchKeywordSpec = {
+  key: string
+  fallback: string
+  aliases?: string[]
+  englishOnly?: boolean
+}
+
+/** Fork catalogs use the object form; adapt it to the upstream tuple contract. */
+export function translateSearchKeyword(
+  key: string,
+  fallback: string,
+  options?: Omit<SearchKeywordSpec, 'key' | 'fallback'>,
+  t: Translate = translate
+): string[] {
+  return searchKeywords([[key, fallback, options]], t)
+}
+
+export type SearchKeywordTranslator = (
+  key: string,
+  fallback: string,
+  options?: Omit<SearchKeywordSpec, 'key' | 'fallback'>
+) => string[]
+
+/** translateSearchKeyword bound to a render's t; name the result as catalogs expect. */
+export function searchKeywordTranslator(t: Translate = translate): SearchKeywordTranslator {
+  return (key, fallback, options) => translateSearchKeyword(key, fallback, options, t)
 }

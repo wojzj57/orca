@@ -13,6 +13,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { AppState } from '@/store/types'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { cnbTargetForRepo, type CnbRepoReadTarget } from './cnb-repo-location'
 
 const TASKS_TIMEOUT_MS = 30_000
@@ -108,7 +109,7 @@ function parsePull(
 }
 
 export type CnbTaskCall<T> = {
-  method: string
+  method: RpcMethodName
   params: Record<string, unknown>
   parse: (value: unknown) => T
 }

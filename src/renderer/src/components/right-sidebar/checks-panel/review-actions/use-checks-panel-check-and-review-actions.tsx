@@ -41,6 +41,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
 
   const { handleUnlinkReview, handleLinkAnotherReview, handleLinkSuppressedPullRequest } =
     useChecksPanelReviewLinkActions(model, refreshLinkedGitHubPullRequest)
+  const canUnlinkReview = activeReview?.provider === 'github' || model.linkedGitLabMR !== null
   return {
     canUnlinkReview,
     isFixingChecksWithAI,

@@ -95,6 +95,7 @@ export function useComposerTargetState(options: ComposerStateInput): ComposerTar
     })?.target.workspace,
     initialBaseBranch: composerTargetStore.initialBaseBranch,
     initialBaseBranchStartPoint: composerTargetStore.initialBaseBranchStartPoint,
+    initialForgeReviewStartPoint: composerTargetStore.initialForgeReviewStartPoint,
     initialParentWorktreeId: composerTargetStore.initialParentWorktreeId,
     initialLinearBranchName: sourceContextState.initialLinearBranchName,
     initialLinkedWorkItem: composerTargetStore.initialLinkedWorkItem,

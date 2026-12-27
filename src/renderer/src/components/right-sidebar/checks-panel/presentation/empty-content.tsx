@@ -1,5 +1,4 @@
 import { githubCreationImageUploadAddress } from '@/components/github/github-creation-image-upload-address'
-import { checksPanelRefreshErrorText } from '../review-data/gongfeng-review-error'
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
@@ -26,7 +25,6 @@ import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import type { ChecksPanelEmptyContentModel } from './empty-content-props'
 import { useNow } from '@/lib/window-activity/use-now'
-import { CnbChecksPanelEmptyContent } from './cnb-empty-content'
 
 export function ChecksPanelEmptyContent({
   model
@@ -81,9 +79,12 @@ export function ChecksPanelEmptyContent({
     prBase,
     prBaseQuery,
     prBaseResults,
+    prBaseSearchError,
+    prBaseSearchPending,
     prBody,
     prDraft,
     prGenerateDisabled,
+    prGenerateDisabledReason,
     prGenerateError,
     prGenerating,
     prNumber,
@@ -101,7 +102,7 @@ export function ChecksPanelEmptyContent({
     stackParentReview,
     suppressedGitHubPR
   } = model
-  if (!activeWorktree || isFolder) {
+  if (!activeWorktree) {
     return (
       <ChecksPanelEmptyNotice
         title={t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')}
@@ -151,12 +152,9 @@ export function ChecksPanelEmptyContent({
     const operationLabel = checksPanelOperationLabel(conflictOperation, t)
     const emptyReviewIsGitLab =
       linkedGitLabMR !== null || hostedReviewCreation?.provider === 'gitlab'
-    const gongfeng = hostedReviewCreateProvider === 'gongfeng'
-    const emptyReviewCopy = gongfeng
-      ? hostedReviewCreateCopy
-      : localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'github', t)
+    const emptyReviewCopy = localizedHostedReviewCopy(emptyReviewIsGitLab ? 'gitlab' : 'github', t)
     const canPushCreate = hostedReviewCreation?.blockedReason === 'needs_push'
-    const shouldPushBeforeCreateReview = !gongfeng && (createPrPushFirst || canPushCreate)
+    const shouldPushBeforeCreateReview = createPrPushFirst || canPushCreate
     const canPublishBranch =
       isPublishingBranch ||
       (!publishActionHasUncommittedChanges &&
@@ -175,9 +173,11 @@ export function ChecksPanelEmptyContent({
       }),
       t
     )
-    const refreshFailure = hostUpdateRequired
-      ? null
-      : checksPanelRefreshErrorText(model, emptyRefreshInput, t)
+    // Classified GitHub states carry the next step (sign in, or wait for the limit), so they win.
+    const refreshFailure =
+      emptyRefreshInput?.status === 'error' || isRateLimitRefresh(emptyRefreshInput)
+        ? null
+        : manualRefreshError
     const emptyStateCopy = refreshFailure
       ? {
           title: t('auto.components.status.bar.tooltip.e740f92596', 'Refresh failed'),
@@ -210,11 +210,7 @@ export function ChecksPanelEmptyContent({
         {!refreshFailure && reviewStateAutoRetryText ? (
           <div className="mt-1 text-xs text-muted-foreground">{reviewStateAutoRetryText}</div>
         ) : null}
-        {!operationInProgress &&
-        !model.gongfengLookupError &&
-        !hostUpdateRequired &&
-        createComposerOpen &&
-        (!gongfeng || hostedReviewCreation?.canCreate) ? (
+        {!operationInProgress && createComposerOpen ? (
           <div className="mt-4 border-t border-border pt-3">
             <CreateHostedReviewComposer
               key={panelContextKey}
@@ -227,9 +223,7 @@ export function ChecksPanelEmptyContent({
                 model.onPrImageUploadPending
               )}
               provider={hostedReviewCreateProvider}
-              gongfengProjectPath={hostedReviewCreation?.gongfengProjectPath}
-              gongfengFormOwner={hostedReviewCreation?.gongfengFormOwner}
-              branch={gongfeng ? (hostedReviewCreation?.head ?? branch) : branch}
+              branch={branch}
               base={prBase}
               repoDefaultBase={prRepoDefaultBaseRef}
               setBase={handlePrBaseChange}
@@ -245,14 +239,12 @@ export function ChecksPanelEmptyContent({
               setBaseQuery={setPrBaseQuery}
               baseResults={prBaseResults}
               setBaseResults={setPrBaseResults}
-              baseSearchPending={model.prBaseSearchPending}
-              baseSearchError={model.prBaseSearchError}
-              aiGenerationEnabled={
-                !gongfeng && sourceControlAiActionsVisible && prAiGenerationEnabled
-              }
+              baseSearchPending={prBaseSearchPending}
+              baseSearchError={prBaseSearchError}
+              aiGenerationEnabled={sourceControlAiActionsVisible && prAiGenerationEnabled}
               generating={prGenerating}
               generateDisabled={prGenerateDisabled}
-              generateDisabledReason={model.prGenerateDisabledReason}
+              generateDisabledReason={prGenerateDisabledReason}
               generateError={prGenerateError}
               createError={createPrError}
               isCreating={isCreatingPr}

@@ -11,6 +11,7 @@ import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-ag
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
 import type { WorkspaceStatus } from '../../../../../shared/worktree/types'
 import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type {
   ForgeReviewBaseArgs,
@@ -44,6 +45,7 @@ export type ComposerModalData = {
   initialBaseBranch?: string
   /** The base is only the checkout start point, never a branch picked to name the workspace. */
   initialBaseBranchStartPoint?: BaseBranchStartPoint
+  initialForgeReviewStartPoint?: ForgeComposerStartPoint
   initialParentWorktreeId?: string
   initialWorkspaceStatus?: WorkspaceStatus
   enableIssueAutomation?: boolean

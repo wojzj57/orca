@@ -32,6 +32,7 @@ export type ChecksPanelActiveContentModel = Pick<
   | 'detachedHeadDisplay'
   | 'editingTitle'
   | 'gitLabPipelineCheck'
+  | 'isPanelVisible'
   | 'isRefreshing'
   | 'isResolvingConflictsWithAI'
   | 'pendingCommentResolutionRef'
@@ -81,6 +82,7 @@ export type ChecksPanelActiveContentModel = Pick<
   > &
   Pick<
     ChecksPanelCheckAndReviewActionsState,
+    | 'canUnlinkReview'
     | 'handleFixChecksWithAI'
     | 'handleLinkAnotherReview'
     | 'handleOpenPR'

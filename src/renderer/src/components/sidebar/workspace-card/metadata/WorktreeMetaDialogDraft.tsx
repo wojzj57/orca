@@ -1,4 +1,3 @@
-import { verifyGongfengAttachments } from './verify-gongfeng-attachments'
 import React, { useCallback, useRef, useState } from 'react'
 import { getWorktreeMetaDialogOwner } from './worktree-meta-dialog-owner'
 import { Plus } from 'lucide-react'
@@ -66,12 +65,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
       : typeof modalData.currentPR === 'number'
         ? modalData.currentPR
         : null
-  const suggestedReviewProvider =
-    modalData.reviewProvider === 'gongfeng'
-      ? 'gongfeng'
-      : modalData.reviewProvider === 'gitlab'
-        ? 'gitlab'
-        : 'github'
+  const suggestedReviewProvider = modalData.reviewProvider === 'gitlab' ? 'gitlab' : 'github'
   const { worktree, isFolderWorkspace } = useWorktreeMetaWorkspace({
     worktreeId,
     ownerRepoId,
@@ -143,7 +137,7 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
           ...(commentInput.trim() !== initial.comment ? { comment: commentInput.trim() } : {}),
           ...buildWorkspaceAttachmentEdits({
             initial: initial.items,
-            draft: verified
+            draft: items
           })
         }
         const result =
@@ -265,25 +259,21 @@ const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
             isFolderWorkspace={isFolderWorkspace}
             inputRef={linkInputRef}
             initialInput={
-              suggestedReviewProvider === 'gongfeng'
-                ? ''
-                : suggestedReviewNumber !== null &&
-                    !items.some(
-                      (item) =>
-                        item.provider === suggestedReviewProvider &&
-                        item.type !== 'issue' &&
-                        item.number === suggestedReviewNumber
-                    )
-                  ? String(suggestedReviewNumber)
-                  : ''
+              suggestedReviewNumber !== null &&
+              !items.some(
+                (item) =>
+                  item.provider === suggestedReviewProvider &&
+                  item.type !== 'issue' &&
+                  item.number === suggestedReviewNumber
+              )
+                ? String(suggestedReviewNumber)
+                : ''
             }
             initialKind={
               focusField === 'pr'
-                ? suggestedReviewProvider === 'gongfeng'
-                  ? 'gongfeng-mr'
-                  : modalData.reviewProvider === 'gitlab'
-                    ? 'gitlab-mr'
-                    : 'github-pr'
+                ? modalData.reviewProvider === 'gitlab'
+                  ? 'gitlab-mr'
+                  : 'github-pr'
                 : 'github-issue'
             }
             disabled={saving}

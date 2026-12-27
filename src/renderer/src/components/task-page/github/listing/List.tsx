@@ -36,10 +36,12 @@ export function TaskPageGitHubList({
     unresolvedSourceRepos,
     retryingSourceKeys,
     handleRetryIssuesFetch,
+    activeGithubTaskKind,
     filteredWorkItems,
     softHiddenVisibleCount,
     showGitHubTaskSkeletons,
-    activeGithubTaskKind,
+    showPRManagementColumns,
+    githubTaskGridClass,
     totalPages,
     handleLoadNextPage
   } = model

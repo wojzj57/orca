@@ -1,3 +1,7 @@
+import { appendFileSync, mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { agentMainAgentVerdict } from '../../../agent-status/lifecycle/agent-main-agent-verdict'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHookListenerState } from '../../listener-state'
 import { normalizeHookPayload } from '../../normalization/normalize-hook-payload'
