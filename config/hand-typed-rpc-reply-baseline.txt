@@ -8,3 +8,6 @@
 1 src/renderer/src/store/project-groups/nested-repository-operations.ts # sends `scanId`, which the schema does not list
 1 src/renderer/src/store/project-groups/project-group-update-persistence.ts # sends a readonly array
 1 src/renderer/src/store/projects/project-host-routing.ts # may send no params
+1 src/renderer/src/runtime/source-control/git/runtime-git-commit-identity.ts # fork git.commitIdentity reply is not in RpcResultByMethod
+1 src/renderer/src/store/github/checks/github-pr-checks-reply.ts # fork remote PR checks reply is hand-typed for older hosts
+1 src/renderer/src/store/slices/hosted-review/hosted-review-origin.ts # fork paired gongfeng origin link is hand-typed for older hosts
