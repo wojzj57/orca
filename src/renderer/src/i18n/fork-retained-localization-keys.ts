@@ -1,0 +1,100 @@
+// Fork-retained translation keys. Upstream v1.4.323 removed or rewrote the call sites that
+// named these keys; D4 requires keeping the fork copy. The extraction verifier counts key
+// literals anywhere under src as naming evidence, so this list registers each retained key
+// without changing the verifier, CI gates, catalogs or release policy.
+// Per-key rationale: docs/fork/decisions.md (D9).
+export const FORK_RETAINED_LOCALIZATION_KEYS = [
+  'settings.shortcuts.validation.digitIndex', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.validation.exampleChord', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.validation.modOrPlatform', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.validation.needModifier', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.validation.needNonModifier', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.actions.tab.newAgentNamed', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.actions.tab.newAgent', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.filters.all', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.filters.modified', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.filters.conflicts', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.shortcuts.conflict', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.bots.connectorPeopleCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'settings.bots.connectorOnlyYou', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.79371593b0', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.e99d7dc36f', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.2db0bd7515', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.8d6eedf97e', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.0f116999f1', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.15cbedc3e3', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.windowsPathUnknown', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agent.skill.cli.prerequisite.refreshCliRegistration', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.local.file.manager.label.85cc2c844c', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.local.file.manager.label.57b632c0bd', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agentSkillCliPrerequisite.registrationToastDescription', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.lib.agentSkillCliPrerequisite.registrationToastTitle', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.NativeChatResumeOnRestartModal.workspaceSelectedCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.terminal.pane.TerminalContextMenu.39809d152f', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.terminal.pane.TerminalContextMenu.clearPaneTitle', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.status.bar.UsageRosterPanel.resetsNow', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.status.bar.InlineUsageBars.now', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.status.bar.InlineUsageBars.resetsNow', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.sidebar.newExternalWorktreesInboxActions.a11c2f6d89', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.sidebar.workspaceKanbanStatusLane.newWorkspaceInStatus', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.RuntimeEnvironmentsPane.9a91c4a0eb', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.RuntimeEnvironmentsPane.86ed75bec8', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.RuntimeEnvironmentsPane.62ac182a27', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.RuntimeEnvironmentsPane.c8791efc45', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.RuntimeEnvironmentsPane.5120beaac6', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.agent-awake-copy.lidNoteWindows', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.agent-awake-copy.lidNoteMac', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.settings.agent-awake-copy.lidNoteDefault', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.right.sidebar.ChecksPanel.b6ce28da5b', // upstream-only: equivalent fork receipt copy (D3); no lost behavior
+  'auto.components.right.sidebar.ChecksPanel.cf9e69f3be', // upstream-only: equivalent fork receipt copy (D3); no lost behavior
+  'auto.components.right.sidebar.ChecksPanel.192e686e57', // upstream-only: equivalent fork receipt copy (D3); no lost behavior
+  'auto.components.right.sidebar.SourceControl.493f963029', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.right.sidebar.SourceControl.comparingAgainstRef', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.right.sidebar.SourceControl.commitsAheadShort_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.right.sidebar.SourceControl.commitsAheadShort_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.right.sidebar.source.control.compare.summary.commitsAhead_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'auto.components.right.sidebar.source.control.compare.summary.commitsAhead_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.monitoring', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stopAll', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countShellCommandOne', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countAgents_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countAgents_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countShell_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countShell_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countMonitors_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countMonitors_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countWorkflows_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countWorkflows_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countTasks_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.countTasks_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.headerTotal_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.headerTotal_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateWorkingCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateWorkingCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateMonitoringCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateMonitoringCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateWaitingCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateWaitingCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateBlockedCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateBlockedCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateDoneCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateDoneCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateIdleCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateIdleCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateUnverifiableCount_one', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateUnverifiableCount_other', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.headerTotal', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateBlockedCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateDoneCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateIdleCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateMonitoringCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateUnverifiableCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateWaitingCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.backgroundTasks.stateWorkingCount', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.question.answered', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.question.previous', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'components.native-chat.question.nextQuestion', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'sourceControl.gongfengReview04.hostUnavailable', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'sourceControl.gongfengReview04.verifyLink', // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+  'agentCliUpdate.updateFailedFallback' // fork-only: v1.4.323 removed the call site; fork copy kept per D4
+] as const

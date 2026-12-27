@@ -67,3 +67,16 @@ and worktree consistency. Isolate hooks with `HUSKY=0` and `core.hooksPath=/dev/
 merge/commit only, then run the equivalent format, lint, typecheck and ratchet checks manually.
 Never pass `--no-verify`. Rationale: hooks may be bypassed as a mechanism only when every gate
 they enforce is still verified; record the exception in the sync log.
+
+## D9 — Register retained localization keys, never delete fork copy
+
+Upstream v1.4.323's `verify-localization-extraction` treats any catalog key with no literal in
+`src` as an orphan. Its 93 orphans after the sync are 90 fork-only keys (upstream removed or
+rewrote their call sites) and 3 upstream-only keys whose behavior the fork's
+`showHostedReviewReceipt` covers with equivalent fork copy, so none is a lost customization.
+D4 forbids deleting the fork copy; the verifier already counts key literals anywhere under `src`
+as naming evidence. `src/renderer/src/i18n/fork-retained-localization-keys.ts` therefore lists
+each retained key with its reason, changing no verifier source, CI gate, catalog or release
+policy. Rationale: an explicit per-key pin fails loudly if a key is later dropped, while a
+directory-wide or global exception would hide real losses. User decision (item 53, 2026-12-27):
+"登记例外清单", with independent review of the exception scope and the three upstream keys.
