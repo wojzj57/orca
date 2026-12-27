@@ -3,6 +3,93 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.323 — merged via PR #26 (2026-12-27)
+
+- Release: `v1.4.323`, published `2026-12-25T17:04:15Z`, `draft=false`,
+  `prerelease=false`, Release id `497509843`, Windows x64 `orca-windows-setup.exe`.
+  Annotated tag object `971d5545d192cb725f7a73cc4be0cdbd8d7cd74f` dereferences to source
+  commit `d0ea8932dcc60124d16507afa9c7b3b31a541d27` (`release: v1.4.323`), parent
+  `f934c7b69140e5ab7c48c23a43caa372de145f46`.
+- Fork `main` at start and before merge: `0a1e44344984b279b8866ec2b20fac04d2b07303`;
+  common ancestor `e3ca42d2654997dbd169a66050ae298637de5d90`; compare diverged
+  (ahead 1173 / behind 135), source commit not an ancestor of fork main. Scale: 1,173
+  upstream commits / 20,678 changed files, fork side 655 changed files, 205 both-modified
+  files, 68 conflicts (57 content, 10 modify/delete, 1 add/add). Upstream v1.4.323 is a
+  large architecture refactor (checks-panel stage split, composer-state, task page,
+  search keyword tuples, RPC catalog, Muse events, create/local/* worktree stages).
+- User decision: item 53 (2026-12-27, e3830) authorized option A with multiple workers and
+  a longer cycle; D7 option A full semantic port, no contract downgrade. Four domain workers
+  (checks-panel composition/state, refresh/action hooks, composer-state, task page/settings/
+  repository-cnb/folder-checks/store) plus an independent reviewer and re-reviewer, all
+  `claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`. The 1,328-line Fork worktree-remote
+  customization (forge remote ownership, receipt guard, `--no-tags` fetch, CNB/Gongfeng
+  push-target validation) was ported onto upstream's `create/local/*` stage contracts;
+  `--item 53` was refused by Orca for worker sessions (not a bot chat), so item linkage was
+  kept by the coordinator.
+- Merge commit: `85865d298dc0d1fffd5376ca5410d124818a3b98`, parents
+  `0a1e44344984b279b8866ec2b20fac04d2b07303` and
+  `d0ea8932dcc60124d16507afa9c7b3b31a541d27`. Both histories retained; hooks isolated
+  for the merge commit (D8) with equivalent checks run manually. Follow-up adaptations:
+  `b15c1f7b5de` (full semantic port), `392ca17a527` (ratchet baselines),
+  `90999cfe362` (localization/lint/workflow invariants), `6103f461e37` (D9 retained-key
+  registration), `4eb551a3711` (static analysis/code quality), `3232bf78108` (format),
+  `9313fc74b79` (changed-code quality). Ordinary pushes only.
+- Resolutions: D4 three-way i18n key union — independent audit of 331,373 leaf keys found
+  zero lost fork-only keys, zero retained upstream-deleted keys and zero conflict-precedence
+  violations; 7 conflicted locales and `en-runtime-required.json` synced.
+  D9 registered 93 retained translation keys (90 fork-only, 3 upstream keys covered by the
+  Fork's verbatim-equivalent `showHostedReviewReceipt` copy) in
+  `src/renderer/src/i18n/fork-retained-localization-keys.ts` with per-key rationale, using
+  the verifier's own key-literal mechanism; no verifier source, CI gate, catalog or release
+  policy changed, no key deleted. No customization removed or downgraded; no feature
+  duplication (upstream GitHub PR reviews remain disjoint from fork CNB/Gongfeng bindings).
+- PR: [#26](https://github.com/wojzj57/orca/pull/26), branch
+  `wojzj57/fork-upgrade-v1.4.323`, head `9313fc74b79d438c5fa0fb617674100d40e3f017`.
+- Independent review: first pass FAIL on `verify:localization-extraction` (93 orphan keys),
+  resolved by the user-authorized D9 registration; re-review PASS. Both reports kept
+  outside the public repo. Reviewers verified both histories, 8 capabilities / 85 anchors,
+  205 both-modified paths, D4/D8/D9 resolutions, no D7 escalation, no data migration,
+  credential/permission or release-policy change.
+- Author-side gates: `pnpm tc:node` (23,872), `pnpm tc:web` (20,068), `pnpm tc:cli`
+  (6,660), `pnpm check:ratchets`, localization verification suite (including
+  `verify:localization-extraction` with 0 named-nowhere-in-source), generated-file gates,
+  `node tests/fork/check-fork-contract.mjs` (8 capabilities / 85 anchors), fork regression
+  65 files / 317 tests (+1 skipped), Windows x64 NSIS packaging (208,705,922 bytes,
+  SHA-256 `d429171a9d8f8f6e12ad907b83aa875708919b6c0515343ce97683d5ea09790b`),
+  packaged CLI smoke and offline release gates. Windows environment exception: local
+  `pnpm check:changed` cannot pass 21,502 changed path arguments (ENAMETOOLONG / 30-minute
+  timeout); `format` fails on CRLF checkouts (`core.autocrlf=true`, git blobs are LF).
+  Equivalent gates were run individually and CI runs the full aggregate.
+- Isolated UI acceptance: silent install (`/S /D=C:\orca-v323-ui`) of the local NSIS
+  into a scratch directory, hidden launch with `ORCA_BACKGROUND_LAUNCH=1`, isolated
+  `ORCA_E2E_USER_DATA_DIR`/home/AppData, Playwright CDP renderer at 1440x900, Chinese
+  onboarding (`lang=zh`) with chat/terminal surfaces; screenshot, ui-state.json and
+  launch.log kept as evidence outside the public repo.
+- CI run `52115622351` (PR Checks on final head `9313fc74b79`): `PR checks passed`,
+  typecheck, static analysis, code quality, localization and generated files (including
+  `Verify localization extraction`), ratchets, cross-version wire compatibility,
+  package (windows), package tests (windows), e2e / changed e2e specs and all test shards
+  pass; `fork customization contract` run `52115622393`, Windows typecheck parity
+  `52108635319`, Required sections pass. Real failures fixed by ordinary pushes:
+  Problem/Performance PR sections, shared `isFileMissing`, duplicate describe title,
+  `oxfmt` formatting, `errorMessage`, class-chain annotation. Environmental exceptions:
+  two macOS smoke jobs cancelled by runner capacity (`Bun AOT macOS runtime`
+  `52115622311`) and one transient `package tests (windows)` EBUSY unlink of `claude.exe`
+  fixed by a failed-job rerun; none is in the `PR checks passed` aggregate.
+- Merged as Merge Commit `d7eb556ec83aff39128807de2e071ff6654fb33a`
+  (`Merge pull request #26`), parents `0a1e44344984b279b8866ec2b20fac04d2b07303` and
+  `9313fc74b79d438c5fa0fb617674100d40e3f017`; source commit
+  `d0ea8932dcc60124d16507afa9c7b3b31a541d27` is an ancestor of the resulting `main`.
+- Automatic prerelease run `52119057058` (all four jobs success) published
+  [v1.4.323-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.323-a1) on
+  `2026-12-27T14:19:27Z` with `target_commitish` equal to the merge commit
+  `d7eb556ec83aff39128807de2e071ff6654fb33a`. Only asset `orca-windows-setup.exe`
+  (208,684,922 bytes, asset id 952632269); GitHub asset digest, the Release body's
+  Installer SHA-256 and the downloaded installer's computed SHA-256 are all
+  `ee1678ff9a2eebe86b6eb3ba4b5af383fef6f7535514e7ffa56f477a2e1d4824`. Unsigned Windows
+  x64 NSIS, public updates disabled, no automatic update feed; no promotion to stable
+  and no public b release.
+
 ## v1.4.322 — merged via PR #24 (2026-12-25)
 
 - Release: `v1.4.322`, published `2026-12-24T15:06:49Z`, `draft=false`,
