@@ -25,15 +25,15 @@ the public repo; this file records only verifiable identifiers and outcomes.
 
 ## Gates
 
-| Gate | Result |
-| --- | --- |
-| `pnpm tc:node` / `tc:web` / `tc:cli` | 23,872 / 20,068 / 6,660 files, zero errors |
-| `node tests/fork/check-fork-contract.mjs` | 8 capabilities, 85 anchors |
-| `pnpm check:ratchets`, localization suite (9 verifiers) | pass, incl. `verify:localization-extraction` 0 unreferenced |
-| Fork regression | 65 files, 317 passed, 1 skipped |
-| Independent review + re-review | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`) |
-| Windows x64 NSIS packaging | 208,705,922 bytes, SHA-256 `d429171a9d8f8f6e12ad907b83aa875708919b6c0515343ce97683d5ea09790b` |
-| Isolated install/launch/UI | `/S /D=C:\orca-v323-ui`, `ORCA_BACKGROUND_LAUNCH=1`, CDP 1440x900, `lang=zh`, screenshot + ui-state + launch.log |
+| Gate                                                    | Result                                                                                                           |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm tc:node` / `tc:web` / `tc:cli`                    | 23,872 / 20,068 / 6,660 files, zero errors                                                                       |
+| `node tests/fork/check-fork-contract.mjs`               | 8 capabilities, 85 anchors                                                                                       |
+| `pnpm check:ratchets`, localization suite (9 verifiers) | pass, incl. `verify:localization-extraction` 0 unreferenced                                                      |
+| Fork regression                                         | 65 files, 317 passed, 1 skipped                                                                                  |
+| Independent review + re-review                          | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`)                                                       |
+| Windows x64 NSIS packaging                              | 208,705,922 bytes, SHA-256 `d429171a9d8f8f6e12ad907b83aa875708919b6c0515343ce97683d5ea09790b`                    |
+| Isolated install/launch/UI                              | `/S /D=C:\orca-v323-ui`, `ORCA_BACKGROUND_LAUNCH=1`, CDP 1440x900, `lang=zh`, screenshot + ui-state + launch.log |
 
 Windows exceptions: `check:changed` full run hits ENAMETOOLONG/30-minute timeout with 21,502
 changed paths; its `format` step fails on CRLF checkouts while LF blobs pass `oxfmt --check`.
