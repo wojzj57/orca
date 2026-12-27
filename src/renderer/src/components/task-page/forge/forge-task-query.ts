@@ -4,11 +4,8 @@ import type {
   ForgeTaskProvider,
   ForgeTaskStateFilter
 } from '../../../../../shared/work-items/forge-task'
-import {
-  parseTaskQuery,
-  serializeTaskQuery,
-  tokenizeSearchQuery
-} from '../../../../../shared/work-items/task-query'
+import { parseTaskQuery, serializeTaskQuery } from '../../../../../shared/work-items/task-query'
+import { tokenizeSearchQueryWithRaw } from '../../../../../shared/work-items/search-query-tokens'
 
 function parse(value: string) {
   return parseTaskQuery(value.replace(/\bis:mr\b/gi, 'is:pr'))
@@ -37,7 +34,8 @@ export function readForgeTaskQuery(
   const activeKind =
     parsed.scope === 'pr' ? 'review' : parsed.scope === 'issue' ? 'issue' : fallbackKind
   const state: ForgeTaskStateFilter = parsed.draft ? 'draft' : (parsed.state ?? 'open')
-  const freeText = tokenizeSearchQuery(parsed.freeText)
+  // The shared tokenizer now returns raw tokens; free-text filtering reads their values.
+  const freeText = tokenizeSearchQueryWithRaw(parsed.freeText).map((token) => token.value)
   const unsupportedQualifiers = [
     ...(provider === 'gongfeng'
       ? [

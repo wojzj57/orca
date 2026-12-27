@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
 import {
   forgeReviewPublishProvider,
@@ -76,7 +75,7 @@ function publishedReviewTargetForPath(
 
 export function registerGitRemoteBranchMutationHandlers(
   context: FilesystemHandlerContext,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   const { store } = context
 
@@ -154,14 +153,23 @@ export function registerGitRemoteBranchMutationHandlers(
         args.worktreePath,
         worktreePath
       )
-      const materializedPushTarget = args.pushTarget
+      const reviewTarget = publishedReviewTargetForPath(
+        store,
+        worktreePath,
+        args.pushTarget,
+        args.worktreeId
+      )
+      const materializedPushTarget = reviewTarget.pushTarget
         ? await materializeWorktreePushTargetRemote(
             worktreePath,
-            args.pushTarget,
+            reviewTarget.pushTarget,
             store,
             undefined,
             gitOptions,
-            ipcGitWorktreeTarget(args)
+            ipcGitWorktreeTarget({
+              worktreeId: reviewTarget.verifiedWorktreeId ?? args.worktreeId,
+              connectionId: args.connectionId
+            })
           )
         : undefined
       if (materializedPushTarget) {

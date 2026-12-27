@@ -6,7 +6,8 @@ import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type {
   HostedReviewInfo,
-  HostedReviewInfo as ChecksPanelReview
+  HostedReviewInfo as ChecksPanelReview,
+  HostedReviewProvider
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { hostedReviewInfoFromGitHubPRInfo as gitHubPRToChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-github'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
@@ -29,6 +30,10 @@ export type ChecksPanelReviewSelectionInput = {
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
   linkedGiteaPR: number | null
+}
+
+export function isDetailedChecksPanelReviewProvider(provider: HostedReviewProvider): boolean {
+  return provider === 'github' || provider === 'gitlab'
 }
 
 export function selectChecksPanelReview({

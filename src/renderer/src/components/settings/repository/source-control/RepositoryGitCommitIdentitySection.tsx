@@ -24,10 +24,10 @@ export function getRepositoryGitCommitIdentitySearchEntry(repo: Repo, t: Transla
       [
         repo.displayName,
         repo.path,
-        { key: 'settings.commitIdentity.keywordAuthor', fallback: 'git author' },
-        { key: 'settings.commitIdentity.keywordCommitter', fallback: 'git committer' },
-        { key: 'settings.commitIdentity.keywordName', fallback: 'user.name' },
-        { key: 'settings.commitIdentity.keywordEmail', fallback: 'user.email' }
+        ['settings.commitIdentity.keywordAuthor', 'git author'],
+        ['settings.commitIdentity.keywordCommitter', 'git committer'],
+        ['settings.commitIdentity.keywordName', 'user.name'],
+        ['settings.commitIdentity.keywordEmail', 'user.email']
       ],
       t
     )

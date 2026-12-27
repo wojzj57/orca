@@ -14,6 +14,7 @@ import { parseCnbRepository } from '../../../../../../shared/cnb/identity/cnb-re
 import { getCnbHostedReviewScopeKey } from '@/store/slices/hosted-review/cnb-hosted-review-cache-scope'
 import { useCnbChecksPanelReviewLookup } from '../refresh/use-cnb-checks-panel-review-lookup'
 import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { useHostedReviewActionState } from '../../hosted-review/provider-actions/use-hosted-review-action-state'
 import { isGitLabChecksPanelReview } from '../review-data/gitlab-review-client'
 import { clearPendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
 import {
@@ -39,6 +40,7 @@ type ChecksPanelContextStateInput = Pick<
   | 'createPrInFlightRef'
   | 'fetchHostedReviewForBranch'
   | 'isPanelVisible'
+  | 'ownerCopyHostId'
   | 'panelContextKey'
   | 'panelContextKeyRef'
   | 'pendingCommentResolutionRef'
@@ -80,6 +82,7 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     commentResolutionLaunchAcceptedRef,
     conflictSummaryRefreshKeyRef,
     createPrInFlightRef,
+    ownerCopyHostId,
     panelContextKey,
     panelContextKeyRef,
     pendingCommentResolutionRef,
@@ -283,6 +286,10 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     linkedAzureDevOpsPR,
     linkedGiteaPR
   })
+  // Not panelContextKey: a background link or push-target write would drop an action still in flight.
+  const worktreeActionKey = `${ownerCopyHostId ?? ''}::${activeWorktreeId ?? ''}`
+  const reviewActionKey = `${worktreeActionKey}::${activeReview?.provider ?? ''}::${activeReview?.number ?? ''}`
+  const hostedReviewActionState = useHostedReviewActionState(reviewActionKey)
   const activeGitLabReview = isGitLabChecksPanelReview(activeReview) ? activeReview : null
   const activeCnbReview = activeReview?.provider === 'cnb' ? activeReview : null
   const isGitLabReviewContext = Boolean(activeGitLabReview || linkedGitLabMR !== null)
@@ -401,6 +408,9 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     linkedAzureDevOpsPR,
     linkedGiteaPR,
     activeReview,
+    worktreeActionKey,
+    reviewActionKey,
+    hostedReviewActionState,
     activeGitLabReview,
     activeCnbReview,
     isGitLabReviewContext,

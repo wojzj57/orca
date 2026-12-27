@@ -1,10 +1,9 @@
 import { selectWorkspaceLastActivityAt } from '@/store/slices/worktrees/session/workspace-activity-stamps'
-import { appStoreActions } from '@/store/actions'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
@@ -16,18 +15,18 @@ import type {
 } from '../../../../../../shared/github/checks/check-types'
 import { getAttachedWorktreesForFolderWorkspace } from '../../folder-workspaces/folder-workspace-attached-worktrees'
 import { FolderWorkspacePrChecksRow } from './FolderWorkspacePrChecksRow'
-import { useFolderGongfengChecks } from './use-folder-gongfeng-checks'
 import type { ParentPrChecksRefreshOutcome, ParentPrChecksRow } from './parent-pr-checks-row-types'
 import {
   getParentPrChecksRefreshCandidates,
+  reviewFetchOwner,
   runLimitedParentPrChecksRefreshes
 } from './parent-pr-checks-refresh'
 import { createParentPrChecksProjectionSelector } from './parent-pr-checks-projection-selector'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
 import { FolderWorkspaceEmptyState } from '../../folder-workspaces/folder-workspace-empty-state'
-import { getCnbHostedReviewScopeKey } from '@/store/slices/hosted-review/cnb-hosted-review-cache-scope'
-import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
+import { useFolderGongfengChecks } from './use-folder-gongfeng-checks'
+import { appStoreActions } from '@/store/actions'
 
 type FolderWorkspacePrChecksPanelProps = {
   isVisible?: boolean
@@ -37,10 +36,8 @@ export default function FolderWorkspacePrChecksPanel({
   isVisible = true
 }: FolderWorkspacePrChecksPanelProps): React.JSX.Element {
   const t = useTranslate()
-  const { reviewScopes, gongfengCheckOutcomes, onSummary, clear, retainRows, isConfirmedAbsent } =
-    useFolderGongfengChecks(isVisible)
+  const { onSummary, clear } = useFolderGongfengChecks(isVisible)
   const activeWorktreeId = useAppStoreKey('activeWorktreeId')
-  const executionHostId = useAppStoreKey('activeWorkspaceExecutionHostId')
   const activeWorkspaceKey = useAppStoreKey('activeWorkspaceKey')
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const childrenByParentIdentity = useAppStoreWithHostStatuses(
@@ -61,78 +58,32 @@ export default function FolderWorkspacePrChecksPanel({
   const { folderWorkspace, childWorktrees } = useMemo(
     () =>
       getAttachedWorktreesForFolderWorkspace({
-        executionHostId,
         activeWorkspaceKey,
         activeWorktreeId,
         folderWorkspaces,
         childrenByParentIdentity
       }),
-    [
-      activeWorkspaceKey,
-      activeWorktreeId,
-      folderWorkspaces,
-      childrenByParentIdentity,
-      executionHostId
-    ]
+    [activeWorkspaceKey, activeWorktreeId, folderWorkspaces, childrenByParentIdentity]
   )
-  const refreshCandidates = useMemo(
-    () => getParentPrChecksRefreshCandidates({ worktrees: childWorktrees, repos, reviewScopes }),
-    [childWorktrees, repos, reviewScopes]
-  )
-  const cnbScopeSignature = useAppStore((state) =>
-    JSON.stringify(
-      refreshCandidates.flatMap(({ repo, branch }) => {
-        const scopeKey = getCnbHostedReviewScopeKey(repo, state)
-        if (!scopeKey) {
-          return []
-        }
-        const cacheKey = getHostedReviewCacheKey(
-          repo.path,
-          branch,
-          state.settings,
-          repo.id,
-          repo.connectionId,
-          repo.executionHostId,
-          true
-        )
-        const review = state.hostedReviewCache[cacheKey]?.data
-        return [[scopeKey, review?.number, review?.headSha]]
-      })
-    )
-  )
-  const [previousCnbScope, setPreviousCnbScope] = useState(cnbScopeSignature)
-  const cnbScopeRef = useRef(cnbScopeSignature)
-  useLayoutEffect(() => {
-    cnbScopeRef.current = cnbScopeSignature
-  }, [cnbScopeSignature])
-  if (cnbScopeSignature !== previousCnbScope) {
-    setPreviousCnbScope(cnbScopeSignature)
-    setRefreshOutcomes(
-      (current) =>
-        new Map(
-          [...current].filter(
-            ([, outcome]) => outcome.kind !== 'found' || outcome.review.provider !== 'cnb'
-          )
-        )
-    )
-  }
   const projectionSelector = useMemo(
     () =>
       createParentPrChecksProjectionSelector({
         worktrees: childWorktrees,
         repos,
         settings,
-        reviewScopes,
-        gongfengCheckOutcomes,
         refreshOutcomes
       }),
-    [childWorktrees, repos, settings, refreshOutcomes, reviewScopes, gongfengCheckOutcomes]
+    [childWorktrees, repos, settings, refreshOutcomes]
   )
   const projection = useAppStore(projectionSelector)
   const folderWorkspaceId = folderWorkspace?.id ?? null
   const headerSummary = useMemo(
     () => formatReviewChecksHeaderSummary(projection.summary),
     [projection.summary]
+  )
+  const refreshCandidates = useMemo(
+    () => getParentPrChecksRefreshCandidates({ worktrees: childWorktrees, repos }),
+    [childWorktrees, repos]
   )
   const refreshCandidateSignature = useMemo(
     () =>
@@ -185,9 +136,8 @@ export default function FolderWorkspacePrChecksPanel({
       force: forceRefresh,
       fetchHostedReviewForBranch,
       fetchPRChecks,
-      isConfirmedAbsent,
       onOutcome: (identity, outcome) => {
-        if (cancelled || cnbScopeRef.current !== cnbScopeSignature) {
+        if (cancelled) {
           return
         }
         setRefreshOutcomes((current) => new Map(current).set(identity, outcome))
@@ -202,8 +152,6 @@ export default function FolderWorkspacePrChecksPanel({
     childWorktrees.length,
     fetchHostedReviewForBranch,
     fetchPRChecks,
-    isConfirmedAbsent,
-    cnbScopeSignature,
     refreshCandidateSignature,
     manualRefreshGeneration
   ])
@@ -217,13 +165,12 @@ export default function FolderWorkspacePrChecksPanel({
   )
 
   useEffect(() => {
-    retainRows(projection.rows)
     const validRowIds = new Set(projection.rows.map((row) => row.id))
     setExpandedRowIds((current) => {
       const next = new Set([...current].filter((id) => validRowIds.has(id)))
       return next.size === current.size ? current : next
     })
-  }, [projection.rows, retainRows])
+  }, [projection.rows])
 
   const toggleRowExpanded = useCallback((rowId: string): void => {
     setExpandedRowIds((current) => {
@@ -251,10 +198,10 @@ export default function FolderWorkspacePrChecksPanel({
           url: check.url,
           prRepo: row.githubRepository ?? null
         },
-        { repoId: row.repo.id }
+        { ...reviewFetchOwner(repos, row.repo), wakeWslDistro: true }
       )
     },
-    [fetchPRCheckDetails]
+    [fetchPRCheckDetails, repos]
   )
 
   if (!folderWorkspace) {

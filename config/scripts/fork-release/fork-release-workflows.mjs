@@ -59,8 +59,10 @@ export async function collectWorkflowProblems({
       continue
     }
     const events = Object.keys(workflow.on ?? {})
+    // Upstream-only workflows gated on the first job cannot run here; see decision D5.
+    const upstreamOnly = /github\.repository == 'stablyai\/orca'/.test(content)
     for (const event of events) {
-      if (FORBIDDEN_EVENTS.has(event)) {
+      if (FORBIDDEN_EVENTS.has(event) && !upstreamOnly) {
         problems.push(`${file}: privileged trigger "${event}" is forbidden.`)
       }
     }

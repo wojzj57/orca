@@ -186,7 +186,7 @@ export async function readHostedReviewForBranch(
           { excludeCnb: true }
         )
         if (!provider) {
-          // Detection swallows errors; probe reachability first so timeouts/relay loss cannot cache definitive no-review (P1-D).
+          // Detection swallows errors; probe reachability first so timeouts/relay loss cannot cache definitive no-review.
           await assertRemoteUrlReadable({
             repoPath: input.repoPath,
             // The probe is the leaf that still dials: it takes the SSH target, not the host id.

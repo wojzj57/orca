@@ -1,6 +1,3 @@
-import type { GitHubPrStartPoint, GitPushTarget } from '../../../../shared/worktree/types'
-import type { RuntimeGitHubWorktreeBaseArgs } from '../../integrations/github/runtime-github-worktree-base'
-import type { RuntimeGitLabWorktreeBaseArgs } from '../../integrations/gitlab/runtime-gitlab-worktree-base'
 import type {
   ForgeReviewBaseArgs,
   ForgeReviewBaseResult
@@ -10,13 +7,21 @@ import { requireRepoLocalGitRoute } from '../../../workspaces/execution-host/rep
 import { getLocalProjectGitExecOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { resolvePrStartPointUnlessWslStopped } from '../../../github/pull-requests/start-points/pr-start-point-wsl-gate'
 import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
-import { RuntimeRemoteFetchOperations } from '../../repositories/runtime-remote-fetch-operations'
+import type { Repo } from '../../../../shared/repository/repo-types'
+import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import type { RuntimeGitHubWorktreeBaseArgs } from '../../integrations/github/runtime-github-worktree-base'
+import type { RuntimeGitLabWorktreeBaseArgs } from '../../integrations/gitlab/runtime-gitlab-worktree-base'
 
-export abstract class RuntimeWorktreeReviewBase extends RuntimeRemoteFetchOperations {
+export type RuntimeWorktreeReviewBaseHost = {
+  getStore(): RuntimeStore | null
+  resolveRepoSelector(selector: string): Promise<Repo>
+}
+
+export class RuntimeWorktreeReviewBase {
   async resolveManagedForgeReviewBase(
     args: ForgeReviewBaseArgs & { repoSelector: string; wakeWslDistro?: boolean }
   ): Promise<ForgeReviewBaseResult> {
-    const repo = await this.resolveRepoSelector(args.repoSelector)
+    const repo = await this.host.resolveRepoSelector(args.repoSelector)
     if (isFolderRepo(repo)) {
       return { error: 'Folder mode does not support creating worktrees.' }
     }
@@ -24,7 +29,7 @@ export abstract class RuntimeWorktreeReviewBase extends RuntimeRemoteFetchOperat
       return { error: 'The repository belongs to another execution host.' }
     }
     requireRepoLocalGitRoute(repo)
-    const gitOptions = getLocalProjectGitExecOptions(this.requireStore(), repo)
+    const gitOptions = getLocalProjectGitExecOptions(this.host.getStore()!, repo)
     const { resolveForgeReviewStartPoint } =
       await import('../../../workspaces/creation/forge-review-start-point')
     return resolvePrStartPointUnlessWslStopped(
@@ -34,27 +39,24 @@ export abstract class RuntimeWorktreeReviewBase extends RuntimeRemoteFetchOperat
     )
   }
 
-  async resolveManagedPrBase(
-    args: RuntimeGitHubWorktreeBaseArgs
-  ): Promise<GitHubPrStartPoint | { error: string }> {
+  constructor(private readonly host: RuntimeWorktreeReviewBaseHost) {}
+
+  async resolveForPullRequest(args: RuntimeGitHubWorktreeBaseArgs) {
     const { resolveRuntimeGitHubWorktreeBase } =
       await import('../../integrations/github/runtime-github-worktree-base')
-    return resolveRuntimeGitHubWorktreeBase(args, {
-      store: this.store ? this.requireStore() : null,
-      resolveRepo: (selector) => this.resolveRepoSelector(selector)
-    })
+    return resolveRuntimeGitHubWorktreeBase(args, this.deps())
   }
 
-  async resolveManagedMrBase(
-    args: RuntimeGitLabWorktreeBaseArgs
-  ): Promise<
-    { baseBranch: string; compareBaseRef?: string; pushTarget?: GitPushTarget } | { error: string }
-  > {
+  async resolveForMergeRequest(args: RuntimeGitLabWorktreeBaseArgs) {
     const { resolveRuntimeGitLabWorktreeBase } =
       await import('../../integrations/gitlab/runtime-gitlab-worktree-base')
-    return resolveRuntimeGitLabWorktreeBase(args, {
-      store: this.store ? this.requireStore() : null,
-      resolveRepo: (selector) => this.resolveRepoSelector(selector)
-    })
+    return resolveRuntimeGitLabWorktreeBase(args, this.deps())
+  }
+
+  private deps() {
+    return {
+      store: this.host.getStore(),
+      resolveRepo: (selector: string) => this.host.resolveRepoSelector(selector)
+    }
   }
 }

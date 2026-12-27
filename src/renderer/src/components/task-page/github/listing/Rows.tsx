@@ -14,6 +14,7 @@ import {
 } from '@/components/task-page/github/listing/task-page-github-work-item-status'
 import { GitPullRequestDraft, GitPullRequest, CircleDot, Files, FolderKanban } from 'lucide-react'
 import { cn } from '@/lib/class-names'
+import { isRowActivationKey } from '@/lib/list-interaction/list-row-interaction'
 import {
   GITHUB_TASK_STICKY_ID_CELL_CLASS,
   GITHUB_TASK_STICKY_TITLE_CELL_CLASS,
@@ -32,6 +33,14 @@ import { PRChecksCell } from '../pull-requests/ChecksCell'
 import { PRMergeCell } from '../pull-requests/MergeCell'
 import { GHStatusCell } from '../issue-status/StatusCell'
 import { TaskRowActions } from '../../forge/TaskRowActions'
+import { useNowSnapshot } from '@/lib/window-activity/use-now'
+
+function TaskPageGitHubUpdatedLabel({ updatedAt }: { updatedAt: string }): React.JSX.Element {
+  // The shared clock can trail a just-fetched item, so read the real time on each tick.
+  const label = useNowSnapshot(60_000, () => formatRelativeTime(updatedAt))
+  return <>{label}</>
+}
+
 export function TaskPageGitHubRows({
   model
 }: {
@@ -123,7 +132,7 @@ export function TaskPageGitHubRows({
               tabIndex={0}
               onClick={() => openGitHubDetailPage(item)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+                if (isRowActivationKey(event)) {
                   event.preventDefault()
                   openGitHubDetailPage(item)
                 }
@@ -255,7 +264,7 @@ export function TaskPageGitHubRows({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex items-center text-[11px] text-muted-foreground">
-                    {formatRelativeTime(item.updatedAt)}
+                    <TaskPageGitHubUpdatedLabel updatedAt={item.updatedAt} />
                   </div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>

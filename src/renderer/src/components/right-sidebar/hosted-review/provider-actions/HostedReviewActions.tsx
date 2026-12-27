@@ -1,6 +1,6 @@
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import React, { useCallback, useMemo } from 'react'
 import { LoaderCircle, GitMerge, ChevronDown, GitPullRequestClosed } from 'lucide-react'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
@@ -11,7 +11,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
-import { presentGitHubPRMergeState } from '@/components/github/github-pr-merge-state'
+import {
+  presentGitHubPRMergeState,
+  viewerMergeDeniedTooltip
+} from '@/components/github/github-pr-merge-state'
 import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -22,7 +25,7 @@ import {
   resolveGitHubPRStackMergeDecision
 } from '../../../../../../shared/github/pull-requests/merge/pull-request-stack-merge'
 import { runWorktreeDelete } from '../../../sidebar/workspace-actions/deletion/delete-worktree-flow'
-import { getDeleteStateForWorktreeHost } from '../../../sidebar/workspace-actions/deletion/worktree-delete-state-host-match'
+import { getDeleteStateForWorktreeHost } from '@/store/slices/worktrees/teardown/worktree-delete-state-host-match'
 import { presentGitLabMRMergeState } from './gitlab-mr-merge-state'
 import {
   ClosedReviewActions,
@@ -31,6 +34,7 @@ import {
   MergedReviewActions
 } from './HostedReviewStateActions'
 import { useHostedReviewActions, type HostedReviewActionInfo } from './use-hosted-review-actions'
+import type { HostedReviewActionState } from './use-hosted-review-action-state'
 import {
   RIGHT_SIDEBAR_MERGE_PRIMARY_BUTTON_CLASS,
   RIGHT_SIDEBAR_PRIMARY_BUTTON_LABEL_CLASS,
@@ -40,36 +44,29 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { getGitHubPRStackMergeBlocker, getGitHubPRStackMergeScope } from './github-pr-stack-merge'
+import { isDetailedChecksPanelReviewProvider } from '../../checks-panel/review-state/checks-panel-review'
 
-type HostedReviewActionsProps = {
-  review: HostedReviewActionInfo
-  githubPR?: PRInfo | null
-  repo: Repo
-  worktree: Worktree
-  onRefreshReview: () => Promise<void>
-}
-
-export default function HostedReviewActions(
-  props: HostedReviewActionsProps
-): React.JSX.Element | null {
-  if (props.review.provider === 'gongfeng') {
-    return null
-  }
-  return <MutableHostedReviewActions {...props} />
-}
-
-function MutableHostedReviewActions({
+export default function HostedReviewActions({
   review,
   githubPR,
   repo,
   worktree,
+  actionState,
   onRefreshReview
-}: HostedReviewActionsProps): React.JSX.Element | null {
+}: {
+  review: HostedReviewActionInfo
+  githubPR?: PRInfo | null
+  repo: Repo
+  worktree: Worktree
+  actionState: HostedReviewActionState
+  onRefreshReview: () => Promise<void>
+}): React.JSX.Element | null {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
   const isDeletingWorktree = useAppStoreKey(
     'deleteStateByWorktreeId',
-    (value) => getDeleteStateForWorktreeHost(worktree, value)?.isDeleting ?? false
+    (deleteStateByWorktreeId) =>
+      getDeleteStateForWorktreeHost(worktree, deleteStateByWorktreeId)?.isDeleting ?? false
   )
   const isGitLab = review.provider === 'gitlab'
   const { shortLabel, reviewLabel } = localizedHostedReviewCopy(isGitLab ? 'gitlab' : 'github', t)
@@ -123,20 +120,23 @@ function MutableHostedReviewActions({
       label: stackMergeLabel ?? stackMergeScope.label,
       tooltip:
         stackBlocker ??
-        (stackUsesMergeQueue
-          ? t(
-              'auto.components.right.sidebar.HostedReviewActions.3de88351c5',
-              'GitHub will add this pull request and every pull request below it to the merge queue.'
-            )
-          : t(
-              'auto.components.right.sidebar.HostedReviewActions.a32fe6dba6',
-              'GitHub will merge this pull request and every pull request below it in the stack.'
-            )),
+        (githubPR.viewerCanMerge === false
+          ? viewerMergeDeniedTooltip(t)
+          : stackUsesMergeQueue
+            ? t(
+                'auto.components.right.sidebar.HostedReviewActions.3de88351c5',
+                'GitHub will add this pull request and every pull request below it to the merge queue.'
+              )
+            : t(
+                'auto.components.right.sidebar.HostedReviewActions.a32fe6dba6',
+                'GitHub will merge this pull request and every pull request below it in the stack.'
+              )),
       directMergeAvailable: resolveGitHubPRStackMergeDecision({
         stack: githubPR.stack,
         reviewMergeQueueRequired: review.mergeQueueRequired,
         stackMergeQueueRequired: githubPR.mergeQueueRequired,
-        directMergeAvailable: presentation.directMergeAvailable
+        directMergeAvailable: presentation.directMergeAvailable,
+        viewerCanMerge: githubPR.viewerCanMerge
       }).directMergeAvailable,
       autoMergeAction: null
     }
@@ -155,11 +155,8 @@ function MutableHostedReviewActions({
     () => resolveGitHubPRMergeMethods(isGitLab ? null : (githubPR?.mergeMethodSettings ?? null)),
     [githubPR?.mergeMethodSettings, isGitLab]
   )
+  const { merging, readying, stateUpdating, actionError } = actionState
   const {
-    merging,
-    readying,
-    stateUpdating,
-    actionError,
     handleMerge,
     handleAutoMerge,
     handleMarkReadyForReview,
@@ -174,6 +171,7 @@ function MutableHostedReviewActions({
     reviewLabel,
     defaultMergeMethod: mergeMethods.defaultMethod,
     autoMergeAction: mergePresentation.autoMergeAction,
+    actionState,
     onRefreshReview
   })
   const isUpdatingReviewState = stateUpdating !== null
@@ -190,7 +188,12 @@ function MutableHostedReviewActions({
     runWorktreeDelete(worktree.id, worktree.hostId ? { expectedHostId: worktree.hostId } : {})
   }, [worktree.hostId, worktree.id])
 
-  if (review.state === 'draft' && (review.provider === 'github' || review.provider === 'gitlab')) {
+  // Other providers only get the merged delete-worktree action; review mutations are GitHub/GitLab-only.
+  if (!isDetailedChecksPanelReviewProvider(review.provider) && review.state !== 'merged') {
+    return null
+  }
+
+  if (review.state === 'draft') {
     return (
       <DraftReviewActions
         shortLabel={shortLabel}

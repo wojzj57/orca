@@ -171,9 +171,3 @@ export type SettingsNavSection = {
   /** A bot's page: its nav row shows the bot's avatar in place of the icon. */
   bot?: Pick<Bot, 'id' | 'name' | 'avatar' | 'hostId'>
 }
-
-export type SettingsNavGroup = {
-  id: string
-  title: string
-  sections: SettingsNavSection[]
-}

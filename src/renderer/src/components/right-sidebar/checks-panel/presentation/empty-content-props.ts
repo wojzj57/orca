@@ -6,6 +6,7 @@ import type { ChecksPanelCreateReviewState } from '../review-actions/use-checks-
 import type { ChecksPanelBranchActionsState } from '../review-actions/use-checks-panel-branch-actions'
 import type { ChecksPanelRefreshState } from '../refresh/use-checks-panel-manual-refresh'
 import type { ChecksPanelCheckAndReviewActionsState } from '../review-actions/use-checks-panel-check-and-review-actions'
+import type { OrcaRebaseMarker } from '../../source-control/panel/worktree-operation-store'
 
 export type ChecksPanelEmptyContentModel = Pick<
   ChecksPanelContextState,
@@ -40,11 +41,11 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'isRefreshing'
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
-    | 'isSyncingBranch'
     | 'panelContextKey'
     | 'setEmptyRefreshing'
   > &
-  Pick<
+  // Read-only Source Control marker for this copy; UP carries it in ControllerState.
+  { orcaRebase: OrcaRebaseMarker | null } & Pick<
     ChecksPanelReviewState,
     | 'checksPanelHasHardRefreshError'
     | 'checksPanelReviewLookup'
@@ -91,6 +92,15 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'stackParentReview'
   > &
   Pick<ChecksPanelCreateReviewState, 'handleCreatePullRequest'> &
-  Pick<ChecksPanelBranchActionsState, 'handlePublishBranch' | 'handleSyncBranch'> &
+  Pick<
+    ChecksPanelBranchActionsState,
+    | 'handlePublishBranch'
+    | 'handleSyncBranch'
+    | 'handlePullBranch'
+    | 'handleForcePushBranch'
+    | 'isSyncingBranch'
+    | 'isPullingBranch'
+    | 'isForcePushingBranch'
+  > &
   Pick<ChecksPanelRefreshState, 'handleRefresh' | 'manualRefreshError'> &
   Pick<ChecksPanelCheckAndReviewActionsState, 'handleLinkSuppressedPullRequest'>

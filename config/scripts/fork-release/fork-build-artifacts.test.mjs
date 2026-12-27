@@ -54,11 +54,9 @@ function packagingStub(dist, { lane, stray = [] } = {}) {
         writeFileSync(join(dist, name), 'version: 1.4.313-b10\nfiles: []\n')
       }
     }
-    if (lane === 'a') {
-      // The a lane has no generated manifest; an accidental one must fail the gate.
-      if (stray.includes(FORK_MANIFEST_NAME)) {
-        writeFileSync(join(dist, FORK_MANIFEST_NAME), 'version: 1.4.313-a4\n')
-      }
+    // The a lane has no generated manifest; an accidental one must fail the gate.
+    if (lane === 'a' && stray.includes(FORK_MANIFEST_NAME)) {
+      writeFileSync(join(dist, FORK_MANIFEST_NAME), 'version: 1.4.313-a4\n')
     }
     return {
       dist,

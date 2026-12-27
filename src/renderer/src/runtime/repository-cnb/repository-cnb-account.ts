@@ -23,6 +23,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { runtimeTargetForOwnerEnvironment } from '../rpc/targets/runtime-client-target'
 
 const CNB_RPC_TIMEOUT_MS = 30_000
@@ -60,12 +61,12 @@ export function cnbSourceProjectForRepo(
 
 function call<T>(
   target: RuntimeClientTarget,
-  method: string,
+  method: RpcMethodName,
   params: unknown,
   signal?: AbortSignal
 ): Promise<T> {
   if (target.kind === 'environment') {
-    return callRuntimeRpc<T>(target, method, params, {
+    return callRuntimeRpc<T, RpcMethodName>(target, method, params, {
       timeoutMs: CNB_RPC_TIMEOUT_MS,
       signal
     })

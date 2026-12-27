@@ -23,15 +23,12 @@ import {
 import { resolveWslGuestPath } from '../../wsl/filesystem/wsl-guest-drive-path'
 import { usesHostGitForWslLinkedWorktree } from '../command-runner/host-routing/wsl-linked-worktree-git-routing'
 import { GitCommitIdentityError } from '../../../shared/git/identity/git-commit-identity-error'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 // This lock spans two Git commands, which can take longer on busy or cross-OS hosts.
 const CONFIG_LOCK_RETRY_DELAYS_MS = [...GIT_LOCK_CONTENTION_RETRY_DELAYS_MS, 800, 1500, 2500]
 
 class StaleCommitIdentityError extends Error {}
-
-function isFileMissing(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
-}
 
 async function acquireConfigLock(lockPath: string): Promise<void> {
   await retryOnGitLockContention(async () => {

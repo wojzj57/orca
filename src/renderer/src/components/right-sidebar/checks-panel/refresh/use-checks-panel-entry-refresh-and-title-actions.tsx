@@ -2,7 +2,7 @@ import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { gitLabApiFor } from '@/runtime/repository-gitlab/gitlab-owner-api'
 import React, { useCallback, useEffect, useRef } from 'react'
-import { ENTRY_REFRESH_GRACE_MS } from './checks-entry-refresh'
+import { ENTRY_REFRESH_GRACE_MS, shouldEntryRefresh } from './checks-entry-refresh'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { toast } from 'sonner'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
@@ -11,6 +11,7 @@ import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-re
 import type { ChecksPanelPollingState } from './use-checks-panel-polling'
 import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
 import { translate } from '@/i18n/i18n'
+import { updateGitHubHostedReviewTitle } from '../../hosted-review/provider-actions/hosted-review-github-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
 type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   ChecksPanelContextState,
@@ -137,9 +138,9 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           linkedAzureDevOpsPR,
           linkedGiteaPR
         })
-        // Automatic tab-entry reads must not start a stopped WSL distro (E9).
+        // Tab entry is automatic, so it never starts a stopped WSL distro; Refresh does.
         if (activeGitLabReview) {
-          void fetchGitLabDetails()
+          void fetchGitLabDetails({ background: true })
         }
         return
       }
@@ -172,7 +173,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       repo
     ]
   )
-  // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
+
+  // Check freshness on tab entry to catch external changes before TTL expiry.
   const entryKey =
     isPanelVisible &&
     repo &&
@@ -198,6 +200,17 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     }
     lastEntryKeyRef.current = entryKey
     const now = Date.now()
+    const stale = shouldEntryRefresh({
+      prFetchedAt,
+      checksFetchedAt,
+      commentsFetchedAt,
+      prNumber,
+      now,
+      graceMs: ENTRY_REFRESH_GRACE_MS
+    })
+    if (!stale) {
+      return
+    }
     const cutoff = now - ENTRY_REFRESH_GRACE_MS
     const refreshChecks =
       prNumber !== null && (checksFetchedAt === undefined || checksFetchedAt < cutoff)
@@ -361,9 +374,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       } else {
         saved =
           pr !== null &&
-          (await window.api.gh.updatePRTitle({
-            repoPath: repo.path,
-            repoId: repo.id,
+          (await updateGitHubHostedReviewTitle({
+            repo,
             prNumber: pr.number,
             title: nextTitle,
             prRepo: pr.prRepo ?? null
