@@ -1,6 +1,14 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Collapsible } from '../../ui/collapsible'
-import { IntegrationRowOpen } from '../../integrations/presentation/integration-card-shell'
+import {
+  IntegrationCardShell,
+  IntegrationRowOpen
+} from '../../integrations/presentation/integration-card-shell'
+import { GongfengIntegrationCard } from '../../integrations/source-control/gongfeng-integration-card'
+import { GongfengIcon } from '../../icons/GongfengIcon'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { GongfengAccountTarget } from '../navigation/settings-navigation-types'
 import { useSettingsTargetReveal } from '../section-layout/settings-target-highlight'
 import {
   AzureDevOpsIntegrationCard,
@@ -84,14 +92,82 @@ export function IntegrationsHostBadge({
   )
 }
 
+function GongfengRow({
+  hostScope,
+  hostPicked,
+  accountTarget,
+  open
+}: {
+  hostScope: SettingsHostScope
+  hostPicked: boolean
+  accountTarget?: GongfengAccountTarget
+  open: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  const hasRepo = useAppStoreKey('activeRepoId', Boolean)
+  const hasWorkspace = useAppStoreKey('activeWorktreeId', Boolean)
+  const available = useAppStoreKey('repos', (repos) => {
+    if (!accountTarget) {
+      return hostScope.available
+    }
+    if (accountTarget.repoId === undefined && accountTarget.repoPath === undefined) {
+      return !!accountTarget.scope
+    }
+    return (
+      repos.filter(
+        (repo) =>
+          repo.id === accountTarget.repoId &&
+          repo.path === accountTarget.repoPath &&
+          getRepoExecutionHostId(repo) === accountTarget.hostId
+      ).length === 1
+    )
+  })
+  // Mounting the desktop card reads the CLI account, even inside a collapsed row.
+  if (open && (isWebClientLocation() || available)) {
+    return (
+      <GongfengIntegrationCard
+        accountTarget={accountTarget}
+        settingsHostScope={hostPicked || (!hasRepo && !hasWorkspace) ? hostScope.target : undefined}
+      />
+    )
+  }
+  return (
+    <IntegrationCardShell
+      icon={<GongfengIcon className="size-5" />}
+      name={t('gongfengIntegration.name', 'Gongfeng')}
+      description={t(
+        'gongfengIntegration.description',
+        'Issues, merge requests, and checks on git.woa.com via the Gongfeng CLI.'
+      )}
+      statusLabel={
+        isWebClientLocation()
+          ? t('gongfengIntegration.desktopOnly', 'Desktop only')
+          : available
+            ? t('gongfengIntegration.scopeLabel', 'Account scope')
+            : t('gongfengIntegration.scopeUnavailable', 'Environment unavailable')
+      }
+      statusTone="neutral"
+    />
+  )
+}
+
 export function IntegrationsPane({
-  hostScope
+  hostScope,
+  gongfengHostPicked = false,
+  gongfengAccount
 }: {
   /** The host the Settings Host menu names; the cards that follow it read and change that host. */
   hostScope: SettingsHostScope
+  gongfengHostPicked?: boolean
+  gongfengAccount?: GongfengAccountTarget
 }): React.JSX.Element {
-  const [expanded, setExpanded] = useState<string | null>(null)
-  const directory = { expanded, setExpanded }
+  // Returning to a previous account must not revive its expanded row or trigger a read.
+  const gongfengVisit = useMemo(
+    () => ({ target: hostScope.target, hostPicked: gongfengHostPicked, account: gongfengAccount }),
+    [hostScope.target, gongfengHostPicked, gongfengAccount]
+  )
+  const [expanded, setExpanded] = useState<string | typeof gongfengVisit | null>(null)
+  const directory = { expanded: typeof expanded === 'string' ? expanded : null, setExpanded }
   const t = useTranslate()
   const reviewHostScope = isWebClientLocation() ? undefined : hostScope
   const usesStorePreflight = useIntegrationProviderStatusRefresh(hostScope, reviewHostScope)
@@ -99,6 +175,8 @@ export function IntegrationsPane({
     usesStorePreflight ? undefined : reviewHostScope
   )
   const reviewCardProps = { hostScope: reviewHostScope, pickedPreflight }
+  const gongfengId = INTEGRATION_SETTING_TARGET_IDS.gongfeng
+  const gongfengOpen = expanded === gongfengVisit
 
   return (
     <IntegrationCardPresentationProvider value="setup-guide">
@@ -115,6 +193,18 @@ export function IntegrationsPane({
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.gitlab}>
             <GitLabIntegrationCard {...reviewCardProps} />
+          </ProviderRow>
+          <ProviderRow
+            id={gongfengId}
+            expanded={gongfengOpen ? gongfengId : null}
+            setExpanded={(id) => setExpanded(id ? gongfengVisit : null)}
+          >
+            <GongfengRow
+              hostScope={hostScope}
+              hostPicked={gongfengHostPicked}
+              accountTarget={gongfengAccount}
+              open={gongfengOpen}
+            />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.bitbucket}>
             <BitbucketIntegrationCard {...reviewCardProps} />

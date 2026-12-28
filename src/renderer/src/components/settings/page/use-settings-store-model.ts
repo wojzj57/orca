@@ -305,6 +305,7 @@ export function useSettingsStoreModel() {
     optInOnlyExperimentRows,
     runtimeEnvironments,
     settingsHostScope,
+    settingsHostChoice,
     nativeAccounts,
     releaseNativeAccounts,
     consumeSettingsNavigation,
