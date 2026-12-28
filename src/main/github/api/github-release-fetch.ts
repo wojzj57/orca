@@ -1,4 +1,5 @@
 import { BoundedMap } from '../../../shared/collections/bounded-map'
+import { throwIfSignalAborted } from '../../../shared/concurrency/abort-signal-reason'
 import {
   getGhRateLimitBlockedUntilMs,
   ghRateLimitScopeKey,
@@ -73,9 +74,12 @@ export async function fetchGitHubPublicApiJson(
   url: string,
   options: { signal?: AbortSignal; errorLabel?: string } = {}
 ): Promise<unknown> {
+  const { signal } = options
+  throwIfSignalAborted(signal)
   const { fetch } = getMainHttpClient()
   const cached = releaseJsonByUrl.get(url)
   const credential = authHooks ? await authHooks.resolveToken() : envTokenFallback()
+  throwIfSignalAborted(signal)
   const tokenBucketBlocked =
     credential !== null &&
     getGhRateLimitBlockedUntilMs('core', Date.now(), credential.rateLimitScope) !== null
@@ -89,13 +93,21 @@ export async function fetchGitHubPublicApiJson(
     if (cached) {
       headers['If-None-Match'] = cached.etag
     }
-    return fetch(url, { headers, signal: options.signal })
+    throwIfSignalAborted(signal)
+    return fetch(url, {
+      headers,
+      signal,
+      // Electron may still await proxy readiness after accepting the request.
+      ...(signal && { beforeSend: () => throwIfSignalAborted(signal) })
+    })
   }
 
   let usedToken = token !== null
   let res = await doFetch(token)
+  throwIfSignalAborted(signal)
   if (token && res.status === 401) {
     await res.body?.cancel().catch(() => undefined)
+    throwIfSignalAborted(signal)
     if (authHooks) {
       authHooks.rejectToken()
     } else {
@@ -115,17 +127,21 @@ export async function fetchGitHubPublicApiJson(
     // Why: a non-quota 403 (SSO enforcement, a token scoped away from this repo) says nothing against
     // public metadata; read it as before auth was added, and keep the token. A secondary limit asks
     // callers to wait, so it fails like any other error.
+    throwIfSignalAborted(signal)
     await res.body?.cancel().catch(() => undefined)
     usedToken = false
     res = await doFetch(null)
   }
 
+  throwIfSignalAborted(signal)
   if (res.status === 304 && cached) {
     await res.body?.cancel().catch(() => undefined)
+    throwIfSignalAborted(signal)
     return cached.payload
   }
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined)
+    throwIfSignalAborted(signal)
     throw new Error(
       options.errorLabel
         ? `${options.errorLabel} release lookup failed (${res.status})`
@@ -136,6 +152,7 @@ export async function fetchGitHubPublicApiJson(
     authHooks?.noteCoreSpend()
   }
   const text = await res.text()
+  throwIfSignalAborted(signal)
   const payload: unknown = JSON.parse(text)
   const etag = res.headers.get('etag')?.trim()
   if (etag) {

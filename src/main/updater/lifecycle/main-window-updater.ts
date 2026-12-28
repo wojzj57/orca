@@ -20,8 +20,14 @@ import { getOrcaProfileDirectory } from '../../orca-profiles/profile-storage-pat
 import { loadUpdaterService } from '../updater-service-slot'
 import {
   markUpdaterSetupRegistered,
-  pendingUpdaterSetupRegistration
+  pendingUpdaterSetupRegistration,
+  updaterShutdownSignal,
+  watchUpdaterShutdown
 } from './updater-setup-registration'
+import {
+  throwIfSignalAborted,
+  waitForPromiseWithSignal
+} from '../../../shared/concurrency/abort-signal-reason'
 import { memoizeSuccessfulLoad } from '../../../shared/concurrency/memoize-successful-load'
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { PreQuitCleanupFailureMode, UpdateInstallMode } from './updater-state'
@@ -42,8 +48,11 @@ const UPDATER_SETUP_AFTER_PAINT_MS = 3_000
 let pendingAutoUpdaterSetup: (() => Promise<void>) | null = null
 
 export async function ensureAutoUpdaterConfigured(): Promise<void> {
+  throwIfSignalAborted(updaterShutdownSignal)
   if (pendingAutoUpdaterSetup) {
-    return pendingAutoUpdaterSetup()
+    await waitForPromiseWithSignal(pendingAutoUpdaterSetup(), updaterShutdownSignal)
+    throwIfSignalAborted(updaterShutdownSignal)
+    return
   }
   if (pendingUpdaterSetupRegistration()) {
     throw new Error('Update checks require initial updater setup')
@@ -162,6 +171,9 @@ async function setupAutoUpdaterWithAppProxy(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): Promise<void> {
+  if (updaterShutdownSignal.aborted) {
+    return
+  }
   const [
     updaterService,
     { applyProxyToElectronUpdaterSession },
@@ -173,8 +185,13 @@ async function setupAutoUpdaterWithAppProxy(
     import('../releases/updater-emergency-policy'),
     import('../releases/updater-release-policy')
   ])
-  // Resolve packaged Fork identity before setup, so every entrance uses the cached decision.
+  if (updaterShutdownSignal.aborted) {
+    return
+  }
   await updaterService.resolveForkUpdateApplicability()
+  if (updaterShutdownSignal.aborted) {
+    return
+  }
   // Seed the policy without creating a Chromium partition until a check passes preflight.
   void applyProxyToElectronUpdaterSession(nativeSettings.getSettings())
   // A window closed meanwhile is dropped; the updater reaches later windows through getMainWindow.
@@ -201,12 +218,16 @@ export function setupHeadlessServeAutoUpdater(
   runtime: Pick<OrcaRuntimeService, 'getAgentStatusSnapshotFn'>,
   options: UpdaterSetupHooks
 ): void {
+  watchUpdaterShutdown()
   setImmediate(() => {
     void setupAutoUpdaterWithAppProxy(null, nativeSettings, {
       ...options,
       hasWorkingAgents: () => hasWorkingUpdateAgents(runtime.getAgentStatusSnapshotFn?.() ?? [])
     })
       .then(() => {
+        if (updaterShutdownSignal.aborted) {
+          return
+        }
         markUpdaterSetupRegistered()
         logStartupMilestone('updater-setup-done')
       })
@@ -221,6 +242,10 @@ export function scheduleMainWindowAutoUpdaterSetup(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): void {
+  watchUpdaterShutdown()
+  if (updaterShutdownSignal.aborted) {
+    return
+  }
   // Cold Windows/Defender makes electron-updater require slow (#7225); defer past paint, with a timer for crash-looping renderers.
   let updaterSetupFallback: ReturnType<typeof setTimeout> | null = null
   let updaterSetupAfterPaint: ReturnType<typeof setTimeout> | null = null
@@ -232,23 +257,25 @@ export function scheduleMainWindowAutoUpdaterSetup(
   }
   const clearDeferredSetup = (): void => {
     clearSetupTimers()
-    app.removeListener('will-quit', clearSetupTimers)
+    app.removeListener('will-quit', clearDeferredSetup)
     if (pendingAutoUpdaterSetup === setupAutoUpdaterDeferred) {
       pendingAutoUpdaterSetup = null
     }
   }
   const setupAutoUpdaterDeferred = memoizeSuccessfulLoad(() =>
     setupAutoUpdaterWithAppProxy(mainWindow, nativeSettings, options).then(() => {
-      logStartupMilestone('updater-setup-done')
+      if (!updaterShutdownSignal.aborted) {
+        logStartupMilestone('updater-setup-done')
+      }
       clearDeferredSetup()
     })
   )
   pendingAutoUpdaterSetup = setupAutoUpdaterDeferred
   markUpdaterSetupRegistered()
   // will-quit fires only once no handler canceled the quit; a canceled quit keeps setup scheduled.
-  app.once('will-quit', clearSetupTimers)
+  app.once('will-quit', clearDeferredSetup)
   mainWindow.once('ready-to-show', () => {
-    if (setupAutoUpdaterDeferred.peek()) {
+    if (updaterShutdownSignal.aborted || setupAutoUpdaterDeferred.peek()) {
       return
     }
     updaterSetupAfterPaint = setTimeout(() => {

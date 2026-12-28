@@ -1,4 +1,10 @@
 import { app } from 'electron'
+import { memoizeSuccessfulLoad } from '../../../shared/concurrency/memoize-successful-load'
+import {
+  isForkBVersion,
+  isForkReleaseVersion
+} from '../../../shared/updater/fork-release-update-policy'
+import { ForkUpdateManager } from '../fork-release/fork-update-manager'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import {
@@ -12,6 +18,58 @@ import { UpdaterCheckFailure } from './updater-check-failure'
 import { getDelayedUpdateWakeDelayMs } from '../releases/updater-release-delay'
 
 export abstract class UpdaterScheduling extends UpdaterCheckFailure {
+  protected abstract downloadUpdate(automatic?: boolean): void
+
+  private retryForkIdentity = false
+
+  // Publish only a resolved manager. Reopening a window shares the read with explicit checks.
+  private readonly initializeForkUpdateManager = memoizeSuccessfulLoad(async () => {
+    const fork = new ForkUpdateManager({
+      sendStatus: (status) => this.sendStatus(status),
+      onCheckComplete: () => this.recordCompletedUpdateCheck(),
+      schedule: (delayMs) => this.scheduleAutomaticUpdateCheck(delayMs),
+      autoDownloadEnabled: () => this.isAutomaticDownloadAndInstallEnabled(),
+      onAutoDownload: () => this.downloadUpdate()
+    })
+    const applicable = await fork.resolveApplicability()
+    if (this.updateMonitorsStopped) {
+      return false
+    }
+    this.retryForkIdentity = false
+    this.forkUpdateManager = applicable ? fork : null
+    if (applicable && this.autoUpdaterInitialized) {
+      this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+    }
+    return applicable
+  })
+
+  async resolveForkUpdateApplicability(): Promise<boolean> {
+    if (!isForkBVersion(app.getVersion()) || this.updateMonitorsStopped) {
+      return false
+    }
+    try {
+      return await this.initializeForkUpdateManager()
+    } catch {
+      this.retryForkIdentity = true
+      return false
+    }
+  }
+
+  protected withForkIdentity(check: () => void): void {
+    if (this.updateMonitorsStopped) {
+      return
+    }
+    if (this.retryForkIdentity && this.autoUpdaterInitialized && !this.isTeamUpdatesDisabled()) {
+      void this.resolveForkUpdateApplicability().then(() => {
+        if (!this.updateMonitorsStopped) {
+          check()
+        }
+      })
+      return
+    }
+    check()
+  }
+
   protected getAutomaticRetryInterval(): number {
     return AUTO_UPDATE_RETRY_INTERVAL_MS
   }
@@ -37,6 +95,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
       clearTimeout(this.autoUpdateCheckTimer)
     }
     this.autoUpdateCheckTimer = setTimeout(() => {
+      this.autoUpdateCheckTimer = null
       // Long-running apps need main-process timers independent of renderer/relaunch lifetime.
       if (!this.runBackgroundUpdateCheck()) {
         // Deferred checks have no outcome handler; re-arm here or automatic checks stop forever.
@@ -62,6 +121,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
       if (this.currentStatus.state === 'checking') {
         return false
       }
+      this.teamPolicyCheckPending = false
       fork.check(false)
       return true
     }
@@ -182,9 +242,8 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
   }
 
   protected checkForUpdatesInBackground(): void {
-    const fork = this.getForkUpdateManager()
-    if (fork?.isApplicable()) {
-      fork.check(false)
+    if (isForkReleaseVersion(app.getVersion())) {
+      this.runBackgroundUpdateCheck()
       return
     }
     // This span measures launch, not check outcome; dashboards must filter updater.outcome=launched.

@@ -1,4 +1,5 @@
 import { app, powerMonitor } from 'electron'
+import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { fetchNudge, shouldApplyNudge } from './nudge-campaign'
 import {
   AUTO_UPDATE_CHECK_INTERVAL_MS,
@@ -8,6 +9,7 @@ import {
 } from '../lifecycle/updater-state'
 import { isTeamUpdatesDisabled, type TeamUpdatePolicy } from '../releases/updater-release-policy'
 import { UpdaterBuildSelection } from '../releases/updater-build-selection'
+import { watchUpdaterShutdown } from '../lifecycle/updater-setup-registration'
 
 export abstract class UpdaterNudge extends UpdaterBuildSelection {
   private nudgeCheckTimer: ReturnType<typeof setTimeout> | null = null
@@ -93,6 +95,7 @@ export abstract class UpdaterNudge extends UpdaterBuildSelection {
     lastUpdateCheckAt?: number | null
     forceImmediate?: boolean
   }): void {
+    watchUpdaterShutdown()
     void this.checkForUpdateNudge()
     const checkDailyOnWake = () => {
       void this.checkForUpdateNudge()
@@ -115,12 +118,37 @@ export abstract class UpdaterNudge extends UpdaterBuildSelection {
     }
     powerMonitor.on('resume', checkDailyOnWake)
     app.on('browser-window-focus', checkDailyOnWake)
+    app.once('will-quit', () => {
+      this.clearAutomaticUpdateTimers()
+      if (this.cancelForkOffer()) {
+        this.currentStatus = { state: 'idle' }
+      }
+      clearTimeout(this.nudgeCheckTimer ?? undefined)
+      this.nudgeCheckTimer = null
+      powerMonitor.removeListener('resume', checkDailyOnWake)
+      app.removeListener('browser-window-focus', checkDailyOnWake)
+    })
     this.armAutomaticUpdateSchedules(options)
+  }
+
+  private cancelForkOffer(): boolean {
+    const fork = this.getForkUpdateManager()
+    if (!fork) {
+      return false
+    }
+    fork.cancelCheck()
+    return (
+      this.currentStatus.state === 'checking' ||
+      (this.currentStatus.state === 'error' && !!this.currentStatus.forkReleaseUrl)
+    )
   }
 
   protected applyTeamPolicyUpdateChange(next: TeamUpdatePolicy | undefined): void {
     if (isTeamUpdatesDisabled(next, app.getVersion())) {
       this.clearAutomaticUpdateTimers()
+      if (this.cancelForkOffer()) {
+        this.sendStatus({ state: 'error', ...updaterCodedMessage('teamUpdatePolicy') })
+      }
       this.cancelInFlightBackgroundUpdateCheck({ includeUserInitiated: true })
       if (
         this.currentStatus.state === 'available' ||

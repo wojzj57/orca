@@ -59,7 +59,7 @@ export class ForkUpdateManager {
   private readonly autoDownloadEnabled: () => boolean
   private readonly onAutoDownload: () => void
   private readonly isForkBuild: () => boolean | Promise<boolean>
-  private activeCheck: Promise<void> | null = null
+  private activeCheck: AbortController | null = null
   private trusted: ForkTrustedCandidate | null = null
   private download: ForkPendingDownload | null = null
   private status: UpdateStatus = { state: 'idle' }
@@ -103,6 +103,8 @@ export class ForkUpdateManager {
       if (typeof syncIdentity === 'boolean') {
         this.applicable = syncIdentity && app.isPackaged
         this.applicabilityResolved = true
+      } else {
+        void syncIdentity.catch(() => {})
       }
     }
     return this.applicable
@@ -121,14 +123,27 @@ export class ForkUpdateManager {
     this.download = null
   }
 
+  cancelCheck(): void {
+    const check = this.activeCheck
+    this.activeCheck = null
+    this.manualCandidate = null
+    this.clearTrustedCandidate()
+    check?.abort()
+  }
+
   /** One check at a time; all entrances (menu, settings, background, timer) share it. */
   check(userInitiated: boolean): void {
     if (!this.isApplicable() || this.activeCheck) {
       return
     }
+    const check = new AbortController()
+    this.activeCheck = check
     this.send({ state: 'checking', userInitiated: userInitiated || undefined })
-    this.activeCheck = this.runCheck(userInitiated)
+    void this.runCheck(userInitiated, check.signal)
       .catch((error: unknown) => {
+        if (check.signal.aborted) {
+          return
+        }
         this.clearTrustedCandidate()
         this.send({
           state: 'error',
@@ -138,13 +153,21 @@ export class ForkUpdateManager {
         console.warn('[fork-updater] check failed:', error)
       })
       .finally(() => {
+        // A cancelled operation may settle after a newly permitted check has started.
+        if (this.activeCheck !== check) {
+          return
+        }
         this.activeCheck = null
         this.onCheckComplete()
+        this.schedule(this.config.checkIntervalMs)
       })
   }
 
-  private async runCheck(userInitiated: boolean): Promise<void> {
-    const result = await this.source.listReleases()
+  private async runCheck(userInitiated: boolean, signal: AbortSignal): Promise<void> {
+    const result = await this.source.listReleases(signal)
+    if (signal.aborted) {
+      return
+    }
     if (result.error) {
       throw new Error(result.error)
     }
@@ -152,13 +175,15 @@ export class ForkUpdateManager {
       result.candidates,
       this.getVersion(),
       this.config,
-      (candidate) => this.source.fetchReleaseArtifacts(candidate)
+      (candidate) => this.source.fetchReleaseArtifacts(candidate, signal)
     )
+    if (signal.aborted) {
+      return
+    }
     if (decision.kind === 'none') {
       this.clearTrustedCandidate()
       this.manualCandidate = null
       this.send({ state: 'not-available', userInitiated: userInitiated || undefined })
-      this.schedule(this.config.checkIntervalMs)
       return
     }
     if (decision.kind === 'manual') {
@@ -174,11 +199,14 @@ export class ForkUpdateManager {
         userInitiated: userInitiated || undefined,
         retryable: false
       })
-      this.schedule(this.config.checkIntervalMs)
       return
     }
     this.manualCandidate = null
-    this.trusted = await this.buildTrustedCandidate(decision.candidate)
+    const trusted = await this.buildTrustedCandidate(decision.candidate, signal)
+    if (signal.aborted) {
+      return
+    }
+    this.trusted = trusted
     this.send({
       state: 'available',
       version: decision.manifest.version,
@@ -188,13 +216,13 @@ export class ForkUpdateManager {
     if (this.autoDownloadEnabled()) {
       this.onAutoDownload()
     }
-    this.schedule(this.config.checkIntervalMs)
   }
 
   private async buildTrustedCandidate(
-    candidate: ForkReleaseCandidate
+    candidate: ForkReleaseCandidate,
+    signal: AbortSignal
   ): Promise<ForkTrustedCandidate> {
-    const artifacts = await this.source.fetchReleaseArtifacts(candidate)
+    const artifacts = await this.source.fetchReleaseArtifacts(candidate, signal)
     if (!artifacts?.signature) {
       throw new Error('Trusted candidate lost its signature')
     }

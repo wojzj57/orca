@@ -4,6 +4,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import { isForkReleaseVersion } from '../../../shared/updater/fork-release-update-policy'
 import {
   daemonProtocolDowngradeError,
   readManifestDaemonProtocolVersion
@@ -188,6 +189,9 @@ export function evaluateOneHopEligibility(
   }
   if (!isValidVersion(input.currentVersion)) {
     return { eligible: false, reason: 'invalid-current-version' }
+  }
+  if (isForkReleaseVersion(input.currentVersion)) {
+    return { eligible: false, reason: 'updates-disabled' }
   }
   const channel = getVersionChannel(input.currentVersion)
   if (

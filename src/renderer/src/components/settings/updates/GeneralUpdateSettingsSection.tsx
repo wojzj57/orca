@@ -20,6 +20,10 @@ import {
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
 import { isForkReleaseVersion } from '../../../../../shared/updater/fork-release-update-policy'
+import {
+  getVersionChannel,
+  normalizeTagToVersion
+} from '../../../../../shared/updater/release-channel'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
@@ -84,16 +88,22 @@ export function GeneralUpdateSettingsSection({
   )
   // Hide channel switching behind Option/Alt-click because it can downgrade to unvetted builds.
   const [channelSwitcherRevealed, setChannelSwitcherRevealed] = useState(false)
-  // Fork releases have one fixed source and no channel choice.
-  const isForkRelease = appVersion !== null && isForkReleaseVersion(appVersion)
+  // The picker performs its own version lookup, which can finish before this one.
+  const canSwitchChannels =
+    appVersion !== null &&
+    getVersionChannel(appVersion) !== null &&
+    !isForkReleaseVersion(normalizeTagToVersion(appVersion.trim()))
 
   useEffect(() => {
     let cancelled = false
-    void window.api.updater.getVersion().then((version) => {
-      if (!cancelled) {
-        setAppVersion(version)
-      }
-    })
+    void window.api.updater
+      .getVersion()
+      .catch(() => null)
+      .then((version) => {
+        if (!cancelled) {
+          setAppVersion(version)
+        }
+      })
     return () => {
       cancelled = true
     }
@@ -153,7 +163,7 @@ export function GeneralUpdateSettingsSection({
         headerAction ? <div className="pe-2">{headerAction}</div> : undefined
       }
       onHeaderClick={(event) => {
-        if (isForkRelease) {
+        if (!canSwitchChannels) {
           return
         }
         // Only the title reveals channels; an Option-click on the header's Star must stay a star.
@@ -188,7 +198,7 @@ export function GeneralUpdateSettingsSection({
         <AutomaticUpdatesSetting appVersion={appVersion} forceVisible={showAllRows} />
       )}
       {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}
-      {channelSwitcherRevealed && !isForkRelease ? <ReleaseChannelSection /> : null}
+      {channelSwitcherRevealed && canSwitchChannels ? <ReleaseChannelSection /> : null}
       <GeneralRemoteServerUpdates forceVisible={showAllRows} />
     </SettingsGroup>
   )

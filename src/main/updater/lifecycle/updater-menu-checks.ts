@@ -3,10 +3,7 @@ import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
 import type { ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import {
-  arePublicUpdatesDisabled,
-  isForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+import { isForkReleaseVersion } from '../../../shared/updater/fork-release-update-policy'
 import { isTeamUpdatesDisabled, managesUpdates } from '../releases/updater-release-policy'
 import { resolveHostPinnedRemoteTarget } from '../releases/updater-pinned-remote-target'
 import { holdForDaemonProtocol } from '../releases/updater-daemon-protocol-hold'
@@ -32,28 +29,6 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }
-    const fork = this.getForkUpdateManager()
-    if (fork?.isApplicable()) {
-      fork.check(true)
-      return
-    }
-    if (arePublicUpdatesDisabled(app.getVersion())) {
-      this.sendStatus({
-        state: 'error',
-        ...updaterCodedMessage('forkManualInstallOnly'),
-        userInitiated: true
-      })
-      return
-    }
-    // A b client whose environment or platform cannot host the Fork strategy stays manual-only.
-    if (isForkBVersion(app.getVersion())) {
-      this.sendStatus({
-        state: 'error',
-        ...updaterCodedMessage('forkManualInstallOnly'),
-        userInitiated: true
-      })
-      return
-    }
     const team = this.getTeamUpdatePolicy?.()
     if (isTeamUpdatesDisabled(team, app.getVersion())) {
       this.sendStatus({
@@ -72,6 +47,19 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
       this.sendStatus({
         state: 'error',
         ...updaterCodedMessage('teamUpdatePolicy'),
+        userInitiated: true
+      })
+      return
+    }
+    if (isForkReleaseVersion(app.getVersion())) {
+      const fork = this.getForkUpdateManager()
+      if (fork?.isApplicable() && !options?.targetTag && !options?.localBuild) {
+        fork.check(true)
+        return
+      }
+      this.sendStatus({
+        state: 'error',
+        ...updaterCodedMessage('forkManualInstallOnly'),
         userInitiated: true
       })
       return

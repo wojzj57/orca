@@ -7,6 +7,7 @@ import type { UpdaterCodedMessage } from '../../../shared/updater/updater-failur
 import { isTeamUpdatesDisabled, requiredMinimumVersion } from '../releases/updater-release-policy'
 import { UpdateCheckAttempts } from './update-check-attempts'
 import { UpdaterState as BaseUpdaterState } from './updater-state'
+import { updaterShutdownSignal } from './updater-setup-registration'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
 import {
   arePublicUpdatesDisabled,
@@ -16,6 +17,10 @@ import {
 export abstract class UpdaterStatus extends BaseUpdaterState {
   protected readonly checkAttempts = new UpdateCheckAttempts(() => this.handleStalledUpdateCheck())
 
+  protected get updateMonitorsStopped(): boolean {
+    return updaterShutdownSignal.aborted
+  }
+
   protected isTeamUpdatesDisabled(): boolean {
     return isTeamUpdatesDisabled(this.getTeamUpdatePolicy?.(), app.getVersion())
   }
@@ -23,14 +28,14 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
     const team = this.getTeamUpdatePolicy?.()
     const currentVersion = app.getVersion()
+    if (this.updateMonitorsStopped || isTeamUpdatesDisabled(team, currentVersion)) {
+      return 'off'
+    }
     // Fork b checks use off/notify/auto but route through the Fork-only strategy, never the upstream feed.
     if (arePublicUpdatesDisabled(currentVersion) || isForkBVersion(currentVersion)) {
       return this.getForkUpdateManager()?.isApplicable()
         ? (this.getAutomaticUpdateMode?.() ?? (this.getAutomaticUpdates?.() ? 'auto' : 'notify'))
         : 'off'
-    }
-    if (isTeamUpdatesDisabled(team, currentVersion)) {
-      return 'off'
     }
     const localMode =
       this.getAutomaticUpdateMode?.() ?? (this.getAutomaticUpdates?.() ? 'auto' : 'notify')
@@ -44,11 +49,7 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   }
 
   protected areBackgroundUpdateChecksEnabled(): boolean {
-    const mode = this.getEffectiveAutomaticUpdateMode()
-    if (this.getForkUpdateManager()?.isApplicable()) {
-      return mode !== 'off' && !this.isTeamUpdatesDisabled()
-    }
-    return mode !== 'off'
+    return this.getEffectiveAutomaticUpdateMode() !== 'off'
   }
 
   protected isAutomaticDownloadAndInstallEnabled(): boolean {
@@ -100,6 +101,7 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
       this.userInitiatedCheck = false
     }
     if (this.currentStatus.state === 'checking') {
+      this.getForkUpdateManager()?.cancelCheck()
       this.sendStatus({ state: 'idle' })
     }
   }
