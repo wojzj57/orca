@@ -52,12 +52,8 @@ export function useQuickSubmitPreparation(
     parentBranchPrefill,
     pushTarget
   } = groups.workspaceIdentityState
-  const {
-    branchAutoNameRef,
-    revealSetupChoice,
-    setupDecision,
-    smartSourceSelectionRef
-  } = groups.asyncComposerState
+  const { branchAutoNameRef, revealSetupChoice, setupDecision, smartSourceSelectionRef } =
+    groups.asyncComposerState
   const { checkedHooksContextKey, commitHookCheckIfCurrent, loadHookCheckForRepo } =
     groups.setupHookCheck
   const { resolvedSetupDecision, setupConfig, setupSupport, setupPolicy } =
