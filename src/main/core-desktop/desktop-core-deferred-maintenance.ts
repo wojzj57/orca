@@ -109,7 +109,9 @@ export function scheduleDeferredMaintenance(
         console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
       })
     if (startupAllowsReplayCapableWork('finishInterruptedWorktreeRemovals')) {
-      worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+      worktreeRemovalLifetime.resume(() =>
+        runtime.parts.workspaces.finishInterruptedWorktreeRemovals()
+      )
     }
   })
   afterFirstWindow(() => {

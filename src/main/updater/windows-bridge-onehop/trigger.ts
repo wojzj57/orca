@@ -2,14 +2,14 @@ import type { AuthInfo } from 'electron'
 import type { UpdateInfo } from 'electron-updater'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
-import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import { isPerfPrereleaseAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import type { AutomaticUpdateMode } from '#shared/updater/automatic-update-mode'
 import { isForkReleaseVersion } from '../../../shared/updater/fork-release-update-policy'
 import {
   daemonProtocolDowngradeError,
   readManifestDaemonProtocolVersion
-} from '../../../shared/updater/daemon-protocol-downgrade'
-import { getVersionChannel, hasDedicatedReleaseRepo } from '../../../shared/updater/release-channel'
+} from '#shared/updater/daemon-protocol-downgrade'
+import { getVersionChannel, hasDedicatedReleaseRepo } from '#shared/updater/release-channel'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import type { ElectronAutoUpdater } from '../electron-updater-loader'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'

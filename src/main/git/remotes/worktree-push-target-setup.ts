@@ -317,11 +317,9 @@ export async function configureCreatedWorktreePushTargetWithExec(
   branchName: string,
   target: GitPushTarget
 ): Promise<GitPushTarget> {
+  const ref = `refs/remotes/${target.remoteName}/${target.branchName}`
   try {
-    await execGit(
-      ['branch', `--set-upstream-to=${target.remoteName}/${target.branchName}`, '--', branchName],
-      worktreePath
-    )
+    await execGit(['branch', `--set-upstream-to=${ref}`, '--', branchName], worktreePath)
   } catch (error) {
     if (target.remoteUrl) {
       // Git refuses an upstream the user's own '^' refspec excludes; fetch and push already name the branch.
@@ -333,7 +331,6 @@ export async function configureCreatedWorktreePushTargetWithExec(
       throw error
     }
     // A pull head can exist without a local tracking ref; push and pull use the explicit target.
-    const ref = `refs/remotes/${target.remoteName}/${target.branchName}`
     const { absentRefs } = await probeExactRefs((args) => execGit(args, worktreePath), [ref])
     if (absentRefs.length === 0) {
       throw error

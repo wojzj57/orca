@@ -4,7 +4,7 @@ import type { AutomationService } from '../../automations/automation-service'
 import { requireLoadedBotSubsystems } from '../../runtime/construction/bot-subsystems-slot'
 import { startupSuspendsAutomationLaunches } from '../../orcab-recovery/data/startup-side-effects'
 import type { OrcadUsageClients } from './orcad-usage-service'
-import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
+import { isFinalAutomationRunStatus } from '#shared/automations/history/automation-run'
 
 type AutomationStore = Pick<Store, 'listAutomations' | 'listAutomationRuns'>
 

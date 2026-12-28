@@ -213,6 +213,7 @@ export async function readHostedReviewForBranch(
             : {}),
           currentHeadOid: headOid,
           ...(input.userRefresh === true ? { userRefresh: true } : {}),
+          ...(input.active === true ? { active: true } : {}),
           ...reviewLinkForProvider(input, provider.id)
         })
       }
