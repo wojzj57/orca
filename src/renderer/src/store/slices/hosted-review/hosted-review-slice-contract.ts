@@ -3,7 +3,7 @@ import type {
   CreateStackedHostedReviewResult,
   HostedReviewCreationEligibilityArgs,
   HostedReviewInfo
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 import type { LinkedReviewHints } from './hosted-review-cache-identity'
 import type { RendererReviewEligibility } from './gongfeng-form-owner'
 import type {

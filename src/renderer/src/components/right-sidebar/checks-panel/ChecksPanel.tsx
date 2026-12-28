@@ -178,10 +178,10 @@ export function ChecksPanelBody({ groups }: { groups: ChecksPanelGroups }): Reac
       : null) ?? manualRefresh.manualRefreshError
   const canReadDetails = Boolean(
     workspace.repo &&
-      (review.prNumber ||
-        review.activeGitLabReview ||
-        review.activeCnbReview ||
-        review.activeReview?.provider === 'gongfeng')
+    (review.prNumber ||
+      review.activeGitLabReview ||
+      review.activeCnbReview ||
+      review.activeReview?.provider === 'gongfeng')
   )
   const canShowLoading =
     showActive &&

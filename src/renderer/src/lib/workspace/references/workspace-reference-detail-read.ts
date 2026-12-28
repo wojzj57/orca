@@ -1,4 +1,4 @@
-import { gongfengAttachmentLink } from '../../../../../shared/workspace-attachments/gongfeng-review-attachment'
+import { gongfengAttachmentLink } from '#shared/workspace-attachments/gongfeng-review-attachment'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import { consumeLinearIssueRead } from '@/store/slices/linear/linear-issue-read-lifecycle'
 import { useAppStore } from '@/store'

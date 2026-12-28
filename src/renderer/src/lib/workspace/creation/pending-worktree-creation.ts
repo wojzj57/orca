@@ -1,7 +1,7 @@
 import type { LaunchAgentStartupPromptPlan } from '@/lib/agent-session/launch/prompt/launch-agent-startup-prompt-plan'
 import type { agentPickerLaunchInputs } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { GongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import { worktreeIdsEqual } from '../../../../../shared/worktree/id'
 import type {
   WorkspaceLinkedItem as FolderWorkspaceLinkedTask,

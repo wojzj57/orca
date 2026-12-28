@@ -1,6 +1,6 @@
-import type { GongfengChecksIdentity } from '../../../../../../shared/gongfeng/gongfeng-contracts'
-import { gongfengReviewLink } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { GongfengChecksIdentity } from '#shared/gongfeng/gongfeng-contracts'
+import { gongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 type WorktreeReviewLink = Partial<{

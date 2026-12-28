@@ -11,12 +11,12 @@ import {
 import type { LinkedReviewHints } from './hosted-review-cache-identity'
 import type { CnbHostedReviewCacheScope } from './cnb-hosted-review-cache-scope'
 import type { AppState } from '../../types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   HostedReviewForBranchOutcome,
   HostedReviewInfo
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 
 type PublishHostedReviewLookupArgs = {
   cacheKey: string

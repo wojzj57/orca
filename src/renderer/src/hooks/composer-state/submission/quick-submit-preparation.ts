@@ -262,23 +262,26 @@ export function useQuickSubmitPreparation(
 
       const trimmedNote = note.trim()
 
-      return Object.assign({ ...source, ...reviewSource }, {
-        effectiveSetupDecision,
-        hookPreparation,
-        linkedLinearIssue,
-        linkedLinearIssueWorkspaceId,
-        linkedLinearIssueOrganizationUrlKey,
-        effectiveBranchNameOverride,
-        branchIntent:
-          smartGitHubResolution.kind === 'none' &&
-          (effectiveBranchNameOverride || branchIntent === 'create-new')
-            ? branchIntent
-            : undefined,
-        submitBaseBranch,
-        createDisplayName,
-        pendingFirstAgentMessageRename,
-        trimmedNote
-      })
+      return Object.assign(
+        { ...source, ...reviewSource },
+        {
+          effectiveSetupDecision,
+          hookPreparation,
+          linkedLinearIssue,
+          linkedLinearIssueWorkspaceId,
+          linkedLinearIssueOrganizationUrlKey,
+          effectiveBranchNameOverride,
+          branchIntent:
+            smartGitHubResolution.kind === 'none' &&
+            (effectiveBranchNameOverride || branchIntent === 'create-new')
+              ? branchIntent
+              : undefined,
+          submitBaseBranch,
+          createDisplayName,
+          pendingFirstAgentMessageRename,
+          trimmedNote
+        }
+      )
     },
     [
       branchNameOverridePreservesNameEdits,

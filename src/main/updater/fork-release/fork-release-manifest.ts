@@ -8,8 +8,8 @@ import {
   FORK_RELEASE_TARGET,
   getForkReleaseDownloadUrl,
   parseForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
-import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemon-protocol-downgrade'
+} from '#shared/updater/fork-release-update-policy'
+import { readManifestDaemonProtocolVersion } from '#shared/updater/daemon-protocol-downgrade'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 
 const SHA512_BASE64 = /^[A-Za-z0-9+/]{86}==$/

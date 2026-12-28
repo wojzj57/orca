@@ -1,9 +1,9 @@
-import type { GongfengCreateIdentity } from '../../shared/gongfeng/gongfeng-review-binding'
+import type { GongfengCreateIdentity } from '#shared/gongfeng/gongfeng-review-binding'
 import type {
   HostedReviewProvider,
   HostedReviewCreationEligibility,
   HostedReviewLookupOutcome
-} from '../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { getHostedReviewForBranch } from './hosted-review'
 import { GongfengError } from '../gongfeng/gongfeng-error'
 import { getGongfengBranchHead } from '../gongfeng/gongfeng-client'

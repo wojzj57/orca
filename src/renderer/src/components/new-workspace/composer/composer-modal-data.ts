@@ -10,13 +10,13 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
 import type { WorkspaceStatus } from '../../../../../shared/worktree/types'
-import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { GongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type {
   ForgeReviewBaseArgs,
   ForgeReviewStartPoint
-} from '../../../../../shared/work-items/forge-review-start-point'
+} from '#shared/work-items/forge-review-start-point'
 import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
 import type { BaseBranchStartPoint } from '@/hooks/composer-state/workspace-target/composer-target-store'
 

@@ -106,3 +106,25 @@ local conclusion as this round's environment exception; do not change the ratche
 diff base or release policy, add no exemption label, and bypass no required gate. Delivery is
 judged by the CI `PR checks passed` aggregate: if the ratchets job is red there, the sync fails
 and waits for a new decision. Options B (change the gate) and C (pause) were not chosen.
+
+## D10 follow-up (2026-12-28) — minimal gate fix, option B
+
+The A registration above was disproved by real CI: PR #28's `preflight_ratchets` job failed with
+`The number of runtime shortcut names grew by 551`, so `PR checks passed` was red and the sync
+could not be delivered. With the user's "choose the most suitable option" direction (item 55,
+e4059), option B was selected: a minimal comparison-base correction confined to
+`check-runtime-shortcut-name-ratchet.mjs`. `upstreamReleaseSource(root)` scans HEAD's first-parent
+chain for a merge whose second parent is an upstream release commit (`release: vX.Y.Z`) and uses
+that locked source commit as the comparison base; every other change keeps `resolveComparisonBase`.
+The gate is neither disabled nor globally exempted: injecting a fake `*_API` name still fails it
+with `The number of runtime shortcut names grew by 1`, and no other verifier, CI workflow, diff-base
+helper or release policy changed.
+
+The one shortcut the fork genuinely needed (`resolveManagedForgeReviewBase`) is now called as
+`runtime.parts.workspaces.resolveManagedForgeReviewBase` in the RPC method and desktop IPC handler,
+exactly as the ratchet's own guidance recommends, so no new API name is added. Companion fixes for
+the same CI run: `.oxlintrc.json` adopts upstream's 500-line cap (the fork's 330/430 split no
+longer fits upstream files), `oxfmt` on 8 files, `#shared` import aliases on changed files, one
+casting suppression moved onto its cast line, and six `Rows.tsx` Button restyles replaced with
+`quiet-fill` variant / size classes. All are compatibility/test fixes; no fork customization or
+upstream contract is downgraded.

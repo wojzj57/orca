@@ -5,7 +5,7 @@ import {
   CnbGetRepositorySession,
   CnbReadRepository,
   CnbGetCliStatus
-} from '../../../../../../shared/rpc-contract/cnb/cnb-params'
+} from '#shared/rpc-contract/cnb/cnb-params'
 import {
   CnbReadIssues,
   CnbReadPulls,
@@ -14,13 +14,13 @@ import {
   CnbReadIssue,
   CnbReadTaskComments,
   CnbUpdateTask
-} from '../../../../../../shared/rpc-contract/cnb/cnb-global-params'
+} from '#shared/rpc-contract/cnb/cnb-global-params'
 import { CnbSessionOrchestrator } from '../../../../../cnb/orchestration/cnb-session-orchestrator'
 import {
   CnbOrchestratorError,
   resolveProjectRow
 } from '../../../../../cnb/orchestration/cnb-orchestrator-support'
-import type { CnbLoginEvent } from '../../../../../../shared/cnb/contracts/cnb-cli-contract'
+import type { CnbLoginEvent } from '#shared/cnb/contracts/cnb-cli-contract'
 import { resolveCnbPlatformLocationForRepo } from '../../../../../cnb/orchestration/cnb-platform-location'
 import { getCnbCliStatus } from '../../../../../cnb/execution/cnb-cli-discovery'
 import { orchestratorDeps, platformRead, throwCnbError, updateTask } from './cnb-platform-rpc'

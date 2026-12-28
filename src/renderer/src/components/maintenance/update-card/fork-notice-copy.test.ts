@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import type { Translate } from '@/i18n/use-translate'
 import { buildUpdateCardErrorModel } from './update-card-error-model'
 

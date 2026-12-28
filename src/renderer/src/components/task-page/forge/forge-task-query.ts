@@ -3,9 +3,9 @@ import type {
   ForgeTaskKind,
   ForgeTaskProvider,
   ForgeTaskStateFilter
-} from '../../../../../shared/work-items/forge-task'
-import { parseTaskQuery, serializeTaskQuery } from '../../../../../shared/work-items/task-query'
-import { tokenizeSearchQueryWithRaw } from '../../../../../shared/work-items/search-query-tokens'
+} from '#shared/work-items/forge-task'
+import { parseTaskQuery, serializeTaskQuery } from '#shared/work-items/task-query'
+import { tokenizeSearchQueryWithRaw } from '#shared/work-items/search-query-tokens'
 
 function parse(value: string) {
   return parseTaskQuery(value.replace(/\bis:mr\b/gi, 'is:pr'))

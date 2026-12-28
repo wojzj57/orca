@@ -15,13 +15,10 @@ import {
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { CnbScopeStatusState } from '../../../../../shared/cnb/contracts/cnb-global-account'
+import type { CnbScopeStatusState } from '#shared/cnb/contracts/cnb-global-account'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
-import type {
-  GongfengProject,
-  GongfengResult
-} from '../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengProject, GongfengResult } from '#shared/gongfeng/gongfeng-contracts'
 import type { GongfengTaskProject } from '../../task-page/gongfeng/gongfeng-task-project'
 
 export function useTaskSourceProviderReadiness(

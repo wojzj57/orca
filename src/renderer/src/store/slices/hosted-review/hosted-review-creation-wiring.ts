@@ -3,7 +3,7 @@ import type {
   CreateStackedHostedReviewResult,
   HostedReviewCreationEligibility,
   HostedReviewCreationEligibilityArgs
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 import type { AppState } from '../../types'
 import type { HostedReviewSlice } from './hosted-review'
 import { deferAsyncActions } from '../../lazy-async-slice-actions'

@@ -1,4 +1,4 @@
-import type { GongfengErrorCode } from '../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengErrorCode } from '#shared/gongfeng/gongfeng-contracts'
 import type { Translate } from '@/i18n/use-translate'
 
 export function gongfengConnectionError(error: GongfengErrorCode | 'wsl-stopped', t: Translate) {

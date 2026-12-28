@@ -1,10 +1,7 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import {
-  gongfengFailure,
-  type GongfengRepositoryResult
-} from '../../../../../shared/gongfeng/gongfeng-contracts'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { gongfengFailure, type GongfengRepositoryResult } from '#shared/gongfeng/gongfeng-contracts'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { useProviderRuntimeSessionGeneration } from '@/runtime/hosts/observations/provider-runtime-context'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'

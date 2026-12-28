@@ -41,6 +41,8 @@ release asset + SHA-256 | outcome.
   (8 capabilities / 85 anchors), fork regression 71 files / 349 passed (1 skipped). Windows
   environment exception: local `pnpm check:changed` hits ENAMETOOLONG / CRLF format / 30-minute
   timeouts with 16,988 changed paths; equivalent gates ran individually and CI runs the aggregate.
+- Option B follow-up (user direction e4059, item 55): CI run `52220728075` failed `preflight_ratchets` with `grew by 551` and made `PR checks passed` red, so the A registration was disproved; a minimal comparison-base correction in `check-runtime-shortcut-name-ratchet.mjs` now uses the locked source commit for release-sync merges (D10 follow-up). Gate effectiveness verified with an injected fake API name (fails `grew by 1`, restored to 0). Companion CI fixes: upstream 500-line cap, oxfmt on 8 files, #shared aliases, one casting suppression moved, six Rows.tsx Button restyles to `quiet-fill` variant/size classes; latest fork main `912e065a` merged (f111ad4c5c68). No verifier/CI workflow/release-policy change, no exemption label.
+
 - Registered environment exception (D10): `check-runtime-shortcut-name-ratchet.mjs` fails
   locally with `The number of runtime shortcut names grew by 551`; `resolveComparisonBase` uses
   the pre-upgrade fork main, so the 551 names from 27 `*_API` lists at `d785a30f…` (including

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { cnbOutcome } from './cnb-hosted-review-cache-scope'
 
 const review: HostedReviewInfo = {

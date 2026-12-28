@@ -3,7 +3,7 @@ import {
   compareForkBVersions,
   isForkBVersion,
   parseForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import { forkChecksumsLine, type ForkReleaseManifest } from './fork-release-manifest'
 import type { ForkReleaseArtifacts, ForkReleaseCandidate } from './fork-update-source'
 import type { ForkReleaseConfig } from './fork-release-config'

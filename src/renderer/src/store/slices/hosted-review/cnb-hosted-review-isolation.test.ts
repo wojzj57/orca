@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import * as runtimeRpc from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createTestStore } from '../../testing/app-store-test-fixture'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { HostedReviewForBranchOutcome } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { Repo } from '#shared/repository/repo-types'
+import type { HostedReviewForBranchOutcome } from '#shared/source-control/hosted-review/hosted-review-contracts'
 
 afterEach(() => {
   vi.unstubAllGlobals()

@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as ForkUpdateManagerModule from '../fork-release/fork-update-manager'
-import { isForkBVersion } from '../../../shared/updater/fork-release-update-policy'
+import { isForkBVersion } from '#shared/updater/fork-release-update-policy'
 import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ForkUpdateSource } from '../fork-release/fork-update-source'

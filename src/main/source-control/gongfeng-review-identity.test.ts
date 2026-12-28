@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { GongfengMr } from '../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengMr } from '#shared/gongfeng/gongfeng-contracts'
 import { findGongfengReview } from './gongfeng-review-identity'
 
 const candidate: GongfengMr = {

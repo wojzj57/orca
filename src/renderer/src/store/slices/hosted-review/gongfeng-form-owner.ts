@@ -1,7 +1,7 @@
 import type {
   HostedReviewCreationEligibility,
   CreateHostedReviewResult
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { translate } from '@/i18n/i18n'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 

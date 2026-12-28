@@ -1,12 +1,12 @@
 import { translate } from '@/i18n/i18n'
 import { hostedReviewHostUpdateMessage } from '@/i18n/hosted-review-localized-copy'
-import { STACKED_REVIEW_FAILURE_COPY } from '../../../../../shared/source-control/hosted-review/stacked-hosted-review-failure-copy'
-import { hostedReviewBaseNeedsExactRefSupport } from '../../../../../shared/source-control/hosted-review/hosted-review-refs'
-import { HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY } from '../../../../../shared/source-control/runtime/source-control-runtime-capabilities'
+import { STACKED_REVIEW_FAILURE_COPY } from '#shared/source-control/hosted-review/stacked-hosted-review-failure-copy'
+import { hostedReviewBaseNeedsExactRefSupport } from '#shared/source-control/hosted-review/hosted-review-refs'
+import { HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY } from '#shared/source-control/runtime/source-control-runtime-capabilities'
 import type {
   CreateHostedReviewResult,
   CreateStackedHostedReviewResult
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { runtimeEnvironmentPairingChangedError } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
 import { runtimeEnvironmentCapabilityProof } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type { AppState } from '../../types'

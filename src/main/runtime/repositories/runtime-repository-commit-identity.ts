@@ -1,13 +1,13 @@
-import type { Repo } from '../../../shared/repository/repo-types'
-import { GitCommitIdentityError } from '../../../shared/git/identity/git-commit-identity-error'
-import { isFolderRepo } from '../../../shared/repository/repo-kind'
-import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { GitCommitIdentityError } from '#shared/git/identity/git-commit-identity-error'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 import {
   readGitCommitIdentity,
   type RepoCommitIdentity,
   type RepoCommitIdentityValues,
   type SetRepoCommitIdentityResult
-} from '../../../shared/git/identity/repo-commit-identity'
+} from '#shared/git/identity/repo-commit-identity'
 import { writeGitCommitIdentity } from '../../git/repositories/git-commit-identity-persistence'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import type { GitRuntimeOptions } from '../../git/command-runner/git-runtime-options'

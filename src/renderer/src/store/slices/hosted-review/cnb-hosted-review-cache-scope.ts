@@ -1,14 +1,11 @@
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   hostedReviewForBranchOutcome,
   type HostedReviewForBranchReply,
   type HostedReviewInfo
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { isRuntimeHostContactRevoked } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { isRuntimeHostContactRevoked } from '#shared/remote-runtime/host-status/runtime-host-status'
 import { cnbRepoReadScopeKey, cnbTargetForRepo } from '@/runtime/repository-cnb/cnb-repo-location'
 import type { AppState } from '../../types'
 import { findHostedReviewRepoByPath } from './hosted-review-repo-by-path'

@@ -43,7 +43,7 @@ import type {
   UpdateInstallTrigger
 } from './updater-state'
 import { resolveWindowsUpdateInstallDirectory } from './windows-update-install-directory'
-import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
+import { arePublicUpdatesDisabled } from '#shared/updater/fork-release-update-policy'
 
 export type UpdaterSetupOptions = UpdateNudgeStore &
   UpdaterSettingsSource & {

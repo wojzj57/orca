@@ -1,4 +1,4 @@
-import type { StoredGongfengReview } from '../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import type { ForgeProviderRepositoryContext } from './forge-provider'
 
 /** Shared by the Fork providers that accept the private upstream input signature. */

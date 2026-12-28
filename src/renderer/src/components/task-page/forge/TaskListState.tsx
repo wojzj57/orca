@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { ForgeTaskSource } from './use-forge-task-list'
 
 export function taskError(t: Translate, code: string): string {

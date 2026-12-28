@@ -2,15 +2,15 @@ import {
   GONGFENG_BOUND_REVIEW_CAPABILITY,
   sameGongfengCreateIdentity,
   type GongfengCreateIdentity
-} from '../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { GongfengReviewReceipt } from '../../../../../shared/gongfeng/gongfeng-contracts'
-import { RUNTIME_IDLE_STOPPED_ERROR_CODE } from '../../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
-import { RUNTIME_RPC_QUEUE_OVERLOAD_CODE } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-call-queue'
+} from '#shared/gongfeng/gongfeng-review-binding'
+import type { GongfengReviewReceipt } from '#shared/gongfeng/gongfeng-contracts'
+import { RUNTIME_IDLE_STOPPED_ERROR_CODE } from '#shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import { RUNTIME_RPC_QUEUE_OVERLOAD_CODE } from '#shared/remote-runtime/rpc/runtime-rpc-call-queue'
 import type {
   CreateHostedReviewResult,
   HostedReviewSummary
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { normalizeHostedReviewBaseRef } from '../../../../../shared/source-control/hosted-review/hosted-review-refs'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { normalizeHostedReviewBaseRef } from '#shared/source-control/hosted-review/hosted-review-refs'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   RuntimeConnectionChangedBeforeSendError,

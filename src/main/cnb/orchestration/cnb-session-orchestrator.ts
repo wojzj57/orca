@@ -2,8 +2,8 @@ import type {
   CnbLoginEvent,
   CnbReadRepositoryResult,
   CnbRepositorySession
-} from '../../../shared/cnb/contracts/cnb-cli-contract'
-import type { CnbSourceProject } from '../../../shared/cnb/identity/cnb-source-project'
+} from '#shared/cnb/contracts/cnb-cli-contract'
+import type { CnbSourceProject } from '#shared/cnb/identity/cnb-source-project'
 import { runCnbCommand } from '../execution/cnb-command-runtime'
 import { runCnbLogin } from '../execution/cnb-login-runtime'
 import {

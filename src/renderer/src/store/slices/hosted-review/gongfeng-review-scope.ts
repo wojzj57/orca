@@ -1,21 +1,18 @@
-import { parseHostAuthorityKey } from '../../../../../shared/execution-host/host-authority'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { parseHostAuthorityKey } from '#shared/execution-host/host-authority'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { isRuntimeHostKnownUnreachable } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import type { RuntimeStatuses } from '../runtime-status/views/runtime-status-owner'
-import { normalizeGitRemoteUrl } from '../../../../../shared/git/remotes/git-remote-identity'
-import {
-  isGongfengProjectPath,
-  parseGongfengRemote
-} from '../../../../../shared/gongfeng/gongfeng-remote'
+import { normalizeGitRemoteUrl } from '#shared/git/remotes/git-remote-identity'
+import { isGongfengProjectPath, parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
 import {
   gongfengReviewLink,
   matchesGongfengReviewLink,
   type StoredGongfengReview
-} from '../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/gongfeng/gongfeng-review-binding'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import {
   findHostedReviewRepoForFetch,
   type HostedReviewFetchOptions

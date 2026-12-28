@@ -2,8 +2,8 @@ import type {
   CnbAccountIdentity,
   CnbAccountScope,
   CnbScopeStatus
-} from '../../../shared/cnb/contracts/cnb-global-account'
-import { CnbScopeStatusCache } from '../../../shared/cnb/contracts/cnb-scope-status-cache'
+} from '#shared/cnb/contracts/cnb-global-account'
+import { CnbScopeStatusCache } from '#shared/cnb/contracts/cnb-scope-status-cache'
 
 const cache = new CnbScopeStatusCache()
 

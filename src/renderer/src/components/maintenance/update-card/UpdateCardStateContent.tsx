@@ -8,10 +8,7 @@ import type {
 } from '../../../../../shared/updater/update-status-types'
 import { isDelayedUpdatePending } from '../../../../../shared/updater/update-delay'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
-import {
-  getForkReleaseUrl,
-  isForkBVersion
-} from '../../../../../shared/updater/fork-release-update-policy'
+import { getForkReleaseUrl, isForkBVersion } from '#shared/updater/fork-release-update-policy'
 import { UpdateErrorCardContent, type UpdateErrorCardModel } from './UpdateErrorCardContent'
 import { LinuxPackageInstallRecoveryCard } from './LinuxPackageInstallRecoveryCard'
 import { formatUpdateDelayDate } from '../../settings/updates/update-delay-copy'

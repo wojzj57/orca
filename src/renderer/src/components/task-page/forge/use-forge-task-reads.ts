@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { ForgeTask, ForgeTaskDetail } from '../../../../../shared/work-items/forge-task'
+import type { ForgeTask, ForgeTaskDetail } from '#shared/work-items/forge-task'
 import { settleTaskDetailRead } from '@/lib/work-items/task-detail-read-settlement'
 import { forgeTaskErrorCode, forgeTaskRowKey, type ForgeTaskRowItem } from './use-forge-task-list'
 

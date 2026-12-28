@@ -53,12 +53,10 @@ export function useChecksPanelCheckAndReviewActions(
     [activeWorktreeId]
   )
 
-  const {
-    handleUnlinkReview,
-    handleLinkAnotherReview,
-    handleLinkSuppressedPullRequest
-  } = useChecksPanelReviewLinkActions(groups, refreshLinkedGitHubPullRequest)
-  const canUnlinkReview = activeReview?.provider === 'github' || groups.review.linkedGitLabMR !== null
+  const { handleUnlinkReview, handleLinkAnotherReview, handleLinkSuppressedPullRequest } =
+    useChecksPanelReviewLinkActions(groups, refreshLinkedGitHubPullRequest)
+  const canUnlinkReview =
+    activeReview?.provider === 'github' || groups.review.linkedGitLabMR !== null
   return {
     canUnlinkReview,
     isFixingChecksWithAI,

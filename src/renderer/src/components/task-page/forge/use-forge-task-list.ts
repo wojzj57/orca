@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
-import { getTaskPagePerRepoLimit } from '../../../../../shared/work-items/work-item-pagination'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import { mapSettledWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { getTaskPagePerRepoLimit } from '#shared/work-items/work-item-pagination'
+import type { Repo } from '#shared/repository/repo-types'
 import type {
   ForgeTask,
   ForgeTaskAction,
@@ -11,7 +11,7 @@ import type {
   ForgeTaskPage,
   ForgeTaskPerson,
   ForgeTaskStateFilter
-} from '../../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import { useTaskPageQueryLifecycle } from '../use-task-page-query-lifecycle'
 import {
   forgeRowsOnPage,

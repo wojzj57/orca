@@ -8,13 +8,10 @@ import {
   GongfengTaskDetailParams,
   GongfengTaskPeopleParams,
   GongfengTaskUpdateParams
-} from '../../../../../../shared/rpc-contract/source-control/gongfeng-params'
-import {
-  isRepoOnCatalogHost,
-  LOCAL_EXECUTION_HOST_ID
-} from '../../../../../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+} from '#shared/rpc-contract/source-control/gongfeng-params'
+import { isRepoOnCatalogHost, LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   GongfengError,
   getGongfengChecks,
@@ -33,7 +30,7 @@ import type {
   GongfengAccountScopeResult,
   GongfengRepositoryResult,
   GongfengScope
-} from '../../../../../../shared/gongfeng/gongfeng-contracts'
+} from '#shared/gongfeng/gongfeng-contracts'
 import type { z } from 'zod'
 import { getLocalProjectReviewExecOptions } from '../../../../../workspaces/execution-host/project-runtime-git-options'
 import { resolveLocalWorkspaceRuntime } from '../../../../../workspaces/execution-host/local-project-runtime-resolution'

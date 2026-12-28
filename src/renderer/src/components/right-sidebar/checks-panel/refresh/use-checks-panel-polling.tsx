@@ -9,9 +9,7 @@ import {
   gitLabPipelineJobsToPRChecks,
   gitLabPipelineToPRCheck
 } from '../../../../../../shared/source-control/checks/gitlab/gitlab-pipeline-checks'
-import {
-  checksPanelHostedReviewAsyncResultKey
-} from './checks-panel-async-result-key'
+import { checksPanelHostedReviewAsyncResultKey } from './checks-panel-async-result-key'
 import {
   fetchGitLabMRDetailsForChecks,
   gitLabMRCommentsToPRComments

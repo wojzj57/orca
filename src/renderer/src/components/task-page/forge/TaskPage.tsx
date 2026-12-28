@@ -5,12 +5,12 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
-import { mapWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import type {
   ForgeTaskAction,
   ForgeTaskKind,
   ForgeTaskProvider
-} from '../../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import { PaginationBar } from '../PaginationBar'
 import { PR_CHECKS_EAGER_PREFETCH_LIMIT } from '../task-page-source-context'
 import type { TaskPageGroups } from '../task-page-groups'

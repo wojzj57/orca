@@ -1,7 +1,4 @@
-import {
-  normalizeCnbRepository,
-  type CnbRepository
-} from '../../../shared/cnb/identity/cnb-repository'
+import { normalizeCnbRepository, type CnbRepository } from '#shared/cnb/identity/cnb-repository'
 
 import {
   cnbIssueWebUrl,
@@ -15,7 +12,7 @@ import {
   type CnbPullSummary,
   type CnbReadIssuesParams,
   type CnbReadPullsParams
-} from '../../../shared/cnb/contracts/cnb-platform-reads'
+} from '#shared/cnb/contracts/cnb-platform-reads'
 import {
   asString,
   canonicalNumber,

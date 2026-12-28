@@ -8,8 +8,8 @@ import { connectRuntimeEnvironmentAndRecordStatus } from '@/runtime/hosts/connec
 import { IntegrationCardDetails } from '../presentation/integration-card-shell'
 import { useIntegrationSubordinateRowClass } from '../presentation/integration-card-presentation'
 import { cnbStatusDetail, cnbStatusLabel, cnbStatusTone } from './cnb-integration-card-copy'
-import type { CnbScopeStatus } from '../../../../../shared/cnb/contracts/cnb-global-account'
-import type { CnbErrorCode } from '../../../../../shared/cnb/identity/cnb-error-codes'
+import type { CnbScopeStatus } from '#shared/cnb/contracts/cnb-global-account'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
 import {
   cnbScopeRpcErrorCode,
   getCnbScopeStatus,

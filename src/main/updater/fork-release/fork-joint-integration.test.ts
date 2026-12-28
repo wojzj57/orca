@@ -27,7 +27,7 @@ import type {
 import {
   getForkReleaseDownloadUrl,
   getForkReleaseUrl
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 
 const { app, shell } = vi.hoisted(() => ({
   app: { isPackaged: true, getVersion: () => '1.4.313-b9' },

@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { Repo } from '#shared/repository/repo-types'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { needsGongfengReviewRead } from './gongfeng-review-scope'
 import {
   isStaleMergedGitHubReviewForHead,

@@ -347,9 +347,8 @@ function GitHubTaskRow({
           trigger={
             <Button
               type="button"
-              variant={attachedWorkspace ? 'default' : 'outline'}
+              variant={attachedWorkspace ? 'default' : 'quiet-fill'}
               size="icon-xs"
-              className={cn(attachedWorkspace ? 'shadow-xs' : 'bg-background/80')}
               aria-label={
                 item.type === 'pr'
                   ? t('auto.components.TaskPage.7deb9e59a5', 'More PR actions')
@@ -371,10 +370,7 @@ function GitHubTaskRow({
               event.stopPropagation()
               handleOpenOrUseGitHubWorkItem(item)
             }}
-            className={cn(
-              'min-w-[72px] gap-1 font-semibold',
-              attachedWorkspace ? 'shadow-xs' : 'bg-background/80'
-            )}
+            className="min-w-[72px]"
             aria-label={
               item.type === 'pr'
                 ? attachedWorkspace

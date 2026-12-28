@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState, type RefObject } from 'react'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   nextChecksPollBackoffMs,
   type ChecksDetailPollingPolicy
-} from '../../../../../../shared/github/checks/checks-detail-polling-policy'
-import { gongfengFailure } from '../../../../../../shared/gongfeng/gongfeng-contracts'
-import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
+} from '#shared/github/checks/checks-detail-polling-policy'
+import { gongfengFailure } from '#shared/gongfeng/gongfeng-contracts'
+import { isWslDistroNotRunningRefusal } from '#shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
 import { appStoreActions } from '@/store/actions'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { checksPanelLoadErrorMessage } from '../review-data/checks-panel-forge-owner'
@@ -44,20 +44,13 @@ export function useChecksPanelProviderChecks(
       /** The panel's own timer: a paired host may answer from its last read at its cadence. */
       background?: boolean
     } = {}) => {
-      const { workspace, checksRead, readTracking, review, activeRead } =
-        groupsRef.current
-      const {
-        activeCnbReview,
-        activeReview,
-        prNumber,
-        pr,
-        prCacheKey,
-        hostedReviewCacheKey
-      } = review
+      const { workspace, checksRead, readTracking, review, activeRead } = groupsRef.current
+      const { activeCnbReview, activeReview, prNumber, pr, prCacheKey, hostedReviewCacheKey } =
+        review
       const { activeWorktree, repo, branch, reviewScope } = workspace
       const { fetchPRChecks } = appStoreActions
       const { setChecksLoading, setChecks, setChecksError } = checksRead
-          const { pollIntervalRef, prevChecksRef } = readTracking
+      const { pollIntervalRef, prevChecksRef } = readTracking
       const { isCurrentAsyncResult } = activeRead
       const activeGongfengReview = activeReview?.provider === 'gongfeng' ? activeReview : null
       const targetPRNumber =

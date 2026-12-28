@@ -4,9 +4,9 @@ import {
   getForkReleaseUrl,
   isForkBVersion,
   parseForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+} from '#shared/updater/fork-release-update-policy'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 import {
   forkFeedOptions,

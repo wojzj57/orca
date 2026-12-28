@@ -3,7 +3,7 @@ import type { HostedReviewInfo } from '../../../../../../shared/source-control/h
 import {
   forgeReviewPublishProvider,
   hasVerifiedForgeReviewPublishTarget
-} from '../../../../../../shared/source-control/hosted-review/forge-review-publish-target'
+} from '#shared/source-control/hosted-review/forge-review-publish-target'
 import {
   hasPositiveHostedReviewNumberLink,
   hasResolvableHostedReviewPushTargetLink,

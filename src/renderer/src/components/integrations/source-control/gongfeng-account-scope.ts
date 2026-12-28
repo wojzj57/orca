@@ -14,14 +14,11 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getLocalExecutionHostLabel,
   parseRoutableExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import type {
-  GongfengErrorCode,
-  GongfengScope
-} from '../../../../../shared/gongfeng/gongfeng-contracts'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { isWslHostRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { runtimeCompatibility } from '../../../../../shared/execution-host/runtime-execution-host-health'
+} from '#shared/execution-host/execution-host'
+import type { GongfengErrorCode, GongfengScope } from '#shared/gongfeng/gongfeng-contracts'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { runtimeCompatibility } from '#shared/execution-host/runtime-execution-host-health'
 import { getProviderAccountScope } from '../../provider-accounts/provider-account-scope'
 import type { GongfengAccountTarget } from '../../settings/navigation/settings-navigation-types'
 import { useGongfengConnection } from './gongfeng-connection'

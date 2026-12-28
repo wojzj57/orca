@@ -4,8 +4,8 @@ import {
 } from './hosted-review-cache-state'
 import type { HostedReviewFetchOptions } from './hosted-review-cache-state'
 import type { LinkedReviewHints } from './hosted-review-cache-identity'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 
 /** Task members can be path-only. Use their host's review cache, never a same-path repo on another host. */
 export function readTaskFolderHostedReview(

@@ -5,18 +5,18 @@ import {
   getWindowsTerminalCapabilityOwnerKey,
   useWindowsTerminalCapabilities
 } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
-import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
+import { getLocalExecutionHostLabel } from '#shared/execution-host/execution-host'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import {
   cnbAccountEnvironmentId,
   type CnbAccountLocation,
   type CnbAccountScope
-} from '../../../../../shared/cnb/contracts/cnb-global-account'
+} from '#shared/cnb/contracts/cnb-global-account'
 import type { Translate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { isRuntimeHostKnownUnreachable } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { cnbAccountScope } from '@/runtime/repository-cnb/cnb-global-account-client'
-import type { RuntimeEnvironmentStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
+import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
 import { getProviderAccountScope } from '../../provider-accounts/provider-account-scope'
 
 export type CnbAccountScopeOption = {

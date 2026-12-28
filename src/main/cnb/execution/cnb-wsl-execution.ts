@@ -7,7 +7,7 @@ import {
 import { createWslProcessGroupTermination } from '../../git/command-runner/process-capture/wsl-process-group-termination'
 import { resolveWslExecutablePathAsync } from '../../wsl/execution/wsl-executable-path'
 import { resolveWslInteropSpawnCwdAsync } from '../../wsl/execution/wsl-interop-spawn-directory'
-import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
+import { buildWslExecArgs } from '#shared/shell/wsl/wsl-login-shell-command'
 import type { CnbCliFileIdentity } from './cnb-cli-eligibility'
 import { CNB_WSL_UID_CHECK, CNB_WSL_UID_MISMATCH } from './cnb-wsl-discovery'
 

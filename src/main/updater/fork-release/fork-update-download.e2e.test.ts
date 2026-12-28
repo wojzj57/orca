@@ -24,8 +24,8 @@ import {
   FORK_UPDATER_CACHE_DIR_NAME,
   getForkReleaseDownloadUrl,
   getForkReleaseUrl
-} from '../../../shared/updater/fork-release-update-policy'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+} from '#shared/updater/fork-release-update-policy'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import { getForkReleaseConfig, forkFeedOptions } from './fork-release-config'
 import { parseForkReleaseManifest } from './fork-release-manifest'
 import { forkInstallerPath, verifyCachedForkInstaller } from './fork-update-cache'

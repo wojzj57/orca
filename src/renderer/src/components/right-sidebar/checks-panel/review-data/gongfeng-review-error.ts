@@ -1,4 +1,4 @@
-import type { GongfengErrorCode } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengErrorCode } from '#shared/gongfeng/gongfeng-contracts'
 import type { Translate } from '@/i18n/use-translate'
 import { hostedReviewHostUpdateMessage } from '@/i18n/hosted-review-localized-copy'
 import {

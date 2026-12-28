@@ -1,4 +1,4 @@
-import type { GongfengChecksIdentity } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengChecksIdentity } from '#shared/gongfeng/gongfeng-contracts'
 import type { CreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { RendererReviewEligibility } from '@/store/slices/hosted-review/gongfeng-form-owner'

@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { restoredGongfengSelection } from '../../../../../../shared/workspace-attachments/gongfeng-review-attachment'
-import { normalizeWorkspaceAttachmentUpdate } from '../../../../../../shared/workspace-attachments/workspace-attachments'
+import type { Repo } from '#shared/repository/repo-types'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { restoredGongfengSelection } from '#shared/workspace-attachments/gongfeng-review-attachment'
+import { normalizeWorkspaceAttachmentUpdate } from '#shared/workspace-attachments/workspace-attachments'
 import { parseWorkspaceAttachmentInput } from '@/lib/workspace/references/worktree-attachment-editing'
 import { verifyGongfengAttachments } from './verify-gongfeng-attachments'
 

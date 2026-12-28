@@ -2,7 +2,7 @@ import type { DiffCommentBaseMutation } from '../../../shared/file-review/diff-c
 import type {
   ForgeReviewBaseArgs,
   ForgeReviewBaseResult
-} from '../../../shared/work-items/forge-review-start-point'
+} from '#shared/work-items/forge-review-start-point'
 import type {
   FolderWorkspaceCreateInput,
   FolderWorkspaceCreateResult

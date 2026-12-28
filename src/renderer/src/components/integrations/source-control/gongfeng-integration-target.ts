@@ -9,7 +9,7 @@ import {
 } from '@/runtime/hosts/preflight/local-preflight-context'
 import { getCachedLocalProjectRuntimeWslContext } from '@/runtime/hosts/preflight/local-preflight-context-cache'
 import { getProjectRuntimeFolder } from '@/runtime/hosts/wsl/local-project-runtime-workspace'
-import { findFolderWorkspaceCandidateRepos } from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
+import { findFolderWorkspaceCandidateRepos } from '#shared/folder-workspaces/folder-workspace-execution-host'
 import {
   getRepoExecutionHostId,
   getRepoSshConnectionId,
@@ -17,11 +17,11 @@ import {
   parseRoutableExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/execution-host/execution-host'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { Repo } from '#shared/repository/repo-types'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import type { GongfengAccountTarget } from '../../settings/navigation/settings-navigation-types'
 type Target =
   | { kind: 'unavailable'; hostId?: ExecutionHostId }

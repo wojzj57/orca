@@ -1,24 +1,24 @@
 import { homedir, platform, userInfo } from 'node:os'
 import { listWslDistrosAsync } from '../../wsl/discovery/distro-catalog'
 import { readWslIdentity, type CnbWslIdentityExecution } from './cnb-wsl-identity-read'
-import { CNB_CLI_VERSION } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { CNB_CLI_VERSION } from '#shared/cnb/contracts/cnb-cli-contract'
 import type {
   CnbAccountIdentity,
   CnbAccountLocation,
   CnbAccountScope,
   CnbScopeLoginEvent,
   CnbScopeStatus
-} from '../../../shared/cnb/contracts/cnb-global-account'
-import { cnbAccountEnvironmentId } from '../../../shared/cnb/contracts/cnb-global-account'
+} from '#shared/cnb/contracts/cnb-global-account'
+import { cnbAccountEnvironmentId } from '#shared/cnb/contracts/cnb-global-account'
 import { invalidateCnbScopeStatus, readCachedCnbScopeStatus } from './cnb-scope-status-read-cache'
-import type { CnbErrorCode } from '../../../shared/cnb/identity/cnb-error-codes'
-import { cnbErrorCodeForHttpStatus } from '../../../shared/cnb/identity/cnb-error-codes'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import { cnbErrorCodeForHttpStatus } from '#shared/cnb/identity/cnb-error-codes'
 import { resolveCnbCliEligibility } from './cnb-cli-discovery'
 import type { CnbCliFileIdentity } from './cnb-cli-eligibility'
 import { runCnbCommand } from './cnb-command-runtime'
 import { runCnbLogin } from './cnb-login-runtime'
 import type { CnbWslExecutionLocation } from './cnb-wsl-discovery'
-import { parseCnbAuthorizationUrl } from '../../../shared/cnb/identity/cnb-device-authorization'
+import { parseCnbAuthorizationUrl } from '#shared/cnb/identity/cnb-device-authorization'
 
 type ScopeLocation = { kind: 'native' } | CnbWslExecutionLocation
 type ScopeExecution =

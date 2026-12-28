@@ -10,8 +10,8 @@ import {
   wildcardForkFetchRefspec
 } from '../refs/fork-remotes/fork-remote-refspec'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
-import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
-import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
+import { iterateProcessOutputLines } from '#shared/process-observation/process-output-field-scanner'
+import { isSafeForgePushTargetRemoteUrl } from '#shared/git/remotes/git-push-target-validation'
 import { parseGitRemoteFetchUrls } from '../../../shared/git/remotes/git-remote-url-index'
 import {
   listBranchRemoteConfig,

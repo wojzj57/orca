@@ -1,6 +1,6 @@
 import { normalizeTrustedReviewUrl } from '../review-state/checks-panel-review-lookup-authority'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
-import type { GongfengCheck } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
+import type { GongfengCheck } from '#shared/gongfeng/gongfeng-contracts'
 import { gongfengCheckTone } from './gongfeng-status'
 
 const TONE_TO_CONCLUSION: Record<

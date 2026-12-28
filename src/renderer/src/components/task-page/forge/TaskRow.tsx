@@ -5,8 +5,8 @@ import RepoBadgeLabel from '@/components/repo/RepoBadgeLabel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TaskPageGitHubWorkItemStateBadge } from '../github/listing/task-page-github-work-item-status-badge'
 import { getTaskPageGitHubPRIconTone } from '../github/listing/task-page-github-work-item-status'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { ForgeTask } from '../../../../../shared/work-items/forge-task'
+import type { Repo } from '#shared/repository/repo-types'
+import type { ForgeTask } from '#shared/work-items/forge-task'
 import {
   GITHUB_PR_TASK_GRID_CLASS,
   GITHUB_TASK_GRID_CLASS,

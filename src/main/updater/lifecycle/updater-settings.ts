@@ -12,7 +12,7 @@ import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
 import {
   arePublicUpdatesDisabled,
   isForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import type { UpdateInstallMode } from './updater-state'
 import type { UpdateCheckVariant } from './updater-types'
 

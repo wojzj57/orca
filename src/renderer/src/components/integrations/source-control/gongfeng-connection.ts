@@ -4,8 +4,8 @@ import {
   type GongfengAccountScopeResult,
   type GongfengErrorCode,
   type GongfengScope
-} from '../../../../../shared/gongfeng/gongfeng-contracts'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/gongfeng/gongfeng-contracts'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { getGongfengAccountScope } from '@/runtime/repository-gongfeng/gongfeng-client'
 import type { GongfengAccountTarget } from '../../settings/navigation/settings-navigation-types'
 

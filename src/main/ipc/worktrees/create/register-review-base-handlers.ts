@@ -118,7 +118,7 @@ export function registerReviewBaseHandlers(
         wakeWslDistro?: boolean
       }
     ) =>
-      runtime.resolveManagedForgeReviewBase({
+      runtime.parts.workspaces.resolveManagedForgeReviewBase({
         repoSelector: `id:${args.repoId}`,
         provider: args.provider,
         reviewNumber: args.reviewNumber,

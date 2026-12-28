@@ -23,21 +23,21 @@ are kept outside the public repo; this file records only verifiable identifiers 
 
 ## Gates
 
-| Gate | Result |
-| --- | --- |
-| `pnpm tc:node` / `tc:web` / `tc:cli` | 25,308 / 20,522 / 6,803 files, zero errors |
-| `node tests/fork/check-fork-contract.mjs` | 8 capabilities, 85 anchors |
-| localization suite (6 verifiers) | pass, `verify:localization-extraction` 0 named nowhere in source |
-| `pnpm verify:rpc-params-catalog` | pass |
-| Fork regression | 71 files, 349 passed, 1 skipped |
-| Independent review + re-review | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); D4 locale fix restored 60 keys per zh/ko/tr |
-| Windows x64 NSIS packaging | 209,877,546 bytes, SHA-256 `80fa26d47b3f95766f8eed1a8678d91133440bbf111d70345d000a4e3621abcb`, unsigned, inert feed |
-| Isolated install/launch/UI | `/S /D=C:\orca-v324-ui` (EXIT=0), `ORCA_BACKGROUND_LAUNCH=1`, isolated user data/home/AppData, hidden CDP renderer 1440x900 with `lang=zh`; Chinese onboarding text, screenshot + ui-state.json + launch.log outside the repo |
+| Gate                                      | Result                                                                                                                                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm tc:node` / `tc:web` / `tc:cli`      | 25,308 / 20,522 / 6,803 files, zero errors                                                                                                                                                                                    |
+| `node tests/fork/check-fork-contract.mjs` | 8 capabilities, 85 anchors                                                                                                                                                                                                    |
+| localization suite (6 verifiers)          | pass, `verify:localization-extraction` 0 named nowhere in source                                                                                                                                                              |
+| `pnpm verify:rpc-params-catalog`          | pass                                                                                                                                                                                                                          |
+| Fork regression                           | 71 files, 350 passed, 1 skipped                                                                                                                                                                                               |
+| Independent review + re-review            | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); D4 locale fix restored 60 keys per zh/ko/tr                                                                                                                       |
+| Windows x64 NSIS packaging                | 209,877,546 bytes, SHA-256 `80fa26d47b3f95766f8eed1a8678d91133440bbf111d70345d000a4e3621abcb`, unsigned, inert feed                                                                                                           |
+| Isolated install/launch/UI                | `/S /D=C:\orca-v324-ui` (EXIT=0), `ORCA_BACKGROUND_LAUNCH=1`, isolated user data/home/AppData, hidden CDP renderer 1440x900 with `lang=zh`; Chinese onboarding text, screenshot + ui-state.json + launch.log outside the repo |
 
 Windows exceptions: `check:changed` full run hits ENAMETOOLONG/CRLF format/30-minute timeout
 with ~16,988 changed paths; equivalent single gates passed and CI ran the full aggregate.
 
-## Registered environment exception (D10)
+## Registered environment exception (D10) and B follow-up
 
 Upstream v1.4.324 introduces `check-runtime-shortcut-name-ratchet.mjs`, which compares `*_API`
 shortcut names against the PR diff base. Local failure output:
@@ -55,10 +55,13 @@ change to the ratchet, verifier, CI diff base or release policy, no exemption la
 Acceptance authority is the CI `PR checks passed` aggregate; if the ratchets job fails in CI
 this sync does not pass and waits for a new user decision.
 
+### D10 follow-up (option B, 2026-12-28)
+
+CI run `52220728075` on PR #28 failed `preflight_ratchets` with `The number of runtime shortcut names grew by 551`, making `PR checks passed` red, so the A registration did not deliver. With user direction (item 55 e4059), option B applies a minimal comparison-base correction: `check-runtime-shortcut-name-ratchet.mjs` resolves the locked release source commit as base only when HEAD merges an upstream release commit (second parent subject `release: vX.Y.Z`), leaving `resolveComparisonBase` for all other changes. Gate effectiveness proof: injecting `fakeNewShortcutForGateTest` into `RUNTIME_WORKSPACES_API` fails with `grew by 1`; removing it passes with 0. The fork-wired `resolveManagedForgeReviewBase` now uses `runtime.parts.workspaces` (ratchet guidance), no new shortcut name. Companion CI fixes: `.oxlintrc.json` adopts upstream 500-line cap; `oxfmt` on 8 files; `#shared` aliases on changed relative imports; casting suppression moved to its cast line; six `Rows.tsx` Button restyles replaced with `quiet-fill` variant and size classes. No exemption label, no gate disable, no verifier/CI workflow/release-policy change.
+
 ## Prerelease
 
 Recorded after the automatic prerelease flow completes.
-
 
 ---
 

@@ -1,6 +1,6 @@
 import type { ForgeProviderRepositoryContext } from './forge-provider'
 import { getRepoSlug } from '../github/client/fetch/repo-slug-upstream'
-import { isDefaultGitHubHost } from '../../shared/github/repositories/repository-identity-key'
+import { isDefaultGitHubHost } from '#shared/github/repositories/repository-identity-key'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type { HostedReviewProvider } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { HostedReviewCreationProvider } from '../../shared/source-control/hosted-review/hosted-review-creation-providers'

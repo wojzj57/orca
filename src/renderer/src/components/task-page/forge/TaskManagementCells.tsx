@@ -23,7 +23,7 @@ import type {
   ForgeTaskAction,
   ForgeTaskCheck,
   ForgeTaskPerson
-} from '../../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import { ForgeTaskPeopleCell } from './TaskPeopleCell'
 
 type UpdateProps = {

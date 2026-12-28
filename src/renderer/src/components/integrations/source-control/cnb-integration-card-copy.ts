@@ -1,6 +1,6 @@
 import type { Translate } from '@/i18n/use-translate'
 import type { IntegrationCardStatusTone } from '../presentation/integration-card-shell'
-import type { CnbErrorCode } from '../../../../../shared/cnb/identity/cnb-error-codes'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
 
 export function cnbStatusLabel(state: string, t: Translate): string {
   switch (state) {

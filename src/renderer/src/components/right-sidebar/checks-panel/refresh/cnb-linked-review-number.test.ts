@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { WorkspaceLinkedItem, Worktree } from '../../../../../../shared/worktree/types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorkspaceLinkedItem, Worktree } from '#shared/worktree/types'
 import { cnbLinkedReviewNumber } from './cnb-linked-review-number'
 
 const repo: Repo = {

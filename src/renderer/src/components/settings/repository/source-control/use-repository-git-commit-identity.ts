@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import type { RepoCommitIdentity } from '@/runtime/source-control/references/repo-commit-identity'
 import { GIT_COMMIT_IDENTITY_CHANGED_EVENT } from '@/runtime/source-control/git/runtime-git-commit-identity'
 import {

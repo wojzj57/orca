@@ -3,13 +3,13 @@ import { translate } from '@/i18n/i18n'
 import { resolveForgeReviewStartPointForRepo } from '@/lib/source-control/review/forge-review-start-point'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   buildTaskSourceContextFromRepo,
   type TaskSourceContext,
   type WorkspaceRunContext
-} from '../../../../../shared/work-items/task-source-context'
+} from '#shared/work-items/task-source-context'
 import type { SmartSourceSelection } from '../linked-work-items/source-selection-decisions'
 import type { buildQuickCreationRequest } from './quick-creation-request'
 

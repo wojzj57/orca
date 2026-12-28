@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { CNB_CLI_ARTIFACTS } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 import { runCnbPlatformRead } from './cnb-platform-commands'
 import type * as WslExecution from './cnb-wsl-execution'
 

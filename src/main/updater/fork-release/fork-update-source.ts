@@ -8,7 +8,7 @@ import {
   getForkReleaseDownloadUrl,
   getForkReleaseUrl,
   parseForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import { parseForkReleaseManifest, type ForkReleaseManifest } from './fork-release-manifest'
 import type { ForkManifestVerifier } from './fork-release-config'
 

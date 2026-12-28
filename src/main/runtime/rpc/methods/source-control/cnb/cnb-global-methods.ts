@@ -1,16 +1,13 @@
 import { defineMethod, defineStreamingMethod, InvalidArgumentError } from '../../../core'
 import type { RpcContext } from '../../../core'
-import {
-  CnbGetScopeStatus,
-  CnbLoginScope
-} from '../../../../../../shared/rpc-contract/cnb/cnb-global-params'
+import { CnbGetScopeStatus, CnbLoginScope } from '#shared/rpc-contract/cnb/cnb-global-params'
 import {
   cnbAccountEnvironmentId,
   cnbAccountScopeForTarget,
   type CnbAccountLocation,
   type CnbAccountScope,
   type CnbScopeLoginEvent
-} from '../../../../../../shared/cnb/contracts/cnb-global-account'
+} from '#shared/cnb/contracts/cnb-global-account'
 import {
   readCnbScopeStatus,
   runCnbScopeLogin

@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import type { ForgeTaskKind } from '../../../../../shared/work-items/forge-task'
+import type { ForgeTaskKind } from '#shared/work-items/forge-task'
 
 export function TaskRowActions({
   kind,

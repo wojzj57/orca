@@ -1,9 +1,9 @@
-import type { GongfengReviewReceipt } from '../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengReviewReceipt } from '#shared/gongfeng/gongfeng-contracts'
 import {
   gongfengReviewLink,
   type GongfengCreateIdentity
-} from '../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/gongfeng/gongfeng-review-binding'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   hostedReviewForBranchOutcome,
   type HostedReviewForBranchReply,
@@ -12,8 +12,8 @@ import {
   type HostedReviewCreationEligibility,
   type CreateHostedReviewInput,
   type CreateHostedReviewResult
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { normalizeHostedReviewBaseRef } from '../../../../../shared/source-control/hosted-review/hosted-review-refs'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { normalizeHostedReviewBaseRef } from '#shared/source-control/hosted-review/hosted-review-refs'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { alreadyExists, unconfirmedCreation } from './gongfeng-creation-receipt'
 

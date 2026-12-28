@@ -11,7 +11,7 @@ import type {
   ForgeTaskKind,
   ForgeTaskProvider,
   ForgeTaskStateFilter
-} from '../../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import type { TaskPageGroups } from '../task-page-groups'
 import { TaskPageListBands } from '../ListBands'
 import { TaskPageRepositoryScope } from '../RepositoryScope'

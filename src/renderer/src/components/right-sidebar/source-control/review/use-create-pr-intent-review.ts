@@ -11,7 +11,7 @@ import { operationGitContext } from '../listing/operation-target'
 import { translate } from '@/i18n/i18n'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { generateRuntimePullRequestFields } from '@/runtime/source-control/git/runtime-git-generation-client'
-import type { HostedReviewCreationEligibility } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewCreationEligibility } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import {
   localizedCreateFailure,
   localizedCreateException

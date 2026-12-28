@@ -54,7 +54,7 @@ import {
   registerInflightHostedReviewRequest,
   releaseHostedReviewRequest
 } from './hosted-review-request-state'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 /** Task-folder members can be path-only; route their read to the owning runtime's own cache. */
 type HostedReviewTaskFolderRoute = {

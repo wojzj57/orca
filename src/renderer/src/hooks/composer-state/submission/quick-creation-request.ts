@@ -16,7 +16,7 @@ import type { TaskSourceContext } from '../../../../../shared/work-items/task-so
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchChoice } from '@/lib/agent-session/launch/routing/agent-menu-selection'
 import type { GitPushTarget } from '../../../../../shared/worktree/types'
-import type { GongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { GongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import type { WorkspaceCreationTargetResolution } from '@/lib/workspace/creation/project-host-workspace-target'
 import type { OrcaVmRecipe } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { SetupDecision } from '../../../../../shared/worktree/create-types'

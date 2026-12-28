@@ -3,8 +3,8 @@ import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { ORCA_TERMINAL_COMMAND_FINISHED_EVENT } from '@/lib/terminal/output/terminal-command-finished-event'
 import { isWindowVisible } from '@/lib/window-activity/window-visibility-interval'
-import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
-import type { GitStatusMetadataChangedEvent } from '../../../../../../shared/worktree/types'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import type { GitStatusMetadataChangedEvent } from '#shared/worktree/types'
 import {
   GIT_COMMIT_IDENTITY_CHANGED_EVENT,
   readRuntimeGitCommitIdentity,

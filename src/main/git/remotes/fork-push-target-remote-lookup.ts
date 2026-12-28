@@ -1,8 +1,8 @@
-import { parseGitRemoteFetchUrls } from '../../../shared/git/remotes/git-remote-url-index'
+import { parseGitRemoteFetchUrls } from '#shared/git/remotes/git-remote-url-index'
 import { resolveConfiguredRemoteBranchName } from '../refs/snapshot/branch-ref-snapshot-data'
 import { probeExactRefsViaForEachRef } from '../refs/resolution/exact-ref-probe'
 import { sameGitHubRemoteUrl, type GitRemoteExec } from './worktree-push-target-cleanup'
-import type { GitPushTarget } from '../../../shared/worktree/types'
+import type { GitPushTarget } from '#shared/worktree/types'
 
 async function readRemotesVerbose(execGit: GitRemoteExec, repoPath: string): Promise<string> {
   try {

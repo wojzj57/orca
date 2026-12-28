@@ -2,7 +2,7 @@ import { Children } from 'react'
 import { RailPageScroll } from '@/components/rail-page/RailPage'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ForgeTaskKind } from '../../../../../shared/work-items/forge-task'
+import type { ForgeTaskKind } from '#shared/work-items/forge-task'
 import {
   GITHUB_PR_TASK_GRID_CLASS,
   GITHUB_TASK_GRID_CLASS,

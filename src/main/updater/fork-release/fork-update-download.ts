@@ -1,7 +1,7 @@
 import type { ElectronAutoUpdater } from '../electron-updater-loader'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import { compareForkBVersions } from '../../../shared/updater/fork-release-update-policy'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import { compareForkBVersions } from '#shared/updater/fork-release-update-policy'
 import type { ForkUpdateManager } from './fork-update-manager'
 import {
   forkInstallerPath,

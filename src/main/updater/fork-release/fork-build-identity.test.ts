@@ -10,7 +10,7 @@ import {
 import { ForkUpdateManager } from './fork-update-manager'
 import { getForkReleaseConfig } from './fork-release-config'
 import type { ForkReleaseCandidate, ForkUpdateSource } from './fork-update-source'
-import { getForkReleaseUrl } from '../../../shared/updater/fork-release-update-policy'
+import { getForkReleaseUrl } from '#shared/updater/fork-release-update-policy'
 
 const { app, shell } = vi.hoisted(() => ({
   app: { isPackaged: true, getVersion: () => '1.4.313-b9' },

@@ -1,9 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  FORK_RELEASE_PRODUCT,
-  isForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+import { FORK_RELEASE_PRODUCT, isForkBVersion } from '#shared/updater/fork-release-update-policy'
 
 /** Packaged by electron-builder's extraResources only for ORCA_FORK_RELEASE=1 Windows x64 a/b builds. */
 export const FORK_IDENTITY_FILE_NAME = 'orca-fork-identity.json'

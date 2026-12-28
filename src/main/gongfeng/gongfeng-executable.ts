@@ -1,11 +1,11 @@
 import { constants } from 'node:fs'
 import { access, realpath, stat } from 'node:fs/promises'
 import { delimiter, isAbsolute, join } from 'node:path'
-import { parseWslUncPath, toWindowsWslDrivePath } from '../../shared/file-access/wsl-paths'
+import { parseWslUncPath, toWindowsWslDrivePath } from '#shared/file-access/wsl-paths'
 import {
   stripWin32LongPathPrefix,
   wslDistroWindowsPathAccess
-} from '../../shared/file-access/windows-path-access'
+} from '#shared/file-access/windows-path-access'
 import {
   outsideGongfengCheckouts,
   outsideRegisteredGongfengCheckouts

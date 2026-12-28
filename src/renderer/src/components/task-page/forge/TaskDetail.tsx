@@ -18,7 +18,7 @@ import type {
   ForgeTaskCheck,
   ForgeTaskDetail as ForgeTaskDetailData,
   ForgeTaskPerson
-} from '../../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import {
   ForgeTaskAssigneesCell,
   ForgeTaskChecksCell,

@@ -9,14 +9,11 @@ import {
 import {
   cnbAccountEnvironmentId,
   type CnbAccountLocation
-} from '../../../../../../shared/cnb/contracts/cnb-global-account'
-import type { CnbErrorCode } from '../../../../../../shared/cnb/identity/cnb-error-codes'
-import type { CnbSourceProject } from '../../../../../../shared/cnb/identity/cnb-source-project'
-import {
-  cnbRepositoriesEqual,
-  type CnbRepository
-} from '../../../../../../shared/cnb/identity/cnb-repository'
-import { isRepoOnCatalogHost } from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/cnb/contracts/cnb-global-account'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import type { CnbSourceProject } from '#shared/cnb/identity/cnb-source-project'
+import { cnbRepositoriesEqual, type CnbRepository } from '#shared/cnb/identity/cnb-repository'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 import {
   resolveCnbCliEligibility,
   resolveCnbCliCandidate

@@ -1,5 +1,5 @@
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
-import type { CnbAccountIdentity } from '../../../shared/cnb/contracts/cnb-global-account'
+import type { CnbAccountIdentity } from '#shared/cnb/contracts/cnb-global-account'
 import type { CnbWslExecutionLocation } from './cnb-wsl-discovery'
 
 const IDENTITY_TIMEOUT_MS = 10_000

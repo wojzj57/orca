@@ -1,9 +1,9 @@
-import type { GitCommitIdentityPreview } from '../../../../../shared/git/identity/git-commit-identity-preview'
+import type { GitCommitIdentityPreview } from '#shared/git/identity/git-commit-identity-preview'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { toRuntimeWorktreeSelector } from '../../rpc/targets/runtime-worktree-selector'
 import { resolveLocalWorktreePath, type RuntimeGitContext } from './runtime-git-client-context'
 
-export type { GitCommitIdentityPreview } from '../../../../../shared/git/identity/git-commit-identity-preview'
+export type { GitCommitIdentityPreview } from '#shared/git/identity/git-commit-identity-preview'
 
 export const GIT_COMMIT_IDENTITY_CHANGED_EVENT = 'orca:git-commit-identity-changed'
 

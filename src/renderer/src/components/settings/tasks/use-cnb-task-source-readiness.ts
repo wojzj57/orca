@@ -6,8 +6,8 @@ import {
 } from '@/runtime/repository-cnb/cnb-global-account-client'
 import { connectRuntimeEnvironmentAndRecordStatus } from '@/runtime/hosts/connections/runtime-environment-explicit-connect'
 import type { CnbAccountScopeOption } from '../../integrations/source-control/cnb-account-scope-options'
-import type { CnbScopeStatusState } from '../../../../../shared/cnb/contracts/cnb-global-account'
-import type { CnbErrorCode } from '../../../../../shared/cnb/identity/cnb-error-codes'
+import type { CnbScopeStatusState } from '#shared/cnb/contracts/cnb-global-account'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
 
 type CnbRead = { key: string; state: CnbScopeStatusState; error?: CnbErrorCode }
 

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { appStoreActions } from '@/store/actions'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { checksPanelLoadErrorMessage } from '../review-data/checks-panel-forge-owner'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 import { cnbLinkedReviewNumber } from './cnb-linked-review-number'
 
 type Input = {

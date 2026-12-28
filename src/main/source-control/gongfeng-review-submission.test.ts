@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import type { GongfengMr } from '../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengMr } from '#shared/gongfeng/gongfeng-contracts'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import {
   getGongfengBranchHead,

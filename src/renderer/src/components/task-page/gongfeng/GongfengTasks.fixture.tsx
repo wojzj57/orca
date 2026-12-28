@@ -1,6 +1,6 @@
 import { defineFixture } from '@/component-fixtures/component-fixture'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import { GongfengItemsParams } from '../../../../../shared/rpc-contract/source-control/gongfeng-params'
+import type { Repo } from '#shared/repository/repo-types'
+import { GongfengItemsParams } from '#shared/rpc-contract/source-control/gongfeng-params'
 import TaskPage from '../TaskPage'
 
 function sampleRepo(name: string): Repo {

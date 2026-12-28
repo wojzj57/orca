@@ -7,7 +7,7 @@ import {
   isWindowsSignatureMismatchFailure
 } from '../../../../../shared/updater/updater-windows-signature-check'
 import { updateReleaseNotesUrl } from './fork-release-url'
-import { FORK_RELEASE_REPOSITORY } from '../../../../../shared/updater/fork-release-update-policy'
+import { FORK_RELEASE_REPOSITORY } from '#shared/updater/fork-release-update-policy'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'

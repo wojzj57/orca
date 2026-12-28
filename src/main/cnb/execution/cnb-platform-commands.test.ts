@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decodeCnbEnvelope } from './cnb-command-runtime'
 import { decodeCnbPlatformData } from './cnb-platform-read-data'
-import type { CnbRepository } from '../../../shared/cnb/identity/cnb-repository'
+import type { CnbRepository } from '#shared/cnb/identity/cnb-repository'
 
 const repository: CnbRepository = { host: 'cnb.cool', path: 'org/team/repo' }
 

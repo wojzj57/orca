@@ -4,7 +4,7 @@ import {
   FORK_RELEASE_PRODUCT,
   FORK_RELEASE_REPOSITORY,
   FORK_RELEASE_TARGET
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 
 /** Local distribution policy. Remote manifests and sources can never enable trust or widen a binding. */
 export const FORK_RELEASE_CONFIG = {

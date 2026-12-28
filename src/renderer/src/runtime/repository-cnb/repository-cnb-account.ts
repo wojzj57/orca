@@ -1,29 +1,29 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   getRepoExecutionHostId,
   getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   toSshExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { HostAuthority } from '../../../../shared/execution-host/host-authority'
+} from '#shared/execution-host/execution-host'
+import type { HostAuthority } from '#shared/execution-host/host-authority'
 import {
   normalizeCnbCliLocation,
   type CnbLoginEvent,
   type CnbRepositorySession
-} from '../../../../shared/cnb/contracts/cnb-cli-contract'
-import { CNB_ERROR_CODES } from '../../../../shared/cnb/identity/cnb-error-codes'
-import { parseCnbAuthorizationUrl } from '../../../../shared/cnb/identity/cnb-device-authorization'
+} from '#shared/cnb/contracts/cnb-cli-contract'
+import { CNB_ERROR_CODES } from '#shared/cnb/identity/cnb-error-codes'
+import { parseCnbAuthorizationUrl } from '#shared/cnb/identity/cnb-device-authorization'
 import {
   projectCnbSourceProjectEndpoint,
   type CnbSourceProject
-} from '../../../../shared/cnb/identity/cnb-source-project'
+} from '#shared/cnb/identity/cnb-source-project'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 import { runtimeTargetForOwnerEnvironment } from '../rpc/targets/runtime-client-target'
 
 const CNB_RPC_TIMEOUT_MS = 30_000

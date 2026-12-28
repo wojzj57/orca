@@ -1,10 +1,10 @@
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   gongfengReviewLink,
   matchesGongfengReviewLink
-} from '../../../../../../shared/gongfeng/gongfeng-review-binding'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
+} from '#shared/gongfeng/gongfeng-review-binding'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorkspaceAttachment } from '#shared/worktree/types'
 import type { AppState } from '@/store/types'
 import { isWorkspaceRepositoryAttachment } from '@/lib/workspace/references/worktree-attachment-editing'
 

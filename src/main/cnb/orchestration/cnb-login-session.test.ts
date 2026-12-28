@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import type { CnbSourceProject } from '../../../shared/cnb/identity/cnb-source-project'
-import { CNB_CLI_ARTIFACTS } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import type { CnbSourceProject } from '#shared/cnb/identity/cnb-source-project'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 import type { CnbOrchestratorDeps } from './cnb-orchestrator-support'
 import { CnbSessionOrchestrator } from './cnb-session-orchestrator'
 

@@ -6,9 +6,9 @@ import {
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { GongfengScope } from '../../../../../shared/gongfeng/gongfeng-contracts'
-import { GongfengStatusParams } from '../../../../../shared/rpc-contract/source-control/gongfeng-params'
+import type { Bot } from '#shared/bot-types'
+import type { GongfengScope } from '#shared/gongfeng/gongfeng-contracts'
+import { GongfengStatusParams } from '#shared/rpc-contract/source-control/gongfeng-params'
 
 export type SettingsNavIcon = ComponentType<LucideProps>
 export type SettingsNavInstallStatus =

@@ -1,4 +1,4 @@
-import type { GongfengErrorCode, GongfengResult } from '../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengErrorCode, GongfengResult } from '#shared/gongfeng/gongfeng-contracts'
 
 export class GongfengError extends Error {
   constructor(readonly code: GongfengErrorCode) {

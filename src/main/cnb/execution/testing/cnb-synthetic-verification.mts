@@ -13,7 +13,7 @@ import {
   CNB_COMMAND_REGISTRY
 } from '../cnb-command-runtime.ts'
 import { verifyCnbCliCandidate, type CnbCliFileIdentity } from '../cnb-cli-eligibility.ts'
-import { CNB_CLI_ARTIFACTS } from '../../../../shared/cnb/contracts/cnb-cli-contract.ts'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 import { verifyCnbCliDiscovery } from './cnb-discovery-verification.ts'
 
 const SOURCE_SHIM = join(import.meta.dirname, 'synthetic-cnb.cjs')

@@ -5,7 +5,7 @@ import { updaterCodedMessage } from '../../../shared/updater/updater-failure-cop
 import {
   arePublicUpdatesDisabled,
   isForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import type { InstallHandoff } from '../install/install-handoff'
 import type { MacStagingWatch } from '../install/mac-staging-watch'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'

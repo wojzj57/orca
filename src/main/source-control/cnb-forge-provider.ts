@@ -2,15 +2,15 @@ import {
   probeGitRemoteIdentity,
   runGitProbeOnHost
 } from '../workspaces/catalog/repo-git-remote-identity'
-import { parseCnbRepository, type CnbRepository } from '../../shared/cnb/identity/cnb-repository'
+import { parseCnbRepository, type CnbRepository } from '#shared/cnb/identity/cnb-repository'
 import {
   cnbPullWebUrl,
   type CnbPullDetail,
   type CnbPullSummary
-} from '../../shared/cnb/contracts/cnb-platform-reads'
-import type { CnbCliLocation } from '../../shared/cnb/contracts/cnb-cli-contract'
-import { cnbPullRequestNumberFromSafeInteger } from '../../shared/cnb/identity/cnb-pull-request'
-import { readGitReviewBranchSources } from '../../shared/git/remotes/git-review-branch-source'
+} from '#shared/cnb/contracts/cnb-platform-reads'
+import type { CnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
+import { cnbPullRequestNumberFromSafeInteger } from '#shared/cnb/identity/cnb-pull-request'
+import { readGitReviewBranchSources } from '#shared/git/remotes/git-review-branch-source'
 import { runCnbPlatformRead } from '../cnb/execution/cnb-platform-commands'
 import { lookupLocalCnbPullHeadRef } from './cnb-pull-head-index'
 import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
@@ -18,7 +18,7 @@ import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
-import type { HostedReviewInfo } from '../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import type { ForgeProvider, ForgeProviderRepositoryContext } from './forge-provider'
 import type { ForgeReviewByNumberInput, ForgeReviewForBranchInput } from './forge-review-inputs'
 

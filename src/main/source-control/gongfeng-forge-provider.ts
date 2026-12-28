@@ -1,5 +1,5 @@
-import { sameGongfengCreateIdentity } from '../../shared/gongfeng/gongfeng-review-binding'
-import { isGongfengRemote } from '../../shared/gongfeng/gongfeng-remote'
+import { sameGongfengCreateIdentity } from '#shared/gongfeng/gongfeng-review-binding'
+import { isGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
 import {
   getGongfengBranchHead,
   createGongfengMr,

@@ -1,8 +1,8 @@
 import {
   restoredGongfengSelection,
   selectedWorkspaceReviewMatches
-} from '../../../../../shared/workspace-attachments/gongfeng-review-attachment'
-import { gongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+} from '#shared/workspace-attachments/gongfeng-review-attachment'
+import { gongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewProvider } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { WorkspaceAttachmentMutation } from '../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import { translate } from '@/i18n/i18n'

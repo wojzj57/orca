@@ -9,7 +9,7 @@ import { resolveAutomaticUpdateMode } from '../../../shared/updater/automatic-up
 import {
   arePublicUpdatesDisabled,
   isForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import { isReleaseChannel } from '../../../shared/updater/release-channel'
 import {
   getActiveTeamCapabilities,

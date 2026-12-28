@@ -4,8 +4,8 @@ import {
   type CnbRepoReadTarget
 } from '@/runtime/repository-cnb/cnb-repo-location'
 import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
-import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { AppState } from '../../types'
 import { findRepoForGitHubOwner } from '../repositories/repository-routing'
 

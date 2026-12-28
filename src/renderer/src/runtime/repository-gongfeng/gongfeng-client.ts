@@ -19,16 +19,16 @@ import {
   type GongfengTaskDetail,
   type GongfengTaskIdentity,
   type GongfengPerson
-} from '../../../../shared/gongfeng/gongfeng-contracts'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { parseHostAuthorityKey } from '../../../../shared/execution-host/host-authority'
+} from '#shared/gongfeng/gongfeng-contracts'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { parseHostAuthorityKey } from '#shared/execution-host/host-authority'
 import type { ForgeRepoSelector } from '../source-control/forge/forge-credential-target'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../rpc/calls/runtime-rpc-result'
 import { runtimeEnvironmentCapabilityProof } from '../rpc/compatibility/runtime-capability-proof'
 import { isRuntimeCompatBlockError } from '../rpc/compatibility/runtime-protocol-compat'
 import { getRuntimeEnvironmentRegistration } from '../rpc/environment-revisions/runtime-environment-revision'
-import type { RpcSendParams } from '../../../../shared/rpc-contract/rpc-send-params'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 
 type Replies = {
   'gongfeng.status': GongfengStatus

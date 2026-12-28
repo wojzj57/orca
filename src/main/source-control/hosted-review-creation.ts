@@ -1,4 +1,4 @@
-import { sameGongfengCreateIdentity } from '../../shared/gongfeng/gongfeng-review-binding'
+import { sameGongfengCreateIdentity } from '#shared/gongfeng/gongfeng-review-binding'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import type {
   CreateHostedReviewInput,

@@ -2,13 +2,13 @@ import { userInfo } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import type { ProcessSpec } from '@orca/process-host/process-spec'
-import type { GongfengScope } from '../../shared/gongfeng/gongfeng-contracts'
-import { GONGFENG_SITE } from '../../shared/gongfeng/gongfeng-remote'
-import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
+import type { GongfengScope } from '#shared/gongfeng/gongfeng-contracts'
+import { GONGFENG_SITE } from '#shared/gongfeng/gongfeng-remote'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import {
   buildWslCapturedLoginShellCommand,
   buildWslExecArgs
-} from '../../shared/shell/wsl/wsl-login-shell-command'
+} from '#shared/shell/wsl/wsl-login-shell-command'
 import { listWslDistrosAsync } from '../wsl/discovery/distro-catalog'
 import { resolveWslExecutablePathAsync } from '../wsl/execution/wsl-executable-path'
 import { mergePersistedWindowsPathAsync } from '../pty/environment/windows-environment-path'

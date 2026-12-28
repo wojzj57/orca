@@ -1,4 +1,4 @@
-import { restoredGongfengSelection } from '../../../../shared/workspace-attachments/gongfeng-review-attachment'
+import { restoredGongfengSelection } from '#shared/workspace-attachments/gongfeng-review-attachment'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../../../../shared/workspace/status/workspace-statuses'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'

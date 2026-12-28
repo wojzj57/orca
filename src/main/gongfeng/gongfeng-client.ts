@@ -1,4 +1,4 @@
-import { isBranchNameValid } from '../../shared/git/branch-switch-target'
+import { isBranchNameValid } from '#shared/git/branch-switch-target'
 import type {
   GongfengChecks,
   GongfengChecksIdentity,
@@ -8,8 +8,8 @@ import type {
   GongfengProject,
   GongfengScope,
   GongfengStatus
-} from '../../shared/gongfeng/gongfeng-contracts'
-import { isGongfengProjectPath, parseGongfengRemote } from '../../shared/gongfeng/gongfeng-remote'
+} from '#shared/gongfeng/gongfeng-contracts'
+import { isGongfengProjectPath, parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
 import { readRemoteUrl } from '../git/remotes/remote-url-read-cache'
 import { isStableMissingGitRemoteError } from '../git/remotes/stable-missing-git-remote-error'
 import type { ForgeProviderRepositoryContext } from '../source-control/forge-provider'

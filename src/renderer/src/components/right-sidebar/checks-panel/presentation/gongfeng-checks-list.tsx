@@ -5,8 +5,8 @@ import type {
   GongfengChecks,
   GongfengErrorCode,
   GongfengResult
-} from '../../../../../../shared/gongfeng/gongfeng-contracts'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+} from '#shared/gongfeng/gongfeng-contracts'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import { gongfengCheckToPRCheckDetail } from './gongfeng-check-presentation'
 import { ChecksList } from './checks-list'
 

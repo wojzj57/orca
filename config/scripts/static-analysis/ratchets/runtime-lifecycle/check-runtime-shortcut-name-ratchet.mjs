@@ -2,7 +2,8 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import {
   readChangedSources,
-  resolveComparisonBase
+  resolveComparisonBase,
+  runGit
 } from '../../../git/pr-diff-base/changed-sources.mjs'
 
 // `runtime.<name>` is a shortcut to `runtime.parts.<part>.<name>` that hides which part does the work. The
@@ -11,6 +12,7 @@ import {
 const isRuntimeSource = (file) =>
   file.startsWith('src/main/runtime/') && file.endsWith('.ts') && !file.endsWith('.test.ts')
 const API_LIST = /\bconst \w+_API\b[^=]*=\s*([[{][\s\S]*?[\]}]) as const/g
+const RELEASE_SUBJECT = /^release: v\d+\.\d+\.\d+$/
 
 function shortcutNames(source) {
   return [...(source ?? '').matchAll(API_LIST)].flatMap(([, list]) =>
@@ -18,8 +20,31 @@ function shortcutNames(source) {
   )
 }
 
+/** A release sync merges upstream's release commit as a second parent; its API lists are upstream content. */
+function upstreamReleaseSource(root) {
+  for (const line of runGit(root, ['log', '--first-parent', '--format=%H %P', 'HEAD']).split(
+    '\n'
+  )) {
+    const [, , source] = line.split(' ')
+    if (!source) {
+      continue
+    }
+    let subject
+    try {
+      subject = runGit(root, ['show', '-s', '--format=%s', source]).trim()
+    } catch {
+      return null
+    }
+    if (RELEASE_SUBJECT.test(subject)) {
+      return source
+    }
+  }
+  return null
+}
+
 export function main(root = process.cwd()) {
-  const changes = readChangedSources(root, resolveComparisonBase(root), isRuntimeSource)
+  const base = upstreamReleaseSource(root) ?? resolveComparisonBase(root)
+  const changes = readChangedSources(root, base, isRuntimeSource)
   const before = changes.flatMap(({ baseSource }) => shortcutNames(baseSource))
   const after = changes.flatMap(({ source }) => shortcutNames(source))
   const growth = after.length - before.length

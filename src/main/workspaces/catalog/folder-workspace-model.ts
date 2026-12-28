@@ -1,4 +1,4 @@
-import { restoredGongfengSelection } from '../../../shared/workspace-attachments/gongfeng-review-attachment'
+import { restoredGongfengSelection } from '#shared/workspace-attachments/gongfeng-review-attachment'
 import { randomUUID } from 'node:crypto'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../../../shared/workspace/status/workspace-statuses'

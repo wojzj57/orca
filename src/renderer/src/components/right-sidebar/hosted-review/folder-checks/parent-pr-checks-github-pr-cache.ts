@@ -1,4 +1,4 @@
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import { prChecksCacheSuffix } from '@/store/github/cache/cache-identity'
 import {
   getGitHubRepoCacheKey,
