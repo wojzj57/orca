@@ -1,15 +1,15 @@
 // Making an item and changing its fields or status. A status move can carry a comment (Needs you
 // must: it is the question); any other status clears that question. A closed item reopens here.
 import { randomUUID } from 'node:crypto'
-import { BOT_ITEM_LIMITS, isOpenBotItemStatus } from '../../shared/bots/bot-items'
+import { isOpenBotItemStatus } from '../../shared/bots/bot-items'
 import { BotItemError } from './bot-item-error'
 import {
   assertBotItemAddable,
-  assertBotItemCloseForceArgs,
-  assertBotItemText,
+  assertBotItemSetInput,
+  assertBotItemVersion,
   assertCheckedLinksUnchanged,
   botItemCommentData,
-  botItemWaitText,
+  botItemSetWaitText,
   linkWords,
   resolveBotItemCloseFields,
   uniqueBotItemLinks,
@@ -24,10 +24,7 @@ import type { BotItemRecord } from './bot-items-schema'
 
 type TextField = 'title' | 'description' | 'doneMeans'
 
-const WAIT_WORDS = {
-  missing: "--status waiting needs --note '<what it waits on>'.",
-  tooLong: `Keep the wait to one line (up to ${BOT_ITEM_LIMITS.wait} characters); put details in --comment.`
-}
+export { assertBotItemVersion, assertBotItemSetInput } from './bot-items-input'
 
 export class BotItemsEdits extends BotItemsReads {
   add(input: BotItemAddInput, actor: BotItemBotActor, now = Date.now()): BotItemWriteOutcome {
@@ -108,8 +105,7 @@ export class BotItemsEdits extends BotItemsReads {
     const item = this.requireItem(uid)
     this.requireOwnerWrite(item, actor, changes.status)
     assertBotItemVersion(item, changes.expectedVersion)
-    const waitNote =
-      changes.status === 'waiting' ? botItemWaitText(changes.note, WAIT_WORDS) : undefined
+    const waitNote = changes.status === 'waiting' ? botItemSetWaitText(changes.note) : undefined
     // The owner's open question never hides behind a quieter status.
     if (waitNote !== undefined && item.status === 'needs_you') {
       throw new BotItemError(
@@ -217,61 +213,5 @@ export class BotItemsEdits extends BotItemsReads {
     this.db
       .prepare('UPDATE items SET title = ?, description = ?, done_means = ? WHERE uid = ?')
       .run(value('title') ?? item.title, value('description'), value('doneMeans'), item.uid)
-  }
-}
-
-export function assertBotItemVersion(
-  item: BotItemRecord,
-  expectedVersion: number | undefined
-): void {
-  if (expectedVersion !== undefined && item.version !== expectedVersion) {
-    throw new BotItemError(
-      'item_changed',
-      `Item ${item.number} changed since you looked. Read it with \`orca bot item show ${item.number}\` and decide whether your update still applies.`
-    )
-  }
-}
-
-/** What `set` refuses from its input alone, before reading the item. */
-export function assertBotItemSetInput(changes: BotItemSetInput): void {
-  assertBotItemText('title', changes.title)
-  assertBotItemText('description', changes.description)
-  assertBotItemText('doneMeans', changes.doneMeans)
-  assertBotItemText('note', changes.note)
-  assertBotItemText('note', changes.reason)
-  assertBotItemText('text', changes.comment)
-  if (changes.force && changes.status !== 'done' && changes.status !== 'canceled') {
-    throw new BotItemError(
-      'invalid_argument',
-      '--force goes with --status done or --status canceled.'
-    )
-  }
-  if (changes.status === 'done' || changes.status === 'canceled') {
-    assertBotItemCloseForceArgs({
-      to: changes.status,
-      note: changes.note,
-      reason: changes.reason,
-      force: changes.force
-    })
-  } else if (changes.reason !== undefined) {
-    throw new BotItemError(
-      'invalid_argument',
-      '--reason goes with --status canceled, or with --status done --force.'
-    )
-  }
-  if (changes.status === 'waiting') {
-    botItemWaitText(changes.note, WAIT_WORDS)
-  }
-  if (changes.ask !== undefined && changes.status !== 'needs_you') {
-    throw new BotItemError('invalid_argument', '--ask goes with --status needs-you.')
-  }
-  if (changes.comment !== undefined && changes.status === undefined) {
-    throw new BotItemError(
-      'invalid_argument',
-      '--comment goes with --status; otherwise use `orca bot item comment`.'
-    )
-  }
-  if (changes.title !== undefined && !changes.title.trim()) {
-    throw new BotItemError('invalid_argument', 'An item needs a title.')
   }
 }
