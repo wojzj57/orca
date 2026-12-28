@@ -7,6 +7,7 @@ import { startWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-
 import { getWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { orcadAutomationsKeepHostBusy, startOrcadAutomations } from './orcad-automations'
 import type { OrcadUsageClients } from './orcad-usage-service'
+import { startupAllowsReplayCapableWork } from '../../orcab-recovery/data/startup-side-effects'
 
 /** The host's own background jobs: automation schedules and workspace cleanup rules. */
 export function startOrcadSchedulers(
@@ -16,13 +17,17 @@ export function startOrcadSchedulers(
   registerCleanup: (cleanup: () => void) => void
 ): { automations: AutomationService } {
   const automations = startOrcadAutomations(runtime, store, usage, registerCleanup)
-  const cleanupRunner = startWorkspaceCleanupRunner(runtime, store)
+  const cleanupRunner = startupAllowsReplayCapableWork('workspaceCleanupRunner')
+    ? startWorkspaceCleanupRunner(runtime, store)
+    : null
   registerCleanup(() => cleanupRunner?.stop())
   registerAgentCliConsent(runtime, store)
   void store.gcStaleWorktreeMeta().catch((error) => {
     console.warn('[worktrees] Failed to collect stale worktree metadata:', error)
   })
-  runtime.agentCliAutoUpdate().activate()
+  if (startupAllowsReplayCapableWork('agentCliAutoUpdate')) {
+    runtime.agentCliAutoUpdate().activate()
+  }
   registerCleanup(() => disposeAgentCliAutoUpdate(runtime))
   return { automations }
 }

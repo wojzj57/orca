@@ -147,6 +147,9 @@
 !macroend
 
 !macro customCheckAppRunning
+  !ifmacrodef ORCAB_VERIFY_FINAL_INSTALL_DIR
+    !insertmacro ORCAB_VERIFY_FINAL_INSTALL_DIR
+  !endif
   Push $0
   Push $1
   Push $2

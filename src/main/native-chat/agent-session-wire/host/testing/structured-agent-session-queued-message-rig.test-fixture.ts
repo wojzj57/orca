@@ -62,6 +62,11 @@ export async function createQueuedMessageTestRig(
 ) {
   const SESSION = options.sessionId ?? DEFAULT_SESSION
   const root = await mkdtemp(join(tmpdir(), 'orca-queued-messages-'))
+  if (options.usageLimitAutoContinue || options.hostDeps?.usageLimitAutoContinue) {
+    const { primeTestHost } =
+      await import('../../../../orcab-recovery/data/startup-control.test-fixture')
+    await primeTestHost(root)
+  }
   resetHostTestOperationIds()
   let store = await openTestAgentSessionRecordStore(root, options)
   const provider = createQueuedRigProvider(

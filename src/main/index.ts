@@ -18,6 +18,7 @@ import { openMainWindow } from './startup/main-window/lazy-open-main-window'
 import { mainProcessState as state } from './startup/main-process-state'
 import { mainWindow } from './window/app-window-registry'
 import { sendToMainWindow } from './window/app-window-routing'
+import { finishProfilePreflight } from './startup/profile-startup/orcab-startup'
 import { runMainProcessPreflight } from './startup/main-process-preflight'
 import { runWslHolderUninstallPreflight } from './startup/uninstall/wsl-holder-uninstall-preflight'
 import { runAgentHooksUninstallPreflight } from './startup/uninstall/agent-hooks-uninstall-preflight'
@@ -232,6 +233,9 @@ if (preflightReady) {
   installMainProcessQuitHandlers()
   void app.whenReady().then(async () => {
     try {
+      if (!(await finishProfilePreflight())) {
+        return
+      }
       await initializeForkBrand(app.isPackaged)
       await wslHostsGateReady
       await initializeMainProcessReady({

@@ -27,6 +27,10 @@ import {
 } from '../startup/runtime-startup/main-process-runtime-service'
 import { loadStoredBotGroups } from '../bots/bot-group-runtime-registry'
 import { desktopAutomationService, loadBotSubsystemsForProfile } from './bot-subsystems-demand'
+import {
+  startupAllowsReplayCapableWork,
+  startupSuspendsAutomationLaunches
+} from '../orcab-recovery/data/startup-side-effects'
 import { createRendererShutdownCheckpointService } from './renderer-shutdown-checkpoint-service'
 import { setupMainProcessPlugins } from '../startup/plugin-startup/lazy-main-process-plugins'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
@@ -246,7 +250,8 @@ export async function composeDesktopCore(
     // Remote clients mirror schedules; only server processes execute remote_host_service ownership.
     allowRemoteHostScheduling: native.isServeMode(),
     // A macOS update closes windows long before will-quit.
-    isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay()
+    isHostQuitting: () => native.isQuitting() || native.isNativeUpdateInstallUnderWay(),
+    shouldSuspendAutomationLaunches: startupSuspendsAutomationLaunches
   })
   configureRuntimeServices(core, runtime, {
     store,
@@ -290,6 +295,8 @@ export async function composeDesktopCore(
   // Await duplicate-pane repair behind queued writes; all later phases must read the repaired tree.
   await repairDuplicatePtyPanesOnStart(store, runtime)
   registerAgentCliConsent(runtime, store)
-  runtime.agentCliAutoUpdate().activate()
+  if (startupAllowsReplayCapableWork('agentCliAutoUpdate')) {
+    runtime.agentCliAutoUpdate().activate()
+  }
   logStartupMilestone('services-initialized')
 }

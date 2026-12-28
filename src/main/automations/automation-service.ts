@@ -93,11 +93,17 @@ export class AutomationService {
   }
 
   start(): void {
+    if (this.opts.shouldSuspendAutomationLaunches?.()) {
+      return
+    }
     if (this.timer) {
       return
     }
     this.stopped = false
     this.timer = setInterval(() => {
+      if (this.opts.shouldSuspendAutomationLaunches?.()) {
+        return
+      }
       this.onTick?.()
       void this.evaluateDueRuns()
       void this.runTerminalRetention?.sweep()
@@ -181,6 +187,9 @@ export class AutomationService {
 
   /** One run per source event; null when the automation no longer takes it (removed, paused, trigger gone). */
   runForEvent(automationId: string, event: AutomationRunEvent, gate?: EventRunOptions) {
+    if (this.opts.shouldSuspendAutomationLaunches?.()) {
+      return Promise.resolve(null)
+    }
     return runForEvent(this.triggerRunContext(), automationId, event, gate)
   }
 
@@ -232,7 +241,11 @@ export class AutomationService {
     const now = Date.now()
     return this.duePasses('due', 'due', async () => {
       // A run started in a dark wake is cut off by the next sleep.
-      if (this.stopped || !this.wakeGate.admits(this.store)) {
+      if (
+        this.stopped ||
+        this.opts.shouldSuspendAutomationLaunches?.() ||
+        !this.wakeGate.admits(this.store)
+      ) {
         return
       }
       const generation = this.dispatchGeneration
@@ -242,7 +255,10 @@ export class AutomationService {
       const pass = {
         ctx: this.triggerRunContext(this.wakeGate.takeDelayMs(now, this.tickMs)),
         now,
-        isActive: () => !this.stopped && generation === this.dispatchGeneration,
+        isActive: () =>
+          !this.stopped &&
+          generation === this.dispatchGeneration &&
+          !this.opts.shouldSuspendAutomationLaunches?.(),
         captureTarget: (listed: Automation) =>
           captureLegacyRunTarget(this.store, listed, this.allowRemoteHostScheduling),
         alert: (automation: Automation) => this.opts.onRunNotLaunched?.(automation)
@@ -306,7 +322,10 @@ export class AutomationService {
         {
           store: this.store,
           runs: this.runs,
-          isActive: () => !this.stopped && generation === this.dispatchGeneration,
+          isActive: () =>
+            !this.stopped &&
+            generation === this.dispatchGeneration &&
+            (run.trigger === 'manual' || !this.opts.shouldSuspendAutomationLaunches?.()),
           launcher: () => this.availableLauncher(),
           botDispatcher: this.opts.botDispatcher ?? null,
           chatDispatcher:
