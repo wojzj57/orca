@@ -1,4 +1,5 @@
-import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   FORK_REPOSITORY,
@@ -33,6 +34,37 @@ describe('static CI and packaging gates', () => {
     const { problems, found } = await collectWorkflowProblems()
     expect(found).toEqual(['fork-windows-prerelease.yml', 'fork-windows-promotion.yml'])
     expect(problems).toEqual([])
+  })
+  it('rejects a package job that invokes the build entry without a preceding install', async () => {
+    const { parse } = await import('yaml')
+    const directory = resolve(import.meta.dirname, '../../../.github/workflows')
+    const promotion = 'fork-windows-promotion.yml'
+    const workflow = parse(readFileSync(join(directory, promotion), 'utf8'))
+    const steps = workflow.jobs.package.steps
+    const installed = steps.findIndex((step) =>
+      /pnpm install --frozen-lockfile --ignore-scripts/.test(step.run ?? '')
+    )
+    const build = steps.findIndex((step) => /build-fork-windows-x64\.mjs/.test(step.run ?? ''))
+    expect(installed).toBeGreaterThanOrEqual(0)
+    expect(installed).toBeLessThan(build)
+    const withoutInstall = {
+      ...workflow,
+      jobs: {
+        ...workflow.jobs,
+        package: {
+          ...workflow.jobs.package,
+          steps: steps.filter((_, index) => index !== installed)
+        }
+      }
+    }
+    const { problems } = await collectWorkflowProblems({
+      bootstrapProblems: () => ({ problems: [] }),
+      loadParser: async () => (text) =>
+        text === readFileSync(join(directory, promotion), 'utf8') ? withoutInstall : parse(text)
+    })
+    expect(problems).toContain(
+      `${promotion}:package: build entry needs a frozen-lockfile install before it.`
+    )
   })
   it('rejects a pre-install step importing a workspace package', async () => {
     const { problems } = await collectWorkflowProblems({
