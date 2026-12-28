@@ -22,9 +22,9 @@ function shortcutNames(source) {
 
 /** A release sync merges upstream's release commit as a second parent; its API lists are upstream content. */
 function upstreamReleaseSource(root) {
-  for (const line of runGit(root, ['log', '--first-parent', '--format=%H %P', 'HEAD']).split(
-    '\n'
-  )) {
+  // CI checks out the PR merge ref: its first-parent chain follows base main, so the release
+  // merge sits on the PR-head side. Search every reachable merge's second parent instead.
+  for (const line of runGit(root, ['log', '--merges', '--format=%H %P', 'HEAD']).split('\n')) {
     const [, , source] = line.split(' ')
     if (!source) {
       continue

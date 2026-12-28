@@ -31,7 +31,11 @@ it('leaves restart catch-up untouched while suspended and dispatches exactly onc
   const binding = await suspendScene(scene)
   await primeScene(scene)
   const { store, automation } = await storeWith({ agentId: 'codex' })
-  const run = store.parts.automations.createAutomationRun(automation, Date.parse('2026-11-30T09:30:00Z'), 'scheduled')
+  const run = store.parts.automations.createAutomationRun(
+    automation,
+    Date.parse('2026-11-30T09:30:00Z'),
+    'scheduled'
+  )
   await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
   const status = () =>
     store.listAutomationRuns(automation.id).find((row) => row.id === run.id)?.status

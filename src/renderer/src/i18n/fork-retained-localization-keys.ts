@@ -153,5 +153,5 @@ export const FORK_RETAINED_LOCALIZATION_KEYS = [
   'settings.pages.usageAccounts', // fork-only: v1.4.324 removed/rewrote the call site; fork copy kept per D4
   'wslDriveRuntimeAsk.global.unaffected', // fork-only: v1.4.324 removed/rewrote the call site; fork copy kept per D4
   'wslMove.orchestrator.distroReplaced', // fork-only: v1.4.324 removed/rewrote the call site; fork copy kept per D4
-  'auto.App.5096cbbc86', // fork-only: v1.4.324 Orcab branding replaced the t() call site with ORCA_APP_NAME; fork copy kept per D4
+  'auto.App.5096cbbc86' // fork-only: v1.4.324 Orcab branding replaced the t() call site with ORCA_APP_NAME; fork copy kept per D4
 ] as const
