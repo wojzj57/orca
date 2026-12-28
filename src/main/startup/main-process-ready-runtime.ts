@@ -6,7 +6,8 @@ import {
 import { performance } from 'node:perf_hooks'
 import { initializeSharedCodexServerRollout } from '../codex/app-server/shared-servers/codex-shared-server-rollout'
 import { prepareBunAotRuntimeForBoot, startBunAotRuntimeLifecycle } from '../ipc/bun-aot-runtime'
-import { shouldLoadRealtimeSchedulingGuard } from './linux-runtime/linux-rttime-limit'
+import { prepareNodeTerminalFastPath } from '../runtime/node-terminal-fast-path'
+import { shouldLoadRealtimeSchedulingGuard } from '../system/linux-rttime-limit'
 import {
   attachRuntimeBrowserHost,
   configureBrowserAutomationWhenHubLoads,
@@ -250,6 +251,11 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   )
   // Resolve installed Bun AOT binary in parallel with Codex rollout before composeDesktopCore spawns helpers.
   const bunAotReady = prepareBunAotRuntimeForBoot(store)
+  const nodeTerminalsReady = prepareNodeTerminalFastPath(store, {
+    userDataPath: app.getPath('userData'),
+    appVersion: app.getVersion(),
+    isPackaged: app.isPackaged
+  })
   // Renderers fork from zygotes that exist already, so this must land before the first window.
   if (process.platform === 'linux' && (await shouldLoadRealtimeSchedulingGuard())) {
     const { refuseRealtimeSchedulingUnderZeroRtTime } =
@@ -259,7 +265,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   if (!requiresEarlyProfileVerification()) {
     await prepareDesktopStartupControl()
   }
-  await Promise.all([codexRolloutReady, bunAotReady])
+  await Promise.all([codexRolloutReady, bunAotReady, nodeTerminalsReady])
   await composeDesktopCore(state.core, {
     store,
     paths: {

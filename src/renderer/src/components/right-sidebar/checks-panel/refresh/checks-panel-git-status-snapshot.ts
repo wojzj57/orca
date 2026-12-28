@@ -1,4 +1,4 @@
-import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import { preserveVerifiedDivergenceFields } from '../../../../../../shared/git/remotes/git-upstream-status'
 import type {
   GitStatusEntry,

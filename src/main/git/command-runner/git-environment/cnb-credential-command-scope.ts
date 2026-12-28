@@ -2,7 +2,7 @@ import {
   classifyGitCommand,
   findGitSubcommandIndex,
   GIT_GLOBAL_OPTIONS_WITH_VALUE
-} from '../../../../shared/git/commands/git-command-classification'
+} from '#shared/git/commands/git-command-classification'
 import { OFFLINE_GIT_ENV } from './git-process-env'
 import { injectCnbGitCredentialEnv } from '../../../cnb/execution/cnb-git-credential-policy'
 

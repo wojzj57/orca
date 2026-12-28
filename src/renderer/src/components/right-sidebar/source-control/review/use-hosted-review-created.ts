@@ -1,4 +1,8 @@
 import { useSourceControlScope } from '../panel/worktree-scope'
+import {
+  forgetCreateReviewDraft,
+  type WorktreeOperationStore
+} from '../panel/worktree-operation-store'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 import {
@@ -27,6 +31,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitLabMR,
   linkedGongfengMR,
   linkedGiteaPR,
+  operationStore,
   refreshActiveGitStatusAfterMutation,
   setRightSidebarOpen,
   setRightSidebarTab,
@@ -41,6 +46,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGongfengMR: SourceControlLinkedReviews['linkedGongfengMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
+  operationStore: WorktreeOperationStore
   refreshActiveGitStatusAfterMutation: SourceControlStatusRefresh['refreshActiveGitStatusAfterMutation']
   setRightSidebarOpen: SourceControlStoreActions['setRightSidebarOpen']
   setRightSidebarTab: SourceControlStoreActions['setRightSidebarTab']
@@ -73,6 +79,7 @@ export function useSourceControlHostedReviewCreated({
       if (!target.isCurrent()) {
         return
       }
+      forgetCreateReviewDraft(operationStore, branch)
       const copy = localizedHostedReviewCopy(
         resolveSupportedHostedReviewCopyProvider(result.provider)
       )
@@ -163,6 +170,7 @@ export function useSourceControlHostedReviewCreated({
       linkedGitLabMR,
       setRightSidebarOpen,
       setRightSidebarTab,
+      operationStore,
       updateWorktreeMeta
     ]
   )

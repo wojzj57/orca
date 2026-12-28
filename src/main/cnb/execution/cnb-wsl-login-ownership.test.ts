@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import type * as ProcessHost from '@orca/process-host'
 import { expect, it, vi } from 'vitest'
-import { CNB_CLI_ARTIFACTS } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 import { runWslCnbLoginProcess } from './cnb-wsl-execution'
 
 const guest = vi.hoisted(() => ({

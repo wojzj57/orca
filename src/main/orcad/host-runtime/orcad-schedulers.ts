@@ -22,7 +22,7 @@ export function startOrcadSchedulers(
     : null
   registerCleanup(() => cleanupRunner?.stop())
   registerAgentCliConsent(runtime, store)
-  void store.gcStaleWorktreeMeta().catch((error) => {
+  void store.parts.metadata.gcStaleWorktreeMeta().catch((error) => {
     console.warn('[worktrees] Failed to collect stale worktree metadata:', error)
   })
   if (startupAllowsReplayCapableWork('agentCliAutoUpdate')) {

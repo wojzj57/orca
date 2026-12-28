@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { BotItemsStore } from '../../bots/bot-items-store'
+import { BotItemsStore } from '../../bots/items/bot-items-store'
 import { openProfileStateDatabase } from '../../persistence/profile-state/database/profile-state-database'
 import { importProfileStateJson } from '../../persistence/profile-state/documents/profile-state-documents'
 import Database from '../../sqlite/sync-database'

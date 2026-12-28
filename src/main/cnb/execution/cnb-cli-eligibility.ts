@@ -8,8 +8,8 @@ import {
   type CnbCliArtifact,
   type CnbCliCapability,
   type CnbCliStatusPayload
-} from '../../../shared/cnb/contracts/cnb-cli-contract'
-import type { CnbErrorCode } from '../../../shared/cnb/identity/cnb-error-codes'
+} from '#shared/cnb/contracts/cnb-cli-contract'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
 import { readWslCnbFileIdentity, type CnbWslExecutionLocation } from './cnb-wsl-discovery'
 
 /** File identity resolved inside the owning runtime; the renderer can never supply a path. */

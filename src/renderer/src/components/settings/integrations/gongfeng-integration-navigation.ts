@@ -1,7 +1,7 @@
 import { useAppStore } from '@/store'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GongfengScope } from '../../../../../shared/gongfeng/gongfeng-contracts'
-import { GongfengStatusParams } from '../../../../../shared/rpc-contract/source-control/gongfeng-params'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { GongfengScope } from '#shared/gongfeng/gongfeng-contracts'
+import { GongfengStatusParams } from '#shared/rpc-contract/source-control/gongfeng-params'
 import { INTEGRATION_SETTING_TARGET_IDS } from './integrations-search'
 
 export function openGongfengIntegration(

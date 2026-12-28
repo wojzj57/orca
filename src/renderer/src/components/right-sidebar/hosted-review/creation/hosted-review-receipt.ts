@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewProvider } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import {
   localizedHostedReviewCopy,
   resolveSupportedHostedReviewCopyProvider

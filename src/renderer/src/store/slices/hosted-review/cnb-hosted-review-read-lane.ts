@@ -1,4 +1,4 @@
-import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 
 type ReviewRead = Promise<HostedReviewInfo | null>
 type CnbReviewReadLane = { foreground?: ReviewRead; background?: ReviewRead }

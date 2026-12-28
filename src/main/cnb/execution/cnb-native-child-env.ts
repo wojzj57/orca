@@ -1,5 +1,5 @@
 import { CNB_API_ENDPOINT } from './cnb-wsl-execution'
-import { scrubCnbChildTokenEnv } from '../../../shared/cnb/git/cnb-git-credential-config'
+import { scrubCnbChildTokenEnv } from '#shared/cnb/git/cnb-git-credential-config'
 
 /** Minimal child env that resolves the current OS user's CNB CLI login. */
 export function buildCnbChildEnv(options: {

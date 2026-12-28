@@ -1,4 +1,4 @@
-import { parseGongfengRemote } from '../../../../../../shared/gongfeng/gongfeng-remote'
+import { parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { normalizeForgeWebHost } from '../../../../../../shared/git/remotes/git-remote-host-alias'
 import { isAzureDevOpsOrganizationName } from '../../../../../../shared/git/remotes/azure-devops-organization-name'

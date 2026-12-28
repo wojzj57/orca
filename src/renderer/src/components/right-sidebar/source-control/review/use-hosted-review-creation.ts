@@ -1,4 +1,4 @@
-import { hostedReviewProviderSupportsDraft } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { hostedReviewProviderSupportsDraft } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { useAppStore } from '@/store'
 import { resolveSourceControlAiPrCreationDefaults } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { useCallback } from 'react'

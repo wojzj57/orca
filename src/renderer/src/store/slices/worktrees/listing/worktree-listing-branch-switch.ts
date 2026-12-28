@@ -1,4 +1,4 @@
-import { sameStoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import { sameStoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {

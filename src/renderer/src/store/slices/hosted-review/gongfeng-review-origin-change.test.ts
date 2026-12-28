@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import { deriveGitRemoteIdentity } from '../../../../../shared/git/remotes/git-remote-identity'
-import type { HostedReviewInfo } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+import { deriveGitRemoteIdentity } from '#shared/git/remotes/git-remote-identity'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 
 const repoPath = '/checkout'
 const head = 'a'.repeat(40)

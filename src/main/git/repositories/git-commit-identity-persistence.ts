@@ -1,10 +1,7 @@
 import { chmod, copyFile, lstat, open, realpath, rename, stat, unlink } from 'node:fs/promises'
-import {
-  GUEST_ROOTED_PATH,
-  resolveGitMetadataPath
-} from '../../../shared/git/metadata/git-metadata-path'
-import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
-import { isWindowsAbsolutePathLike } from '../../../shared/file-access/cross-platform-path'
+import { GUEST_ROOTED_PATH, resolveGitMetadataPath } from '#shared/git/metadata/git-metadata-path'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
+import { isWindowsAbsolutePathLike } from '#shared/file-access/cross-platform-path'
 import {
   commitIdentityPairMatches,
   isGitConfigNoMatch,
@@ -15,15 +12,15 @@ import {
   type GitCommitIdentityRunner,
   type RepoCommitIdentityValues,
   type SetRepoCommitIdentityResult
-} from '../../../shared/git/identity/repo-commit-identity'
+} from '#shared/git/identity/repo-commit-identity'
 import {
   GIT_LOCK_CONTENTION_RETRY_DELAYS_MS,
   retryOnGitLockContention
-} from '../../../shared/git/commands/git-lock-contention'
+} from '#shared/git/commands/git-lock-contention'
 import { resolveWslGuestPath } from '../../wsl/filesystem/wsl-guest-drive-path'
 import { usesHostGitForWslLinkedWorktree } from '../command-runner/host-routing/wsl-linked-worktree-git-routing'
-import { GitCommitIdentityError } from '../../../shared/git/identity/git-commit-identity-error'
-import { isFileMissing } from '../../../shared/errors/errno-code'
+import { GitCommitIdentityError } from '#shared/git/identity/git-commit-identity-error'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 // This lock spans two Git commands, which can take longer on busy or cross-OS hosts.
 const CONFIG_LOCK_RETRY_DELAYS_MS = [...GIT_LOCK_CONTENTION_RETRY_DELAYS_MS, 800, 1500, 2500]

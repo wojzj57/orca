@@ -1,5 +1,5 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { StoredGongfengReview } from '../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import type { GitAdmissionTier } from '../../../../shared/rpc-contract/source-control/git-admission-tier-params'
 import {
   hostedReviewForBranchReply,
@@ -71,7 +71,8 @@ export async function readRuntimeHostedReviewForBranch(
     }
   )
   const review = read.review
-  if (review?.provider === 'github') {
+  // An empty URL can't be deduped, so every poll would count it again.
+  if (review?.url) {
     deps.recordCreated(repo.id, review.number, review.url)
   }
   return hostedReviewForBranchReply(read, args.reportReadOutcome)

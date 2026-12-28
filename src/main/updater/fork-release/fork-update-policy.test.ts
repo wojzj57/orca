@@ -6,7 +6,7 @@ import {
   FORK_UPDATE_MANIFEST_NAME,
   FORK_UPDATE_MANIFEST_SIGNATURE_NAME,
   getForkReleaseDownloadUrl
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import { getForkReleaseConfig } from './fork-release-config'
 import {
   forkChecksumsLine,

@@ -5,9 +5,9 @@ import type {
   GongfengPerson,
   GongfengTaskComment,
   GongfengProject
-} from '../../shared/gongfeng/gongfeng-contracts'
-import { GONGFENG_SITE } from '../../shared/gongfeng/gongfeng-remote'
-import { isBranchNameValid } from '../../shared/git/branch-switch-target'
+} from '#shared/gongfeng/gongfeng-contracts'
+import { GONGFENG_SITE } from '#shared/gongfeng/gongfeng-remote'
+import { isBranchNameValid } from '#shared/git/branch-switch-target'
 import { GongfengError } from './gongfeng-error'
 
 function isRecord(value: unknown): value is Record<string, unknown> {

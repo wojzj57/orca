@@ -4,16 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { scheduleRebootRecovery } from '../../startup/pty-startup/reboot-recovery'
 import { recoverRebootedTerminalTurns } from '../../runtime/terminal/recovery/rebooted-terminal-turns'
-import { BotItemsHost, type BotItemsHostDeps } from '../../bots/bot-items-runtime'
-import { BotItemsStore } from '../../bots/bot-items-store'
-import { botItemsStoreFile } from '../../bots/bot-items-input'
+import { BotItemsHost, type BotItemsHostDeps } from '../../bots/items/bot-items-runtime'
+import { BotItemsStore } from '../../bots/items/bot-items-store'
+import { botItemsStoreFile } from '../../bots/items/bot-items-input'
 import * as profilePaths from '../../orca-profiles/profile-storage-paths'
 import { memoryBotItemsRemote } from '../../runtime/rpc/methods/orchestration/messaging/bot-recipient.test-fixture'
 import { setupLayoutOwnerRuntime } from '../../runtime/terminal/layout/orca-runtime-layout-owner-start-fixture'
 
 import { closeTestStores, createStore, testState } from '../../persistence/persistence-test-harness'
 import { AutomationService } from '../../automations/automation-service'
-import type { BotWorkRuntime } from '../../bots/bot-work-runtime'
+import type { BotWorkRuntime } from '../../bots/work/bot-work-runtime'
 import {
   installStartupControl,
   startupControlState,
@@ -127,11 +127,12 @@ async function countStartupActions() {
     return null
   }
   let catchUpReads = 0
-  const runs = store.listAutomationRuns.bind(store)
-  store.listAutomationRuns = (...args) => {
+  const runs = store.parts.automations.listAutomationRuns.bind(store.parts.automations)
+  const countedRuns: typeof runs = (automationId) => {
     catchUpReads++
-    return runs(...args)
+    return runs(automationId)
   }
+  store.parts.automations.listAutomationRuns = countedRuns
   const service = new AutomationService(store, {
     shouldSuspendAutomationLaunches: startupSuspendsAutomationLaunches
   })

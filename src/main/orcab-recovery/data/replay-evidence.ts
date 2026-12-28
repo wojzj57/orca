@@ -1,6 +1,6 @@
 import { join, win32 } from 'node:path'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
-import { AUTOMATION_RUN_STATUSES } from '../../../shared/bots/bot-activity-schema'
+import { AUTOMATION_RUN_STATUSES } from '../../../shared/bots/work/bot-activity-schema'
 import { classify, databaseStore, sqliteGroup } from './inventory-classification'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { sha256 } from './local-recovery-fs'

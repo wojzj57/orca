@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { runtimeCompatibilityChecks } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'
 import { i18n, setRendererUiLanguage } from '@/i18n/i18n'
-import { GONGFENG_RUNTIME_CAPABILITY } from '../../../../../shared/gongfeng/gongfeng-contracts'
-import { GONGFENG_BOUND_REVIEW_CAPABILITY } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+import { GONGFENG_RUNTIME_CAPABILITY } from '#shared/gongfeng/gongfeng-contracts'
+import { GONGFENG_BOUND_REVIEW_CAPABILITY } from '#shared/gongfeng/gongfeng-review-binding'
 import { replaceRuntimeEnvironmentRevisions } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import {
   pairedStore,

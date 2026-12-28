@@ -1,14 +1,14 @@
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
-import { parseCnbAuthorizationUrl } from '../../../../shared/cnb/identity/cnb-device-authorization'
-import { CNB_ERROR_CODES } from '../../../../shared/cnb/identity/cnb-error-codes'
-import type { CnbErrorCode } from '../../../../shared/cnb/identity/cnb-error-codes'
-import { hasRuntimeRpcErrorCode } from '../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
+import { parseCnbAuthorizationUrl } from '#shared/cnb/identity/cnb-device-authorization'
+import { CNB_ERROR_CODES } from '#shared/cnb/identity/cnb-error-codes'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
-} from '../../../../shared/remote-runtime/remote-runtime-client-error-classification'
+} from '#shared/remote-runtime/remote-runtime-client-error-classification'
 import {
   cnbAccountScopeForTarget,
   type CnbAccountIdentity,
@@ -16,9 +16,9 @@ import {
   type CnbAccountScope,
   type CnbScopeLoginEvent,
   type CnbScopeStatus
-} from '../../../../shared/cnb/contracts/cnb-global-account'
-import { normalizeCnbCliLocation } from '../../../../shared/cnb/contracts/cnb-cli-contract'
-import { CnbScopeStatusCache } from '../../../../shared/cnb/contracts/cnb-scope-status-cache'
+} from '#shared/cnb/contracts/cnb-global-account'
+import { normalizeCnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
+import { CnbScopeStatusCache } from '#shared/cnb/contracts/cnb-scope-status-cache'
 
 const STATUS_TIMEOUT_MS = 30_000
 // A desktop renderer stays with the same native runtime and OS user for its lifetime.

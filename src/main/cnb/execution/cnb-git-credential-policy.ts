@@ -3,11 +3,11 @@ import { fileStatSignature } from '../../filesystem/file-stat-signature'
 import { resolveCnbCliEligibility } from './cnb-cli-discovery'
 import type { CnbCliFileIdentity } from './cnb-cli-eligibility'
 import { readWslIdentity } from './cnb-wsl-identity-read'
-import type { CnbGitCredentialShell } from '../../../shared/cnb/git/cnb-git-credential-config'
+import type { CnbGitCredentialShell } from '#shared/cnb/git/cnb-git-credential-config'
 import {
   withCnbGitCredentialEnv,
   hasCnbGitCredentialEnv
-} from '../../../shared/cnb/git/cnb-git-credential-config'
+} from '#shared/cnb/git/cnb-git-credential-config'
 
 /** Resolved per ACTUAL execution host; a Windows path never crosses into a WSL guest. */
 export type CnbCredentialPolicy = {

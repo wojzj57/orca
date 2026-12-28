@@ -1,13 +1,13 @@
-import { matchesGongfengReviewLink } from '../../shared/gongfeng/gongfeng-review-binding'
-import { createGitReviewBranchSourceResolver } from '../../shared/git/remotes/git-review-branch-source'
-import { isSafeGitRefName } from '../../shared/git/status/git-status-upstream-ref'
-import { parseGongfengRemote } from '../../shared/gongfeng/gongfeng-remote'
-import type { GongfengMr, GongfengProject } from '../../shared/gongfeng/gongfeng-contracts'
-import type { HostedReviewInfo } from '../../shared/source-control/hosted-review/hosted-review-contracts'
+import { matchesGongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
+import { createGitReviewBranchSourceResolver } from '#shared/git/remotes/git-review-branch-source'
+import { isSafeGitRefName } from '#shared/git/status/git-status-upstream-ref'
+import { parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
+import type { GongfengMr, GongfengProject } from '#shared/gongfeng/gongfeng-contracts'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import { readRemoteUrl } from '../git/remotes/remote-url-probe'
 import { resolveHostedReviewTrackingBaseRef } from './hosted-review-creation-git-state'
-import { normalizeHostedReviewBaseRef } from '../../shared/source-control/hosted-review/hosted-review-refs'
+import { normalizeHostedReviewBaseRef } from '#shared/source-control/hosted-review/hosted-review-refs'
 import { requireReachableGitRoute } from '../providers/execution-host-provider-dispatch'
 import {
   getGongfengBranchHead,
@@ -16,7 +16,8 @@ import {
   listGongfengMrs
 } from '../gongfeng/gongfeng-client'
 import { GongfengError } from '../gongfeng/gongfeng-error'
-import type { ForgeProviderRepositoryContext, ForgeReviewForBranchInput } from './forge-provider'
+import type { ForgeProviderRepositoryContext } from './forge-provider'
+import type { ForgeReviewForBranchInput } from './forge-review-inputs'
 import { getHostedReviewLocalGitOptions } from './hosted-review-git-options'
 import {
   findGongfengReview,
@@ -74,7 +75,7 @@ export async function resolveGongfengSource(
   ]).catch(() => {
     throw new GongfengError('unavailable')
   })
-  const source = resolver(branch)
+  const source = resolver.resolve(branch)
   if (source instanceof Error || source.pushBranchName === null) {
     throw new GongfengError('identity-mismatch')
   }

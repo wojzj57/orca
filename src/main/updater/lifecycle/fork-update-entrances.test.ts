@@ -96,7 +96,7 @@ vi.mock('./windows-update-install-directory', () => ({
   resolveWindowsUpdateInstallDirectory: () => undefined
 }))
 vi.mock('../../window/app-window-registry', () => ({ mainWindow: () => null }))
-vi.mock('../../startup/diagnostics/startup-diagnostics', () => ({ logStartupMilestone: vi.fn() }))
+vi.mock('../../diagnostics/startup-diagnostics', () => ({ logStartupMilestone: vi.fn() }))
 vi.mock('../../orca-profiles/cloud-auth/desktop-client-report', () => ({
   setDesktopReportUpdateStatus: vi.fn()
 }))

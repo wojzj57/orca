@@ -1,4 +1,4 @@
-import { restoredGongfengSelection } from '../../../shared/workspace-attachments/gongfeng-review-attachment'
+import { restoredGongfengSelection } from '#shared/workspace-attachments/gongfeng-review-attachment'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import type { Worktree } from '../../../shared/worktree/types'
 

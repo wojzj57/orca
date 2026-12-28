@@ -1,12 +1,12 @@
 import type {
   ForgeReviewBaseArgs,
   ForgeReviewBaseResult
-} from '../../../../shared/work-items/forge-review-start-point'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
+} from '#shared/work-items/forge-review-start-point'
+import { isFolderRepo } from '#shared/repository/repo-kind'
 import { requireRepoLocalGitRoute } from '../../../workspaces/execution-host/repo-execution-host'
 import { getLocalProjectGitExecOptions } from '../../../workspaces/execution-host/project-runtime-git-options'
 import { resolvePrStartPointUnlessWslStopped } from '../../../github/pull-requests/start-points/pr-start-point-wsl-gate'
-import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeGitHubWorktreeBaseArgs } from '../../integrations/github/runtime-github-worktree-base'

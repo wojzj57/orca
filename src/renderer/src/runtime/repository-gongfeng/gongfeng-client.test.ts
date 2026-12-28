@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { getGongfengStatus } from './gongfeng-client'
-import { GONGFENG_RUNTIME_CAPABILITY } from '../../../../shared/gongfeng/gongfeng-contracts'
-import { RUNTIME_PROTOCOL_VERSION } from '../../../../shared/remote-runtime/protocol/protocol-version'
+import { GONGFENG_RUNTIME_CAPABILITY } from '#shared/gongfeng/gongfeng-contracts'
+import { RUNTIME_PROTOCOL_VERSION } from '#shared/remote-runtime/protocol/protocol-version'
 import { replaceRuntimeEnvironmentRevisions } from '../rpc/environment-revisions/runtime-environment-revision'
 
 afterEach(() => {

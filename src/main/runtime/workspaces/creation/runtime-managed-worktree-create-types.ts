@@ -2,7 +2,7 @@ import type { SessionOptionValue } from '../../../../shared/native-chat/input/na
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { CreateWorktreeArgs } from '../../../../shared/worktree/create-types'
-import type { StoredGongfengReview } from '../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
@@ -77,12 +77,18 @@ export type RuntimeManagedWorktreeCreateArgs = {
   awaitTerminalProvisioning?: boolean
   observeSetupCompletion?: boolean
   createdWithAgent?: TuiAgent
+  /** The client starts this agent after the create: checked before it, and nothing else reads it. */
+  agentStartedLater?: TuiAgent
   /** Transient intent: this create will be followed by an agent chat surface. */
   promisedAgentChat?: boolean
   /** Keys the host's in-progress creation; minted when the caller sends none. */
   creationId?: string
   /** Main-internal launch registration before catalog notification or activation. */
   onWorkspaceCreated?: (worktreeId: string) => void
+  /** Main-internal: a local create failed before registration but left files or a branch behind. */
+  onUnregisteredCheckoutLeft?: (worktreeId: string) => void
+  /** Main-internal: a local create failed before registration and a branch, or something at its path, may remain. */
+  onUnregisteredBranchLeft?: () => void
   startupAgent?: TuiAgent
   terminalImageViewerSupported?: boolean
   startupSessionOptions?: Readonly<Record<string, SessionOptionValue>>

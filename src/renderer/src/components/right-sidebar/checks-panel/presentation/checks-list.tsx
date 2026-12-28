@@ -203,7 +203,9 @@ export function ChecksList(
                         (event.key === 'Enter' || event.key === ' ')
                       ) {
                         event.preventDefault()
-                        toggleCheckExpanded(row)
+                        if (!event.repeat) {
+                          toggleCheckExpanded(row)
+                        }
                       }
                     }}
                   >

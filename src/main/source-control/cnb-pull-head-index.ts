@@ -1,16 +1,16 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
-import type { CnbCliLocation } from '../../shared/cnb/contracts/cnb-cli-contract'
-import { cnbRepositoryWebUrl } from '../../shared/cnb/contracts/cnb-platform-reads'
-import { isCanonicalCnbPullRequestNumber } from '../../shared/cnb/identity/cnb-pull-request'
-import type { CnbRepository } from '../../shared/cnb/identity/cnb-repository'
-import { scrubCnbChildTokenEnv } from '../../shared/cnb/git/cnb-git-credential-config'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
+import type { CnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
+import { cnbRepositoryWebUrl } from '#shared/cnb/contracts/cnb-platform-reads'
+import { isCanonicalCnbPullRequestNumber } from '#shared/cnb/identity/cnb-pull-request'
+import type { CnbRepository } from '#shared/cnb/identity/cnb-repository'
+import { scrubCnbChildTokenEnv } from '#shared/cnb/git/cnb-git-credential-config'
 import {
   applyCnbGitCredentialEnv,
   resolveCnbGitCredentialPolicy
 } from '../cnb/execution/cnb-git-credential-policy'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
-import type { ForgeReviewForBranchInput } from './forge-provider'
+import type { ForgeReviewForBranchInput } from './forge-review-inputs'
 import { getHostedReviewLocalGitOptions } from './hosted-review-git-options'
 
 const LOOKUP_TIMEOUT_MS = 6_000

@@ -3,12 +3,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type {
   GlobalWindowsRuntimeDefault,
   LocalWindowsRuntimePreference
-} from '../../../shared/execution-host/project-runtime-preference'
-import type { CnbSourceProject } from '../../../shared/cnb/identity/cnb-source-project'
+} from '#shared/execution-host/project-runtime-preference'
+import type { CnbSourceProject } from '#shared/cnb/identity/cnb-source-project'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { CnbOrchestratorDeps } from './cnb-orchestrator-support'
 import {
@@ -19,7 +19,7 @@ import {
 } from './cnb-orchestrator-support'
 import { readCurrentCnbRepository } from './cnb-current-repository'
 import { CnbSessionOrchestrator } from './cnb-session-orchestrator'
-import { CNB_CLI_ARTIFACTS } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 
 describe('CNB project routing', () => {
   const localRow: Repo = {

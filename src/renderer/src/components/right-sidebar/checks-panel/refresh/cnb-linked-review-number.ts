@@ -1,8 +1,8 @@
-import { cnbPullWebUrl } from '../../../../../../shared/cnb/contracts/cnb-platform-reads'
-import { parseCnbRepository } from '../../../../../../shared/cnb/identity/cnb-repository'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import { cnbPullWebUrl } from '#shared/cnb/contracts/cnb-platform-reads'
+import { parseCnbRepository } from '#shared/cnb/identity/cnb-repository'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 
 export function cnbLinkedReviewNumber(
   repo: Repo,

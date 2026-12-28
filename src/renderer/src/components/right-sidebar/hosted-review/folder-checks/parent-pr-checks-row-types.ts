@@ -1,4 +1,4 @@
-import type { GongfengErrorCode } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengErrorCode } from '#shared/gongfeng/gongfeng-contracts'
 import type { GongfengChecksOutcome } from '../../checks-panel/presentation/gongfeng-status'
 import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
 import type {

@@ -1,8 +1,8 @@
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { parseGongfengRemote } from '../../../../../shared/gongfeng/gongfeng-remote'
-import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import { isProjectRemoteIdentityPending } from '../../../../../shared/project/host-setup/project-host-setup-projection'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
+import { isGitRepoKind } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
+import { isProjectRemoteIdentityPending } from '#shared/project/host-setup/project-host-setup-projection'
 
 export function getGongfengTaskProject(repo: Repo) {
   if (!isGitRepoKind(repo)) {

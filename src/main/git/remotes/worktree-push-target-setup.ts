@@ -1,28 +1,37 @@
-import { probeExactRefs } from '../refs/resolution/exact-ref-probe'
 export { findTrackedPushTargetRemoteUrl } from './fork-push-target-remote-lookup'
-import type { GitPushTarget } from '../../../shared/worktree/types'
-import { createHash } from 'node:crypto'
-import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
-import { parseGongfengRemote } from '../../../shared/gongfeng/gongfeng-remote'
+export {
+  getDedicatedForgeReviewRemoteName,
+  isOrcaCreatedForgeReviewRemote,
+  remoteTracksReviewBranch
+} from './worktree-push-target-forge-review'
+import { fetchDespiteSubmoduleFailure } from '#shared/git/fetch/git-fetch-submodule-failure'
+import type { GitPushTarget } from '#shared/worktree/types'
 import {
   findGitRemoteNameByFetchUrl,
   parseGitRemoteFetchUrls,
   parseGitRemoteVerboseLine
-} from '../../../shared/git/remotes/git-remote-url-index'
-import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
-import { iterateProcessOutputLines } from '../../../shared/process-observation/process-output-field-scanner'
-import { getGitCurrentBranchName } from '../../../shared/git/refs/git-current-branch'
-import { sourceRefsForTarget } from '../../../shared/git/branches/git-branch-cleanup-fetch'
+} from '#shared/git/remotes/git-remote-url-index'
+import { isSafeForgePushTargetRemoteUrl } from '#shared/git/remotes/git-push-target-validation'
+import { iterateProcessOutputLines } from '#shared/process-observation/process-output-field-scanner'
+import { getGitCurrentBranchName } from '#shared/git/refs/git-current-branch'
+import { probeExactRefs } from '../refs/resolution/exact-ref-probe'
 import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
 import {
+  remoteHasOrcaProvenance,
   sameGitHubRemoteUrl,
   sameHostedReviewRemoteUrl,
   type GitRemoteExec
 } from './worktree-push-target-cleanup'
 import {
+  getDedicatedForgeReviewRemoteName,
+  isOrcaCreatedForgeReviewRemote,
+  remoteTracksReviewBranch
+} from './worktree-push-target-forge-review'
+import {
   buildNarrowForkFetchRefspec,
+  ensureRemoteAlsoTracksBranch,
   ensureRemoteTracksBranchNarrowly,
-  getRemoteFetchRefspecs
+  forkFetchExcludesBranch
 } from '../refs/fork-remotes/fork-remote-refspec'
 
 // One remote -v avoids a subprocess per configured remote (#17914).
@@ -169,47 +178,19 @@ export async function ensureUniqueRemoteName(
   throw new Error(`Could not find an available remote name for ${preferred}.`)
 }
 
-export async function isOrcaCreatedForgeReviewRemote(
-  execGit: GitRemoteExec,
-  repoPath: string,
-  remoteName: string
-): Promise<boolean> {
-  if (!/^pr-(?:cnb|gongfeng)-[a-f0-9]{12}(?:-[0-9]{1,2})?$/.test(remoteName)) {
-    return false
-  }
-  try {
-    const { stdout } = await execGit(
-      ['config', '--get', `remote.${remoteName}.orca-created`],
-      repoPath
-    )
-    return stdout.trim() === 'true'
-  } catch {
-    return false
-  }
-}
-
-export async function remoteTracksReviewBranch(
+// Only Orca-owned remotes may drop existing fetch rules or change tag handling.
+export async function trackReusedForkBranch(
   execGit: GitRemoteExec,
   repoPath: string,
   remoteName: string,
-  branchName: string
-): Promise<boolean> {
-  const refspecs = await getRemoteFetchRefspecs(execGit, repoPath, remoteName)
-  return sourceRefsForTarget(refspecs, `refs/remotes/${remoteName}/${branchName}`).includes(
-    `refs/heads/${branchName}`
-  )
-}
-
-export function getDedicatedForgeReviewRemoteName(remoteUrl: string): string {
-  if (!isSafeForgePushTargetRemoteUrl(remoteUrl)) {
-    throw new Error('The review source repository URL is invalid.')
-  }
-  const cnb = parseCnbRepository(remoteUrl)
-  const provider = cnb ? 'cnb' : 'gongfeng'
-  const path = cnb?.path ?? parseGongfengRemote(remoteUrl)!
-  const canonicalUrl = `https://${cnb ? 'cnb.cool' : 'git.woa.com'}/${path}.git`
-  const key = createHash('sha256').update(canonicalUrl).digest('hex').slice(0, 12)
-  return `pr-${provider}-${key}`
+  branchName: string,
+  createdByKnownWorktree = false
+): Promise<void> {
+  const track =
+    createdByKnownWorktree || (await remoteHasOrcaProvenance(execGit, repoPath, remoteName))
+      ? ensureRemoteTracksBranchNarrowly
+      : ensureRemoteAlsoTracksBranch
+  await track(execGit, repoPath, remoteName, branchName)
 }
 
 export async function prepareWorktreePushTargetWithExec(
@@ -244,7 +225,11 @@ export async function prepareWorktreePushTargetWithExec(
       remoteCreated = forgeTarget
         ? ownedForgeRemote
         : isRemoteCreatedByKnownWorktree(existingRemote)
-      if (!forgeTarget || ownedForgeRemote) {
+      // Only Orca-owned remotes may be narrowed; a user-owned forge remote keeps its own fetch rules.
+      if (!forgeTarget) {
+        // The migration sweep may drop a wide rule before this branch is stored, so narrow owned remotes now.
+        await trackReusedForkBranch(execGit, repoPath, remoteName, target.branchName, remoteCreated)
+      } else if (ownedForgeRemote) {
         await ensureRemoteTracksBranchNarrowly(execGit, repoPath, remoteName, target.branchName)
       }
     } else {
@@ -286,16 +271,15 @@ export async function prepareWorktreePushTargetWithExec(
   }
 
   try {
-    await execGit(
+    await fetchDespiteSubmoduleFailure(
       [
         'fetch',
-        ...(target.remoteUrl && isSafeForgePushTargetRemoteUrl(target.remoteUrl)
-          ? ['--no-tags']
-          : []),
+        '--no-tags',
+        '--end-of-options',
         remoteName,
         buildNarrowForkFetchRefspec(remoteName, target.branchName)
       ],
-      repoPath
+      (args) => execGit(args, repoPath)
     )
   } catch (error) {
     // Failed creation has no future removal event; roll back only this call's remote, preserving reused siblings.
@@ -339,8 +323,13 @@ export async function configureCreatedWorktreePushTargetWithExec(
       worktreePath
     )
   } catch (error) {
-    // Fork targets were just fetched, so a missing tracking ref means the fork branch is gone.
     if (target.remoteUrl) {
+      // Git refuses an upstream the user's own '^' refspec excludes; fetch and push already name the branch.
+      if (
+        await forkFetchExcludesBranch(execGit, worktreePath, target.remoteName, target.branchName)
+      ) {
+        return target
+      }
       throw error
     }
     // A pull head can exist without a local tracking ref; push and pull use the explicit target.

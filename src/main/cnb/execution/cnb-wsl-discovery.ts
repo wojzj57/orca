@@ -1,6 +1,6 @@
 import { posix } from 'node:path'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
-import { CNB_CLI_VERSION } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { CNB_CLI_VERSION } from '#shared/cnb/contracts/cnb-cli-contract'
 
 const DISCOVERY_TIMEOUT_MS = 10_000
 const DISCOVERY_OUTPUT_LIMIT = 64 * 1024

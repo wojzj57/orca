@@ -1,8 +1,8 @@
-import type { GongfengMr, GongfengReviewReceipt } from '../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengMr, GongfengReviewReceipt } from '#shared/gongfeng/gongfeng-contracts'
 import type {
   CreateHostedReviewResult,
   HostedReviewInfo
-} from '../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { GongfengBeforeCreateError, GongfengError } from '../gongfeng/gongfeng-error'
 
 type Submission = {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { ForgeTask, ForgeTaskDetail } from '../../../../../shared/work-items/forge-task'
+import type { ForgeTask, ForgeTaskDetail } from '#shared/work-items/forge-task'
 import { settleTaskDetailRead } from '@/lib/work-items/task-detail-read-settlement'
 import { forgeTaskErrorCode, forgeTaskRowKey, type ForgeTaskRowItem } from './use-forge-task-list'
 
@@ -57,8 +57,8 @@ function useTrackedForgeRead<T>(
       const controller = new AbortController()
       tracker.controllers.add(controller)
       const pending = Promise.resolve().then(() => read(row, controller.signal))
-      const request = settleTaskDetailRead(pending, {
-        ownsRequest: () => tracker.pending.get(key) === request,
+      const request: Promise<T | undefined> = settleTaskDetailRead(pending, {
+        ownsRequest: (): boolean => tracker.pending.get(key) === request,
         isCurrent: () => !controller.signal.aborted
       })
         .then((settled) => {

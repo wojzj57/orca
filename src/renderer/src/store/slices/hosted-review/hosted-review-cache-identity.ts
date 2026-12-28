@@ -1,4 +1,4 @@
-import type { StoredGongfengReview } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { composeRepoCacheKey } from '../../../../../shared/github/cache/github-cache-key'
 import {

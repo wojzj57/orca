@@ -1,7 +1,7 @@
 import { onceStartRetryState } from '../../../shared/automation-once'
 import { repairAnsweredTogetherRun } from '../../../shared/automations/history/automation-run-answered-together'
 import { pruneAutomationRuns } from '../../../shared/automations/history/automation-run-retention'
-import { AUTOMATION_RUN_STATUSES } from '../../../shared/bots/bot-activity-schema'
+import { AUTOMATION_RUN_STATUSES } from '../../../shared/bots/work/bot-activity-schema'
 import { isRecord } from './json-record'
 
 export type PendingStart = 'waiting' | 'retry'

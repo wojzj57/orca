@@ -9,8 +9,8 @@ import {
   type GongfengTaskAction,
   type GongfengTaskDetail,
   type GongfengTaskIdentity
-} from '../../shared/gongfeng/gongfeng-contracts'
-import { GONGFENG_SITE, isGongfengProjectPath } from '../../shared/gongfeng/gongfeng-remote'
+} from '#shared/gongfeng/gongfeng-contracts'
+import { GONGFENG_SITE, isGongfengProjectPath } from '#shared/gongfeng/gongfeng-remote'
 import { GongfengError } from './gongfeng-error'
 import {
   branchHead,

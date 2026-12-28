@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type {
-  CnbAccountScope,
-  CnbScopeLoginEvent
-} from '../../../shared/cnb/contracts/cnb-global-account'
-import { CNB_CLI_ARTIFACTS } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import type { CnbAccountScope, CnbScopeLoginEvent } from '#shared/cnb/contracts/cnb-global-account'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 import { readCnbScopeStatus, runCnbScopeLogin } from './cnb-scope-runtime'
 
 const harness = vi.hoisted(() => ({

@@ -2,10 +2,10 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-h
 import { splitWorktreeIdForFilesystem } from '../../shared/worktree/id'
 import type { DetectedWorktree, DetectedWorktreeListResult } from '../../shared/worktree/types'
 import type { WorktreeCatalogVersion } from '../../shared/worktree/catalog/catalog-version'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { WindowTitleWorktrees } from '../runtime/workspaces/catalog/workspace-lookups-contract'
 import { getLocalWorktreeCatalogVersion } from '../workspaces/catalog/local-worktree-scan-generation'
 
-type TitleRuntime = Pick<OrcaRuntimeService, 'windowTitleWorktrees'>
+type TitleRuntime = { parts: { catalog: { windowTitleWorktrees: WindowTitleWorktrees } } }
 type TitleRow = Pick<
   DetectedWorktree,
   'displayName' | 'branch' | 'instanceId' | 'isArchived' | 'removalRecorded' | 'hostId'
@@ -47,7 +47,7 @@ export function clearDetectedTitleRows(runtime: TitleRuntime, repoId: string, ke
 export function watchMainTitleRows(runtime: TitleRuntime, refresh: () => void): () => void {
   const source: TitleSource = { refresh, listings: new Map(), latest: new Map() }
   sources.set(runtime, source)
-  const stop = runtime.windowTitleWorktrees.onTitleRowsChanged(() => {
+  const stop = runtime.parts.catalog.windowTitleWorktrees.onTitleRowsChanged(() => {
     source.listings.clear()
     refresh()
   })

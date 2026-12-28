@@ -4,14 +4,14 @@ import { forkFeedOptions, getForkReleaseConfig } from './fork-release-config'
 import { ForkUpdateManager } from './fork-update-manager'
 import { forkArtifactIdentity } from './fork-update-policy'
 import type { ForkReleaseArtifacts, ForkReleaseCandidate } from './fork-update-source'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import {
   FORK_INSTALLER_NAME,
   FORK_UPDATE_MANIFEST_NAME,
   getForkReleaseDownloadUrl,
   getForkReleaseUrl
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import {
   sha256FromInstaller,
   sha512FromInstaller,

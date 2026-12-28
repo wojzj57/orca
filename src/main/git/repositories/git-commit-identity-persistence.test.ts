@@ -19,7 +19,7 @@ import { afterEach, expect, it } from 'vitest'
 import {
   readGitCommitIdentity,
   type GitCommitIdentityRunner
-} from '../../../shared/git/identity/repo-commit-identity'
+} from '#shared/git/identity/repo-commit-identity'
 import { writeGitCommitIdentity } from './git-commit-identity-persistence'
 
 const tempDirectories: string[] = []

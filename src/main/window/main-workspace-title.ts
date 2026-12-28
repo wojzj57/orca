@@ -38,11 +38,11 @@ export function mainWorkspaceTitle(runtime: OrcaRuntimeService): string {
     if (folder && getFolderWorkspaceWorktreeHostId(folder) === hostId) {
       return folder.isArchived ? '' : folder.name?.trim() || basename(folder.folderPath)
     }
-    if (!runtime.pairedServerRows) {
+    if (!runtime.parts.sidebar.pairedServerRows) {
       return ''
     }
   }
-  const produced = runtime.workspaceRows?.resolvedWorktrees()
+  const produced = runtime.parts.sidebar.workspaceRows?.resolvedWorktrees()
   if (!produced && detected === null) {
     return ''
   }
@@ -50,10 +50,10 @@ export function mainWorkspaceTitle(runtime: OrcaRuntimeService): string {
     ? produced.find(
         (item) => item.id === workspaceKey && (item.hostId ?? LOCAL_EXECUTION_HOST_ID) === hostId
       )
-    : (detected ?? runtime.windowTitleWorktrees.lookup(hostId, workspaceKey))
+    : (detected ?? runtime.parts.catalog.windowTitleWorktrees.lookup(hostId, workspaceKey))
   const paired = worktree
     ? undefined
-    : runtime.pairedServerRows
+    : runtime.parts.sidebar.pairedServerRows
         ?.peekSnapshot()
         .servers.find((server) => server.hostId === hostId)
         ?.rows.find((item) => item.worktreeId === workspaceKey)

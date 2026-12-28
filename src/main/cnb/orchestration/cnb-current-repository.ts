@@ -1,14 +1,14 @@
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   getRepoSshConnectionId,
   isRepoOnCatalogHost,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../shared/execution-host/execution-host'
-import { deriveGitRemoteIdentity } from '../../../shared/git/remotes/git-remote-identity'
-import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/execution-host/execution-host'
+import { deriveGitRemoteIdentity } from '#shared/git/remotes/git-remote-identity'
+import { quotePowerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
-import { parseCnbRepository, type CnbRepository } from '../../../shared/cnb/identity/cnb-repository'
+import { parseCnbRepository, type CnbRepository } from '#shared/cnb/identity/cnb-repository'
 import { getLocalProjectWorktreeGitOptionsForRuntime } from '../../workspaces/execution-host/project-runtime-git-options'
 import { resolveLocalWorkspaceRuntime } from '../../workspaces/execution-host/local-project-runtime-resolution'
 import { probeGitRemoteIdentity } from '../../workspaces/catalog/repo-git-remote-identity'

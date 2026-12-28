@@ -12,7 +12,9 @@ import {
 } from './detected-worktree-title'
 
 it('keeps early discovery for the first selection but drops overtaken and previous visits', () => {
-  const runtime = { windowTitleWorktrees: new RuntimeResolvedWorktreeCache() }
+  const runtime = {
+    parts: { catalog: { windowTitleWorktrees: new RuntimeResolvedWorktreeCache() } }
+  }
   const stop = watchMainTitleRows(runtime, () => {})
   const id = 'repo::Q:/dev/checkout'
   const row = resolvedWorktreeRow(id, 'local', null, undefined)
@@ -48,7 +50,9 @@ it('keeps early discovery for the first selection but drops overtaken and previo
 })
 
 it('reuses sibling rows and accepts a retried listing after the prior generation expires', () => {
-  const runtime = { windowTitleWorktrees: new RuntimeResolvedWorktreeCache() }
+  const runtime = {
+    parts: { catalog: { windowTitleWorktrees: new RuntimeResolvedWorktreeCache() } }
+  }
   const stop = watchMainTitleRows(runtime, () => {})
   const repoId = 'title-switch'
   const makeRow = (name: string) => {
@@ -85,7 +89,9 @@ it('reuses sibling rows and accepts a retried listing after the prior generation
 })
 
 it('drops a recorded removal after switching to its row without replacing a healthy sibling', () => {
-  const runtime = { windowTitleWorktrees: new RuntimeResolvedWorktreeCache() }
+  const runtime = {
+    parts: { catalog: { windowTitleWorktrees: new RuntimeResolvedWorktreeCache() } }
+  }
   const repoId = 'title-removal'
   const a = resolvedWorktreeRow('title-removal::Q:/dev/a', 'local', null, undefined)
   const b = resolvedWorktreeRow('title-removal::Q:/dev/b', 'local', null, undefined)

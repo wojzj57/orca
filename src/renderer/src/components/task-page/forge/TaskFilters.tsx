@@ -11,14 +11,15 @@ import type {
   ForgeTaskKind,
   ForgeTaskProvider,
   ForgeTaskStateFilter
-} from '../../../../../shared/work-items/forge-task'
-import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
+} from '#shared/work-items/forge-task'
+import type { TaskPageGroups } from '../task-page-groups'
 import { TaskPageListBands } from '../ListBands'
 import { TaskPageRepositoryScope } from '../RepositoryScope'
 import { forgeTaskViewQuery } from './forge-task-query'
 
 type Props = {
-  model: TaskPageComposerActionsModel
+  groups: TaskPageGroups
+  model: Pick<TaskPageGroups['listOptions'], 'githubModeButtons'>
   provider: ForgeTaskProvider
   kind: ForgeTaskKind
   state: ForgeTaskStateFilter
@@ -31,6 +32,7 @@ type Props = {
 }
 
 export function ForgeTaskFilters({
+  groups,
   model,
   provider,
   kind,
@@ -68,8 +70,8 @@ export function ForgeTaskFilters({
   ]
   return (
     <TaskPageListBands
-      model={model}
-      scope={<TaskPageRepositoryScope model={model} />}
+      groups={groups}
+      scope={<TaskPageRepositoryScope groups={groups} />}
       actions={
         <RailPageRefreshButton
           busy={loading}

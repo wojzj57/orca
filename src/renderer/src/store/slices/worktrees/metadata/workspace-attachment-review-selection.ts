@@ -1,4 +1,4 @@
-import { isPositiveReviewLink } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import { isPositiveReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import type { WorkspaceAttachmentMutation } from '../../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import type { WorktreeMeta } from '../../../../../../shared/worktree/meta-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'

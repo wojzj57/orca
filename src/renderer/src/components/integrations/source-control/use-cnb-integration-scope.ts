@@ -24,13 +24,13 @@ import {
   getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID,
   parseRoutableExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
-import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
-import type { CnbAccountLocation } from '../../../../../shared/cnb/contracts/cnb-global-account'
-import { normalizeCnbCliLocation } from '../../../../../shared/cnb/contracts/cnb-cli-contract'
-import type { CnbErrorCode } from '../../../../../shared/cnb/identity/cnb-error-codes'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/execution-host/execution-host'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import type { CnbAccountLocation } from '#shared/cnb/contracts/cnb-global-account'
+import { normalizeCnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import type { Repo } from '#shared/repository/repo-types'
 import { useCnbAccountScopeOption } from './cnb-account-scope-options'
 
 type IntegrationTarget =

@@ -1,8 +1,8 @@
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { WorkspaceLinkedItem } from '../../../shared/worktree/types'
-import { StoredGongfengReviewSchema } from '../../../shared/gongfeng/gongfeng-review-binding-schema'
-import { gongfengReviewLink } from '../../../shared/gongfeng/gongfeng-review-binding'
-import { parseGongfengRemote } from '../../../shared/gongfeng/gongfeng-remote'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorkspaceLinkedItem } from '#shared/worktree/types'
+import { StoredGongfengReviewSchema } from '#shared/gongfeng/gongfeng-review-binding-schema'
+import { gongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
+import { parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
 
 export function assertGongfengReviewCreateBinding(
   repo: Pick<Repo, 'id' | 'gitRemoteIdentity'>,

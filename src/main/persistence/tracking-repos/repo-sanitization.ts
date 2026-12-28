@@ -50,19 +50,32 @@ export function sanitizeGitRemoteIdentity(value: unknown): GitRemoteIdentity | n
   ) {
     return undefined
   }
-  const canonicalKey = typeof value.canonicalKey === 'string' ? value.canonicalKey.trim() : ''
-  const remoteName = typeof value.remoteName === 'string' ? value.remoteName.trim() : ''
-  const remoteUrl = typeof value.remoteUrl === 'string' ? value.remoteUrl.trim() : ''
-  const originCanonicalKey = 'originCanonicalKey' in value ? value.originCanonicalKey : undefined
+  const candidate: {
+    canonicalKey?: unknown
+    remoteName?: unknown
+    remoteUrl?: unknown
+    originCanonicalKey?: unknown
+    webOrigin?: unknown
+  } = value
+  const canonicalKey =
+    typeof candidate.canonicalKey === 'string' ? candidate.canonicalKey.trim() : ''
+  const remoteName = typeof candidate.remoteName === 'string' ? candidate.remoteName.trim() : ''
+  const remoteUrl = typeof candidate.remoteUrl === 'string' ? candidate.remoteUrl.trim() : ''
+  const originCanonicalKey =
+    typeof candidate.originCanonicalKey === 'string' || candidate.originCanonicalKey === null
+      ? candidate.originCanonicalKey
+      : undefined
+  const webOrigin =
+    typeof candidate.webOrigin === 'string' && /^https?:\/\/[^/\\@?#\s]+$/.test(candidate.webOrigin)
+      ? candidate.webOrigin
+      : undefined
   return canonicalKey && remoteName && remoteUrl
     ? {
         canonicalKey,
         remoteName,
         remoteUrl,
-        ...(remoteName !== 'origin' &&
-          (originCanonicalKey === null || typeof originCanonicalKey === 'string') && {
-            originCanonicalKey
-          })
+        ...(remoteName !== 'origin' && originCanonicalKey !== undefined && { originCanonicalKey }),
+        ...(webOrigin ? { webOrigin } : {})
       }
     : undefined
 }

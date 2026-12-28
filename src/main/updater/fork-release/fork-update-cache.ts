@@ -5,7 +5,7 @@ import type { ElectronAutoUpdater } from '../electron-updater-loader'
 import {
   FORK_INSTALLER_NAME,
   FORK_UPDATER_CACHE_DIR_NAME
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import { sha256FromInstaller, sha512FromInstaller } from './fork-release-manifest'
 import type { ForkArtifactIdentity } from './fork-update-policy'
 

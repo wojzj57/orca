@@ -1,11 +1,11 @@
-import type { StoredGongfengReview } from '../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import {
   githubRepoContext,
   withGitHubRepoExecution
 } from '../github/repositories/github-repository-identity'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
-import type { GitRemoteIdentity } from '../../shared/git/remotes/git-remote-identity'
-import { parseCnbRepository } from '../../shared/cnb/identity/cnb-repository'
+import type { GitRemoteIdentity } from '#shared/git/remotes/git-remote-identity'
+import { parseCnbRepository } from '#shared/cnb/identity/cnb-repository'
 import {
   cachedHostedReviewOutcome,
   type HostedReviewForBranchOutcome,

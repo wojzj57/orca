@@ -19,7 +19,7 @@ import {
   teamDisablesUpdatesFor
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
-import { isForkReleaseVersion } from '../../../../../shared/updater/fork-release-update-policy'
+import { isForkReleaseVersion } from '#shared/updater/fork-release-update-policy'
 import {
   getVersionChannel,
   normalizeTagToVersion

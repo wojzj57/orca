@@ -12,10 +12,7 @@ import {
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
-import {
-  getForkReleaseUrl,
-  isForkBVersion
-} from '../../../../../shared/updater/fork-release-update-policy'
+import { getForkReleaseUrl, isForkBVersion } from '#shared/updater/fork-release-update-policy'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { formatUpdateDelayDate } from './update-delay-copy'
 import type { UpdateStatusLine, UpdateStatusRowModel } from './update-status-row-model'

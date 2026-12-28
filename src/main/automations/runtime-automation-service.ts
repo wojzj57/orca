@@ -44,6 +44,7 @@ export function createRuntimeAutomationService(input: {
   /** Only server processes execute remote_host_service schedules. */
   allowRemoteHostScheduling: boolean
   isHostQuitting?: () => boolean
+  onTelemetryTick?: () => unknown
   /** Injected by the host from the recovery data adapter's suspension sentinel check. */
   shouldSuspendAutomationLaunches?: () => boolean
 }): AutomationService {
@@ -141,7 +142,7 @@ export function createRuntimeAutomationService(input: {
         runtime.getAcceptedAgentReply(paneKey, leadTurnKey),
       subscribeStatusChanges: (listener) => runtime.subscribeAgentStatusRowChanges(listener),
       awaitLimitSwitch: (paneKey, turnEndedAt) =>
-        runtime.terminalUsageLimit.awaitLimitSwitch(paneKey, turnEndedAt),
+        runtime.parts.usageLimits.terminalUsageLimit.awaitLimitSwitch(paneKey, turnEndedAt),
       agentCommandsForRun: (run) =>
         automationAgentCommands(
           store.listAutomations().find((entry) => entry.id === run.automationId)?.agentId
@@ -283,6 +284,16 @@ export function createRuntimeAutomationService(input: {
   service.wakeGate.settled = () => automationSystemSettled()
   runtime.setAutomationService(service)
   bindBotAutomations(service, store, runtime)
+  if (input.onTelemetryTick) {
+    const withTelemetry = (action: (() => void) | null) => () => {
+      action?.()
+      void Promise.resolve()
+        .then(input.onTelemetryTick)
+        .catch(() => {})
+    }
+    service.onTick = withTelemetry(service.onTick)
+    service.start = withTelemetry(service.start.bind(service))
+  }
   return service
 }
 

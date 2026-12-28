@@ -3,13 +3,13 @@ import type { BrowserWindow } from 'electron'
 import { join } from 'node:path'
 import { mainWindow } from '../../window/app-window-registry'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
-import { logStartupMilestone } from '../../startup/diagnostics/startup-diagnostics'
+import { logStartupMilestone } from '../../diagnostics/startup-diagnostics'
 import { normalizeUpdateDelayDays } from '../../../shared/updater/update-delay'
 import { resolveAutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import {
   arePublicUpdatesDisabled,
   isForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 import { isReleaseChannel } from '../../../shared/updater/release-channel'
 import {
   getActiveTeamCapabilities,
@@ -188,7 +188,7 @@ async function setupAutoUpdaterWithAppProxy(
   if (updaterShutdownSignal.aborted) {
     return
   }
-  await updaterService.resolveForkUpdateApplicability()
+  await updaterService.resolveForkUpdateApplicability().catch(() => {})
   if (updaterShutdownSignal.aborted) {
     return
   }

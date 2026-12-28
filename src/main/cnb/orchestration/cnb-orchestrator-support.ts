@@ -1,4 +1,4 @@
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import {
   getRepoExecutionHostId,
@@ -7,15 +7,15 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   toSshExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { getRepoHostIdentity } from '../../../shared/repository/repo-host-identity'
-import type { HostAuthority } from '../../../shared/execution-host/host-authority'
+} from '#shared/execution-host/execution-host'
+import { getRepoHostIdentity } from '#shared/repository/repo-host-identity'
+import type { HostAuthority } from '#shared/execution-host/host-authority'
 import { resolveCnbPlatformLocationForRepo } from './cnb-platform-location'
 import { readCurrentCnbRepository } from './cnb-current-repository'
-import { parseCnbRepository, type CnbRepository } from '../../../shared/cnb/identity/cnb-repository'
-import type { CnbSourceProject } from '../../../shared/cnb/identity/cnb-source-project'
-import type { CnbErrorCode } from '../../../shared/cnb/identity/cnb-error-codes'
-import type { CnbCliLocation } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { parseCnbRepository, type CnbRepository } from '#shared/cnb/identity/cnb-repository'
+import type { CnbSourceProject } from '#shared/cnb/identity/cnb-source-project'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import type { CnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
 import {
   verifyCnbCliCandidate,
   type CnbCliCandidate,

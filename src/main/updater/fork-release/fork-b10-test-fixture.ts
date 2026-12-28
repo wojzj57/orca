@@ -71,7 +71,7 @@ export type ForkFixtureAssets = {
 }
 
 /** Generates every b asset in memory from reproducible bytes with the real release generator. */
-export function createForkB10Fixture(options: { sign?: boolean } = {}): ForkFixtureAssets {
+export function createForkB10Fixture(): ForkFixtureAssets {
   const installer = simulatedInstaller()
   const signer = createFixtureSigner()
   const generated = buildStableManifestAssets({
@@ -81,7 +81,7 @@ export function createForkB10Fixture(options: { sign?: boolean } = {}): ForkFixt
     sourceTag: FIXTURE_SOURCE_TAG,
     installer,
     releaseDate: FIXTURE_RELEASE_DATE,
-    ...(options.sign === false ? {} : { signer: (bytes: Uint8Array) => fixtureSignature(bytes) })
+    signer: (bytes: Uint8Array) => fixtureSignature(bytes)
   })
   const assets: Record<string, Buffer> = {}
   for (const [name, bytes] of Object.entries(generated.assets)) {

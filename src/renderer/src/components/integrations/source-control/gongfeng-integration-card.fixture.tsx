@@ -1,8 +1,8 @@
 import { useLayoutEffect, useState } from 'react'
 import { defineFixture } from '@/component-fixtures/component-fixture'
-import { GongfengAccountScopeParams } from '../../../../../shared/rpc-contract/source-control/gongfeng-params'
+import { GongfengAccountScopeParams } from '#shared/rpc-contract/source-control/gongfeng-params'
 import { IntegrationsPane } from '../../settings/integrations/IntegrationsPane'
-import { LOCAL_SETTINGS_HOST_SCOPE } from '../../settings/host-scope/settings-host-scope'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '@/runtime/hosts/selection/settings-host-scope'
 
 export const noProject = defineFixture({
   width: 1365,

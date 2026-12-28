@@ -2,7 +2,7 @@ import { mkdir, realpath, stat, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { runCnbProcess } from './cnb-process'
 import { listLocalCommandPaths } from '../../command-path/command-path-resolver'
-import type { CnbErrorCode } from '../../../shared/cnb/identity/cnb-error-codes'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
 import { buildCnbChildEnv } from './cnb-native-child-env'
 
 const CREDENTIAL_INPUT = 'protocol=https\nhost=cnb.cool\npath=orca/session.git\n\n'

@@ -1,20 +1,17 @@
 import { createHash } from 'node:crypto'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { ForgeTaskProvider } from '../../../shared/work-items/forge-task'
+import type { Repo } from '#shared/repository/repo-types'
+import type { ForgeTaskProvider } from '#shared/work-items/forge-task'
 import type {
   ForgeReviewBaseArgs,
   ForgeReviewBaseResult
-} from '../../../shared/work-items/forge-review-start-point'
-import { parseCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
-import {
-  isGongfengProjectPath,
-  parseGongfengRemote
-} from '../../../shared/gongfeng/gongfeng-remote'
+} from '#shared/work-items/forge-review-start-point'
+import { parseCnbRepository } from '#shared/cnb/identity/cnb-repository'
+import { isGongfengProjectPath, parseGongfengRemote } from '#shared/gongfeng/gongfeng-remote'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { isSafeForgePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
+import { isSafeForgePushTargetRemoteUrl } from '#shared/git/remotes/git-push-target-validation'
 import { getDedicatedForgeReviewRemoteName } from '../../git/remotes/worktree-push-target-setup'
 import { fetchCompareBaseRefWithLocalFallback } from '../../git/remotes/compare-base-ref-fetch'
-import { REVIEW_HEAD_FETCH_TIMEOUT_MS } from '../../../shared/worktree/hosted-review/review-head-tracking-ref'
+import { REVIEW_HEAD_FETCH_TIMEOUT_MS } from '#shared/worktree/hosted-review/review-head-tracking-ref'
 import type { LocalProjectGitExecOptions } from '../execution-host/project-runtime-git-options'
 
 function forgeRemotePath(provider: ForgeTaskProvider, remote: string): string | null {

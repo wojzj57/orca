@@ -7,8 +7,8 @@ import type {
   CnbPullCheck,
   CnbPullDetail,
   CnbPullSummary
-} from '../../../../shared/cnb/contracts/cnb-platform-reads'
-import { CNB_HOST, validateCnbRepositoryPath } from '../../../../shared/cnb/identity/cnb-repository'
+} from '#shared/cnb/contracts/cnb-platform-reads'
+import { CNB_HOST, validateCnbRepositoryPath } from '#shared/cnb/identity/cnb-repository'
 
 const Person = () => z.object({ id: z.string(), login: z.string(), name: z.string().optional() })
 const Repository = () =>

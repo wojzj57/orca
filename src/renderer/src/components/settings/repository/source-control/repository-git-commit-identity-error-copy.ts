@@ -1,5 +1,5 @@
-import { readRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import type { GitCommitIdentityErrorCode } from '../../../../../../shared/git/identity/git-commit-identity-error'
+import { readRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
+import type { GitCommitIdentityErrorCode } from '#shared/git/identity/git-commit-identity-error'
 import type { Translate } from '@/i18n/use-translate'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 

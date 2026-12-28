@@ -4,15 +4,15 @@ import {
   getHostedReviewCacheKey,
   linkedReviewHintKey
 } from '@/store/slices/hosted-review/hosted-review-cache-identity'
-import { ConfirmationDialogContext } from '@/components/dismiss/confirmation/confirmation-dialog-context'
-import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { GongfengCheck } from '../../../../../../shared/gongfeng/gongfeng-contracts'
+import { ConfirmationDialogContext } from '@/lib/confirmation/confirmation-dialog-context'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
+import type { GongfengCheck } from '#shared/gongfeng/gongfeng-contracts'
 import FolderWorkspacePrChecksPanel from '../../hosted-review/folder-checks/FolderWorkspacePrChecksPanel'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import {
   folderWorkspaceKey,
   worktreeWorkspaceKey
-} from '../../../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/workspace/identity/workspace-scope'
 import { GongfengReviewChecks } from '../review-data/gongfeng-review-checks'
 import ChecksPanel from '../ChecksPanel'
 

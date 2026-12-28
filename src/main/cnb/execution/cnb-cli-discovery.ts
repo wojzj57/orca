@@ -7,7 +7,7 @@ import {
   type CnbCliArtifact,
   type CnbCliLocation,
   type CnbCliStatusPayload
-} from '../../../shared/cnb/contracts/cnb-cli-contract'
+} from '#shared/cnb/contracts/cnb-cli-contract'
 import { listLocalCommandPaths } from '../../command-path/command-path-resolver'
 import {
   cnbCliStatusFromEligibility,

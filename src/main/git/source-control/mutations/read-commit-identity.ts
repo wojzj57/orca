@@ -1,8 +1,8 @@
 import type {
   GitCommitIdentityPreview,
   GitCommitPerson
-} from '../../../../shared/git/identity/git-commit-identity-preview'
-import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git-command-failure-text'
+} from '#shared/git/identity/git-commit-identity-preview'
+import { readGitCommandFailureStderr } from '#shared/git/commands/git-command-failure-text'
 import { gitExecFileAsync } from '../../command-runner/git-exec-file'
 import {
   gitOptionsForWorktree,

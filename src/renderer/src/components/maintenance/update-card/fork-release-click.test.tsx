@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import type { Translate } from '@/i18n/use-translate'
 import { buildUpdateCardErrorModel } from './update-card-error-model'
 import { UpdateErrorCardContent } from './UpdateErrorCardContent'
-import { getForkReleaseUrl } from '../../../../../shared/updater/fork-release-update-policy'
+import { getForkReleaseUrl } from '#shared/updater/fork-release-update-policy'
 
 const { openForkRelease, openUrl, openExternal } = vi.hoisted(() => ({
   openForkRelease: vi.fn(async () => undefined),

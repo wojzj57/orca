@@ -1,10 +1,10 @@
 import type { Translate } from '@/i18n/use-translate'
-import type { PRCheckDetail } from '../../../../../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import {
   getProviderChecksOutcome,
   summarizeProviderChecks
-} from '../../../../../../shared/source-control/checks/provider-check-summary'
-import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
+} from '#shared/source-control/checks/provider-check-summary'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 
 export function gongfengMrStateLabel(state: HostedReviewInfo['state'], t: Translate) {
   switch (state) {

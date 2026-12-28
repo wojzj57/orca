@@ -1,5 +1,5 @@
 import { win32 as pathWin32 } from 'node:path'
-import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
+import { buildWslExecArgs } from '#shared/shell/wsl/wsl-login-shell-command'
 import {
   applyCnbGitCredentialEnv,
   resolveCnbGitCredentialPolicy

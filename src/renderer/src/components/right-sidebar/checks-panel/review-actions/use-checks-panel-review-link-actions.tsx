@@ -1,32 +1,28 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
+import { appStoreActions } from '@/store/actions'
 import { toast } from 'sonner'
 
 import { openGitHubPRLinkModal } from '../../hosted-review/provider-actions/github-pr-link-modal'
-import type { ChecksPanelCheckAndReviewActionsInput } from './check-and-review-action-dependencies'
 import { useUnlinkGitHubPullRequest } from './use-unlink-github-pull-request'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
 type RefreshLinkedGitHubPullRequest = (linkedPRNumber: number) => Promise<void>
 
 export function useChecksPanelReviewLinkActions(
-  model: ChecksPanelCheckAndReviewActionsInput,
+  { workspace, review }: Pick<ChecksPanelGroups, 'workspace' | 'review'>,
   refreshLinkedGitHubPullRequest: RefreshLinkedGitHubPullRequest
 ) {
   const {
-    activeReview,
     activeWorktree,
     activeWorktreeId,
     branch,
-    fetchHostedReviewForBranch,
-    linkedGitLabMR,
-    linkedPR,
     localExecutionScope,
-    openModal,
     repo,
     repoConnectionId,
-    runtimeEnvironmentId,
-    suppressedGitHubPR,
-    updateWorktreeMeta
-  } = model
+    runtimeEnvironmentId
+  } = workspace
+  const { fetchHostedReviewForBranch, openModal, updateWorktreeMeta } = appStoreActions
+  const { activeReview, linkedGitLabMR, linkedPR, suppressedGitHubPR } = review
   const reviewLinkScopeKey = JSON.stringify([
     repo?.id ?? null,
     repo?.path ?? null,

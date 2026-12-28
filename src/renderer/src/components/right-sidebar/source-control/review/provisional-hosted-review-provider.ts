@@ -1,4 +1,4 @@
-import type { StoredGongfengReview } from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+import type { StoredGongfengReview } from '#shared/gongfeng/gongfeng-review-binding'
 import { supportsHostedReviewCreation } from '../../../../../../shared/source-control/hosted-review/hosted-review-creation-providers'
 import type {
   HostedReviewCreationEligibility,
@@ -47,6 +47,9 @@ export function resolveProvisionalHostedReviewProvider(input: {
   }
   if (input.linkedGiteaPR != null) {
     return 'gitea'
+  }
+  if (input.linkedBitbucketPR != null) {
+    return 'bitbucket'
   }
   if (input.linkedGitHubPR != null || input.fallbackGitHubPR != null) {
     return 'github'

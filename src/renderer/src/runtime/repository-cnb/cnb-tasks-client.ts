@@ -1,19 +1,19 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { CnbRepository } from '../../../../shared/cnb/identity/cnb-repository'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { CnbRepository } from '#shared/cnb/identity/cnb-repository'
 import type {
   CnbIssueSummary,
   CnbPage,
   CnbPullSummary,
   CnbReadIssuesParams,
   CnbReadPullsParams
-} from '../../../../shared/cnb/contracts/cnb-platform-reads'
-import { cnbIssueWebUrl, cnbPullWebUrl } from '../../../../shared/cnb/contracts/cnb-platform-reads'
+} from '#shared/cnb/contracts/cnb-platform-reads'
+import { cnbIssueWebUrl, cnbPullWebUrl } from '#shared/cnb/contracts/cnb-platform-reads'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createRuntimeRpcAbortError } from '@/runtime/rpc/calls/abortable-runtime-environment-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { AppState } from '@/store/types'
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 import { cnbTargetForRepo, type CnbRepoReadTarget } from './cnb-repo-location'
 
 const TASKS_TIMEOUT_MS = 30_000

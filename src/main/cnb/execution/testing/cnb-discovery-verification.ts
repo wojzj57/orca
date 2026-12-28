@@ -1,9 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  CNB_CLI_ARTIFACTS,
-  CNB_CLI_VERSION
-} from '../../../../shared/cnb/contracts/cnb-cli-contract.ts'
+import { CNB_CLI_ARTIFACTS, CNB_CLI_VERSION } from '#shared/cnb/contracts/cnb-cli-contract'
 import {
   cnbCliInstallCandidates,
   getCnbCliStatus,

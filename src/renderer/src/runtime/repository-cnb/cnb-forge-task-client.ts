@@ -8,15 +8,15 @@ import type {
   ForgeTaskPerson,
   ForgeTaskState,
   ForgeTaskStateFilter
-} from '../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import type {
   CnbIssueSummary,
   CnbPullSummary,
   CnbComment,
   CnbPerson
-} from '../../../../shared/cnb/contracts/cnb-platform-reads'
-import { cnbIssueWebUrl, cnbPullWebUrl } from '../../../../shared/cnb/contracts/cnb-platform-reads'
-import { isCanonicalCnbPullRequestNumber } from '../../../../shared/cnb/identity/cnb-pull-request'
+} from '#shared/cnb/contracts/cnb-platform-reads'
+import { cnbIssueWebUrl, cnbPullWebUrl } from '#shared/cnb/contracts/cnb-platform-reads'
+import { isCanonicalCnbPullRequestNumber } from '#shared/cnb/identity/cnb-pull-request'
 import type { CnbRepoReadTarget } from './cnb-repo-location'
 import { callCnbTask } from './cnb-tasks-client'
 import {

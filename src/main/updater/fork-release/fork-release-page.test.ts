@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ForkUpdateManager } from './fork-update-manager'
 import { getForkReleaseConfig } from './fork-release-config'
-import { getForkReleaseUrl } from '../../../shared/updater/fork-release-update-policy'
+import { getForkReleaseUrl } from '#shared/updater/fork-release-update-policy'
 import type { ForkReleaseCandidate, ForkUpdateSource } from './fork-update-source'
 
 const { app, shell } = vi.hoisted(() => ({

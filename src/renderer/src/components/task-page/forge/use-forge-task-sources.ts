@@ -20,12 +20,9 @@ import {
   searchGongfengTaskPeople,
   updateGongfengTask
 } from '@/runtime/repository-gongfeng/gongfeng-task-client'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { ForgeTaskProvider } from '../../../../../shared/work-items/forge-task'
+import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import type { ForgeTaskProvider } from '#shared/work-items/forge-task'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { getGongfengTaskProject } from '../gongfeng/gongfeng-task-project'
 import type { ForgeTaskSource } from './use-forge-task-list'

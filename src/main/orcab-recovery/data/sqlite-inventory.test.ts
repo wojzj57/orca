@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { BotItemsStore } from '../../bots/bot-items-store'
+import { BotItemsStore } from '../../bots/items/bot-items-store'
 import { createRecoveryTestScene, type RecoveryTestScene } from './data-recovery.test-fixture'
 import {
   collectInventory,

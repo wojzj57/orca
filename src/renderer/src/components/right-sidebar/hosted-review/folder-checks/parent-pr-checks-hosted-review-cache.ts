@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { hostedReviewInfoFromGitHubPRInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-github'
+import type { Repo } from '#shared/repository/repo-types'
+import { hostedReviewInfoFromGitHubPRInfo } from '#shared/source-control/hosted-review/hosted-review-github'
 import { isStaleMergedGitHubReviewForHead } from '@/store/slices/hosted-review/hosted-review-cache-state'
 import { currentGongfengReviewEntry } from '@/store/slices/hosted-review/gongfeng-review-scope'
 import { isGongfengChecksWorkspace } from '../../checks-panel/review-state/checks-panel-review'
@@ -20,14 +20,14 @@ import type {
 import {
   gongfengReviewNumber,
   matchesGongfengReviewLink
-} from '../../../../../../shared/gongfeng/gongfeng-review-binding'
+} from '#shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import {
   getWorktreeCardPrDisplay,
   isCachedMergedBranchPRCurrentForWorktree
-} from '@/components/sidebar/workspace-card/review/worktree-card-pr-display'
+} from '@/lib/workspace/references/worktree-card-pr-display'
 import type { Translate } from '@/i18n/use-translate'
 import { cnbLinkedReviewNumber } from '../../checks-panel/refresh/cnb-linked-review-number'
 

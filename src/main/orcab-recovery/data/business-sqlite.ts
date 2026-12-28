@@ -1,6 +1,6 @@
-import { LAST_STATUS_SCHEMA_VERSION } from '../../agent-hooks/server/last-status-saved-rows'
-import { BOT_ITEMS_MIGRATIONS } from '../../bots/bot-items-schema'
-import { itemColumns } from '../../bots/bot-items-rows'
+import { LAST_STATUS_SCHEMA_VERSION } from '../../agent-hooks/server/persistence/last-status-saved-rows'
+import { BOT_ITEMS_MIGRATIONS } from '../../bots/items/bot-items-schema'
+import { itemColumns } from '../../bots/items/bot-items-rows'
 import {
   JOURNAL_DOMAIN_SCHEMA_VERSION,
   journalLegacyRequiredTables

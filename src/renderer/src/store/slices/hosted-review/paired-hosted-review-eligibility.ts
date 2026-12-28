@@ -1,9 +1,9 @@
-import { matchesGongfengReviewLink } from '../../../../../shared/gongfeng/gongfeng-review-binding'
+import { matchesGongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import type {
   HostedReviewCreationEligibility,
   HostedReviewCreationEligibilityArgs
-} from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import { normalizeHostedReviewBaseRef } from '../../../../../shared/source-control/hosted-review/hosted-review-refs'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { normalizeHostedReviewBaseRef } from '#shared/source-control/hosted-review/hosted-review-refs'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { gongfengFormOwner, type RendererReviewEligibility } from './gongfeng-form-owner'
 import { pairedHostedReviewRoute, type catalogReviewOrigin } from './hosted-review-origin'

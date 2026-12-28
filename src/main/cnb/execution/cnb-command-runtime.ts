@@ -8,15 +8,15 @@ import {
   DEFAULT_MAX_OUTPUT_BYTES
 } from '@orca/process-host/process-spec'
 import { reverifyCnbCliIdentity, sha256File, type CnbCliFileIdentity } from './cnb-cli-eligibility'
-import { hardenWindowsCredentialPath } from '../../../shared/secure-storage/windows-credential-file-io'
-import type { CnbRepository } from '../../../shared/cnb/identity/cnb-repository'
-import { normalizeCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
+import { hardenWindowsCredentialPath } from '#shared/secure-storage/windows-credential-file-io'
+import type { CnbRepository } from '#shared/cnb/identity/cnb-repository'
+import { normalizeCnbRepository } from '#shared/cnb/identity/cnb-repository'
 import {
   cnbErrorCodeForHttpStatus,
   cnbHttpStatusIsSuccess,
   type CnbErrorCode
-} from '../../../shared/cnb/identity/cnb-error-codes'
-import type { CnbCliLocation } from '../../../shared/cnb/contracts/cnb-cli-contract'
+} from '#shared/cnb/identity/cnb-error-codes'
+import type { CnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
 import { runWslCnbProcess, type CnbWslStageError } from './cnb-wsl-execution'
 import { buildCnbChildEnv } from './cnb-native-child-env'
 import { cnbSessionFailureCode, readCnbCliSessionToken } from './cnb-cli-session'

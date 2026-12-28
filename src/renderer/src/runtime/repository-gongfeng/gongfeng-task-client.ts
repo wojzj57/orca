@@ -8,7 +8,7 @@ import type {
   ForgeTaskPage,
   ForgeTaskPerson,
   ForgeTaskStateFilter
-} from '../../../../shared/work-items/forge-task'
+} from '#shared/work-items/forge-task'
 import {
   isGongfengMr,
   type GongfengCheck,
@@ -17,8 +17,8 @@ import {
   type GongfengResult,
   type GongfengTaskAction,
   type GongfengTaskIdentity
-} from '../../../../shared/gongfeng/gongfeng-contracts'
-import { gongfengReviewLink } from '../../../../shared/gongfeng/gongfeng-review-binding'
+} from '#shared/gongfeng/gongfeng-contracts'
+import { gongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import {
   getGongfengChecks,
   getGongfengTaskDetail,

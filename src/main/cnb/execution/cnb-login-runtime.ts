@@ -3,9 +3,9 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { StringDecoder } from 'node:string_decoder'
 import { runCnbProcess } from './cnb-process'
-import { parseCnbAuthorizationUrl } from '../../../shared/cnb/identity/cnb-device-authorization'
-import { CNB_HOST } from '../../../shared/cnb/identity/cnb-repository'
-import { hardenWindowsCredentialPath } from '../../../shared/secure-storage/windows-credential-file-io'
+import { parseCnbAuthorizationUrl } from '#shared/cnb/identity/cnb-device-authorization'
+import { CNB_HOST } from '#shared/cnb/identity/cnb-repository'
+import { hardenWindowsCredentialPath } from '#shared/secure-storage/windows-credential-file-io'
 import { reverifyCnbCliIdentity, type CnbCliFileIdentity } from './cnb-cli-eligibility'
 import {
   CnbCommandError,

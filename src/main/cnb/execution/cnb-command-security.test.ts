@@ -10,7 +10,7 @@ import {
 } from './cnb-command-runtime'
 import { sha256File, verifyCnbCliCandidate } from './cnb-cli-eligibility'
 import { fileStatSignature } from '../../filesystem/file-stat-signature'
-import { CNB_CLI_ARTIFACTS } from '../../../shared/cnb/contracts/cnb-cli-contract'
+import { CNB_CLI_ARTIFACTS } from '#shared/cnb/contracts/cnb-cli-contract'
 import { buildCnbWslHostEnv } from './cnb-wsl-execution'
 
 // Security boundary: CLI login is resolved from the current user's home with no inherited

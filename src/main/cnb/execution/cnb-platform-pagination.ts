@@ -1,6 +1,6 @@
-import type { CnbPage } from '../../../shared/cnb/contracts/cnb-platform-reads'
-import type { CnbErrorCode } from '../../../shared/cnb/identity/cnb-error-codes'
-import type { CnbRepository } from '../../../shared/cnb/identity/cnb-repository'
+import type { CnbPage } from '#shared/cnb/contracts/cnb-platform-reads'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import type { CnbRepository } from '#shared/cnb/identity/cnb-repository'
 import {
   decodeCnbIssuePageWithCreationTime,
   decodeCnbMergedPullPage,

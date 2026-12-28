@@ -1,21 +1,25 @@
-import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
+import type { TaskPageGroups } from './task-page-groups'
 import { TaskPageListChrome } from './ListChrome'
 import { TaskPageContent } from './Content'
 import { RailPage, RailPageBody } from '@/components/rail-page/RailPage'
 import { ForgeTaskPage } from './forge/TaskPage'
-export function TaskPageFrame({
-  model
-}: {
-  model: TaskPageComposerActionsModel
-}): React.JSX.Element | null {
-  if (model.taskSource === 'cnb' || model.taskSource === 'gongfeng') {
-    return <ForgeTaskPage key={model.taskSource} model={model} provider={model.taskSource} />
+export function TaskPageFrame({ groups }: { groups: TaskPageGroups }): React.JSX.Element | null {
+  const { taskSource } = groups.sourceState
+  if (taskSource === 'cnb' || taskSource === 'gongfeng') {
+    return (
+      <ForgeTaskPage
+        key={taskSource}
+        groups={groups}
+        model={groups.forgeModel}
+        provider={taskSource}
+      />
+    )
   }
   return (
     <RailPage>
-      <TaskPageListChrome model={model} />
+      <TaskPageListChrome groups={groups} />
       <RailPageBody>
-        <TaskPageContent model={model} />
+        <TaskPageContent groups={groups} />
       </RailPageBody>
     </RailPage>
   )

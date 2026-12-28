@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { AppState } from '../../types'
 import { prChecksCacheSuffix, sourceScopedRepoCacheKey } from '../cache/cache-identity'
 import { createCheckActions } from './check-actions'

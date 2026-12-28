@@ -1,6 +1,6 @@
 import { parse } from 'semver'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-import { compareForkBVersions } from '../../../shared/updater/fork-release-update-policy'
+import { compareForkBVersions } from '#shared/updater/fork-release-update-policy'
 import {
   compareAppVersions,
   isPrereleaseAppVersion,

@@ -4,9 +4,9 @@ import {
   getForkReleaseUrl,
   isForkBVersion,
   parseForkBVersion
-} from '../../../shared/updater/fork-release-update-policy'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+} from '#shared/updater/fork-release-update-policy'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 import {
   forkFeedOptions,
@@ -66,6 +66,11 @@ export class ForkUpdateManager {
   private manualCandidate: ForkReleaseCandidate | null = null
   private applicable = false
   private applicabilityResolved = false
+  private pendingApplicability: Promise<boolean> | null = null
+  private identityReadAttempted = false
+  private readonly reuseApplicability: boolean
+  onIdentityReadFailed: (() => void) | null = null
+  onIdentityResolved: (() => void) | null = null
 
   constructor(deps: ForkUpdateManagerDeps = {}) {
     this.config = deps.config ?? getForkReleaseConfig()
@@ -88,17 +93,43 @@ export class ForkUpdateManager {
           platform: process.platform,
           arch: process.arch
         }))
+    this.reuseApplicability = deps.isForkBuild === undefined
   }
 
   /** Startup-only identity check; cached so subsequent entrances stay synchronous. */
   async resolveApplicability(): Promise<boolean> {
-    this.applicable = (await this.isForkBuild()) && app.isPackaged
-    this.applicabilityResolved = true
-    return this.applicable
+    if (this.reuseApplicability && this.applicable && this.applicabilityResolved) {
+      return true
+    }
+    if (this.pendingApplicability) {
+      return this.pendingApplicability
+    }
+    const read = (async () => {
+      this.identityReadAttempted = true
+      try {
+        this.applicable = (await this.isForkBuild()) && app.isPackaged
+        this.applicabilityResolved = true
+        if (this.applicable) {
+          this.onIdentityResolved?.()
+        }
+        return this.applicable
+      } catch (error) {
+        this.onIdentityReadFailed?.()
+        throw error
+      } finally {
+        this.pendingApplicability = null
+      }
+    })()
+    this.pendingApplicability = read
+    return read
   }
 
   isApplicable(): boolean {
-    if (!this.applicabilityResolved) {
+    if (
+      !this.applicabilityResolved &&
+      !this.identityReadAttempted &&
+      this.pendingApplicability === null
+    ) {
       const syncIdentity = this.isForkBuild()
       if (typeof syncIdentity === 'boolean') {
         this.applicable = syncIdentity && app.isPackaged

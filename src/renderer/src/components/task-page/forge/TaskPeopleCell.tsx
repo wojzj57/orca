@@ -4,11 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import type {
-  ForgeTask,
-  ForgeTaskAction,
-  ForgeTaskPerson
-} from '../../../../../shared/work-items/forge-task'
+import type { ForgeTask, ForgeTaskAction, ForgeTaskPerson } from '#shared/work-items/forge-task'
 
 type TaskPeopleCellProps = {
   item: ForgeTask

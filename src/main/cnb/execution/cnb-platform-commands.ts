@@ -8,14 +8,14 @@ import {
   DEFAULT_MAX_OUTPUT_BYTES
 } from '@orca/process-host/process-spec'
 import { reverifyCnbCliIdentity } from './cnb-cli-eligibility'
-import { hardenWindowsCredentialPath } from '../../../shared/secure-storage/windows-credential-file-io'
-import { normalizeCnbRepository } from '../../../shared/cnb/identity/cnb-repository'
-import { isCanonicalCnbPullRequestNumber } from '../../../shared/cnb/identity/cnb-pull-request'
+import { hardenWindowsCredentialPath } from '#shared/secure-storage/windows-credential-file-io'
+import { normalizeCnbRepository } from '#shared/cnb/identity/cnb-repository'
+import { isCanonicalCnbPullRequestNumber } from '#shared/cnb/identity/cnb-pull-request'
 import {
   cnbErrorCodeForHttpStatus,
   cnbHttpStatusIsSuccess
-} from '../../../shared/cnb/identity/cnb-error-codes'
-import type { CnbCliLocation } from '../../../shared/cnb/contracts/cnb-cli-contract'
+} from '#shared/cnb/identity/cnb-error-codes'
+import type { CnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
 import { resolveCnbCliEligibility } from './cnb-cli-discovery'
 import { readWslIdentity, scopeIdentityError } from './cnb-scope-runtime'
 import { stageVerifiedNativeCnbExecutable, decodeCnbEnvelope } from './cnb-command-runtime'

@@ -1,15 +1,15 @@
 import { expect, it, vi } from 'vitest'
 import { cnbLocationForRepo, cnbTargetForRepo } from './cnb-repo-location'
-import type { Project } from '../../../../shared/project/project-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { adoptEndpointProjectCatalog } from '../../../../shared/project/catalog/endpoint-catalog-adoption'
-import { mergeFetchedHostProjectCatalog } from '../../../../shared/project/catalog/project-compatibility-host-merge'
-import { projectHostSetupProjectionFromRepos } from '../../../../shared/project/host-setup/project-host-setup-projection'
+import type { Project } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { adoptEndpointProjectCatalog } from '#shared/project/catalog/endpoint-catalog-adoption'
+import { mergeFetchedHostProjectCatalog } from '#shared/project/catalog/project-compatibility-host-merge'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
 import {
   type ProjectCatalogRows,
   getReposById,
   mergeUpdatedProjectCompatibilityProject
-} from '../../../../shared/project/catalog/project-compatibility-merge'
+} from '#shared/project/catalog/project-compatibility-merge'
 
 vi.mock('@/app-shell/platform/renderer-app-platform', () => ({
   getRendererAppPlatform: () => 'win32'

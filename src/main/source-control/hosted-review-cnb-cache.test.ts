@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import type { HostedReviewInfo } from '../../shared/source-control/hosted-review/hosted-review-contracts'
+import type { HostedReviewInfo } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import { readHostedReviewForBranch } from './hosted-review'
 
 const { lookup } = vi.hoisted(() => ({ lookup: vi.fn<() => Promise<HostedReviewInfo | null>>() }))

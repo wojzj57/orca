@@ -2,19 +2,19 @@ import {
   getRepoExecutionHostId,
   getRepoSshConnectionId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type {
   RepoCommitIdentity,
   RepoCommitIdentityValues,
   SetRepoCommitIdentityResult
-} from '../../../../../shared/git/identity/repo-commit-identity'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/git/identity/repo-commit-identity'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
+import type { Repo } from '#shared/repository/repo-types'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../../rpc/targets/runtime-client-target'
 
-export type { RepoCommitIdentity } from '../../../../../shared/git/identity/repo-commit-identity'
+export type { RepoCommitIdentity } from '#shared/git/identity/repo-commit-identity'
 
 async function requestRepoCommitIdentity<Result>(
   repo: Repo,

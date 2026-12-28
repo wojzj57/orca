@@ -1,35 +1,37 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useCallback, useState } from 'react'
+import { appStoreActions } from '@/store/actions'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { HostedReviewProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { useAppStore } from '@/store/index'
 import { latestLookupGeneration } from '@/store/slices/hosted-review/refresh/lookup-generation-sequence'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
-import type { ChecksPanelManualRefreshInput } from './manual-refresh-dependencies'
 import { cnbLinkedReviewNumber } from './cnb-linked-review-number'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
 /** Reviews and links name the provider first; an unlinked branch falls back to the remote's provider, not GitHub. */
-export function checksPanelManualRefreshProvider(
-  model: ChecksPanelManualRefreshInput
-): HostedReviewProvider {
-  if (model.isGongfengReviewContext) {
+export function checksPanelManualRefreshProvider({
+  review,
+  eligibility
+}: Pick<ChecksPanelGroups, 'review' | 'eligibility'>): HostedReviewProvider {
+  if (review.isGongfengReviewContext) {
     return 'gongfeng'
   }
-  if (model.isCnbReviewContext) {
+  if (review.isCnbReviewContext) {
     return 'cnb'
   }
   return (
-    model.activeReview?.provider ??
-    model.hostedReview?.provider ??
-    (model.isGitLabReviewContext
+    review.activeReview?.provider ??
+    review.hostedReview?.provider ??
+    (review.isGitLabReviewContext
       ? 'gitlab'
-      : model.linkedBitbucketPR != null
+      : review.linkedBitbucketPR != null
         ? 'bitbucket'
-        : model.linkedAzureDevOpsPR != null
+        : review.linkedAzureDevOpsPR != null
           ? 'azure-devops'
-          : model.linkedGiteaPR != null
+          : review.linkedGiteaPR != null
             ? 'gitea'
-            : model.hostedReviewCreateProvider)
+            : eligibility.hostedReviewCreateProvider)
   )
 }
 
@@ -71,46 +73,49 @@ export function useChecksPanelManualRefreshFailure(
 
 /** The click's own review read: it never joins a read that began before the click. */
 export function refreshHostedReviewForClick(
-  model: ChecksPanelManualRefreshInput,
-  repo: NonNullable<ChecksPanelManualRefreshInput['repo']>,
+  { workspace, review }: Pick<ChecksPanelGroups, 'workspace' | 'review'>,
+  repo: NonNullable<ChecksPanelGroups['workspace']['repo']>,
   branch: string,
   fallbackGitHubPR: number | null,
   currentHeadOid?: string | null
 ) {
-  return refreshHostedReviewCard(model.fetchHostedReviewForBranch, {
+  return refreshHostedReviewCard(appStoreActions.fetchHostedReviewForBranch, {
     repoPath: repo.path,
     repoId: repo.id,
     repoOwnerExecutionHostId: getRepoExecutionHostId(repo),
     branch,
-    currentHeadOid: currentHeadOid ?? model.activeWorktree?.head ?? null,
+    currentHeadOid: currentHeadOid ?? workspace.activeWorktree?.head ?? null,
     admissionTier: 'interactive',
     userRefresh: true,
-    linkedGitHubPR: model.linkedPR,
+    linkedGitHubPR: review.linkedPR,
     fallbackGitHubPR,
-    linkedGongfengMR: model.linkedGongfengMR,
-    linkedGitLabMR: model.linkedGitLabMR,
-    linkedBitbucketPR: model.linkedBitbucketPR,
-    linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
-    linkedGiteaPR: model.linkedGiteaPR,
-    linkedCnbPR: cnbLinkedReviewNumber(repo, model.activeWorktree)
+    linkedGongfengMR: review.linkedGongfengMR,
+    linkedGitLabMR: review.linkedGitLabMR,
+    linkedBitbucketPR: review.linkedBitbucketPR,
+    linkedAzureDevOpsPR: review.linkedAzureDevOpsPR,
+    linkedGiteaPR: review.linkedGiteaPR,
+    linkedCnbPR: cnbLinkedReviewNumber(repo, workspace.activeWorktree)
   })
 }
 
 export async function refreshChecksPanelHostedReview(
-  model: ChecksPanelManualRefreshInput,
+  groups: Pick<ChecksPanelGroups, 'workspace' | 'review' | 'polling'>,
   provider: HostedReviewProvider,
   isCurrentRequest: () => boolean,
   currentHeadOid?: string | null
 ): Promise<'review' | 'no-review' | 'superseded'> {
-  const { repo, branch, activeGitLabReview, fetchGitLabDetails } = model
+  const { workspace, review, polling } = groups
+  const { repo, branch } = workspace
+  const { activeGitLabReview } = review
+  const { fetchChecks, fetchGitLabDetails } = polling
   if (!repo || !branch) {
     return 'superseded'
   }
   const refreshedReview = await refreshHostedReviewForClick(
-    model,
+    groups,
     repo,
     branch,
-    model.fallbackGitHubPRNumber,
+    review.fallbackGitHubPRNumber,
     currentHeadOid
   )
   if (!isCurrentRequest()) {
@@ -122,34 +127,34 @@ export async function refreshChecksPanelHostedReview(
   // The published card is the panel's selection. A newer lookup (a title save, say) can publish a
   // replacement while this click waits; a late click must not claim details for the review it
   // replaced. Its own card and the captured review are only the fallback when nothing is published.
-  const published = model.hostedReviewCacheKey
-    ? useAppStore.getState().hostedReviewCache[model.hostedReviewCacheKey]
+  const published = review.hostedReviewCacheKey
+    ? useAppStore.getState().hostedReviewCache[review.hostedReviewCacheKey]
     : undefined
   if (provider === 'gongfeng') {
-    const review = published ? published.data : refreshedReview
-    if (review?.provider !== 'gongfeng') {
+    const publishedReview = published ? published.data : refreshedReview
+    if (publishedReview?.provider !== 'gongfeng') {
       return 'no-review'
     }
     if (
-      model.activeReview?.provider === 'gongfeng' &&
-      review.number === model.activeReview.number &&
-      review.headSha === model.activeReview.headSha &&
-      JSON.stringify(review.gongfeng) === JSON.stringify(model.activeReview.gongfeng)
+      review.activeReview?.provider === 'gongfeng' &&
+      publishedReview.number === review.activeReview.number &&
+      publishedReview.headSha === review.activeReview.headSha &&
+      JSON.stringify(publishedReview.gongfeng) === JSON.stringify(review.activeReview.gongfeng)
     ) {
-      await model.fetchChecks({ force: true, wakeWslDistro: true })
+      await fetchChecks({ force: true, wakeWslDistro: true })
     }
     return 'review'
   }
   if (provider === 'cnb') {
-    const review = published ? published.data : refreshedReview
-    if (review?.provider !== 'cnb') {
+    const publishedReview = published ? published.data : refreshedReview
+    if (publishedReview?.provider !== 'cnb') {
       return 'no-review'
     }
     if (
-      review.number === model.activeReview?.number &&
-      review.headSha === model.activeReview.headSha
+      publishedReview.number === review.activeReview?.number &&
+      publishedReview.headSha === review.activeReview.headSha
     ) {
-      await model.fetchChecks({ force: true, wakeWslDistro: true })
+      await fetchChecks({ force: true, wakeWslDistro: true })
     }
     // A new selection is read by the details timer after its identity is published.
     return 'review'

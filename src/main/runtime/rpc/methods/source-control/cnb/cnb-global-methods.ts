@@ -1,16 +1,13 @@
 import { defineMethod, defineStreamingMethod, InvalidArgumentError } from '../../../core'
 import type { RpcContext } from '../../../core'
-import {
-  CnbGetScopeStatus,
-  CnbLoginScope
-} from '../../../../../../shared/rpc-contract/cnb/cnb-global-params'
+import { CnbGetScopeStatus, CnbLoginScope } from '#shared/rpc-contract/cnb/cnb-global-params'
 import {
   cnbAccountEnvironmentId,
   cnbAccountScopeForTarget,
   type CnbAccountLocation,
   type CnbAccountScope,
   type CnbScopeLoginEvent
-} from '../../../../../../shared/cnb/contracts/cnb-global-account'
+} from '#shared/cnb/contracts/cnb-global-account'
 import {
   readCnbScopeStatus,
   runCnbScopeLogin
@@ -52,6 +49,7 @@ export const CNB_GLOBAL_METHODS = [
     name: 'cnb.getScopeStatus',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CnbGetScopeStatus,
     handler: (params, context) => {
       const paired = context.callerScope?.kind === 'runtime-paired'
@@ -71,6 +69,7 @@ export const CNB_GLOBAL_METHODS = [
     name: 'cnb.loginScope',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CnbLoginScope,
     handler: async ({ location }, context, emit) => {
       assertInteractiveCaller(context)

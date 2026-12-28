@@ -1,7 +1,7 @@
-import type { CnbCliLocation } from '../../../shared/cnb/contracts/cnb-cli-contract'
-import type { CnbErrorCode } from '../../../shared/cnb/identity/cnb-error-codes'
-import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { CnbCliLocation } from '#shared/cnb/contracts/cnb-cli-contract'
+import type { CnbErrorCode } from '#shared/cnb/identity/cnb-error-codes'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   resolveLocalWorkspaceRuntime,
   type ProjectRuntimeResolutionStore

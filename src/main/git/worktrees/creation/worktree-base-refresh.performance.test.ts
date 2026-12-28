@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import * as localBaseBranch from '../../../../shared/worktree/base-refs/local-base-branch-fast-forward'
+import * as localBaseBranch from '#shared/worktree/base-refs/local-base-branch-fast-forward'
 import * as gitRunner from '../../command-runner/git-exec-file'
 import {
   fastForwardCheckedOutLocalBaseAfterCreate,

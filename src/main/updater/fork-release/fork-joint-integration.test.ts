@@ -27,7 +27,7 @@ import type {
 import {
   getForkReleaseDownloadUrl,
   getForkReleaseUrl
-} from '../../../shared/updater/fork-release-update-policy'
+} from '#shared/updater/fork-release-update-policy'
 
 const { app, shell } = vi.hoisted(() => ({
   app: { isPackaged: true, getVersion: () => '1.4.313-b9' },
@@ -51,7 +51,28 @@ async function generatedAssets() {
     releaseDate: '2026-12-21T00:00:00.000Z',
     signer: fixture.sign
   })
-  return { generated, fixture, installer }
+  return { assets: generatedAssetMap(generated), generated, fixture, installer }
+}
+
+const FIXTURE_EVIDENCE = {
+  tag: TAG,
+  version: VERSION,
+  commit: 'a'.repeat(40),
+  target: 'win32-x64-nsis',
+  file: FORK_INSTALLER_NAME,
+  bytes: 4096,
+  sha256: FIXTURE_EXE_SHA256,
+  installerSignature: 'NotSigned'
+}
+
+function generatedAssetMap(generated: {
+  assets: Record<string, Uint8Array>
+}): Record<string, Uint8Array> {
+  const assets: Record<string, Uint8Array> = {}
+  for (const [name, bytes] of Object.entries(generated.assets)) {
+    assets[name] = new Uint8Array(bytes)
+  }
+  return assets
 }
 
 function candidate(signature = true): ForkReleaseCandidate {
@@ -165,14 +186,14 @@ async function managerFor(
 
 describe('release generator to client joint integration', () => {
   it('reproduces the exact generated b10 assets from fixed simulator installer bytes', async () => {
-    const { generated } = await generatedAssets()
+    const { assets, generated } = await generatedAssets()
     expect(generated.digest).toEqual({
       bytes: 4096,
       sha256: FIXTURE_EXE_SHA256,
       sha512: FIXTURE_EXE_SHA512
     })
     expect(sha256(generated.manifestBytes)).toBe(FIXTURE_MANIFEST_SHA256)
-    expect(generated.assets[FORK_SIGNATURE_NAME].length).toBe(256)
+    expect(assets[FORK_SIGNATURE_NAME].length).toBe(256)
     const releaseSide = parseStableManifest(generated.manifestBytes.toString('utf8'))
     expect(releaseSide.manifest.version).toBe(VERSION)
     const clientSide = parseForkReleaseManifest(generated.manifestBytes)
@@ -190,8 +211,8 @@ describe('release generator to client joint integration', () => {
   })
 
   it('unsigned three-asset release only prompts with the fixed b page', async () => {
-    const { generated } = await generatedAssets()
-    const publicAssets = { ...generated.assets }
+    const { assets } = await generatedAssets()
+    const publicAssets = { ...assets }
     delete publicAssets[FORK_SIGNATURE_NAME]
     const log: string[] = []
     const manager = await managerFor(sourceFor(publicAssets, [candidate(false)], log), {
@@ -210,9 +231,9 @@ describe('release generator to client joint integration', () => {
   })
 
   it('injected test trust offers the exact generated b release and keeps transport Fork-scoped', async () => {
-    const { generated, fixture } = await generatedAssets()
+    const { assets, fixture } = await generatedAssets()
     const log: string[] = []
-    const manager = await managerFor(sourceFor(generated.assets, [candidate()], log), { fixture })
+    const manager = await managerFor(sourceFor(assets, [candidate()], log), { fixture })
     expect(manager.getStatus()).toMatchObject({ state: 'available', version: VERSION })
     const trusted = await manager.prepareDownload()
     expect(trusted?.manifest.installerSha256).toBe(FIXTURE_EXE_SHA256)
@@ -226,14 +247,14 @@ describe('release generator to client joint integration', () => {
   })
 
   it('rejects a missing signature, tampered manifest and wrong installer bytes', async () => {
-    const { generated, fixture } = await generatedAssets()
-    const noSignature = { ...generated.assets }
+    const { assets, generated, fixture } = await generatedAssets()
+    const noSignature = { ...assets }
     delete noSignature[FORK_SIGNATURE_NAME]
     const missing = await managerFor(sourceFor(noSignature, [candidate()], []), { fixture })
     expect(missing.getStatus().state).not.toBe('available')
 
     const tampered = {
-      ...generated.assets,
+      ...assets,
       [FORK_MANIFEST_NAME]: new Uint8Array(
         Buffer.from(generated.manifestBytes.toString('utf8').replace(VERSION, '1.4.313-b11'))
       )
@@ -242,7 +263,7 @@ describe('release generator to client joint integration', () => {
     expect(wrongManifest.getStatus().state).not.toBe('available')
 
     const wrongInstaller = {
-      ...generated.assets,
+      ...assets,
       [FORK_INSTALLER_NAME]: new Uint8Array(Buffer.from('not the generated installer'))
     }
     // Manifest still describes the generated 4096-byte installer; a wrong package must not verify.
@@ -252,7 +273,9 @@ describe('release generator to client joint integration', () => {
         tag: TAG,
         version: VERSION,
         commit: 'a'.repeat(40),
-        sourceTag: 'v1.4.313-a3'
+        sourceTag: 'v1.4.313-a3',
+        evidence: FIXTURE_EVIDENCE,
+        verifier: fixture.verify
       })
     ).toThrow()
   })

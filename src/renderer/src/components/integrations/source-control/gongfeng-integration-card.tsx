@@ -17,7 +17,7 @@ import { useGongfengAccountScope } from './gongfeng-account-scope'
 import { gongfengConnectionError } from './gongfeng-integration-status'
 import { GongfengLoginCommand } from './gongfeng-login-command'
 import type { GongfengAccountTarget } from '../../settings/navigation/settings-navigation-types'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 const GONGFENG_CLI_URL = 'https://github.com/studyzy/gongfeng-cli/releases'
 const GONGFENG_HELP_URL = 'https://github.com/studyzy/gongfeng-cli'

@@ -1,4 +1,4 @@
-import type { GongfengMr, GongfengPage } from '../../shared/gongfeng/gongfeng-contracts'
+import type { GongfengMr, GongfengPage } from '#shared/gongfeng/gongfeng-contracts'
 import { GongfengError } from '../gongfeng/gongfeng-error'
 
 export type GongfengReviewSelector = {

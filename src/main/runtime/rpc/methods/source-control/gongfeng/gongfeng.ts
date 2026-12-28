@@ -8,13 +8,10 @@ import {
   GongfengTaskDetailParams,
   GongfengTaskPeopleParams,
   GongfengTaskUpdateParams
-} from '../../../../../../shared/rpc-contract/source-control/gongfeng-params'
-import {
-  isRepoOnCatalogHost,
-  LOCAL_EXECUTION_HOST_ID
-} from '../../../../../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+} from '#shared/rpc-contract/source-control/gongfeng-params'
+import { isRepoOnCatalogHost, LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   GongfengError,
   getGongfengChecks,
@@ -33,7 +30,7 @@ import type {
   GongfengAccountScopeResult,
   GongfengRepositoryResult,
   GongfengScope
-} from '../../../../../../shared/gongfeng/gongfeng-contracts'
+} from '#shared/gongfeng/gongfeng-contracts'
 import type { z } from 'zod'
 import { getLocalProjectReviewExecOptions } from '../../../../../workspaces/execution-host/project-runtime-git-options'
 import { resolveLocalWorkspaceRuntime } from '../../../../../workspaces/execution-host/local-project-runtime-resolution'
@@ -227,6 +224,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.status',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: GongfengStatusParams,
     handler: ({ scope }, { runtime }) =>
       gongfengResult(() => getGongfengStatus(scope, runtime.requireStore()))
@@ -235,6 +233,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.accountScope',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: GongfengAccountScopeParams,
     handler: (params, { runtime }) =>
       readAccountScope(runtime, params).catch(unavailableAccountScope)
@@ -243,6 +242,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.project',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GongfengProjectParams,
     handler: ({ repo, wakeWslDistro }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, getGongfengProject)
@@ -251,6 +251,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.items',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GongfengItemsParams,
     handler: ({ repo, wakeWslDistro, ...options }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, (context) =>
@@ -261,6 +262,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.checks',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GongfengChecksParams,
     handler: ({ repo, wakeWslDistro, ...identity }, { runtime }) =>
       gongfengResult(() =>
@@ -273,6 +275,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.taskDetail',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GongfengTaskDetailParams,
     handler: ({ repo, wakeWslDistro, identity, includeComments, includeSource }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, (context) =>
@@ -283,6 +286,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.taskPeople',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GongfengTaskPeopleParams,
     handler: ({ repo, wakeWslDistro, identity, query }, { runtime }) =>
       readTaskRepository(runtime, repo, wakeWslDistro, (context) =>
@@ -293,6 +297,7 @@ export const GONGFENG_METHODS = [
     name: 'gongfeng.taskUpdate',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: GongfengTaskUpdateParams,
     handler: ({ repo, wakeWslDistro, identity, action }, { runtime }) =>
       gongfengResult(() =>

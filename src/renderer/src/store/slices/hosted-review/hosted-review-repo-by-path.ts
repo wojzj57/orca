@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 
 /** Find the repo a hosted-review cache entry belongs to, preferring execution-host ownership. */
 export function findHostedReviewRepoByPath(

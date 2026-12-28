@@ -1,13 +1,17 @@
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ChecksPanelEmptyContentModel } from './empty-content-props'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
-export function CnbChecksPanelEmptyContent({ model }: { model: ChecksPanelEmptyContentModel }) {
+export function CnbChecksPanelEmptyContent({
+  refreshState,
+  review,
+  manualRefresh
+}: Pick<ChecksPanelGroups, 'refreshState' | 'review' | 'manualRefresh'>) {
   const t = useTranslate()
-  const isLoading = model.isRefreshing || model.cnbReviewLookupPending
+  const isLoading = refreshState.isRefreshing || review.cnbReviewLookupPending
   const failure =
-    model.manualRefreshError ??
-    (model.hostedReviewFetchedAt === undefined ? model.cnbReviewLookupError : undefined)
+    manualRefresh.manualRefreshError ??
+    (review.hostedReviewFetchedAt === undefined ? review.cnbReviewLookupError : undefined)
   return (
     <div className="px-4 py-6">
       <div className="text-sm font-medium text-foreground">
@@ -27,7 +31,7 @@ export function CnbChecksPanelEmptyContent({ model }: { model: ChecksPanelEmptyC
         variant="outline"
         className="mt-3"
         disabled={isLoading}
-        onClick={() => void model.handleRefresh()}
+        onClick={() => void manualRefresh.handleRefresh()}
       >
         {t('auto.components.right.sidebar.ChecksPanel.7f4489f370', 'Refresh')}
       </Button>
