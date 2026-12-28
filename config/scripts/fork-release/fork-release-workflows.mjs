@@ -112,12 +112,24 @@ export async function collectWorkflowProblems({
             )
           }
         }
-        const checkoutRefs = []
-        const installIndex = (job.steps ?? []).findIndex((step) =>
+        const steps = job.steps ?? []
+        const installIndex = steps.findIndex((step) =>
           /pnpm install --frozen-lockfile --ignore-scripts/.test(step.run ?? '')
         )
+        const buildStepIndex = steps.findIndex((step) =>
+          /build-fork-windows-x64\.mjs/.test(step.run ?? '')
+        )
+        if (jobId === 'package' && buildStepIndex !== -1) {
+          if (installIndex === -1) {
+            problems.push(
+              `${file}:${jobId}: build entry needs a frozen-lockfile install before it.`
+            )
+          } else if (installIndex > buildStepIndex) {
+            problems.push(`${file}:${jobId}: frozen-lockfile install must precede the build entry.`)
+          }
+        }
+        const checkoutRefs = []
         if (jobId === 'verify') {
-          const steps = job.steps ?? []
           const gatesAfterInstall = steps.some(
             (step, index) => index > installIndex && /fork-release.*\.mjs/.test(step.run ?? '')
           )
