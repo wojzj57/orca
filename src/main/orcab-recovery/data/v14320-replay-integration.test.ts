@@ -128,10 +128,11 @@ async function countStartupActions() {
   }
   let catchUpReads = 0
   const runs = store.parts.automations.listAutomationRuns.bind(store.parts.automations)
-  store.parts.automations.listAutomationRuns = ((...args: Parameters<typeof runs>) => {
+  const countedRuns: typeof runs = (automationId) => {
     catchUpReads++
-    return runs(...args)
-  }) as typeof runs
+    return runs(automationId)
+  }
+  store.parts.automations.listAutomationRuns = countedRuns
   const service = new AutomationService(store, {
     shouldSuspendAutomationLaunches: startupSuspendsAutomationLaunches
   })
