@@ -3,7 +3,7 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
-## v1.4.324 — in progress (2026-12-28)
+## v1.4.324 — merged via PR #28 (2026-12-28)
 
 - Release: `v1.4.324`, published `2026-12-27T09:30:20Z`, id `499350429`, `draft=false`,
   `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag object
@@ -23,9 +23,13 @@ release asset + SHA-256 | outcome.
   Twelve domain/adaptation workers, four compatibility workers and two ratchet workers plus an
   independent reviewer and re-reviewer, all `claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`;
   D7 option A full semantic port, no customization downgrade.
-- Merge commit: parents `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
-  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release), hooks isolated per D8 with
-  equivalent checks run manually. SHA, PR, CI run and release assets recorded below after merge.
+- Merge commit: `c63d6efaed4c447603d9b873724319e693c6f136`, parents
+  `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release), hooks isolated per D8.
+  Latest fork main `c81286570ee` merged twice (f111ad4c5c68, bc84e7da261); final PR head
+  `fc217c27b0e`. [PR #28](https://github.com/wojzj57/orca/pull/28) merged as Merge Commit
+  `b757056345c80f4937f44bc37a7fe206d67e3ec0` (parents `c81286570ee`, `fc217c27b0e`),
+  `2026-12-28T17:52:35Z`; the source commit is an ancestor of the resulting main.
 - Resolutions: D4 three-way i18n key union on 9 conflicted locales and `en-runtime-required.json`,
   plus the 3 auto-merged locales `zh`/`ko`/`tr` found by independent review (56 fork-only + 4
   upstream keys each restored). Independent audit of all 11 locales: zero lost fork-only keys,
@@ -51,6 +55,21 @@ release asset + SHA-256 | outcome.
   fork-wired `resolveManagedForgeReviewBase`) are all upstream content. Equivalent check with
   source commit as base leaves only that one required fork wiring name. No gate/ratchet/verifier,
   CI diff base or release policy changed; CI `PR checks passed` is the acceptance authority.
+
+- CI run `52347850358` on final head `fc217c27b0e`: `PR checks passed` SUCCESS,
+  ratchets / static analysis / code quality / typecheck / localization / fork customization
+  contract / package (windows) and all 32 test shards pass; only 3 macOS runner-capacity
+  cancellations (runtime macos-latest, smoke arm64/x64) outside the aggregate. Real CI failures
+  were fixed by ordinary pushes: release-merge detection from full merge ancestry, oxfmt, Orcab
+  data-layout test path, casting wrapper, runtime.parts test fixtures.
+- Automatic prerelease: run `52351939612` (4/4 jobs success) published
+  [v1.4.324-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.324-a1), id `501274652`,
+  `2026-12-28T18:12:24Z`, `target_commitish=b757056345c80f4937f44bc37a7fe206d67e3ec0`
+  (the same merge commit). Only asset `orca-windows-setup.exe`, 291,411,118 bytes.
+  GitHub asset digest, the Release body's Installer SHA-256 and the downloaded installer's
+  computed SHA-256 are all
+  `46962406564ab7e0e1c2e07bb83562eb5b0d12636896830f26f2d1c1d08f4e3b`. Unsigned,
+  `Public updates: disabled`, inert feed; no stable promotion and no public b release.
 
 ## v1.4.323 — merged via PR #26 (2026-12-27)
 
