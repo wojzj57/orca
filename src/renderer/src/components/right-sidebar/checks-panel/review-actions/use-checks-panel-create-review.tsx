@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { appStoreActions } from '@/store/actions'
 import { toast } from 'sonner'
 import { formatCreateError } from '../../hosted-review/creation/create-pull-request-review-copy'
 import { localizedCreateException } from '../../hosted-review/provider-actions/hosted-review-create-failure-copy'
@@ -8,97 +9,62 @@ import {
   normalizeHostedReviewHeadRef
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-refs'
 import { hostedReviewProviderSupportsDraft } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
-import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
-import type { ChecksPanelComposerState } from './use-checks-panel-composer-state'
-import type { ChecksPanelBranchActionsState } from './use-checks-panel-branch-actions'
 import { clearPullRequestGenerationRequiresPushBeforeCreate } from '@/store/slices/hosted-review/generation/pull-request-generation'
 import { translate } from '@/i18n/i18n'
 import type { PullRequestGenerationFields } from '@/store/slices/hosted-review/generation/pull-request-generation-state'
 import { useGenerateBeforeCreatePullRequest } from '../../hosted-review/creation/use-generate-before-create-pull-request'
 import { captureCreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
 import { showHostedReviewReceipt } from '../../hosted-review/creation/hosted-review-receipt'
-import {
-  useChecksPanelCreatedReview,
-  type ChecksPanelCreatedReviewInput
-} from './use-checks-panel-created-review'
+import { useChecksPanelCreatedReview } from './use-checks-panel-created-review'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
-type ChecksPanelCreateReviewInput = ChecksPanelCreatedReviewInput &
-  Pick<
-    ChecksPanelReviewState,
-    | 'activePullRequestGenerationKey'
-    | 'createComposerOpen'
-    | 'createPrPushFirst'
-    | 'hostedReviewCreateCopy'
-    | 'hostedReviewCreateProvider'
-    | 'hostedReviewCreation'
-    | 'prCreationDefaults'
-  > &
-  Pick<
-    ChecksPanelControllerState,
-    | 'activeWorktreeId'
-    | 'activeWorktreePath'
-    | 'branch'
-    | 'createHostedReview'
-    | 'createPrInFlightRef'
-    | 'createStackedHostedReview'
-    | 'mountedRef'
-    | 'panelContextKey'
-    | 'panelContextKeyRef'
-    | 'repo'
-    | 'setCreatePrError'
-    | 'setGitStatusRefreshNonce'
-    | 'setIsCreatingPr'
-    | 'updatePullRequestGenerationRecord'
-  > &
-  Pick<
-    ChecksPanelComposerState,
-    'prImageUploadPendingRef' | 'prBase' | 'prBody' | 'prDraft' | 'prGenerating' | 'prTitle'
-  > &
-  Pick<ChecksPanelComposerState, 'handleGeneratePullRequestFields' | 'prAiGenerationEnabled'> &
-  Pick<
-    ChecksPanelComposerState,
-    'prFieldRevisions' | 'prFieldsAreSeedPlaceholders' | 'pullRequestFieldsInitialized'
-  > &
-  Pick<ChecksPanelBranchActionsState, 'pushBeforeCreatePullRequest'>
-
-export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) {
+export function useChecksPanelCreateReview(
+  groups: Pick<
+    ChecksPanelGroups,
+    | 'workspace'
+    | 'panel'
+    | 'creation'
+    | 'gitStatus'
+    | 'review'
+    | 'eligibility'
+    | 'composer'
+    | 'polling'
+    | 'reviewActions'
+    | 'branchActions'
+  >
+) {
+  const { workspace, panel, creation, gitStatus, eligibility, composer, branchActions } = groups
+  const { activeWorktreeId, activeWorktreePath, branch, repo } = workspace
+  const { mountedRef, panelContextKey, panelContextKeyRef } = panel
+  const { createPrInFlightRef, setCreatePrError, setIsCreatingPr } = creation
+  const { setGitStatusRefreshNonce } = gitStatus
+  const { createHostedReview, createStackedHostedReview, updatePullRequestGenerationRecord } =
+    appStoreActions
   const {
     activePullRequestGenerationKey,
-    activeWorktreeId,
-    activeWorktreePath,
-    branch,
     createComposerOpen,
-    createHostedReview,
-    createPrInFlightRef,
     createPrPushFirst,
-    createStackedHostedReview,
-    handleGeneratePullRequestFields,
     hostedReviewCreateCopy,
     hostedReviewCreateProvider,
     hostedReviewCreation,
-    panelContextKey,
-    panelContextKeyRef,
+    prCreationDefaults
+  } = eligibility
+  const {
+    handleGeneratePullRequestFields,
     prAiGenerationEnabled,
     prBase,
     prImageUploadPendingRef,
     prBody,
-    prCreationDefaults,
     prDraft,
     prFieldRevisions,
     prFieldsAreSeedPlaceholders,
     prGenerating,
     prTitle,
-    pullRequestFieldsInitialized,
-    pushBeforeCreatePullRequest,
-    repo,
-    setCreatePrError,
-    setGitStatusRefreshNonce,
-    setIsCreatingPr,
-    updatePullRequestGenerationRecord
-  } = model
-  const handlePullRequestCreated = useChecksPanelCreatedReview(model)
+    pullRequestFieldsInitialized
+  } = composer
+  const { pushBeforeCreatePullRequest } = branchActions
+  const handlePullRequestCreated = useChecksPanelCreatedReview(groups)
 
   const createPullRequest = useCallback(
     async (stacked = false, generated?: PullRequestGenerationFields): Promise<void> => {
@@ -160,7 +126,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
         hostedReviewCreation
       )
       const showCreateError = (message: string): void => {
-        if (model.mountedRef.current && isCurrentCreateRequest() && target.isCurrent()) {
+        if (mountedRef.current && isCurrentCreateRequest() && target.isCurrent()) {
           setCreatePrError(message)
         } else {
           toast.error(message)
@@ -206,7 +172,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
           ? await createStackedHostedReview(repo.path, createInput)
           : await createHostedReview(repo.path, createInput)
         const panelShowsReview = () =>
-          model.mountedRef.current && isCurrentCreateRequest() && target.isForeground('checks')
+          mountedRef.current && isCurrentCreateRequest() && target.isForeground('checks')
         if (result.ok) {
           if (!panelShowsReview() && hostedReviewCreateProvider !== 'gongfeng') {
             showHostedReviewReceipt(hostedReviewCreateProvider, result, activeWorktreeId)
@@ -289,7 +255,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
           createPrInFlightRef.current = null
           setIsCreatingPr(false)
           if (
-            model.mountedRef.current &&
+            mountedRef.current &&
             panelContextKeyRef.current === requestContextKey &&
             target.isCurrent()
           ) {
@@ -311,7 +277,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
       hostedReviewCreateCopy.reviewLabel,
       hostedReviewCreateProvider,
       hostedReviewCreation,
-      model.mountedRef,
+      mountedRef,
       panelContextKey,
       prBase,
       prImageUploadPendingRef,
@@ -343,7 +309,7 @@ export function useChecksPanelCreateReview(model: ChecksPanelCreateReviewInput) 
     generationKey: activePullRequestGenerationKey,
     repo
   })
-  return { handlePullRequestCreated, handleCreatePullRequest }
+  return { handleCreatePullRequest }
 }
 
 export type ChecksPanelCreateReviewState = ReturnType<typeof useChecksPanelCreateReview>

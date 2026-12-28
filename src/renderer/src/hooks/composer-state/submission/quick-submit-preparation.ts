@@ -1,5 +1,4 @@
-import type { QuickSubmitPreparationInput } from './quick-submit-input-contract'
-
+import type { ComposerGroups } from '../composer-groups'
 import { useCallback } from 'react'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
 import { getWorkspaceSourceProvider } from '../../../../../shared/new-workspace/workspace-source'
@@ -20,41 +19,57 @@ import { getRepoExecutionHostId } from '../../../../../shared/execution-host/exe
 import { resolveParentBranchBase } from '../workspace-start-point/parent-branch-start-point'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
+import { prepareReviewLinkedWorkspaceSource } from './forge-review-creation-source'
 
-export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
+export function useQuickSubmitPreparation(
+  groups: Pick<
+    ComposerGroups,
+    | 'composerTargetStore'
+    | 'runtimeTargetSelection'
+    | 'sourceContextState'
+    | 'workspaceIdentityState'
+    | 'asyncComposerState'
+    | 'providerRuntimeSync'
+    | 'derivedComposerState'
+    | 'quickSubmitSourcePreparation'
+  >
+) {
+  const { enableIssueAutomation, initialForgeReviewStartPoint, isSubmissionCancelled, settings } =
+    groups.composerTargetStore
   const {
-    branchAutoNameRef,
-    branchIntent,
-    branchNameOverridePreservesNameEdits,
-    checkedHooksContextKey,
-    commitHookCheckIfCurrent,
-    enableIssueAutomation,
-    isSubmissionCancelled,
-    loadHookCheckForRepo,
-    name,
-    note,
-    parentBranchPrefill,
-    prepareQuickSubmitSource,
     repoId,
-    resolvedSetupDecision,
     selectedRepo,
     selectedRepoExecutionHostId,
     selectedRepoHookContextKey,
-    selectedRepoIsGit,
-    revealSetupChoice,
-    settings,
-    setupConfig,
-    setupSupport,
-    setupDecision,
-    setupPolicy,
+    selectedRepoIsGit
+  } = groups.runtimeTargetSelection
+  const { name, note, taskSourceContext } = groups.sourceContextState
+  const {
+    branchIntent,
+    branchNameOverridePreservesNameEdits,
+    compareBaseRef,
+    parentBranchPrefill,
+    pushTarget,
     smartNameMode
-  } = input
+  } = groups.workspaceIdentityState
+  const {
+    branchAutoNameRef,
+    checkedHooksContextKey,
+    revealSetupChoice,
+    setupDecision,
+    smartSourceSelectionRef
+  } = groups.asyncComposerState
+  const { commitHookCheckIfCurrent, loadHookCheckForRepo } = groups.providerRuntimeSync
+  const { resolvedSetupDecision, setupConfig, setupSupport, setupPolicy } =
+    groups.derivedComposerState
+  const { prepareQuickSubmitSource } = groups.quickSubmitSourcePreparation
 
   const prepareQuickSubmit = useCallback(
     async (
       smartGitHubResolution: PendingSmartGitHubSubmitResolution,
       requestedAgent: TuiAgent | null,
-      workspaceNameSeed: string
+      workspaceNameSeed: string,
+      workspaceRunContext: WorktreeCreationRequest['workspaceRunContext']
     ) => {
       const source = prepareQuickSubmitSource(
         smartGitHubResolution,
@@ -62,6 +77,26 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
         workspaceNameSeed
       )
       if (!source) {
+        return null
+      }
+      const reviewSource = await prepareReviewLinkedWorkspaceSource({
+        source: {
+          baseBranch: source.smartSubmitBaseBranch,
+          branchNameOverride: source.submitBranchNameOverride,
+          compareBaseRef,
+          pushTarget,
+          taskSourceContext,
+          linkedWorkItem: source.submitLinkedWorkItem,
+          linkedGongfengMR: undefined,
+          branchIntent: undefined
+        },
+        initialSelection: initialForgeReviewStartPoint,
+        currentSelection: () => smartSourceSelectionRef.current,
+        isCancelled: isSubmissionCancelled,
+        repo: selectedRepo,
+        runContext: workspaceRunContext
+      })
+      if (!reviewSource) {
         return null
       }
       const {
@@ -74,7 +109,7 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
         workspaceName,
         smartSubmitBaseBranch,
         submitBranchNameOverride
-      } = source
+      } = { ...source, ...reviewSource }
 
       let submitSetupConfig = setupConfig
 
@@ -227,7 +262,7 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
 
       const trimmedNote = note.trim()
 
-      return Object.assign(source, {
+      return Object.assign({ ...source, ...reviewSource }, {
         effectiveSetupDecision,
         hookPreparation,
         linkedLinearIssue,
@@ -249,6 +284,8 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
       branchNameOverridePreservesNameEdits,
       branchIntent,
       checkedHooksContextKey,
+      compareBaseRef,
+      pushTarget,
       commitHookCheckIfCurrent,
       enableIssueAutomation,
       isSubmissionCancelled,
@@ -257,6 +294,9 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
       note,
       parentBranchPrefill,
       prepareQuickSubmitSource,
+      initialForgeReviewStartPoint,
+      smartSourceSelectionRef,
+      taskSourceContext,
       repoId,
       resolvedSetupDecision,
       selectedRepo,

@@ -1,3 +1,66 @@
+# v1.4.324 sync evidence
+
+Companion to [sync-log.md](./sync-log.md) for the 2026-12-28 desktop stable sync. Evidence
+files (review reports, screenshots, ui-state, launch log, downloaded installer, check outputs)
+are kept outside the public repo; this file records only verifiable identifiers and outcomes.
+
+## Locked release and source
+
+- Release `v1.4.324`, id `499350429`, `draft=false`, `prerelease=false`,
+  `published_at=2026-12-27T09:30:20Z`, `orca-windows-setup.exe` present.
+- Annotated tag `8ec04f11634c128cf75baf4f7eef884c40efa00e` → source commit
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c`; parent `7e50ba410a29615a3453a16e00019d5ec22813f2`.
+- Fork main before merge `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56`, merge base
+  `af87d6a083644e377a76bbe3c072ab43e92fdb06`; upstream side 2,031 first-parent commits /
+  16,969 changed files.
+
+## Merge and PR
+
+- Merge commit parents: `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release). Merge SHA, PR number,
+  head and merge SHA recorded after the merge below.
+
+## Gates
+
+| Gate | Result |
+| --- | --- |
+| `pnpm tc:node` / `tc:web` / `tc:cli` | 25,308 / 20,522 / 6,803 files, zero errors |
+| `node tests/fork/check-fork-contract.mjs` | 8 capabilities, 85 anchors |
+| localization suite (6 verifiers) | pass, `verify:localization-extraction` 0 named nowhere in source |
+| `pnpm verify:rpc-params-catalog` | pass |
+| Fork regression | 71 files, 349 passed, 1 skipped |
+| Independent review + re-review | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); D4 locale fix restored 60 keys per zh/ko/tr |
+| Windows x64 NSIS packaging | recorded below after the local package |
+| Isolated install/launch/UI | recorded below after acceptance |
+
+Windows exceptions: `check:changed` full run hits ENAMETOOLONG/CRLF format/30-minute timeout
+with ~16,988 changed paths; equivalent single gates passed and CI ran the full aggregate.
+
+## Registered environment exception (D10)
+
+Upstream v1.4.324 introduces `check-runtime-shortcut-name-ratchet.mjs`, which compares `*_API`
+shortcut names against the PR diff base. Local failure output:
+`The number of runtime shortcut names grew by 551. New names: agentOrchestrationByPaneKey, ...`
+`resolveComparisonBase` resolves to the pre-upgrade fork main (`5e5c64cf…` locally, the PR
+merge ref's first parent in CI), which has none of the 27 `*_API` lists at the locked source
+commit; all 551 names, including the fork-wired `resolveManagedForgeReviewBase`, come from
+`d785a30f…`. Equivalent check: with `d785a30f…` as comparison base only that one required
+fork wiring name remains (28 changed runtime files, before 35 / after 36 names). Two attempted
+approaches (`GITHUB_EVENT_NAME=pull_request` CI path, `ORCA_CODE_QUALITY_BASE=<source commit>`)
+did not change the ratchet's PR-mode base; full check outputs are kept outside the repo.
+
+User decision (item 55, 2026-12-28, e3983): option A, register as environment exception, no
+change to the ratchet, verifier, CI diff base or release policy, no exemption label, no bypass.
+Acceptance authority is the CI `PR checks passed` aggregate; if the ratchets job fails in CI
+this sync does not pass and waits for a new user decision.
+
+## Prerelease
+
+Recorded after the automatic prerelease flow completes.
+
+
+---
+
 # v1.4.323 sync evidence
 
 Companion to [sync-log.md](./sync-log.md) for the 2026-12-27 desktop stable sync. Evidence

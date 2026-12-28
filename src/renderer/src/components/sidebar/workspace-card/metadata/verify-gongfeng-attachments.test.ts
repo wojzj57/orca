@@ -3,7 +3,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { restoredGongfengSelection } from '../../../../../../shared/workspace-attachments/gongfeng-review-attachment'
 import { normalizeWorkspaceAttachmentUpdate } from '../../../../../../shared/workspace-attachments/workspace-attachments'
-import { parseWorkspaceAttachmentInput } from './worktree-attachment-editing'
+import { parseWorkspaceAttachmentInput } from '@/lib/workspace/references/worktree-attachment-editing'
 import { verifyGongfengAttachments } from './verify-gongfeng-attachments'
 
 it('only a verified choice upgrades a numeric MR link when projects share an iid', async () => {

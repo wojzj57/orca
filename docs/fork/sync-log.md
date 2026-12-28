@@ -3,6 +3,51 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.324 — in progress (2026-12-28)
+
+- Release: `v1.4.324`, published `2026-12-27T09:30:20Z`, id `499350429`, `draft=false`,
+  `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag object
+  `8ec04f11634c128cf75baf4f7eef884c40efa00e` dereferences to source commit
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (`release: v1.4.324`), parent
+  `7e50ba410a29615a3453a16e00019d5ec22813f2`.
+- Fork `main` at start and before merge: `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56`;
+  common ancestor `af87d6a083644e377a76bbe3c072ab43e92fdb06`; compare diverged
+  (ahead 2031 / behind 153), source commit not an ancestor of fork main. Scale: 2,031
+  upstream first-parent commits / 16,969 changed files (+579,396/-286,006), fork side 667
+  changed files (+49,996/-3,168), 231 both-modified files, 119 conflicts (94 content,
+  19 modify/delete, 6 add/add). Large architecture refactor: updater collaborators/checks/install,
+  composer groups, checks-panel groups, bots folder moves, create/local stages, RPC callers.
+- User decision: item 55 (2026-12-28, e3983) authorized option A — register the
+  upstream-introduced `check-runtime-shortcut-name-ratchet` distorted result as an environment
+  exception (D10), no verifier/CI/release-policy change, delivery judged by `PR checks passed`.
+  Twelve domain/adaptation workers, four compatibility workers and two ratchet workers plus an
+  independent reviewer and re-reviewer, all `claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`;
+  D7 option A full semantic port, no customization downgrade.
+- Merge commit: parents `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release), hooks isolated per D8 with
+  equivalent checks run manually. SHA, PR, CI run and release assets recorded below after merge.
+- Resolutions: D4 three-way i18n key union on 9 conflicted locales and `en-runtime-required.json`,
+  plus the 3 auto-merged locales `zh`/`ko`/`tr` found by independent review (56 fork-only + 4
+  upstream keys each restored). Independent audit of all 11 locales: zero lost fork-only keys,
+  zero lost upstream keys, zero upstream-priority violations, zero changed fork-only values.
+  D9 registered 56 additional retained keys (existing 93 untouched) and 44 per-row
+  `check-unused-export-ratchet` exceptions; no verifier source, CI gate, catalog or release
+  policy changed. RPC `callers` declarations for 28 fork methods, `RpcResultByMethod` reply,
+  `worktree-push-target-forge-review.ts` split and `useAppStoreFields`/`useAppStoreKey` narrowing
+  adapt fork customizations to upstream contracts without adding suppressions.
+- Author-side gates: `pnpm tc:node` (25,308), `tc:web` (20,522), `tc:cli` (6,803) zero errors;
+  `pnpm verify:localization-extraction` 0 named-nowhere-in-source and five other localization
+  gates exit 0; `pnpm verify:rpc-params-catalog`, `node tests/fork/check-fork-contract.mjs`
+  (8 capabilities / 85 anchors), fork regression 71 files / 349 passed (1 skipped). Windows
+  environment exception: local `pnpm check:changed` hits ENAMETOOLONG / CRLF format / 30-minute
+  timeouts with 16,988 changed paths; equivalent gates ran individually and CI runs the aggregate.
+- Registered environment exception (D10): `check-runtime-shortcut-name-ratchet.mjs` fails
+  locally with `The number of runtime shortcut names grew by 551`; `resolveComparisonBase` uses
+  the pre-upgrade fork main, so the 551 names from 27 `*_API` lists at `d785a30f…` (including
+  fork-wired `resolveManagedForgeReviewBase`) are all upstream content. Equivalent check with
+  source commit as base leaves only that one required fork wiring name. No gate/ratchet/verifier,
+  CI diff base or release policy changed; CI `PR checks passed` is the acceptance authority.
+
 ## v1.4.323 — merged via PR #26 (2026-12-27)
 
 - Release: `v1.4.323`, published `2026-12-25T17:04:15Z`, `draft=false`,

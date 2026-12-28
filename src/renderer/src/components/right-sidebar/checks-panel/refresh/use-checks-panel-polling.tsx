@@ -9,10 +9,9 @@ import {
   gitLabPipelineJobsToPRChecks,
   gitLabPipelineToPRCheck
 } from '../../../../../../shared/source-control/checks/gitlab/gitlab-pipeline-checks'
-import { checksPanelHostedReviewAsyncResultKey } from './checks-panel-async-result-key'
-import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
-import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
-import type { ChecksPanelComposerState } from '../review-actions/use-checks-panel-composer-state'
+import {
+  checksPanelHostedReviewAsyncResultKey
+} from './checks-panel-async-result-key'
 import {
   fetchGitLabMRDetailsForChecks,
   gitLabMRCommentsToPRComments
@@ -24,58 +23,32 @@ import { translate } from '@/i18n/i18n'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useChecksPanelProviderChecks } from './use-checks-panel-provider-checks'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
-export type ChecksPanelPollingInput = Pick<
-  ChecksPanelContextState,
-  | 'activeCnbReview'
-  | 'activeReview'
-  | 'activeGitLabReview'
-  | 'cnbReviewScopeKey'
-  | 'hostedReviewCacheKey'
-  | 'pr'
-  | 'prCacheKey'
-  | 'prNumber'
-> &
-  Pick<
-    ChecksPanelControllerState,
-    | 'asyncResultKeyRef'
-    | 'activeWorktree'
-    | 'branch'
-    | 'fetchPRChecks'
-    | 'isPanelVisible'
-    | 'pollIntervalRef'
-    | 'prevChecksRef'
-    | 'repo'
-    | 'reviewScope'
-    | 'settings'
-    | 'setChecks'
-    | 'setChecksError'
-    | 'setChecksLoading'
-    | 'setComments'
-    | 'setCommentsError'
-    | 'setCommentsLoading'
-    | 'gitLabProjectRefRef'
-  > &
-  Pick<ChecksPanelComposerState, 'isCurrentAsyncResult'>
+export type ChecksPanelPollingGroups = Pick<
+  ChecksPanelGroups,
+  'workspace' | 'panel' | 'checksRead' | 'commentsRead' | 'readTracking' | 'review' | 'activeRead'
+>
 
-export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
-  const modelRef = useRef(model)
+export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
+  const { workspace, review } = groups
+  const groupsRef = useRef(groups)
   const [policy] = useState(() => new ChecksDetailPollingPolicy())
   const policyRef = useRef(policy)
   useEffect(() => {
-    modelRef.current = model
+    groupsRef.current = groups
   })
   const {
     activeCnbReview,
     activeReview,
     activeGitLabReview,
+    cnbReviewScopeKey,
     pr,
     prNumber,
     prCacheKey,
-    branch,
-    repo,
     hostedReviewCacheKey
-  } = model
+  } = review
+  const { activeWorktree, branch, repo, reviewScope, settings } = workspace
   const activeGongfengReview = activeReview?.provider === 'gongfeng' ? activeReview : null
   const hostedReview = activeCnbReview ?? activeGitLabReview ?? activeGongfengReview
   const requestIdentity = JSON.stringify([
@@ -83,7 +56,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     repo?.path,
     repo?.executionHostId,
     repo?.connectionId,
-    model.activeWorktree?.hostId,
+    workspace.activeWorktree?.hostId,
     branch,
     hostedReview?.provider ?? 'github',
     hostedReview?.number ?? prNumber,
@@ -94,15 +67,15 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     pr?.prRepo?.repo,
     pr?.prRepo?.host,
     hostedReview ? hostedReviewCacheKey : prCacheKey,
-    ...(activeCnbReview ? [model.cnbReviewScopeKey, model.activeWorktree?.head] : []),
+    ...(activeCnbReview ? [cnbReviewScopeKey, activeWorktree?.head] : []),
     ...(activeGongfengReview
       ? [
-          model.reviewScope,
-          model.settings?.localWindowsRuntimeDefault,
-          model.activeWorktree?.id,
-          model.activeWorktree?.instanceId,
-          model.activeWorktree?.head,
-          model.activeWorktree?.linkedGongfengMR,
+          reviewScope,
+          settings?.localWindowsRuntimeDefault,
+          activeWorktree?.id,
+          activeWorktree?.instanceId,
+          activeWorktree?.head,
+          activeWorktree?.linkedGongfengMR,
           activeGongfengReview.gongfeng
         ]
       : [])
@@ -112,7 +85,7 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     requestIdentityRef.current = requestIdentity
   }, [requestIdentity])
   const { fetchChecks, gongfengChecksRead } = useChecksPanelProviderChecks(
-    modelRef,
+    groupsRef,
     requestIdentity,
     requestIdentityRef,
     policyRef
@@ -140,24 +113,15 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
       /** A poll or tab entry: refused rather than booting a stopped WSL distro. */
       background?: boolean
     } = {}) => {
-      const {
-        activeGitLabReview,
-        repo,
-        branch,
-        hostedReviewCacheKey,
-        asyncResultKeyRef,
-        activeWorktree,
-        isCurrentAsyncResult,
-        gitLabProjectRefRef,
-        setChecks,
-        setChecksError,
-        setChecksLoading,
-        setComments,
-        setCommentsError,
-        setCommentsLoading,
-        pollIntervalRef,
-        prevChecksRef
-      } = modelRef.current
+      const { workspace, checksRead, commentsRead, readTracking, review, activeRead } =
+        groupsRef.current
+      const { repo, branch, activeWorktree } = workspace
+      const { setChecks, setChecksError, setChecksLoading } = checksRead
+      const { setComments, setCommentsError, setCommentsLoading } = commentsRead
+      const { asyncResultKeyRef, gitLabProjectRefRef, pollIntervalRef, prevChecksRef } =
+        readTracking
+      const { activeGitLabReview, hostedReviewCacheKey } = review
+      const { isCurrentAsyncResult } = activeRead
       const targetMRNumber = mrNumberOverride ?? activeGitLabReview?.number ?? null
       // Why: the project must belong to the same review as the iid; a missing one stays out of the payload.
       const targetProjectRef =
@@ -269,8 +233,8 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
   )
 
   useChecksDetailTimer({
-    model,
-    modelRef,
+    groups,
+    groupsRef,
     policyRef,
     requestIdentity,
     fetchChecks,

@@ -1,5 +1,6 @@
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useCallback, useMemo, useRef } from 'react'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { prChecksCacheSuffix, prCommentsCacheSuffix } from '@/store/github/cache/cache-identity'
 import { getGitHubRepoCacheKey } from '../../../../../../shared/github/cache/github-cache-key'
 import {
@@ -28,25 +29,40 @@ import {
 } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { resolveSourceControlAiForOperation } from '../../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import { getRuntimeGitRepoDiscoveryHostKey } from '@/runtime/source-control/git/runtime-git-client-context'
-import type { ChecksPanelReviewStateInput } from './review-state-dependencies'
 import { useTranslate } from '@/i18n/use-translate'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
-export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
+export function useChecksPanelReviewState({
+  workspace,
+  panel,
+  creation,
+  gitStatus,
+  review
+}: Pick<ChecksPanelGroups, 'workspace' | 'panel' | 'creation' | 'gitStatus' | 'review'>) {
   const t = useTranslate()
   const {
-    activeReview,
     activeWorktree,
     activeWorktreeId,
     activeWorktreePath,
     branch,
+    localExecutionScope,
+    ownerCopyHostId,
+    ownerTarget,
+    repo,
+    repoConnectionId,
+    runtimeEnvironmentId,
+    settings
+  } = workspace
+  const { panelContextKey } = panel
+  const { hardRefreshError, hostedReviewCreationSnapshot, prGenerationRecords } = creation
+  const { gitStatusInvalidation, gitStatusSnapshot, remoteStatusInvalidation } = gitStatus
+  const { fetchUpstreamStatus, updatePullRequestGenerationRecord } = appStoreActions
+  const {
+    activeReview,
     fallbackGitHubPRNumber,
-    fetchUpstreamStatus,
-    gitStatusInvalidation,
-    gitStatusSnapshot,
-    hardRefreshError,
     hostedReview,
-    hostedReviewCreationSnapshot,
     isCnbReviewContext,
+    isGongfengReviewContext,
     isFolder,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
@@ -55,22 +71,12 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     linkedGitLabMR,
     linkedPR,
     linkedReviewNumber,
-    localExecutionScope,
-    ownerTarget,
-    panelContextKey,
     pr,
     prCacheKey,
     prRefreshStateNow,
     prCachedHasPR,
-    prGenerationRecords,
-    prNumber,
-    remoteStatusInvalidation,
-    repo,
-    repoConnectionId,
-    runtimeEnvironmentId,
-    settings,
-    updatePullRequestGenerationRecord
-  } = model
+    prNumber
+  } = review
   // Select timestamps only to avoid rerunning entry-refresh on unrelated cache mutations.
   const prFetchedAt = useAppStoreKey('prCache', (prCache) =>
     prCacheKey ? prCache[prCacheKey]?.fetchedAt : undefined
@@ -182,11 +188,11 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
       ? hostedReviewCreationSnapshot.data
       : null
   const hostedReviewCreateProvider = resolveHostedReviewCreationProvider(
-    hostedReviewCreation?.provider ?? (model.isGongfengReviewContext ? 'gongfeng' : undefined)
+    hostedReviewCreation?.provider ?? (isGongfengReviewContext ? 'gongfeng' : undefined)
   )
   // Only GitHub uses its refresh coordinator; linked reviews disambiguate the provider resolver's null-to-GitHub default.
   const hasNonGitHubLinkedReview =
-    model.isGongfengReviewContext ||
+    isGongfengReviewContext ||
     activeWorktree?.linkedGitLabMR != null ||
     activeWorktree?.linkedBitbucketPR != null ||
     activeWorktree?.linkedAzureDevOpsPR != null ||
@@ -237,7 +243,8 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
           worktreeId: activeWorktreeId,
           worktreePath: activeWorktreePath,
           repoId: repo?.id,
-          branch
+          branch,
+          ownerHostId: ownerCopyHostId
         })
   const activePullRequestGenerationRecordCandidate = activePullRequestGenerationKey
     ? (prGenerationRecords[activePullRequestGenerationKey] ?? null)
@@ -318,8 +325,6 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     confirmedReadiness.confirmed
   return {
     prFetchedAt,
-    checksCacheKey,
-    commentsCacheKey,
     checksFetchedAt,
     commentsFetchedAt,
     hostedReviewCreationRequestKey,
@@ -327,26 +332,18 @@ export function useChecksPanelReviewState(model: ChecksPanelReviewStateInput) {
     gitStatusReadyForPanelContext,
     hasUncommittedChanges,
     remoteStatus,
-    eligibilityHeadOid,
     eligibilityHeadOidRef,
-    eligibilityGitFingerprint,
-    publishActionGitStatusInputs,
     publishActionHasUncommittedChanges,
     publishActionRemoteStatus,
     hostedReviewCreation,
     hostedReviewCreateProvider,
-    hasNonGitHubLinkedReview,
     isGitHubReviewContext,
     hostedReviewCreateCopy,
-    prCachedHasPRForContext,
     checksPanelReviewLookupResult,
     checksPanelReviewLookup,
-    hardErrorObservedAt,
-    confirmedReadinessInput,
     confirmedReadiness,
     checksPanelHasHardRefreshError,
     activePullRequestGenerationKey,
-    activePullRequestGenerationRecordCandidate,
     activePullRequestGenerationRecord,
     activePullRequestGenerationSeedRestoreKey,
     createPrPushFirst,

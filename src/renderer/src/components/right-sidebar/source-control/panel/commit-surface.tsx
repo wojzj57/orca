@@ -5,7 +5,7 @@ import { useAppStore } from '@/store'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { CreateHostedReviewComposer } from '../../hosted-review/creation/CreateHostedReviewComposer'
 import { CommitArea } from '../commit/commit-area'
-import { localizedDivergedTwinsNextStep } from '../review/source-control-primary-action'
+import { localizedDivergedTwinsNextStep } from '@/lib/source-control/actions/source-control-primary-action'
 import type { SourceControlPanelReadyProps } from './panel-props'
 
 type SourceControlCommitSurfaceProps = SourceControlPanelReadyProps & {

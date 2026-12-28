@@ -52,6 +52,7 @@ export const CNB_GLOBAL_METHODS = [
     name: 'cnb.getScopeStatus',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CnbGetScopeStatus,
     handler: (params, context) => {
       const paired = context.callerScope?.kind === 'runtime-paired'
@@ -71,6 +72,7 @@ export const CNB_GLOBAL_METHODS = [
     name: 'cnb.loginScope',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CnbLoginScope,
     handler: async ({ location }, context, emit) => {
       assertInteractiveCaller(context)

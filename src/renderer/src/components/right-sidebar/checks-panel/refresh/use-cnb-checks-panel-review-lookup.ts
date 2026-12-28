@@ -1,24 +1,31 @@
 import { useEffect, useState } from 'react'
+import { appStoreActions } from '@/store/actions'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { checksPanelLoadErrorMessage } from '../review-data/checks-panel-forge-owner'
-import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { Worktree } from '../../../../../../shared/worktree/types'
 import { cnbLinkedReviewNumber } from './cnb-linked-review-number'
 
-type Input = { isCnbReviewContext: boolean; cnbReviewScopeKey: string; isFolder: boolean } & Pick<
-  ChecksPanelControllerState,
-  'activeWorktree' | 'branch' | 'fetchHostedReviewForBranch' | 'isPanelVisible' | 'repo'
->
+type Input = {
+  activeWorktree: Worktree | null
+  branch: string
+  repo: Repo | null
+  isPanelVisible: boolean
+  isFolder: boolean
+  isCnbReviewContext: boolean
+  cnbReviewScopeKey: string
+}
 
 export function useCnbChecksPanelReviewLookup({
   activeWorktree,
   branch,
-  cnbReviewScopeKey,
-  fetchHostedReviewForBranch,
-  isCnbReviewContext,
-  isFolder,
+  repo,
   isPanelVisible,
-  repo
+  isFolder,
+  cnbReviewScopeKey,
+  isCnbReviewContext
 }: Input) {
+  const { fetchHostedReviewForBranch } = appStoreActions
   const head = activeWorktree?.head ?? null
   const repoId = repo?.id
   const repoPath = repo?.path

@@ -1,44 +1,29 @@
 import { useCallback } from 'react'
+import { appStoreActions } from '@/store/actions'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { resolveCreatedHostedReviewLink } from '../../source-control/review/source-control-created-review-link'
 import type { CreatedHostedReview } from '../../source-control/review/hosted-review-creation-state'
-import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
-import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
-import type { ChecksPanelPollingState } from '../refresh/use-checks-panel-polling'
-import type { ChecksPanelCheckAndReviewActionsState } from './use-checks-panel-check-and-review-actions'
 import type { CreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
 import { linkCreatedGongfengReview } from '../../hosted-review/creation/link-created-gongfeng-review'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
-export type ChecksPanelCreatedReviewInput = Pick<
-  ChecksPanelControllerState,
-  'fetchHostedReviewForBranch' | 'updateWorktreeMeta'
-> &
-  Pick<
-    ChecksPanelContextState,
-    | 'fallbackGitHubPRNumber'
-    | 'linkedAzureDevOpsPR'
-    | 'linkedBitbucketPR'
-    | 'linkedGiteaPR'
-    | 'linkedGitLabMR'
-    | 'linkedPR'
-  > &
-  Pick<ChecksPanelPollingState, 'fetchGitLabDetails'> &
-  Pick<ChecksPanelCheckAndReviewActionsState, 'refreshLinkedGitHubPullRequest'>
-
-export function useChecksPanelCreatedReview(model: ChecksPanelCreatedReviewInput) {
+export function useChecksPanelCreatedReview({
+  review,
+  polling,
+  reviewActions
+}: Pick<ChecksPanelGroups, 'review' | 'polling' | 'reviewActions'>) {
+  const { fetchHostedReviewForBranch, updateWorktreeMeta } = appStoreActions
   const {
     fallbackGitHubPRNumber,
-    fetchGitLabDetails,
-    fetchHostedReviewForBranch,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
     linkedGitLabMR,
-    linkedPR,
-    refreshLinkedGitHubPullRequest,
-    updateWorktreeMeta
-  } = model
+    linkedPR
+  } = review
+  const { fetchGitLabDetails } = polling
+  const { refreshLinkedGitHubPullRequest } = reviewActions
   return useCallback(
     async (
       result: CreatedHostedReview,

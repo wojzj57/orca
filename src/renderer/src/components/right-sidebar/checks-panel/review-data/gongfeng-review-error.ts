@@ -5,13 +5,16 @@ import {
   isRateLimitRefresh,
   type ChecksPanelRefreshInput
 } from '../review-state/checks-panel-review-state-model'
-import type { ChecksPanelEmptyContentModel } from '../presentation/empty-content-props'
+import type { ChecksPanelGroups } from '../panel/panel-groups'
 
 export function checksPanelRefreshErrorText(
   {
     gongfengLookupError,
     manualRefreshError
-  }: Pick<ChecksPanelEmptyContentModel, 'gongfengLookupError' | 'manualRefreshError'>,
+  }: {
+    gongfengLookupError: ChecksPanelGroups['review']['gongfengLookupError']
+    manualRefreshError: ChecksPanelGroups['manualRefresh']['manualRefreshError']
+  },
   refresh: ChecksPanelRefreshInput | undefined,
   t: Translate
 ): string | null {

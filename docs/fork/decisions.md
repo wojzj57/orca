@@ -80,3 +80,29 @@ each retained key with its reason, changing no verifier source, CI gate, catalog
 policy. Rationale: an explicit per-key pin fails loudly if a key is later dropped, while a
 directory-wide or global exception would hide real losses. User decision (item 53, 2026-12-27):
 "登记例外清单", with independent review of the exception scope and the three upstream keys.
+
+The same registration mechanism applies to v1.4.324's `check-unused-export-ratchet` findings:
+44 fork-retained exports with no reader on either fork main or the merged tree (the D9 key
+list itself, CNB/Gongfeng/updater contract types and helpers, and fork UI anchors) are
+registered per row in `config/unused-export-baseline.txt` with individual reasons in the
+upgrade evidence report; four stale old-path bots duplicates lost to upstream folder moves
+are deleted instead. No verifier source, `NOT_GUARDED` list, CI gate or release policy
+changes, and no existing registered key or capability is removed or relaxed.
+
+## D10 — Upstream-introduced ratchet counts a whole release as one PR
+
+Upstream v1.4.324 adds `config/scripts/static-analysis/ratchets/runtime-lifecycle/check-runtime-shortcut-name-ratchet.mjs`,
+which counts `*_API` shortcut names against the PR diff base. The v1.4.324 sync merges 2,031
+upstream first-parent commits / 16,969 changed files from source commit `d785a30f…`, while
+`resolveComparisonBase` returns the pre-upgrade fork `main` (`5e5c64cf…` locally, the PR merge
+ref's first parent in CI). That base has none of the upstream API lists, so all 551 names — from
+27 `*_API` lists at the locked source commit, including the fork-wired
+`resolveManagedForgeReviewBase` — are reported as new by this PR. This is not a fork shortcut
+addition: with the source commit as the comparison base only that one name remains, and it is
+the required option-A wiring of the fork's forge review base onto upstream's runtime part.
+
+User decision (item 55, 2026-12-28, e3983): option **A 登记环境例外**. Register the distorted
+local conclusion as this round's environment exception; do not change the ratchet, verifier, CI
+diff base or release policy, add no exemption label, and bypass no required gate. Delivery is
+judged by the CI `PR checks passed` aggregate: if the ratchets job is red there, the sync fails
+and waits for a new decision. Options B (change the gate) and C (pause) were not chosen.

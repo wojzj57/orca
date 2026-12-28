@@ -5,7 +5,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isSafePushTargetRemoteUrl } from '../../../shared/git/remotes/git-push-target-validation'
 import { gitExecFileAsync } from '../command-runner/git-exec-file'
-import { materializeWorktreePushTargetRemote } from '../../ipc/worktrees/worktree-remote'
+import { materializeWorktreePushTargetRemote } from './worktree-push-target-materialization'
 import { verifyGitPushTargetRemote } from './push-target-validation'
 import { migrateForkRemoteRefspecsWithExec } from './worktree-push-target-refspec-migration'
 import {

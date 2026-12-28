@@ -6,7 +6,7 @@ import {
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
 import type { AppState } from '@/store/types'
-import { isWorkspaceRepositoryAttachment } from './worktree-attachment-editing'
+import { isWorkspaceRepositoryAttachment } from '@/lib/workspace/references/worktree-attachment-editing'
 
 export async function verifyGongfengAttachments(
   initial: readonly WorkspaceAttachment[],

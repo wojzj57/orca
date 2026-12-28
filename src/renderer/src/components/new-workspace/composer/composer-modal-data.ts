@@ -18,7 +18,7 @@ import type {
   ForgeReviewStartPoint
 } from '../../../../../shared/work-items/forge-review-start-point'
 import type { WorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
-import type { BaseBranchStartPoint } from '@/hooks/composer-state/workspace-target/target-store-model'
+import type { BaseBranchStartPoint } from '@/hooks/composer-state/workspace-target/composer-target-store'
 
 export type ComposerModalData = {
   recovery?: {

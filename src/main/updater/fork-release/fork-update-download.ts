@@ -74,7 +74,6 @@ export async function runVerifiedForkUpdateDownload(
             acceptsForkUpdateTarget(fork.currentVersion(), info.version)
         )
     })
-    hooks.sendStatus({ state: 'downloading', percent: 0, version: trusted.manifest.version })
     const checkResult = await autoUpdater.checkForUpdates()
     if (
       !checkResult?.isUpdateAvailable ||
@@ -84,6 +83,7 @@ export async function runVerifiedForkUpdateDownload(
       hooks.sendStatus({ state: 'not-available' })
       return
     }
+    hooks.sendStatus({ state: 'downloading', percent: 0, version: trusted.manifest.version })
     let downloadedFiles: string[] = []
     if (!cachedInstallerValid) {
       downloadedFiles = await autoUpdater.downloadUpdate()

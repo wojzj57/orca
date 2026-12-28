@@ -57,8 +57,8 @@ function useTrackedForgeRead<T>(
       const controller = new AbortController()
       tracker.controllers.add(controller)
       const pending = Promise.resolve().then(() => read(row, controller.signal))
-      const request = settleTaskDetailRead(pending, {
-        ownsRequest: () => tracker.pending.get(key) === request,
+      const request: Promise<T | undefined> = settleTaskDetailRead(pending, {
+        ownsRequest: (): boolean => tracker.pending.get(key) === request,
         isCurrent: () => !controller.signal.aborted
       })
         .then((settled) => {

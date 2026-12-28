@@ -3,9 +3,9 @@ import { getRepoExecutionHostId } from '../../../../../shared/execution-host/exe
 import { parseGongfengRemote } from '../../../../../shared/gongfeng/gongfeng-remote'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { ForgeTaskProvider } from '../../../../../shared/work-items/forge-task'
+import type { RpcResultByMethod } from '../../../../../shared/rpc-contract/rpc-result-by-method'
 import type {
   ForgeReviewBaseArgs,
-  ForgeReviewBaseResult,
   ForgeReviewStartPoint
 } from '../../../../../shared/work-items/forge-review-start-point'
 import { translate } from '@/i18n/i18n'
@@ -46,7 +46,7 @@ export async function resolveForgeReviewStartPointForRepo(
   const result =
     target.kind === 'local'
       ? await window.api.worktrees.resolveForgeReviewBase({ repoId: repo.id, ...request })
-      : await callRuntimeRpc<ForgeReviewBaseResult>(
+      : await callRuntimeRpc<RpcResultByMethod['worktree.resolveForgeReviewBase']>(
           target,
           'worktree.resolveForgeReviewBase',
           {

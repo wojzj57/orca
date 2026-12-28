@@ -7,7 +7,8 @@ import {
 import {
   hasPositiveHostedReviewNumberLink,
   hasResolvableHostedReviewPushTargetLink,
-  resolveHostedReviewPushTargetForActions
+  resolveHostedReviewPushTargetForActions,
+  resolveRenamedBranchPushTarget
 } from '../../../../../../shared/source-control/hosted-review/hosted-review-push-target'
 import type { SourceControlWorktreeContext } from '../listing/use-worktree-context'
 
@@ -62,6 +63,13 @@ export function useSourceControlLinkedReviews({
       fallbackGitHubPR: fallbackGitHubPRNumber,
       linkedGitLabMR
     })
+  const storedPushTarget = activeWorktree?.pushTarget
+  const unlinkedPR = linkedGitHubPR === null ? activePrFromQueue : null
+  // Derived rather than stored, so it ends when the PR closes or the old name returns.
+  const reviewPushTarget = useMemo(
+    () => storedPushTarget ?? resolveRenamedBranchPushTarget(unlinkedPR, remoteStatus),
+    [remoteStatus, storedPushTarget, unlinkedPR]
+  )
   const {
     canUseHostedReviewPushTarget,
     hostedReviewStateForActions,
@@ -73,21 +81,21 @@ export function useSourceControlLinkedReviews({
         hasResolvableHostedReviewPushTargetLink: hasResolvableReviewPushTargetLink,
         hostedReviewState: forgeReviewTargetUnavailable ? 'open' : (hostedReview?.state ?? null),
         isHostedReviewStateLoading,
-        pushTarget: forgeReviewTargetUnavailable ? undefined : activeWorktree?.pushTarget,
+        pushTarget: forgeReviewTargetUnavailable ? undefined : reviewPushTarget,
         upstreamStatus: forgeReviewTargetUnavailable
           ? { hasUpstream: false, ahead: 0, behind: 0 }
           : remoteStatus,
         branchName
       }),
     [
-      activeWorktree?.pushTarget,
       branchName,
       forgeReviewTargetUnavailable,
       hasHostedReviewLink,
       hasResolvableReviewPushTargetLink,
       hostedReview?.state,
       isHostedReviewStateLoading,
-      remoteStatus
+      remoteStatus,
+      reviewPushTarget
     ]
   )
 
@@ -104,7 +112,8 @@ export function useSourceControlLinkedReviews({
     linkedGitLabMR,
     linkedGongfengMR,
     linkedGiteaPR,
-    remoteStatusForActions
+    remoteStatusForActions,
+    reviewPushTarget
   }
 }
 

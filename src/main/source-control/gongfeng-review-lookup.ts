@@ -16,7 +16,8 @@ import {
   listGongfengMrs
 } from '../gongfeng/gongfeng-client'
 import { GongfengError } from '../gongfeng/gongfeng-error'
-import type { ForgeProviderRepositoryContext, ForgeReviewForBranchInput } from './forge-provider'
+import type { ForgeProviderRepositoryContext } from './forge-provider'
+import type { ForgeReviewForBranchInput } from './forge-review-inputs'
 import { getHostedReviewLocalGitOptions } from './hosted-review-git-options'
 import {
   findGongfengReview,
@@ -74,7 +75,7 @@ export async function resolveGongfengSource(
   ]).catch(() => {
     throw new GongfengError('unavailable')
   })
-  const source = resolver(branch)
+  const source = resolver.resolve(branch)
   if (source instanceof Error || source.pushBranchName === null) {
     throw new GongfengError('identity-mismatch')
   }

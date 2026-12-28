@@ -4,7 +4,7 @@ import {
   getHostedReviewCacheKey,
   linkedReviewHintKey
 } from '@/store/slices/hosted-review/hosted-review-cache-identity'
-import { ConfirmationDialogContext } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { ConfirmationDialogContext } from '@/lib/confirmation/confirmation-dialog-context'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { GongfengCheck } from '../../../../../../shared/gongfeng/gongfeng-contracts'
 import FolderWorkspacePrChecksPanel from '../../hosted-review/folder-checks/FolderWorkspacePrChecksPanel'

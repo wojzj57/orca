@@ -19,12 +19,8 @@ import {
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
 import type { HostedReviewInfo } from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import type {
-  ForgeProvider,
-  ForgeProviderRepositoryContext,
-  ForgeReviewByNumberInput,
-  ForgeReviewForBranchInput
-} from './forge-provider'
+import type { ForgeProvider, ForgeProviderRepositoryContext } from './forge-provider'
+import type { ForgeReviewByNumberInput, ForgeReviewForBranchInput } from './forge-review-inputs'
 
 const MAX_BRANCH_SCAN_PAGES = 20
 

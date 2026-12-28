@@ -10,7 +10,7 @@ import {
   resolveCnbGitCredentialPolicy
 } from '../cnb/execution/cnb-git-credential-policy'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
-import type { ForgeReviewForBranchInput } from './forge-provider'
+import type { ForgeReviewForBranchInput } from './forge-review-inputs'
 import { getHostedReviewLocalGitOptions } from './hosted-review-git-options'
 
 const LOOKUP_TIMEOUT_MS = 6_000
