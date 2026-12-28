@@ -1,4 +1,5 @@
 import { app, clipboard, dialog, ipcMain } from 'electron'
+import { initializeForkBrand } from './app-lifecycle/identity/fork-brand'
 import { isRoutedOrcaDeepLink } from './startup/open-routing/orca-deep-link-url'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
@@ -231,6 +232,7 @@ if (preflightReady) {
   installMainProcessQuitHandlers()
   void app.whenReady().then(async () => {
     try {
+      await initializeForkBrand(app.isPackaged)
       await wslHostsGateReady
       await initializeMainProcessReady({
         openMainWindow,

@@ -33,6 +33,10 @@ import { RepoWorktreeScans } from './repo-worktree-scans'
 export abstract class RuntimeWorkspaceCatalog extends OrcaRuntimeWithAgentOrchestrationDependencies {
   protected readonly resolvedWorktrees = new RuntimeResolvedWorktreeCache()
 
+  get windowTitleWorktrees(): Pick<RuntimeResolvedWorktreeCache, 'lookup' | 'onTitleRowsChanged'> {
+    return this.resolvedWorktrees
+  }
+
   readonly repoScans = new RepoWorktreeScans({
     getStore: () => this.store,
     requireStore: () => this.requireStore()

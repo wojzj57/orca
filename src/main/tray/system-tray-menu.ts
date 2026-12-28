@@ -1,4 +1,5 @@
 import { translateMain } from '../i18n/main-i18n'
+import { getDisplayAppName } from '../app-lifecycle/identity/fork-brand'
 import { pendingUpdaterSetupRegistration } from '../updater/lifecycle/updater-setup-registration'
 import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
 import type { TrayMenuItem } from './mac-menu-bar-tray'
@@ -26,7 +27,9 @@ export function buildTrayMenu(opts: SystemTrayOptions, devLabel: string | null):
       : []),
     {
       id: 'open',
-      label: translateMain('tray.openOrca', 'Open Orca'),
+      label: translateMain('tray.openOrca', 'Open {{appName}}', {
+        appName: getDisplayAppName()
+      }),
       click: safeMenuAction(() => opts.onOpen())
     },
     { type: 'separator' },

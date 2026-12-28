@@ -32,8 +32,30 @@ export class RuntimeResolvedWorktreeCache {
   private resolved: ResolvedCache | null = null
   private resolvedInFlight: ResolvedInFlight | null = null
   private resolvedGeneration = 0
+  private readonly titleListeners = new Set<() => void>()
+  private titleUpdateQueued = false
 
   onInvalidate?: (rows: readonly ResolvedWorktree[]) => void
+
+  onTitleRowsChanged(listener: () => void): () => void {
+    this.titleListeners.add(listener)
+    return () => {
+      this.titleListeners.delete(listener)
+    }
+  }
+
+  private notifyTitleRowsChanged(): void {
+    if (this.titleUpdateQueued || this.titleListeners.size === 0) {
+      return
+    }
+    this.titleUpdateQueued = true
+    queueMicrotask(() => {
+      this.titleUpdateQueued = false
+      for (const listener of this.titleListeners) {
+        listener()
+      }
+    })
+  }
 
   get generation(): number {
     return this.resolvedGeneration
@@ -112,6 +134,7 @@ export class RuntimeResolvedWorktreeCache {
           byId,
           byIdentityKey: null
         }
+        this.notifyTitleRowsChanged()
       }
       return result
     } finally {
@@ -124,6 +147,7 @@ export class RuntimeResolvedWorktreeCache {
   invalidateResolved(): void {
     if (this.resolved) {
       this.onInvalidate?.(this.resolved.worktrees)
+      this.notifyTitleRowsChanged()
     }
     this.resolvedGeneration += 1
     this.resolved = null
