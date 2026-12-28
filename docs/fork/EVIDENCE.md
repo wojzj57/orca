@@ -18,21 +18,23 @@ are kept outside the public repo; this file records only verifiable identifiers 
 
 - Merge commit `c63d6efaed4c447603d9b873724319e693c6f136`, parents
   `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
-  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release). PR number, head and
-  merge SHA recorded below.
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release); later merges of fork main
+  `912e065a` / `c81286570ee` kept both histories. PR [#28](https://github.com/wojzj57/orca/pull/28),
+  head `fc217c27b0e`, merged as `b757056345c80f4937f44bc37a7fe206d67e3ec0` at
+  `2026-12-28T17:52:35Z`; CI run `52347850358` (`PR checks passed` success).
 
 ## Gates
 
-| Gate                                      | Result                                                                                                                                                                                                                        |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm tc:node` / `tc:web` / `tc:cli`      | 25,308 / 20,522 / 6,803 files, zero errors                                                                                                                                                                                    |
-| `node tests/fork/check-fork-contract.mjs` | 8 capabilities, 85 anchors                                                                                                                                                                                                    |
-| localization suite (6 verifiers)          | pass, `verify:localization-extraction` 0 named nowhere in source                                                                                                                                                              |
-| `pnpm verify:rpc-params-catalog`          | pass                                                                                                                                                                                                                          |
-| Fork regression                           | 71 files, 350 passed, 1 skipped                                                                                                                                                                                               |
-| Independent review + re-review            | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); D4 locale fix restored 60 keys per zh/ko/tr                                                                                                                       |
-| Windows x64 NSIS packaging                | 209,877,546 bytes, SHA-256 `80fa26d47b3f95766f8eed1a8678d91133440bbf111d70345d000a4e3621abcb`, unsigned, inert feed                                                                                                           |
-| Isolated install/launch/UI                | `/S /D=C:\orca-v324-ui` (EXIT=0), `ORCA_BACKGROUND_LAUNCH=1`, isolated user data/home/AppData, hidden CDP renderer 1440x900 with `lang=zh`; Chinese onboarding text, screenshot + ui-state.json + launch.log outside the repo |
+| Gate                                      | Result                                                                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm tc:node` / `tc:web` / `tc:cli`      | 25,308 / 20,522 / 6,803 files, zero errors                                                                       |
+| `node tests/fork/check-fork-contract.mjs` | 8 capabilities, 85 anchors                                                                                       |
+| localization suite (6 verifiers)          | pass, `verify:localization-extraction` 0 named nowhere in source                                                 |
+| `pnpm verify:rpc-params-catalog`          | pass                                                                                                             |
+| Fork regression                           | 71 files, 374 passed, 1 skipped                                                                                  |
+| Independent review + re-review            | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); D4 locale fix restored 60 keys per zh/ko/tr          |
+| Windows x64 NSIS packaging                | local 291,245,668 bytes (`9d5313d6…e7b`) and prerelease 291,411,118 bytes (`46962406…e3b`), unsigned, inert feed |
+| Isolated install/launch/UI                | see D11 exception below; v1.4.323 round passed with `/S /D=C:\orca-v323-ui`, CDP 1440x900, `lang=zh`             |
 
 Windows exceptions: `check:changed` full run hits ENAMETOOLONG/CRLF format/30-minute timeout
 with ~16,988 changed paths; equivalent single gates passed and CI ran the full aggregate.
@@ -78,7 +80,14 @@ verifier, CI workflow, release-policy change or exemption label, no CI-gate bypa
 
 ## Prerelease
 
-Recorded after the automatic prerelease flow completes.
+- [v1.4.324-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.324-a1), id `501274652`,
+  published `2026-12-28T18:12:24Z`, `target_commitish=b757056345c80f4937f44bc37a7fe206d67e3ec0`,
+  run `52351939612` (4/4 jobs success: plan, Windows x64 NSIS build, installer/provenance
+  verification, a-series publication).
+- Asset `orca-windows-setup.exe`, 291,411,118 bytes, `digest=sha256:46962406…e3b`.
+- SHA-256 `46962406564ab7e0e1c2e07bb83562eb5b0d12636896830f26f2d1c1d08f4e3b` identical in
+  the GitHub asset digest, Release body and locally computed downloaded installer.
+- Unsigned, `Public updates: disabled`, inert feed; no stable promotion, no public b release.
 
 ---
 
