@@ -1,4 +1,5 @@
 import { groupWaitOver } from './structured-agent-session-usage-limit-published'
+import { startupAllowsReplayCapableWork } from '../../../orcab-recovery/data/startup-side-effects'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
@@ -263,6 +264,10 @@ export function start(
     stopRootCommits: db.onSessionCommit(unopenedRoots.committed),
     now: context.now
   })
+  if (!startupAllowsReplayCapableWork('usageLimitContinueStart')) {
+    limit.dispose()
+    return limit
+  }
   conversationDelivery.pendingGoneRunRepairs?.bindRecovered((id) => limit?.recovered(id))
   limit.start()
   return limit

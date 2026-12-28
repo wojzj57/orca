@@ -9,6 +9,7 @@ import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-
 import { wslHostsServing } from '../wsl/host-lifecycle/wsl-host-gate'
 import { hasWslMoveJournalFiles } from '../startup/wsl-move-startup-probe'
 import { afterAgentHookDecision } from '../agent-hooks/installation/agent-hook-host-settings'
+import { startupAllowsReplayCapableWork } from '../orcab-recovery/data/startup-side-effects'
 
 const STAR_NAG_IPC_CHANNELS = [
   'star-nag:dismiss',
@@ -64,11 +65,12 @@ export function registerDeferredDesktopCoreServices(
     }
     const [{ scheduleStalePluginGitTempSweep }] = await Promise.all([
       import('../plugins/installation/plugin-git-temp-sweep'),
-      cleanupRunner
-        .startAtLaunch()
-        .catch((error: unknown) =>
-          console.warn('[workspace-cleanup] deferred startup failed:', error)
-        ),
+      startupAllowsReplayCapableWork('workspaceCleanupRunner') &&
+        cleanupRunner
+          .startAtLaunch()
+          .catch((error: unknown) =>
+            console.warn('[workspace-cleanup] deferred startup failed:', error)
+          ),
       ensureStarNag().catch((error: unknown) =>
         console.warn('[star-nag] deferred startup failed:', error)
       )
@@ -106,7 +108,9 @@ export function scheduleDeferredMaintenance(
       .catch((error) => {
         console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
       })
-    worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+    if (startupAllowsReplayCapableWork('finishInterruptedWorktreeRemovals')) {
+      worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+    }
   })
   afterFirstWindow(() => {
     void store.gcStaleWorktreeMeta().catch((error) => {

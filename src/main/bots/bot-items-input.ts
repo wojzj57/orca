@@ -287,3 +287,68 @@ export function mailsItemChat(item: BotItemRecord, actor: BotItemActor): boolean
 export function linkWords(link: BotItemLinkInput): string {
   return `${link.kind}:${link.ref}`
 }
+
+const WAIT_WORDS = {
+  missing: "--status waiting needs --note '<what it waits on>'.",
+  tooLong: `Keep the wait to one line (up to ${BOT_ITEM_LIMITS.wait} characters); put details in --comment.`
+}
+
+export function botItemSetWaitText(note: string | undefined): string {
+  return botItemWaitText(note, WAIT_WORDS)
+}
+
+export function assertBotItemVersion(
+  item: BotItemRecord,
+  expectedVersion: number | undefined
+): void {
+  if (expectedVersion !== undefined && item.version !== expectedVersion) {
+    throw new BotItemError(
+      'item_changed',
+      `Item ${item.number} changed since you looked. Read it with \`orca bot item show ${item.number}\` and decide whether your update still applies.`
+    )
+  }
+}
+
+/** What `set` refuses from its input alone, before reading the item. */
+export function assertBotItemSetInput(changes: BotItemSetInput): void {
+  assertBotItemText('title', changes.title)
+  assertBotItemText('description', changes.description)
+  assertBotItemText('doneMeans', changes.doneMeans)
+  assertBotItemText('note', changes.note)
+  assertBotItemText('note', changes.reason)
+  assertBotItemText('text', changes.comment)
+  if (changes.force && changes.status !== 'done' && changes.status !== 'canceled') {
+    throw new BotItemError(
+      'invalid_argument',
+      '--force goes with --status done or --status canceled.'
+    )
+  }
+  if (changes.status === 'done' || changes.status === 'canceled') {
+    assertBotItemCloseForceArgs({
+      to: changes.status,
+      note: changes.note,
+      reason: changes.reason,
+      force: changes.force
+    })
+  } else if (changes.reason !== undefined) {
+    throw new BotItemError(
+      'invalid_argument',
+      '--reason goes with --status canceled, or with --status done --force.'
+    )
+  }
+  if (changes.status === 'waiting') {
+    botItemSetWaitText(changes.note)
+  }
+  if (changes.ask !== undefined && changes.status !== 'needs_you') {
+    throw new BotItemError('invalid_argument', '--ask goes with --status needs-you.')
+  }
+  if (changes.comment !== undefined && changes.status === undefined) {
+    throw new BotItemError(
+      'invalid_argument',
+      '--comment goes with --status; otherwise use `orca bot item comment`.'
+    )
+  }
+  if (changes.title !== undefined && !changes.title.trim()) {
+    throw new BotItemError('invalid_argument', 'An item needs a title.')
+  }
+}

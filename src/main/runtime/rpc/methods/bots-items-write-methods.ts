@@ -18,10 +18,11 @@ import { addItem } from './bots-items-add'
 import { admitBotItemFiles } from './bots-items-bot-files'
 import { BotItemError } from '../../../bots/bot-item-error'
 import { closeFinishedBotChat } from '../../../bots/bot-finished-chat-close'
-import { assertBotItemSetInput, assertBotItemVersion } from '../../../bots/bot-items-edits'
 import { assertBotItemAttach, assertBotItemOwnerWrite } from '../../../bots/bot-items-tables'
 import {
   assertBotItemLinkRoom,
+  assertBotItemSetInput,
+  assertBotItemVersion,
   linkWords,
   type BotItemLinkInput
 } from '../../../bots/bot-items-input'

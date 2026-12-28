@@ -34,8 +34,11 @@ export type ForkReleaseLookup = { candidates: ForkReleaseCandidate[]; error?: st
 
 /** Source discovery and asset retrieval only. Trust is decided by the strategy from local config. */
 export type ForkUpdateSource = {
-  listReleases(): Promise<ForkReleaseLookup>
-  fetchReleaseArtifacts(candidate: ForkReleaseCandidate): Promise<ForkReleaseArtifacts | null>
+  listReleases(signal?: AbortSignal): Promise<ForkReleaseLookup>
+  fetchReleaseArtifacts(
+    candidate: ForkReleaseCandidate,
+    signal?: AbortSignal
+  ): Promise<ForkReleaseArtifacts | null>
 }
 
 type GitHubReleaseAsset = {
@@ -97,15 +100,21 @@ function assetUrl(candidate: ForkReleaseCandidate, name: string): string | null 
   return asset.browserDownloadUrl === expected ? asset.browserDownloadUrl : null
 }
 
-async function fetchBytes(url: string): Promise<Uint8Array | null> {
+async function fetchBytes(url: string, signal?: AbortSignal): Promise<Uint8Array | null> {
+  if (signal?.aborted) {
+    return null
+  }
   try {
-    const response = await net.fetch(url, { signal: AbortSignal.timeout(15_000) })
-    if (!response.ok) {
+    const timeout = AbortSignal.timeout(15_000)
+    const response = await net.fetch(url, {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout
+    })
+    if (!response.ok || signal?.aborted) {
       await response.body?.cancel().catch(() => undefined)
       return null
     }
     const bytes = new Uint8Array(await response.arrayBuffer())
-    return bytes.byteLength <= 512 * 1024 ? bytes : null
+    return !signal?.aborted && bytes.byteLength <= 512 * 1024 ? bytes : null
   } catch {
     return null
   }
@@ -114,14 +123,17 @@ async function fetchBytes(url: string): Promise<Uint8Array | null> {
 export class GitHubForkUpdateSource implements ForkUpdateSource {
   constructor(
     private readonly verifier: ForkManifestVerifier | null,
-    private readonly fetchJson: (url: string) => Promise<unknown> = (url) =>
-      fetchGitHubPublicApiJson(url, { errorLabel: 'fork release' })
+    private readonly fetchJson: (url: string, signal?: AbortSignal) => Promise<unknown> = (
+      url,
+      signal
+    ) => fetchGitHubPublicApiJson(url, { errorLabel: 'fork release', signal })
   ) {}
 
-  async listReleases(): Promise<ForkReleaseLookup> {
+  async listReleases(signal?: AbortSignal): Promise<ForkReleaseLookup> {
     try {
       const payload = await this.fetchJson(
-        `https://api.github.com/repos/${FORK_RELEASE_REPOSITORY}/releases?per_page=100`
+        `https://api.github.com/repos/${FORK_RELEASE_REPOSITORY}/releases?per_page=100`,
+        signal
       )
       if (!Array.isArray(payload)) {
         return { candidates: [], error: 'Unreadable release list' }
@@ -135,13 +147,14 @@ export class GitHubForkUpdateSource implements ForkUpdateSource {
   }
 
   async fetchReleaseArtifacts(
-    candidate: ForkReleaseCandidate
+    candidate: ForkReleaseCandidate,
+    signal?: AbortSignal
   ): Promise<ForkReleaseArtifacts | null> {
     const manifestUrl = assetUrl(candidate, FORK_UPDATE_MANIFEST_NAME)
     if (!manifestUrl) {
       return null
     }
-    const manifestBytes = await fetchBytes(manifestUrl)
+    const manifestBytes = await fetchBytes(manifestUrl, signal)
     if (!manifestBytes) {
       return null
     }
@@ -153,7 +166,7 @@ export class GitHubForkUpdateSource implements ForkUpdateSource {
     if (!checksumsUrl) {
       return null
     }
-    const checksumBytes = await fetchBytes(checksumsUrl)
+    const checksumBytes = await fetchBytes(checksumsUrl, signal)
     if (!checksumBytes) {
       return null
     }
@@ -167,7 +180,7 @@ export class GitHubForkUpdateSource implements ForkUpdateSource {
       if (!signatureUrl) {
         return null
       }
-      signature = await fetchBytes(signatureUrl)
+      signature = await fetchBytes(signatureUrl, signal)
       if (!signature) {
         return null
       }

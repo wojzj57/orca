@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { isForkReleaseVersion } from '../../../shared/updater/fork-release-update-policy'
 import {
   getVersionChannel,
   hasDedicatedReleaseRepo,
@@ -94,6 +95,13 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
     channel: ReleaseChannel,
     options?: ReleaseBuildListOptions
   ): Promise<ReleaseBuild[]> {
+    // The public channel picker can reach IPC before updater setup or version discovery.
+    if (isForkReleaseVersion(app.getVersion())) {
+      if (this.isTeamUpdatesDisabled()) {
+        throw new UpdaterCodedError('teamUpdatePolicy')
+      }
+      return []
+    }
     return this.releaseBuildCache.list(channel, options)
   }
 

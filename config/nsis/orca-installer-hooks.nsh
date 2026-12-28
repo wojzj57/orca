@@ -4,6 +4,11 @@
 !include "${__FILEDIR__}\orca-user-path-cleanup.nsh"
 !include "${__FILEDIR__}\orca-other-install-check.nsh"
 !include "${__FILEDIR__}\orca-install-directory.nsh"
+!ifdef ORCAB_INSTALLER_BRANDING
+  !ifndef BUILD_UNINSTALLER
+    !include "${__FILEDIR__}\orcab-single-install.nsh"
+  !endif
+!endif
 
 !ifndef BUILD_UNINSTALLER
   Var /GLOBAL orcaPreviousDisplayVersion
@@ -12,6 +17,9 @@
   ; build can detect first launch right after updating from a pre-bridge release (< 1.4.307).
   !macro customInit
     !insertmacro ORCA_INIT_INSTALL_DIRECTORY
+    !ifdef ORCAB_INSTALLER_BRANDING
+      !insertmacro ORCAB_SINGLE_INSTALL_CHECK
+    !endif
     StrCpy $orcaPreviousDisplayVersion ""
     ReadRegStr $orcaPreviousDisplayVersion SHELL_CONTEXT "${UNINSTALL_REGISTRY_KEY}" "DisplayVersion"
     !ifdef UNINSTALL_REGISTRY_KEY_2
@@ -123,6 +131,14 @@
 !macroend
 
 !macro customInstall
+  !ifmacrodef ORCAB_RECOVERY_COMMAND
+    !insertmacro ORCAB_RECOVERY_COMMAND complete-install
+    !insertmacro ORCAB_RECOVERY_ROOT $R9
+    ${if} ${FileExists} "$R9\${ORCAB_RECOVERY_EXE}"
+      CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
+      CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Orcab Recovery.lnk" '"$R9\${ORCAB_RECOVERY_EXE}"' 'ui' '"$R9\${ORCAB_RECOVERY_EXE}"' 0 "" "" "Orcab offline recovery"
+    ${endIf}
+  !endif
   !insertmacro ORCA_REGISTER_DOCUMENT_PROGID "${MARKDOWN_PROGID}" "Markdown Document"
   !insertmacro ORCA_REGISTER_DOCUMENT_PROGID "${TABULAR_PROGID}" "Tabular Document"
   !insertmacro ORCA_REGISTER_DOCUMENT_OPEN_WITH ".md" "${MARKDOWN_PROGID}"
@@ -237,7 +253,7 @@
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --orca-uninstall-remove-agent-hooks'
       Pop $0
     ${endIf}
-    ; The `orca` command's PATH entry (Settings → Command line) would otherwise outlive the app.
+    ; The `orca` command's PATH entry (Settings -> Command line) would otherwise outlive the app.
     !insertmacro ORCA_REMOVE_USER_PATH_ENTRY "$INSTDIR\resources\bin"
     ; Remove relocated daemon-host mirrors only when no other install remains for this user.
     ; Under per-machine ($installMode == "all"), switch to current so $LOCALAPPDATA resolves to

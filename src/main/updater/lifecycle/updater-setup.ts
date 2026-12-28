@@ -42,8 +42,7 @@ import type {
   UpdateInstallTrigger
 } from './updater-state'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
-import { arePublicUpdatesDisabled } from '../../../shared/updater/fork-release-update-policy'
-import { ForkUpdateManager } from '../fork-release/fork-update-manager'
+import { isForkReleaseVersion } from '../../../shared/updater/fork-release-update-policy'
 
 export type UpdaterSetupOptions = UpdateNudgeStore & {
   getMainWindow?: () => BrowserWindow | null
@@ -68,16 +67,11 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   })
 
   checkForUpdates(): void {
-    const fork = this.getForkUpdateManager()
-    if (fork?.isApplicable()) {
-      fork.check(false)
-      return
-    }
-    this.checkForUpdatesInBackground()
+    this.withForkIdentity(() => this.checkForUpdatesInBackground())
   }
 
   checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
-    super.checkForUpdatesFromMenu(options)
+    this.withForkIdentity(() => super.checkForUpdatesFromMenu(options))
   }
 
   downloadUpdate(automatic = false): void {
@@ -85,12 +79,13 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   }
 
   openForkReleasePage(): void {
-    this.getForkUpdateManager()?.openManualReleasePage()
-  }
-
-  async resolveForkUpdateApplicability(): Promise<boolean> {
-    const fork = this.getForkUpdateManager()
-    return fork ? fork.resolveApplicability() : false
+    if (
+      this.currentStatus.state === 'error' &&
+      this.currentStatus.messageCode === 'forkUnsignedOfficialRelease' &&
+      !this.isTeamUpdatesDisabled()
+    ) {
+      this.getForkUpdateManager()?.openManualReleasePage()
+    }
   }
 
   applyAutomaticUpdatesSetting(): void {
@@ -213,18 +208,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!app.isPackaged || this.updateMonitorsStopped) {
       return
     }
-
-    // Fork official clients never call the upstream release feed; the manager owns discovery and trust.
-    this.forkUpdateManager = new ForkUpdateManager({
-      sendStatus: (status) => this.sendStatus(status),
-      onCheckComplete: () => this.recordCompletedUpdateCheck(),
-      schedule: (delayMs) => this.scheduleAutomaticUpdateCheck(delayMs),
-      autoDownloadEnabled: () => this.isAutomaticDownloadAndInstallEnabled(),
-      onAutoDownload: () => this.downloadUpdate()
-    })
 
     const autoUpdater = this.getAutoUpdater()
     configureMacShipItScheduling()
@@ -253,11 +239,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     }
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
-    if (
-      this.activeUpdateSource === 'release' &&
-      !arePublicUpdatesDisabled(app.getVersion()) &&
-      !this.forkUpdateManager?.isApplicable()
-    ) {
+    if (this.activeUpdateSource === 'release' && !isForkReleaseVersion(app.getVersion())) {
       autoUpdater.setFeedURL(
         getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
       )

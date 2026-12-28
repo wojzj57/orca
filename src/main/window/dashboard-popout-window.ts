@@ -1,4 +1,5 @@
 import { translateMain } from '../i18n/main-i18n'
+import { getDisplayAppName } from '../app-lifecycle/identity/fork-brand'
 import type { BrowserWindow } from 'electron'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
 import { sendToMainWindow } from './app-window-routing'
@@ -24,7 +25,9 @@ function broadcastPopoutOpenChanged(open: boolean): void {
 }
 
 const dashboardTitle = (): string =>
-  translateMain('native.dialog.dashboardTitle', 'Orca Agent Dashboard')
+  translateMain('native.dialog.dashboardTitle', '{{appName}} Agent Dashboard', {
+    appName: getDisplayAppName()
+  })
 
 /** Reuse a native-framed companion window with the main preload and its own popout.html renderer. */
 export function createOrFocusDashboardPopout(

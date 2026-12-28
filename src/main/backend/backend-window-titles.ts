@@ -2,7 +2,14 @@ import type {
   BackendWindowHostAction,
   BackendWindowLabels
 } from '../../shared/backend/backend-window-host-contract'
-import type { WorkspaceIdentity } from '../../shared/window-ownership/window-claims'
+import {
+  MAIN_WINDOW_KEY,
+  type WorkspaceIdentity
+} from '../../shared/window-ownership/window-claims'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { isForkReleaseVersion } from '../../shared/updater/fork-release-update-policy'
+import { mainWorkspaceTitle } from '../window/main-workspace-title'
+import { watchMainTitleRows } from '../window/detected-worktree-title'
 import type { StateWriteOptions } from '../persistence/loading-store/profile-writing/write-scheduling'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { installBotWindowTitleNeedsYouSync } from '../window/bot-window-title-needs-you'
@@ -37,22 +44,31 @@ export function createBackendWindowTitles(
 ): BackendWindowTitlesPublisher {
   const { runtime, store, send } = deps
   const own = runtime.windowOwnership
+  const followMain =
+    process.platform === 'win32' &&
+    process.arch === 'x64' &&
+    getAppEnvironment().isPackaged() &&
+    isForkReleaseVersion(getAppEnvironment().getVersion())
   const needsYouByKey = new Map<string, WorkspaceIdentity>()
   let labels: BackendWindowLabels = {
     mainWindow: 'Main Window',
     floatingTerminal: 'Floating Terminal'
   }
   let lastSent: string | null = null
+  let lastTitles: Map<string, string> | undefined
   let suppressPublish = false
   let disposed = false
 
-  const publish = (force = false): void => {
+  const publish = (force = false, previousTitles?: Map<string, string>): void => {
     if (disposed) {
       return
     }
-    const titleEntries = [...own.describeAllWindowTitles().entries()].sort(([a], [b]) =>
-      a.localeCompare(b)
-    )
+    const titles = previousTitles ?? own.describeAllWindowTitles()
+    if (followMain) {
+      titles.set(MAIN_WINDOW_KEY, mainWorkspaceTitle(runtime))
+      lastTitles = titles
+    }
+    const titleEntries = [...titles.entries()].sort(([a], [b]) => a.localeCompare(b))
     const needsYou = [...needsYouByKey.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([key, ws]) => ({ key, ws }))
@@ -98,6 +114,13 @@ export function createBackendWindowTitles(
     }
   })
 
+  const unsubscribeRows = followMain
+    ? watchMainTitleRows(runtime, () => {
+        if (lastTitles) {
+          publish(false, lastTitles)
+        }
+      })
+    : undefined
   const unsubscribeOwnership = own.onStateChanged(() => {
     suppressPublish = true
     try {
@@ -110,8 +133,8 @@ export function createBackendWindowTitles(
 
   const unsubscribeStore = store?.onStateWritten?.((domains, options) => {
     if (
-      !own.hasSecondaryClaims() ||
-      !shouldInvalidateWindowBaseTitles(domains, options, own.groups.hasTabWindows())
+      (!followMain && !own.hasSecondaryClaims()) ||
+      !shouldInvalidateWindowBaseTitles(domains, options, followMain || own.groups.hasTabWindows())
     ) {
       return
     }
@@ -155,6 +178,7 @@ export function createBackendWindowTitles(
         return
       }
       disposed = true
+      unsubscribeRows?.()
       unsubscribeOwnership()
       unsubscribeStore?.()
       botNeedsYouSync.dispose()

@@ -1,4 +1,8 @@
 import { app, nativeTheme, powerMonitor, shell } from 'electron'
+import {
+  prepareDesktopStartupControl,
+  requiresEarlyProfileVerification
+} from './profile-startup/orcab-startup'
 import { performance } from 'node:perf_hooks'
 import { initializeSharedCodexServerRollout } from '../codex/app-server/shared-servers/codex-shared-server-rollout'
 import { prepareBunAotRuntimeForBoot, startBunAotRuntimeLifecycle } from '../ipc/bun-aot-runtime'
@@ -251,6 +255,9 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
     const { refuseRealtimeSchedulingUnderZeroRtTime } =
       await import('./linux-runtime/linux-realtime-scheduling-guard')
     await refuseRealtimeSchedulingUnderZeroRtTime()
+  }
+  if (!requiresEarlyProfileVerification()) {
+    await prepareDesktopStartupControl()
   }
   await Promise.all([codexRolloutReady, bunAotReady])
   await composeDesktopCore(state.core, {
