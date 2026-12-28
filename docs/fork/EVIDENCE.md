@@ -16,9 +16,10 @@ are kept outside the public repo; this file records only verifiable identifiers 
 
 ## Merge and PR
 
-- Merge commit parents: `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
-  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release). Merge SHA, PR number,
-  head and merge SHA recorded after the merge below.
+- Merge commit `c63d6efaed4c447603d9b873724319e693c6f136`, parents
+  `5e5c64cff9ce2363ef83aa13ebabf31b804cdf56` (fork main) and
+  `d785a30f152398afcc3be6f59f7c3c41b3a38d4c` (upstream release). PR number, head and
+  merge SHA recorded below.
 
 ## Gates
 
@@ -30,8 +31,8 @@ are kept outside the public repo; this file records only verifiable identifiers 
 | `pnpm verify:rpc-params-catalog` | pass |
 | Fork regression | 71 files, 349 passed, 1 skipped |
 | Independent review + re-review | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); D4 locale fix restored 60 keys per zh/ko/tr |
-| Windows x64 NSIS packaging | recorded below after the local package |
-| Isolated install/launch/UI | recorded below after acceptance |
+| Windows x64 NSIS packaging | 209,877,546 bytes, SHA-256 `80fa26d47b3f95766f8eed1a8678d91133440bbf111d70345d000a4e3621abcb`, unsigned, inert feed |
+| Isolated install/launch/UI | `/S /D=C:\orca-v324-ui` (EXIT=0), `ORCA_BACKGROUND_LAUNCH=1`, isolated user data/home/AppData, hidden CDP renderer 1440x900 with `lang=zh`; Chinese onboarding text, screenshot + ui-state.json + launch.log outside the repo |
 
 Windows exceptions: `check:changed` full run hits ENAMETOOLONG/CRLF format/30-minute timeout
 with ~16,988 changed paths; equivalent single gates passed and CI ran the full aggregate.
