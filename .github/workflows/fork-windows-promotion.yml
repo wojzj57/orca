@@ -173,10 +173,16 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
+      - uses: pnpm/setup@v2
+        with:
+          install: false
       - uses: actions/setup-node@v6
         with:
           node-version-file: package.json
           package-manager-cache: false
+      - name: Install publication dependencies
+        shell: bash
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v8
         with:
           name: fork-windows-${{ needs.plan.outputs.tag }}
