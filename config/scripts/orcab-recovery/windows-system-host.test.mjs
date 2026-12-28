@@ -20,7 +20,7 @@ import {
 import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, win32 } from 'node:path'
 import { sizeReport as buildSizeReport } from './build-recovery-runtime.mjs'
 
 const ENV = {
@@ -63,7 +63,9 @@ describe('default trusted Windows host', () => {
 
   it('places the independent program outside install, user data and update cache', () => {
     const built = host()
-    expect(built.paths.recoveryRoot).toBe(join(ENV.LOCALAPPDATA, 'Programs', RECOVERY_ROOT_NAME))
+    expect(built.paths.recoveryRoot).toBe(
+      win32.join(ENV.LOCALAPPDATA, 'Programs', RECOVERY_ROOT_NAME)
+    )
     expect(built.packsDir).toBe(join(built.paths.recoveryRoot, RECOVERY_PACKAGES_DIR))
     expect(built.paths.userDataPath).toBe(join(ENV.APPDATA, 'Orca'))
     expect(built.paths.orcaHome).toBe(join(ENV.USERPROFILE, '.orca'))

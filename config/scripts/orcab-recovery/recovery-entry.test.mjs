@@ -1,6 +1,7 @@
 import { createUpdateManifestReleaseInfo } from '../release/publication/update-manifest-release-info.cjs'
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
+import { join } from 'node:path'
 import { FORK_APP_ID, OFFICIAL_APP_ID, uninstallRegistryKey } from './windows-install-registry.mjs'
 import { sha256Of } from './offline-package.mjs'
 import {
@@ -255,7 +256,7 @@ describe('recovery entry and host contract', () => {
     expect(result.ok).toBe(true)
     expect(result.state.result).toBe('succeeded')
     expect(result.state.seal.id).toBe('latest-1')
-    expect(JSON.parse(files.get(`${PATHS.recoveryRoot}\\${RECOVERY_STATE_FILENAME}`)).step).toBe(
+    expect(JSON.parse(files.get(join(PATHS.recoveryRoot, RECOVERY_STATE_FILENAME))).step).toBe(
       'done'
     )
   })

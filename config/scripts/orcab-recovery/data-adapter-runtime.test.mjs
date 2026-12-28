@@ -1,9 +1,7 @@
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import {
-  DATA_ADAPTER_MODULE,
-  ENTRY_POINTS,
-  createDataAdapterRuntime
-} from './data-adapter-runtime.mjs'
+import { ENTRY_POINTS, createDataAdapterRuntime } from './data-adapter-runtime.mjs'
 
 const PATHS = {
   recoveryRoot: 'C:\\temp\\recovery',
@@ -35,10 +33,11 @@ function factoryModule(overrides = {}) {
 
 describe('packaged data adapter runtime', () => {
   it('loads the exact offline module through the factory and marks production ready', async () => {
+    const entryRoot = resolve(tmpdir(), 'orcab-test-entry')
     const loaded = []
     const impl = factoryModule()
     const runtime = await createDataAdapterRuntime({
-      entryRoot: 'C:\\temp\\entry',
+      entryRoot,
       load: async (path) => {
         loaded.push(path)
         return impl
@@ -49,7 +48,7 @@ describe('packaged data adapter runtime', () => {
     })
     expect(runtime.ok).toBe(true)
     expect(runtime.productionReady).toBe(true)
-    expect(loaded[0].endsWith(DATA_ADAPTER_MODULE.replaceAll('/', '\\'))).toBe(true)
+    expect(loaded).toEqual([join(entryRoot, 'src', 'main', 'orcab-recovery', 'data', 'index')])
     expect(ENTRY_POINTS.every((name) => typeof runtime[name] === 'function')).toBe(true)
   })
 
