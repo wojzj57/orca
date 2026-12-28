@@ -50,7 +50,10 @@ async function worktreeRepository(
   worktreeId: string
 ): Promise<ForgeProviderRepositoryContext> {
   try {
-    const worktree = await runtime.showManagedWorktree(`id:${worktreeId}`, LOCAL_EXECUTION_HOST_ID)
+    const worktree = await runtime.parts.catalog.showManagedWorktree(
+      `id:${worktreeId}`,
+      LOCAL_EXECUTION_HOST_ID
+    )
     if (worktree.repoId !== repo.id || worktree.hostId !== LOCAL_EXECUTION_HOST_ID) {
       throw new GongfengError('unsupported-scope')
     }

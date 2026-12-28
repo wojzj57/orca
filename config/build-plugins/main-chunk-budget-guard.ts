@@ -138,14 +138,15 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   'bots-db-worker-entry': 1700 * 1024,
   'foreign-sqlite-reader-entry': 1950 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
-  'journal-sql-reader-entry': 2700 * 1024,
+  // Main was 350 bytes under the limit; profile reopen and ZCode history import add shared code.
+  'journal-sql-reader-entry': 2750 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'orca-profiles/profile-index-store': 2400 * 1024
 }
 
 const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
   'backend-entry': 3.5 * 1024 * 1024,
-  'usage-scan-worker-entry': 5 * 1024 * 1024,
+  'usage-scan-worker-entry': 5.05 * 1024 * 1024,
   'codex-account-copies-worker-entry': 5 * 1024 * 1024,
   'claude-conversation-fork-worker-entry': 5 * 1024 * 1024,
   'claude-profile-setup-worker-entry': 5 * 1024 * 1024

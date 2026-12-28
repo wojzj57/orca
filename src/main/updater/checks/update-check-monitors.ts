@@ -14,7 +14,7 @@ import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
 import { isTeamUpdatesDisabled, type TeamUpdatePolicy } from '../releases/updater-release-policy'
 import type { UpdateCheckResults } from './update-check-results'
 import type { UpdateCheckRun } from './update-check-run'
-import type { UpdateCheckSchedule } from './update-check-schedule'
+import { dailyCheckDelayMs, type UpdateCheckSchedule } from './update-check-schedule'
 import type { UpdateChecks } from './update-checks'
 import type { ForkEntrancePolicy } from './fork-entrance-policy'
 import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
@@ -106,12 +106,12 @@ export class UpdateCheckMonitors {
       return
     }
     const lastCheck = options?.lastUpdateCheckAt ?? settings.lastCheckAt()
-    const msSince = lastCheck === null ? Number.POSITIVE_INFINITY : Date.now() - lastCheck
-    if (msSince >= AUTO_UPDATE_CHECK_INTERVAL_MS || options?.forceImmediate) {
+    const delay = dailyCheckDelayMs(lastCheck)
+    if (delay === 0 || options?.forceImmediate) {
       checks.runInBackground()
       schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
     } else {
-      schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS - msSince)
+      schedule.scheduleIn(delay)
     }
   }
 
@@ -135,9 +135,7 @@ export class UpdateCheckMonitors {
       ) {
         return
       }
-      const lastCheck = settings.lastCheckAt()
-      const msSince = lastCheck === null ? Number.POSITIVE_INFINITY : Date.now() - lastCheck
-      if (msSince >= AUTO_UPDATE_CHECK_INTERVAL_MS) {
+      if (dailyCheckDelayMs(settings.lastCheckAt()) === 0) {
         checks.runInBackground()
         schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
       }

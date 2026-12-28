@@ -27,6 +27,7 @@ export function useTargetChangeActions(
     | 'sourceContextState'
     | 'workspaceIdentityState'
     | 'asyncComposerState'
+    | 'sparseCheckout'
   >
 ) {
   const { hostOptions } = groups.composerTargetStore
@@ -56,13 +57,8 @@ export function useTargetChangeActions(
     setReuseSelectedBranch,
     setStartFromResetHint
   } = groups.workspaceIdentityState
-  const {
-    branchAutoNameRef,
-    setSparseDirectories,
-    setSparseEnabled,
-    setSparseSelectedPresetId,
-    smartSourceSelectionRef
-  } = groups.asyncComposerState
+  const { branchAutoNameRef, smartSourceSelectionRef } = groups.asyncComposerState
+  const { reset: resetSparseCheckout } = groups.sparseCheckout
 
   const handleRepoChange = useCallback(
     (
@@ -142,9 +138,7 @@ export function useTargetChangeActions(
           setLinkedTaskSourceContext(null)
         }
       }
-      setSparseEnabled(false)
-      setSparseDirectories('')
-      setSparseSelectedPresetId(null)
+      resetSparseCheckout()
       // Clear repo-scoped checkout source to undefined so the new repo supplies its effective base.
       if (!options.preserveStartFrom) {
         setBaseBranch(undefined)
@@ -184,9 +178,7 @@ export function useTargetChangeActions(
       setReuseSelectedBranch,
       setSelectedProjectHostSetupOverrideId,
       setSelectedProjectHostSetupOverrideHostId,
-      setSparseDirectories,
-      setSparseEnabled,
-      setSparseSelectedPresetId,
+      resetSparseCheckout,
       setStartFromResetHint,
       smartSourceSelectionRef
     ]

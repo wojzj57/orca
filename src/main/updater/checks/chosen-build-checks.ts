@@ -9,12 +9,12 @@ import {
   requiresManualDevChannelInstall,
   type ReleaseBuild,
   type ReleaseChannel
-} from '../../../shared/updater/release-channel'
+} from '#shared/updater/release-channel'
 import {
   predatesSqliteProfileStorage,
   PROFILE_STATE_LATEST_JSON_ROLLBACK_COMMAND
-} from '../../../shared/updater/profile-state-build-compatibility'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+} from '#shared/updater/profile-state-build-compatibility'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { AvailableUpdate } from '../lifecycle/available-update'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'

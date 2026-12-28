@@ -88,6 +88,8 @@ const SHARED_PACKAGE_PREFIXES = [
   'resources/skills/',
   // The packaged CLI ships tsc output beside node_modules, so any CLI module's imports can break it (#48778).
   'src/cli/',
+  // The packaged CLI's worker view results moved here; keep its package jobs wired.
+  'src/shared/orchestration/workers/orchestration-worker-view-results.ts',
   // The MCP SDK is a bundled devDependency here: `orca mcp connect`'s bridge and the shared server
   // processes import it, and only the packaged app checks what that pulls in (#48770 shipped ajv).
   'src/main/mcp-servers/',
@@ -215,6 +217,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/windows-dpapi/current-user-unprotect.win32.test.ts',
   'src/main/git/worktrees/removal/worktree-removal-real-git.test.ts',
   'src/main/git/worktrees/removal/detached-worktree-removal-real-git.test.ts',
+  'src/main/git/worktrees/removal/windows-worktree-removal-real-git.test.ts',
   'src/main/text-generation/execution/source-control-agent-launch.win32.test.ts',
   'src/main/cli/wsl/wsl-cli-powershell-boundary.test.ts',
   'src/main/orca-profiles/profile-index-store.test.ts',

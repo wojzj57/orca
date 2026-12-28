@@ -89,7 +89,8 @@ function parseAzureDevOpsSshRemote(host: string, rawPath: string): RemoteRepoRef
 }
 
 function parseAzureDevOpsRemote(trimmed: string): RemoteRepoRef | null {
-  const scpLike = trimmed.match(/^(?:[^@/:]+@)?([^:\s/]+):([^\s]+?)(?:\.git)?$/)
+  // Project and repository names can contain spaces.
+  const scpLike = trimmed.match(/^(?:[^@/:]+@)?([^:\s/]+):([\S ]+?)(?:\.git)?$/)
   if (scpLike) {
     const ssh = parseAzureDevOpsSshRemote(scpLike[1], scpLike[2])
     if (ssh) {
@@ -147,7 +148,10 @@ export function parseRemoteRepo(
       webBaseUrl: `https://git.woa.com/${encodePath(gongfeng)}`
     }
   }
-  const trimmed = remoteUrl.trim().replace(/^git\+/, '')
+  const trimmed = remoteUrl
+    .trim()
+    .replace(/^git\+/, '')
+    .replace(/^ssh\+git:/i, 'ssh:')
   if (!trimmed || /^[A-Za-z]:[\\/]/.test(trimmed) || trimmed.startsWith('/')) {
     return null
   }

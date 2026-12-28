@@ -117,7 +117,14 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     updatePullRequestGenerationRecord,
     worktreePath
   })
-  const { prBase, prBody, prDraft, prGenerating, prTitle } = createReviewComposer
+  const {
+    aiGenerationEnabled: prAiGenerationEnabled,
+    base: prBase,
+    body: prBody,
+    draft: prDraft,
+    generating: prGenerating,
+    title: prTitle
+  } = createReviewComposer.reviewForm
 
   useSourceControlHostedReviewEligibility({
     activeRepoConnectionId,
@@ -162,7 +169,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     hostedReviewCreateProvider,
     hostedReviewCreation,
     operationStore,
-    prAiGenerationEnabled: createReviewComposer.prAiGenerationEnabled,
+    prAiGenerationEnabled,
     prBase,
     prImageUploadPendingRef: createReviewComposer.prImageUploadPendingRef,
     prBody,

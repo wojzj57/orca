@@ -210,7 +210,14 @@ export class RuntimeGitStatusCommands {
             admissionTier: 'interactive',
             includeLineStats: false
           }),
-        checkout: () => provider.checkoutBranch(worktreePath, checkoutTarget, undefined, detached),
+        checkout: (_branch, _creation, leaveSubmodules) =>
+          provider.checkoutBranch(
+            worktreePath,
+            checkoutTarget,
+            undefined,
+            detached,
+            leaveSubmodules
+          ),
         getAgentBlocker: async () => this.host.getAgentSwitchBlocker?.(worktreePath) ?? null,
         onSwitched: () => this.host.recordBranchSwitched?.(target.worktree, detached)
       }
@@ -233,10 +240,8 @@ export class RuntimeGitStatusCommands {
         {
           getStatus: () =>
             provider.getStatus(path, { admissionTier: 'interactive', includeLineStats: false }),
-          checkout: (branch, creation) =>
-            creation
-              ? provider.checkoutBranch(path, branch, creation)
-              : provider.checkoutBranch(path, branch),
+          checkout: (branch, creation, leaveSubmodules) =>
+            provider.checkoutBranch(path, branch, creation, false, leaveSubmodules),
           getAgentBlocker: async () => this.host.getAgentSwitchBlocker?.(path) ?? null,
           onSwitched: () => this.host.recordBranchSwitched?.(target.worktree)
         }

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { primeTestHost } from '../../../orcab-recovery/data/startup-control.test-fixture'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { countIo, expectIoAtScale } from '../../../../shared/testing/operation-count.test-support'
+import { countIo, expectIoAtScale } from '#shared/testing/operation-count.test-support'
 import { start } from './structured-agent-session-host-background'
 import type { HostUsageLimitCut } from './structured-agent-session-usage-limit-chain'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
@@ -18,6 +18,7 @@ type MockSession = {
       mailRelease?: { turnItemId: string; current: () => boolean }
       readonly releasedMailTurn: string | undefined
       waitingCount: () => number
+      pauses: () => Promise<{ reason: string }[]>
     }
   }
 }
@@ -87,7 +88,8 @@ function createMailHoldSweepHarness(
                 }
                 return this.mailRelease?.turnItemId
               },
-              waitingCount: () => (emptySet.has(id) ? 0 : 1)
+              waitingCount: () => (emptySet.has(id) ? 0 : 1),
+              pauses: async () => []
             }
           }
         }
@@ -107,7 +109,8 @@ function createMailHoldSweepHarness(
                 }
                 return this.mailRelease?.turnItemId
               },
-              waitingCount: () => (emptySet.has(id) ? 0 : 1)
+              waitingCount: () => (emptySet.has(id) ? 0 : 1),
+              pauses: async () => []
             }
           }
         }

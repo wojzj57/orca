@@ -29,7 +29,7 @@ export function useQuickSubmitPreparation(
     | 'sourceContextState'
     | 'workspaceIdentityState'
     | 'asyncComposerState'
-    | 'providerRuntimeSync'
+    | 'setupHookCheck'
     | 'derivedComposerState'
     | 'quickSubmitSourcePreparation'
   >
@@ -46,20 +46,16 @@ export function useQuickSubmitPreparation(
   const { name, note, taskSourceContext } = groups.sourceContextState
   const {
     branchIntent,
+    branchListNamesBranch,
     branchNameOverridePreservesNameEdits,
     compareBaseRef,
     parentBranchPrefill,
-    pushTarget,
-    smartNameMode
+    pushTarget
   } = groups.workspaceIdentityState
-  const {
-    branchAutoNameRef,
-    checkedHooksContextKey,
-    revealSetupChoice,
-    setupDecision,
-    smartSourceSelectionRef
-  } = groups.asyncComposerState
-  const { commitHookCheckIfCurrent, loadHookCheckForRepo } = groups.providerRuntimeSync
+  const { branchAutoNameRef, revealSetupChoice, setupDecision, smartSourceSelectionRef } =
+    groups.asyncComposerState
+  const { checkedHooksContextKey, commitHookCheckIfCurrent, loadHookCheckForRepo } =
+    groups.setupHookCheck
   const { resolvedSetupDecision, setupConfig, setupSupport, setupPolicy } =
     groups.derivedComposerState
   const { prepareQuickSubmitSource } = groups.quickSubmitSourcePreparation
@@ -208,7 +204,7 @@ export function useQuickSubmitPreparation(
         preserveWorkspaceNameEdits:
           smartGitHubResolution.kind === 'pr-start-point' || branchNameOverridePreservesNameEdits,
         createBranchFromWorkspaceName:
-          smartGitHubResolution.kind === 'none' && smartNameMode === 'branches'
+          smartGitHubResolution.kind === 'none' && branchListNamesBranch
       })
 
       const settleSubmitBaseBranch = async (): Promise<string | undefined> => {
@@ -312,7 +308,7 @@ export function useQuickSubmitPreparation(
       setupSupport,
       setupDecision,
       setupPolicy,
-      smartNameMode,
+      branchListNamesBranch,
       branchAutoNameRef
     ]
   )

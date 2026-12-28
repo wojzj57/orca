@@ -27,15 +27,14 @@ backend-window-host-contract.ts SerializableOwnershipReleaseResponse
 bind-first-pane.test-fixture.ts movePaneFirst
 bot-activity-schema.ts botActivityView
 bot-chat-dispatches.ts botDispatches
-bot-group-peer-requests.ts wokenTurnOperation
 bot-group-store-db.ts UnreadBotGroupRoomMailRow
 bot-item-sent-answers.ts botItemPendingAnswersOnly
+bot-item-slack-intents.ts ensureItemSlackIntentsTable
 bot-items-page-host.ts useBotItemsPageOpen
 bot-memory-editor-save.ts heldBotMemorySaves
 bot-memory-salvage-store.ts salvageNextProposal
 bot-memory-salvage.ts parseSalvageAnswer
 bot-memory-salvage.ts salvageSupersededBy
-bot-outfit-art.ts outfitFiles
 bot-picture-ops.ts subscribeBotPictureEvents
 bot-pr-watch-triggers.ts buildBotPrWatchTriggers
 bot-pr-watch-triggers.ts parseBotPrWatchTriggerId
@@ -82,7 +81,6 @@ cnb-tasks-client.ts CnbTasksKind
 cnb-tasks-client.ts cnbTasksErrorCode
 cnb-tasks-client.ts readCnbIssues
 cnb-tasks-client.ts readCnbPulls
-cnb-wsl-discovery.ts WslCnbDiscovery
 cohort-classifier.ts _resetSessionWarnFlagForTests
 cohort-classifier.ts _setStoreForTests
 connector-bot-lark-contract.ts larkPermissionsImportJson
@@ -113,6 +111,8 @@ fork-b10-test-fixture.ts FIXTURE_CURRENT
 fork-b10-test-fixture.ts FixtureSigner
 fork-retained-localization-keys.ts FORK_RETAINED_LOCALIZATION_KEYS
 fork-update-cache.ts forkPendingDir
+fork-update-manager.ts ForkReleaseArtifacts
+fork-update-manager.ts createForkUpdateManager
 github-cache-persistence.ts _internals
 github-pr-checks-reply.ts githubPRChecksReply
 golden-recording.ts compareGolden
@@ -133,6 +133,7 @@ index.ts MobileWebShellFailureReason
 index.ts MobileWebShellLoadState
 index.ts NativeCrashEntry
 index.ts parseMobileWebShellLoadState
+inventory.ts assertInsideRoot
 jira-issue-workspace-edit-fixture.tsx saveTitle
 jira-issue-workspace-edit-fixture.tsx selectSource
 journal-deferred-indexes.ts buildJournalDeferredIndexes
@@ -164,7 +165,6 @@ opencode-inline-config.ts openCodeDisabledBackgroundCompactionConfig
 operation-mutations.ts operationMutation
 orca-runtime-layout-owner-start-fixture.ts OTHER_WORKTREE_ID
 orcad-command-startup.ts setOrcadBeforeStartHook
-orcad-machine-home.ts orcadMachineIdentity
 orcad-migration-destination-fake.ts storeBackedOrcadMigrationDestination
 orcad-release-archive.ts cleanupStaleOrcadStagingDirs
 orcad-source-dormant-state.ts emptyDormantPayload
@@ -180,7 +180,6 @@ parked-terminal-tab-candidates.ts indexUniqueTerminalTabsById
 pilot-mount-adapters.ts pilotMountAdapters
 popup-identity-electron-probe.ts createPopupIdentityProbeRoot
 popup-identity-electron-probe.ts launchPopupIdentityProbe
-posix-hook-curl-config.ts PosixFormHookPostOptions
 primary-state-writes.ts MAX_DURABLE_MUTATION_BATCH_APPLY_MS
 primary-state-writes.ts MAX_DURABLE_MUTATION_BATCH_SIZE
 process-query-protocol.ts STATUS_ERROR
@@ -190,11 +189,11 @@ project-config-resolution.ts resolveProjectConfig
 project-worktree-companion-members.ts assertCompanionMembersCleanForRemoval
 project-worktree-companion-members.ts assertStoredWorktreeCompanionsClean
 project-worktree-companion-members.ts cleanupStoredWorktreeCompanions
-provider-context-full.ts providerContextFullFailure
-quick-open-filter.ts RgArgsOptions
 react-commit-cascade-telemetry.ts recordReactCommit
 react-commit-cascade-write-probe.ts StoreSetArgs
 recording-scenario.ts RpcRequestSender
+recovery-operations.ts RecoveryPoint
+recovery-root.ts ORCAB_INSTALL_DIR_ENV
 relay-delivery-window.ts readRelayFlowAttachOptions
 relayed-wsl-hosts.ts isRelayedWslMachineUnverified
 relayed-wsl-hosts.ts noteRelayedWslMachinesListed
@@ -228,6 +227,8 @@ sidebar-inputs-feed.test-fixture.ts TestPhone
 sidebar-inputs-feed.test-fixture.ts truthOf
 slack-message-markup.ts slackMentionsPlainText
 slack-place.ts slackPlaceOf
+startup-side-effects.ts startupSuspensionIsActive
+startup-suspension.ts REPLAY_EVIDENCE_FILE
 store-identity-churn-probe.ts armStoreIdentityChurnProbe
 store-identity-churn-probe.ts disarmStoreIdentityChurnProbe
 store-identity-churn-probe.ts readStoreIdentityChurnReport
@@ -297,11 +298,3 @@ wsl-move-state-projection.ts WSL_MOVE_PROJECTION_DEFERRED
 wsl-move-state-projection.ts projectWslMoveState
 wsl-moved-project.ts withoutReleasedWslMovedProjectKeys
 wsl-stopped-distro-hold.ts hasWslStoppedDistroHoldListeners
-bot-item-slack-intents.ts ensureItemSlackIntentsTable
-fork-update-manager.ts ForkReleaseArtifacts
-fork-update-manager.ts createForkUpdateManager
-inventory.ts assertInsideRoot
-recovery-operations.ts RecoveryPoint
-recovery-root.ts ORCAB_INSTALL_DIR_ENV
-startup-side-effects.ts startupSuspensionIsActive
-startup-suspension.ts REPLAY_EVIDENCE_FILE
