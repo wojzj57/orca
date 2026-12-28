@@ -19912,7 +19912,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca 에이전트 대시보드"
+              "title": "{{appName}} 에이전트 대시보드"
             }
           }
         },
@@ -31064,7 +31064,7 @@
     "unavailable": "미디어 파일을 재생할 수 없습니다. 파일을 사용할 수 없거나 지원하지 않는 코덱일 수 있습니다."
   },
   "menu": {
-    "about": "Orca 정보",
+    "about": "{{appName}} 정보",
     "appearance": "모양",
     "bringAllToFront": "모두 앞으로 가져오기",
     "checkForUpdates": "업데이트 확인...",
@@ -31072,12 +31072,12 @@
     "cut": "잘라내기",
     "edit": "편집",
     "exit": "종료",
-    "exploreOrca": "Orca 둘러보기",
+    "exploreOrca": "{{appName}} 둘러보기",
     "file": "파일",
     "forceReload": "강제 새로고침",
-    "gettingStarted": "Orca 시작하기",
+    "gettingStarted": "{{appName}} 시작하기",
     "help": "도움말",
-    "hide": "Orca 숨기기",
+    "hide": "{{appName}} 숨기기",
     "hideOthers": "기타 숨기기",
     "mainWindow": "기본 창",
     "minimize": "최소화",
@@ -31109,7 +31109,7 @@
     "unhide": "모두 보기",
     "view": "보기",
     "window": "창",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "확대/축소",
     "zoomIn": "확대",
     "zoomOut": "축소"
@@ -31132,7 +31132,7 @@
       "appIconImage": "앱 아이콘 이미지",
       "audio": "오디오",
       "cookieFiles": "쿠키 파일",
-      "dashboardTitle": "Orca 에이전트 대시보드",
+      "dashboardTitle": "{{appName}} 에이전트 대시보드",
       "images": "이미지",
       "importCookies": "쿠키 가져오기",
       "importGhosttyConfig": "Ghostty 설정 가져오기",
@@ -31144,7 +31144,7 @@
       "pickAppIcon": "앱 아이콘 선택",
       "pickPet": "펫 선택",
       "repoIconImages": "저장소 아이콘 이미지",
-      "spaceTitle": "Orca 저장 공간 (베타)",
+      "spaceTitle": "{{appName}} 저장 공간 (베타)",
       "warpThemeYaml": "Warp 테마 YAML"
     },
     "pet": {
@@ -35670,12 +35670,12 @@
     "workspaceName": "워크스페이스 이름"
   },
   "tray": {
-    "activityWaiting": "Orca - 활동 대기 중",
+    "activityWaiting": "{{appName}} - 활동 대기 중",
     "activityWaitingSuffix": "활동 대기 중",
     "minimizeNotice": {
-      "body": "Orca가 시스템 트레이에서 계속 실행 중입니다"
+      "body": "{{appName}}가 시스템 트레이에서 계속 실행 중입니다"
     },
-    "openOrca": "Orca 열기",
+    "openOrca": "{{appName}} 열기",
     "quit": "종료"
   },
   "ui": {

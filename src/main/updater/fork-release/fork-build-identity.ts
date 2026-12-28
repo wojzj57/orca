@@ -18,12 +18,8 @@ export async function readForkBuildIdentity(
   resourcesPath: string,
   readText: (path: string) => Promise<string | null> = readLocalIdentityText
 ): Promise<{ ok: true } | { ok: false; reason: 'missing' | 'damaged' | 'conflict' }> {
-  let text: string | null
-  try {
-    text = await readText(join(resourcesPath, FORK_IDENTITY_FILE_NAME))
-  } catch {
-    return { ok: false, reason: 'damaged' }
-  }
+  // A read failure must not be cached as a definitively invalid marker.
+  const text = await readText(join(resourcesPath, FORK_IDENTITY_FILE_NAME))
   if (text === null) {
     return { ok: false, reason: 'missing' }
   }
@@ -56,7 +52,10 @@ async function readLocalIdentityText(path: string): Promise<string | null> {
   } catch (error) {
     const code: string | undefined =
       error && typeof error === 'object' && 'code' in error ? String(error.code) : undefined
-    return code === 'ENOENT' ? null : ''
+    if (code === 'ENOENT') {
+      return null
+    }
+    throw error
   }
 }
 

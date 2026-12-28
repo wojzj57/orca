@@ -1,4 +1,5 @@
 import { app, powerMonitor } from 'electron'
+import { watchUpdaterShutdown } from '../lifecycle/updater-setup-registration'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
@@ -15,6 +16,7 @@ import type { UpdateCheckResults } from './update-check-results'
 import type { UpdateCheckRun } from './update-check-run'
 import type { UpdateCheckSchedule } from './update-check-schedule'
 import type { UpdateChecks } from './update-checks'
+import type { ForkEntrancePolicy } from './fork-entrance-policy'
 import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
 
 /** What makes Orca check by itself: the daily timer, wake and focus, nudges and policy changes. */
@@ -34,6 +36,7 @@ export class UpdateCheckMonitors {
       teamRules: TeamUpdateRules
       nudges: UpdateNudgeCampaign
       fork: ForkUpdateManager
+      forkEntrance: ForkEntrancePolicy
     }
   ) {}
 
@@ -112,8 +115,13 @@ export class UpdateCheckMonitors {
     }
   }
 
+  armAfterIdentityResolved(): void {
+    this.arm({ lastUpdateCheckAt: Date.now() })
+  }
+
   start(options?: { lastUpdateCheckAt?: number | null; forceImmediate?: boolean }): void {
     const { settings, check, status, schedule, checks } = this.updater
+    watchUpdaterShutdown()
     void this.checkForNudge()
     const checkDailyOnWake = () => {
       void this.checkForNudge()
@@ -136,6 +144,15 @@ export class UpdateCheckMonitors {
     }
     powerMonitor.on('resume', checkDailyOnWake)
     app.on('browser-window-focus', checkDailyOnWake)
+    app.once('will-quit', () => {
+      schedule.clear()
+      if (this.nudgeCheckTimer) {
+        clearTimeout(this.nudgeCheckTimer)
+        this.nudgeCheckTimer = null
+      }
+      powerMonitor.removeListener('resume', checkDailyOnWake)
+      app.removeListener('browser-window-focus', checkDailyOnWake)
+    })
     this.arm(options)
   }
 
@@ -145,17 +162,10 @@ export class UpdateCheckMonitors {
   }
 
   applyTeamPolicyChange(next: TeamUpdatePolicy | undefined): void {
-    const { settings, status, schedule, results, teamRules } = this.updater
+    const { settings, schedule, results } = this.updater
     if (isTeamUpdatesDisabled(next, app.getVersion())) {
-      schedule.clear()
+      this.updater.forkEntrance.revokeForDisabledTeam()
       results.cancelBackgroundCheck({ includeUserInitiated: true })
-      if (
-        status.current.state === 'available' ||
-        status.current.state === 'downloading' ||
-        status.current.state === 'downloaded'
-      ) {
-        teamRules.hold(status.pendingInstallVersion(), false)
-      }
       return
     }
     if (!settings.areBackgroundChecksEnabled()) {
@@ -166,6 +176,7 @@ export class UpdateCheckMonitors {
     if (!this.nudgeCheckTimer) {
       this.scheduleNudgeCheck()
     }
+    this.updater.forkEntrance.clearTeamPolicyVeto()
     schedule.markTeamPolicyCheckPending()
     if (!this.runPolicyCheck()) {
       schedule.scheduleIn(TEAM_POLICY_CHECK_RETRY_MS)

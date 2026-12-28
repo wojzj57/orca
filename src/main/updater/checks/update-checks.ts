@@ -2,18 +2,17 @@ import { app } from 'electron'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
-import {
-  arePublicUpdatesDisabled,
-  isForkBVersion
-} from '#shared/updater/fork-release-update-policy'
+import { isForkReleaseVersion } from '#shared/updater/fork-release-update-policy'
 import type { InstallHandoff } from '../install/install-handoff'
 import type { MacStagingWatch } from '../install/mac-staging-watch'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
-import { isPendingTeamRestart } from '../lifecycle/updater-state'
+import { AUTO_UPDATE_CHECK_INTERVAL_MS, isPendingTeamRestart } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
+import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
+import type { ForkEntrancePolicy } from './fork-entrance-policy'
 import type { ReleaseFeedPin } from '../releases/release-feed-pin'
 import type { UpdateFeed } from '../releases/update-feed'
 import { isTeamUpdatesDisabled, managesUpdates } from '../releases/updater-release-policy'
@@ -36,15 +35,25 @@ function optionsForVariant(variant: UpdateCheckVariant): UpdateCheckOptions {
 
 /** Starts the checks Orca runs by itself and the ones a person or paired client asks for. */
 export class UpdateChecks {
+  private retryForkIdentity = false
+  private teamPolicyVeto = false
+  private pendingIdentityResolution: Promise<boolean> | null = null
+
   constructor(
     private readonly updater: {
       settings: UpdaterSettings
       feed: UpdateFeed
       check: UpdateCheckRun
+      fork: ForkUpdateManager
+      forkEntrance: ForkEntrancePolicy
       status: UpdateStatusPublisher
       schedule: Pick<
         UpdateCheckSchedule,
-        'clearTeamPolicyCheckPending' | 'isTeamPolicyCheckPending'
+        | 'clearTeamPolicyCheckPending'
+        | 'isTeamPolicyCheckPending'
+        | 'isArmed'
+        | 'recordCompletedCheck'
+        | 'scheduleIn'
       >
       results: UpdateCheckResults
       failures: Pick<UpdateCheckFailures, 'report'>
@@ -56,6 +65,61 @@ export class UpdateChecks {
       macStaging: Pick<MacStagingWatch, 'version'>
     }
   ) {}
+
+  noteForkIdentityRetry(): void {
+    this.retryForkIdentity = true
+  }
+
+  setTeamPolicyVeto(veto: boolean): void {
+    this.teamPolicyVeto = veto
+  }
+
+  /** One daily Fork timer, re-armed only after a failed identity read resolves. */
+  rearmForkCadence(): void {
+    if (!this.updater.settings.areBackgroundChecksEnabled() || this.updater.schedule.isArmed) {
+      return
+    }
+    this.updater.schedule.recordCompletedCheck()
+    this.updater.schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
+  }
+
+  /** An unreadable identity marker is retryable; share the read across entrances. */
+  async resolveForkIdentity(): Promise<boolean> {
+    try {
+      const applicable = await this.updater.fork.resolveApplicability()
+      this.retryForkIdentity = false
+      return applicable
+    } catch {
+      this.retryForkIdentity = true
+      return false
+    }
+  }
+
+  private withForkIdentity(check: () => void): void {
+    if (!this.retryForkIdentity) {
+      check()
+      return
+    }
+    const resolution =
+      this.pendingIdentityResolution ??
+      (this.pendingIdentityResolution = this.resolveForkIdentity().finally(() => {
+        this.pendingIdentityResolution = null
+      }))
+    void resolution.then((applicable) => {
+      if (!applicable && this.updater.settings.isTeamUpdatesDisabled()) {
+        this.updater.status.send({
+          state: 'error',
+          ...updaterCodedMessage('teamUpdatePolicy'),
+          userInitiated: true
+        })
+        return
+      }
+      check()
+      if (applicable) {
+        this.updater.forkEntrance.rearmCadence()
+      }
+    })
+  }
 
   /** Returns false when the check was deferred instead of launched, so timer-driven callers can re-arm. */
   runInBackground(nudgeId: string | null = this.updater.nudges.getPendingId()): boolean {
@@ -142,18 +206,35 @@ export class UpdateChecks {
   }
 
   checkInBackground(): void {
-    // Fork checks have no native launch span; dashboards filter updater.outcome=launched.
-    if (this.updater.check.runForkCheck(false)) {
-      return
-    }
-    // This span measures launch, not check outcome; dashboards must filter updater.outcome=launched.
-    void withUpdaterSpan({ stage: 'check' }, async (span) => {
-      span.setAttribute('updater.outcome', 'launched')
-      this.runInBackground()
+    this.withForkIdentity(() => {
+      // Fork checks have no native launch span; dashboards filter updater.outcome=launched.
+      if (
+        this.updater.settings.areBackgroundChecksEnabled() &&
+        this.updater.check.runForkCheck(false)
+      ) {
+        return
+      }
+      // This span measures launch, not check outcome; dashboards must filter updater.outcome=launched.
+      void withUpdaterSpan({ stage: 'check' }, async (span) => {
+        span.setAttribute('updater.outcome', 'launched')
+        this.runInBackground()
+      })
     })
   }
 
   checkFromMenu(options?: UpdateCheckOptions): void {
+    this.withForkIdentity(() => this.checkFromMenuNow(options))
+  }
+
+  private checkFromMenuNow(options?: UpdateCheckOptions): void {
+    if (this.teamPolicyVeto && this.updater.settings.isTeamUpdatesDisabled()) {
+      this.updater.status.send({
+        state: 'error',
+        ...updaterCodedMessage('teamUpdatePolicy'),
+        userInitiated: true
+      })
+      return
+    }
     const {
       settings,
       feed,
@@ -180,18 +261,6 @@ export class UpdateChecks {
       status.send({ state: 'not-available', userInitiated: true })
       return
     }
-    if (check.runForkCheck(true)) {
-      return
-    }
-    // A fork build that cannot host the Fork strategy stays manual-only, with no upstream feed.
-    if (arePublicUpdatesDisabled(app.getVersion()) || isForkBVersion(app.getVersion())) {
-      status.send({
-        state: 'error',
-        ...updaterCodedMessage('forkManualInstallOnly'),
-        userInitiated: true
-      })
-      return
-    }
     const team = settings.teamPolicy()
     if (isTeamUpdatesDisabled(team, app.getVersion())) {
       status.send({
@@ -210,6 +279,17 @@ export class UpdateChecks {
       status.send({
         state: 'error',
         ...updaterCodedMessage('teamUpdatePolicy'),
+        userInitiated: true
+      })
+      return
+    }
+    if (isForkReleaseVersion(app.getVersion())) {
+      if (check.runForkCheck(true, options)) {
+        return
+      }
+      status.send({
+        state: 'error',
+        ...updaterCodedMessage('forkManualInstallOnly'),
         userInitiated: true
       })
       return

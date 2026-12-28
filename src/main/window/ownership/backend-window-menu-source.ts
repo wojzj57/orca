@@ -46,7 +46,8 @@ export function createBackendWindowMenuSource(
   let disposed = false
 
   const titleCore = installWindowTitleCoordinator({
-    describeWindowTitle: (windowKey) => titles.get(windowKey) ?? windowKey,
+    describeWindowTitle: (windowKey) =>
+      titles.get(windowKey) ?? (windowKey === MAIN_WINDOW_KEY ? '' : windowKey),
     describeAllWindowTitles: () => titles
   })
   const { coordinator } = titleCore

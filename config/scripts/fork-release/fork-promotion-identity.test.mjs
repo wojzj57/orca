@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { parse } from 'yaml'
 import { describe, expect, it } from 'vitest'
 import { planPromotion } from './plan-fork-promotion.mjs'
-import { publish, readPublicationAssets } from './publish-fork-release.mjs'
+import { publish, readPublicationAssets, runReleaseCommand } from './publish-fork-release.mjs'
 import { createSimulatedApi, simulatePublication } from './simulate-fork-release.mjs'
 import {
   FORK_BUILD_TARGET,
@@ -61,7 +61,7 @@ function identityFor(selected) {
   )
 }
 
-async function publishArgs({ api, identity, commit = COMMIT, sourceTag = SOURCE }) {
+function writePromotionArtifacts(commit, sourceTag) {
   const { assets } = buildStableManifestAssets({
     tag: TAG,
     version: VERSION,
@@ -93,6 +93,20 @@ async function publishArgs({ api, identity, commit = COMMIT, sourceTag = SOURCE 
     releaseDate: '2026-12-21T00:00:00.000Z'
   }
   writeFileSync(join(dir, 'windows-x64-build.json'), JSON.stringify(localEvidence, null, 2))
+  return { dir, localEvidence, digest }
+}
+
+function runPromotion(api, identity, sourceTag = SOURCE) {
+  const { dir } = writePromotionArtifacts(COMMIT, sourceTag)
+  return runReleaseCommand(
+    ['publish', 'b', BASE, COMMIT, dir, sourceTag],
+    { [PROMOTION_IDENTITY_ENV]: identity },
+    () => api
+  )
+}
+
+async function publishArgs({ api, identity, commit = COMMIT, sourceTag = SOURCE }) {
+  const { dir, localEvidence, digest } = writePromotionArtifacts(commit, sourceTag)
   return {
     api,
     lane: 'b',
@@ -100,7 +114,7 @@ async function publishArgs({ api, identity, commit = COMMIT, sourceTag = SOURCE 
     version: VERSION,
     baseVersion: BASE,
     commit,
-    bytes: installer.length,
+    bytes: localEvidence.bytes,
     digest,
     notes: buildReleaseNotes({
       version: VERSION,
@@ -202,6 +216,37 @@ describe('trusted promotion identity contract', () => {
 })
 
 describe('promotion identity behavior through real production functions', () => {
+  it('promotes the planned a3 through the command environment even with a newer a4', async () => {
+    const { api, state } = createSimulatedApi({ scenario: 'command' })
+    await seed(api, state)
+    await simulatePublication({
+      api,
+      state,
+      lane: 'a',
+      baseVersion: BASE,
+      commit: 'b'.repeat(40),
+      artifactDir: DIR
+    })
+    const sourceTag = 'v1.4.313-a3'
+    const plan = await planPromotion({ api, env: { SOURCE_TAG: sourceTag } })
+    expect(plan.commit).toBe(COMMIT)
+    await runPromotion(api, plan.selectedIdentity, sourceTag)
+    expect(state.releases.find((item) => item.tag_name === TAG)).toMatchObject({
+      target_commitish: COMMIT,
+      draft: false,
+      prerelease: false,
+      body: expect.stringContaining('Promoted from: v1.4.313-a3')
+    })
+  })
+  it('refuses missing, malformed or already parsed plan inputs before reserving a tag', async () => {
+    const { api, state } = createSimulatedApi({ scenario: 'invalid-plan' })
+    await seed(api, state)
+    const parsed = parsePromotionIdentity(await plannedIdentity(api))
+    for (const input of [undefined, '{', '{}', parsed]) {
+      await expect(runPromotion(api, input)).rejects.toThrow(/promotion identity/i)
+    }
+    expect(state.tags[`refs/tags/${TAG}`]).toBeUndefined()
+  })
   it('passes normally with an unchanged selected a release', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'normal' })
     await seed(api, state)
@@ -224,9 +269,10 @@ describe('promotion identity behavior through real production functions', () => 
     expect(() =>
       assertSourceMatchesPlan({ selected, sourceTag: SOURCE, selectedCommit: COMMIT, identity })
     ).toThrow(/installer identity changed after the plan/)
-    await expect(publish(await publishArgs({ api, identity }))).rejects.toThrow(
+    await expect(runPromotion(api, identity)).rejects.toThrow(
       /installer identity changed after the plan/
     )
+    expect(state.tags[`refs/tags/${TAG}`]).toBeUndefined()
     expect(state.releases.some((item) => item.tag_name === TAG)).toBe(false)
     expect(state.patches.every((patch) => parseReleaseTag(patch.tag)?.lane === 'a')).toBe(true)
   })
@@ -265,7 +311,7 @@ describe('promotion identity behavior through real production functions', () => 
       /notes declare a different version/
     )
   })
-  it('stops before the draft is turned final when the source changes after staging', async () => {
+  it('keeps an already published release read-only on retry', async () => {
     const { api, state } = createSimulatedApi({ scenario: 'late-change' })
     await seed(api, state)
     const identity = await plannedIdentity(api)
@@ -309,21 +355,14 @@ describe('promotion identity behavior through real production functions', () => 
     const { api, state } = createSimulatedApi({ scenario: 'final-turn-change' })
     await seed(api, state)
     const identity = await plannedIdentity(api)
-    const plannedDigest = parsePromotionIdentity(identity).assetSha256
-    await publish(await publishArgs({ api, identity }))
-    const published = state.releases.find((item) => item.tag_name === TAG)
-    published.draft = true
-    const untagged = `untagged-${'d'.repeat(20)}`
-    published.html_url = `https://github.com/wojzj57/orca/releases/tag/${untagged}`
-    for (const asset of published.assets) {
-      asset.browser_download_url = `https://github.com/wojzj57/orca/releases/download/${untagged}/${asset.name}`
+    const listReleases = api.listReleases
+    api.listReleases = async () => {
+      if (state.releases.some((item) => item.tag_name === TAG && item.draft)) {
+        replaceSourceAsset(state)
+      }
+      return listReleases()
     }
-    expect(parsePromotionIdentity(identity).assetSha256).toBe(plannedDigest)
-    // Replace the source after the draft is fully staged but before final promotion.
-    replaceSourceAsset(state)
-    const selected = (await api.listReleases()).find((item) => item.tag_name === SOURCE)
-    expect(selected.assets[0].digest.slice(7)).not.toBe(plannedDigest)
-    await expect(publish(await publishArgs({ api, identity }))).rejects.toThrow(
+    await expect(runPromotion(api, identity)).rejects.toThrow(
       /installer identity changed after the plan/
     )
     expect(state.releases.find((item) => item.tag_name === TAG).draft).toBe(true)

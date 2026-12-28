@@ -1,8 +1,10 @@
 // COMPAT(win-onehop-bridge): remove once SignPath->Azure switch completes and bridge release B is retired.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import { errorMessage } from '../../../shared/errors/error-message'
+import { isForkReleaseVersion } from '../../../shared/updater/fork-release-update-policy'
 import type { ElectronAutoUpdater } from '../electron-updater-loader'
 import type { ResolvedDefaultReleaseFeed } from '../releases/resolve-default-release-feed'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
@@ -85,6 +87,9 @@ export async function readWindowsUpdateOrigin(resourcesPath: string): Promise<st
 
 /** Cheap pre-gate: returns the origin version only when it exists and is strictly below the bridge floor. */
 export async function readPreBridgeUpdateOrigin(resourcesPath: string): Promise<string | null> {
+  if (isForkReleaseVersion(getAppEnvironment().getVersion())) {
+    return null
+  }
   const origin = await readWindowsUpdateOrigin(resourcesPath)
   return origin && compareVersions(origin, WINDOWS_SIGNING_BRIDGE_FLOOR) < 0 ? origin : null
 }

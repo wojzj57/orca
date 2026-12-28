@@ -19954,7 +19954,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca Agent ダッシュボード"
+              "title": "{{appName}} Agent ダッシュボード"
             }
           }
         },
@@ -31134,7 +31134,7 @@
     "unavailable": "このメディアファイルを再生できません。ファイルが利用できないか、コーデックが対応していない可能性があります。"
   },
   "menu": {
-    "about": "Orca について",
+    "about": "{{appName}} について",
     "appearance": "外観",
     "bringAllToFront": "すべてを手前に移動",
     "checkForUpdates": "アップデートを確認…",
@@ -31142,12 +31142,12 @@
     "cut": "切り取り",
     "edit": "編集",
     "exit": "終了",
-    "exploreOrca": "Orca を探索",
+    "exploreOrca": "{{appName}} を探索",
     "file": "ファイル",
     "forceReload": "強制リロード",
-    "gettingStarted": "Orca を使い始める",
+    "gettingStarted": "{{appName}} を使い始める",
     "help": "ヘルプ",
-    "hide": "Orca を非表示",
+    "hide": "{{appName}} を非表示",
     "hideOthers": "ほかを非表示",
     "mainWindow": "メインウィンドウ",
     "minimize": "最小化",
@@ -31179,7 +31179,7 @@
     "unhide": "すべて表示",
     "view": "表示",
     "window": "ウィンドウ",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "ズーム",
     "zoomIn": "ズームイン",
     "zoomOut": "ズームアウト"
@@ -31202,7 +31202,7 @@
       "appIconImage": "アプリアイコン画像",
       "audio": "音声",
       "cookieFiles": "Cookie ファイル",
-      "dashboardTitle": "Orca Agent ダッシュボード",
+      "dashboardTitle": "{{appName}} Agent ダッシュボード",
       "images": "画像",
       "importCookies": "Cookie のインポート",
       "importGhosttyConfig": "Ghostty 設定のインポート",
@@ -31214,7 +31214,7 @@
       "pickAppIcon": "アプリアイコンを選択",
       "pickPet": "ペットを選択",
       "repoIconImages": "リポジトリアイコン画像",
-      "spaceTitle": "Orca スペースベータ",
+      "spaceTitle": "{{appName}} スペースベータ",
       "warpThemeYaml": "Warp テーマ YAML"
     },
     "pet": {
@@ -35755,12 +35755,12 @@
     "workspaceName": "ワークスペース名"
   },
   "tray": {
-    "activityWaiting": "Orca - 未読のアクティビティあり",
+    "activityWaiting": "{{appName}} - 未読のアクティビティあり",
     "activityWaitingSuffix": "未読のアクティビティあり",
     "minimizeNotice": {
-      "body": "Orca はシステムトレイで引き続き実行中です"
+      "body": "{{appName}} はシステムトレイで引き続き実行中です"
     },
-    "openOrca": "Orca を開く",
+    "openOrca": "{{appName}} を開く",
     "quit": "終了"
   },
   "ui": {

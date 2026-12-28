@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { beforeEach, expect, it } from 'vitest'
 import type { EnrichedAgentHookEventPayload } from '../../../agent-hooks/server/rows/status-row-types'
 import { withBoundPane } from '../layout/bind-first-pane.test-fixture'
 import {
@@ -6,6 +6,18 @@ import {
   WORKTREE_ID
 } from '../layout/orca-runtime-layout-owner-start-fixture'
 import { recoverRebootedTerminalTurns } from './rebooted-terminal-turns'
+import {
+  installStartupWorkerFixture,
+  primeScene
+} from '../../../orcab-recovery/data/startup-control.test-fixture'
+import { createRecoveryTestScene } from '../../../orcab-recovery/data/data-recovery.test-fixture'
+
+installStartupWorkerFixture()
+beforeEach(async () => {
+  const scene = createRecoveryTestScene()
+  await primeScene(scene)
+  return scene.cleanup
+})
 
 it('only continues the interrupted lead and restores a permission wait without input', async () => {
   const { runtime, store, session, spawn } = setupLayoutOwnerRuntime()

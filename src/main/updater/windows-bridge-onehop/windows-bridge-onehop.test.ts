@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { UpdateInfo } from 'electron-updater'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { readPreBridgeUpdateOrigin, WINDOWS_UPDATE_ORIGIN_FILENAME } from './config'
 import {
   evaluateOneHopEligibility,
   oneHopStateFilePath,
@@ -20,6 +22,7 @@ async function makeTempDir(): Promise<string> {
 }
 
 afterEach(async () => {
+  vi.restoreAllMocks()
   vi.useRealTimers()
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()
@@ -53,6 +56,26 @@ function makeUpdateInfo(version: string): UpdateInfo {
 }
 
 describe('evaluateOneHopEligibility', () => {
+  it.each(['1.4.307-a1', '1.4.307-b1'])(
+    'excludes %s from the public signing bridge even when updates are forced',
+    async (currentVersion) => {
+      const dir = await makeTempDir()
+      await writeFile(join(dir, WINDOWS_UPDATE_ORIGIN_FILENAME), '1.4.306', 'utf8')
+      const version = vi.spyOn(getAppEnvironment(), 'getVersion').mockReturnValue('1.4.307')
+      expect(await readPreBridgeUpdateOrigin(dir)).toBe('1.4.306')
+      version.mockReturnValue(currentVersion)
+      expect(await readPreBridgeUpdateOrigin(dir)).toBeNull()
+      expect(
+        evaluateOneHopEligibility(
+          makeEligibilityInput({
+            currentVersion,
+            teamPolicy: { orgIds: ['org-1'], forceUpdates: true }
+          })
+        )
+      ).toEqual({ eligible: false, reason: 'updates-disabled' })
+    }
+  )
+
   it('triggers only on first launch after updating from < 1.4.307 and enforces policies', () => {
     expect(evaluateOneHopEligibility(makeEligibilityInput())).toEqual({
       eligible: true,

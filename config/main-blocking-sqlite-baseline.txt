@@ -8,7 +8,6 @@
 13 src/main/ai-vault/parse-cache/session-scope-cwds-table.ts
 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
 2 src/main/bots/chats/bot-launch-sync.ts
-8 src/main/bots/items/bot-items-edits.ts
 2 src/main/bots/items/bot-items-linked-worker-print-reads.ts
 2 src/main/bots/items/bot-items-linked-worker-prints.ts
 17 src/main/bots/requests/bot-replaced-home-requests.ts

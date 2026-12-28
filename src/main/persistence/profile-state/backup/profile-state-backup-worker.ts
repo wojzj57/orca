@@ -4,10 +4,7 @@ import { profileStateBackupTemporaryPath } from './profile-state-backup-temporar
 import { profileStateDatabaseFiles } from '../database/profile-state-storage-classification'
 import { dirname, join } from 'node:path'
 import { spawnWorkerThread } from '../../../worker-threads/worker-thread-spawn'
-import {
-  currentWorkerEntryLayout,
-  resolveWorkerThreadEntryPath
-} from '../../../worker-threads/worker-thread-entry-path'
+import { profileStateBackupEntryPath } from './profile-state-backup-entry-path'
 import { type ProfileStateBackupJob, writeProfileStateBackup } from './profile-state-backup-job'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
@@ -15,7 +12,7 @@ const WORKER_FILENAME = 'profile-state-backup-worker-entry.js'
 const BACKUP_TIMEOUT_MS = 10 * 60_000
 
 export function resolveProfileStateBackupWorkerPath(moduleDir = __dirname): string {
-  const entry = resolveWorkerThreadEntryPath(currentWorkerEntryLayout(moduleDir), WORKER_FILENAME)
+  const entry = profileStateBackupEntryPath(moduleDir)
   // Rollup can place this launcher in a shared chunk beside the worker entries.
   return [entry, join(dirname(entry), '..', WORKER_FILENAME)].find(existsSync) ?? entry
 }
@@ -36,7 +33,7 @@ export async function runProfileStateBackupWorker(
   options: { workerPath?: string; timeoutMs?: number; signal?: AbortSignal } = {}
 ): Promise<void> {
   options.signal?.throwIfAborted()
-  const temporaryPath = profileStateBackupTemporaryPath(job.targetPath)
+  const temporaryPath = job.temporaryPath ?? profileStateBackupTemporaryPath(job.targetPath)
   try {
     await new Promise<void>((resolve, reject) => {
       const workerPath = options.workerPath ?? resolveProfileStateBackupWorkerPath()
@@ -85,8 +82,10 @@ export async function runProfileStateBackupWorker(
       })
     })
   } finally {
-    await Promise.all(
-      profileStateDatabaseFiles(temporaryPath).map((path) => rm(path, { force: true }))
-    )
+    if (job.temporaryPath === undefined) {
+      await Promise.all(
+        profileStateDatabaseFiles(temporaryPath).map((path) => rm(path, { force: true }))
+      )
+    }
   }
 }

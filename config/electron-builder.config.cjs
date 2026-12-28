@@ -196,6 +196,10 @@ const isWindowsBuild = isWindowsElectronBuilderTarget()
 // Only the fork's Windows x64 release packages carry this identity file.
 const FORK_IDENTITY_SOURCE = 'resources/orca-fork-identity.json'
 const FORK_IDENTITY_FILE = 'orca-fork-identity.json'
+const {
+  ORCAB_DISPLAY_NAME,
+  orcabRecoveryExtraResources
+} = require('./scripts/orcab-recovery/orcab-installer-contract.cjs')
 // The verify gate loads this config on a Linux runner with only ORCA_FORK_RELEASE set, so the
 // identity resource cannot depend on the host platform; keep it off explicit non-Windows targets.
 const isWindowsX64ForkRelease =
@@ -334,11 +338,18 @@ const MARKDOWN_FILE_EXTENSIONS = ['md', 'markdown', 'mdx']
 const TABULAR_FILE_EXTENSIONS = ['csv', 'tsv']
 
 // Config loads without unused Windows addons; beforePack enforces target natives. Only @vscode/windows-process-tree has os:win32; workspace links prove no binary exists.
-const windowsRuntimeResources = existsSync(
+const windowsRuntimePlan = existsSync(
   join(__dirname, '..', 'node_modules', '@vscode', 'windows-process-tree', 'package.json')
 )
   ? createPackagedRuntimeNodeModuleResources('win32')
   : []
+const windowsRuntimeResources =
+  isWindowsX64ForkRelease && windowsRuntimePlan.length
+    ? require('./scripts/orcab-recovery/runtime-dependency-layout.cjs').forkWindowsRuntimeResources(
+        windowsRuntimePlan,
+        readPackage
+      )
+    : windowsRuntimePlan
 
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
@@ -375,7 +386,9 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
+  // Windows x64 Fork releases display Orcab; the executable, CLI, protocol, app.name and
+  // userData path remain Orca so commands, identity checks and existing habits keep working.
+  productName: isWindowsX64ForkRelease ? ORCAB_DISPLAY_NAME : 'Orca',
   protocols: [{ name: 'Orca', schemes: ['orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
@@ -466,7 +479,9 @@ module.exports = {
     '!resources/{gremlin,opencode,claude}.webp',
     '!resources/ghostty.svg',
     '!resources/openclaude-logo.png',
-    '!resources/icon-source{,/**/*}'
+    '!resources/icon-source{,/**/*}',
+    // Keep historical installer staging directories out of the application archive.
+    '!resources/build/orcab-recovery{,/**/*}'
   ],
   // Node-mode CLI/daemon/foreign SQLite reader/serve entries cannot read asar; unpack their shared/main dependencies too.
   // Keep out/package.json’s CommonJS boundary and remote CLI WebSocket/E2EE deps. Electron-only workers may stay packed.
@@ -533,14 +548,26 @@ module.exports = {
     'out/main/chunks/!(*.js)',
     'out/renderer/**',
     'out/mobile-web/**',
-    'resources/**'
+    'resources/**',
+    // NSIS carries the staged recovery exe as its own File payload; never duplicate build inputs.
+    '!resources/build/**'
   ],
   artifactBuildCompleted: async ({ file, arch, target }) => {
     if (file.endsWith('.AppImage')) {
       verifyStaticAppImagePackage(file, arch)
     }
     if (file.endsWith('.exe') && (!target || target.name === 'nsis')) {
-      await verifyWindowsInstallerArchive(file)
+      if (isWindowsX64ForkRelease) {
+        const { inspectPackagedAsar } =
+          await import('./scripts/orcab-recovery/assemble-fork-recovery.mjs')
+        const inspected = inspectPackagedAsar({ root: resolve(__dirname, '..'), installer: file })
+        if (inspected.problems.length) {
+          throw new Error(inspected.problems.join(' '))
+        }
+        await verifyWindowsInstallerArchive(inspected.archive)
+      } else {
+        await verifyWindowsInstallerArchive(file)
+      }
     }
   },
   // electron-builder calls this with the context alone. The second parameter is the bundle root,
@@ -1011,6 +1038,9 @@ module.exports = {
         to: 'computer-use-windows/runtime.ps1'
       },
       ...(isWindowsX64ForkRelease ? [{ from: FORK_IDENTITY_SOURCE, to: FORK_IDENTITY_FILE }] : []),
+      // Independent recovery entry: outside app.asar, user data and the updater cache, so a
+      // damaged main program cannot take the offline rollback UI with it.
+      ...(isWindowsX64ForkRelease ? orcabRecoveryExtraResources() : []),
       featureWallResources
     ]
   },
@@ -1277,6 +1307,12 @@ function stampPackagedCliVersion(resourcesDir, version) {
     throw new Error(`Missing unpacked CLI package boundary: ${packageJsonPath}`)
   }
   const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
+  if (isWindowsX64ForkRelease) {
+    if (packageJson.version !== version) {
+      throw new Error('The unpacked CLI version differs from the Fork installer.')
+    }
+    return
+  }
   writeFileSync(packageJsonPath, `${JSON.stringify({ ...packageJson, version }, null, 2)}\n`)
 }
 

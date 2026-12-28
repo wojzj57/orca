@@ -30,14 +30,18 @@ export class UpdateCheckRun {
   }
 
   /** The Fork strategy owns discovery and trust; its statuses never start a native check. */
-  runForkCheck(userInitiated: boolean): boolean {
-    if (!this.updater.fork.isApplicable()) {
+  runForkCheck(userInitiated: boolean, options?: UpdateCheckOptions): boolean {
+    const { fork } = this.updater
+    if (!fork.isApplicable()) {
+      return false
+    }
+    if (options?.targetTag || options?.localBuild) {
       return false
     }
     if (this.isLaunchPending || this.attempts.activeId !== null) {
       return true
     }
-    this.updater.fork.check(userInitiated)
+    fork.check(userInitiated)
     return true
   }
 

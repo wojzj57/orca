@@ -24,7 +24,7 @@ import {
 import { BotItemError } from '../../../../../bots/items/bot-item-error'
 import { botItemListScope } from '../../../../../bots/items/bot-item-access'
 import { botHomeFolder } from '../../../../../bots/workspaces/bot-home'
-import { assertBotItemVersion } from '../../../../../bots/items/bot-items-edits'
+import { assertBotItemVersion } from '../../../../../bots/items/bot-items-input'
 import type {
   BotItemReassignTarget,
   BotItemRecord

@@ -1,4 +1,6 @@
 import { app } from 'electron'
+import { isForkReleaseVersion } from '#shared/updater/fork-release-update-policy'
+import type { ForkEntrancePolicy } from './fork-entrance-policy'
 import {
   getVersionChannel,
   hasDedicatedReleaseRepo,
@@ -14,6 +16,7 @@ import {
 } from '../../../shared/updater/profile-state-build-compatibility'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { AvailableUpdate } from '../lifecycle/available-update'
+import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import { UpdaterCodedError, updaterErrorMessage } from '../lifecycle/updater-coded-error'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
@@ -51,6 +54,8 @@ export class ChosenBuildChecks {
       status: UpdateStatusPublisher
       results: UpdateCheckResults
       nudges: UpdateNudgeCampaign
+      settings: UpdaterSettings
+      forkEntrance: ForkEntrancePolicy
     }
   ) {}
 
@@ -110,6 +115,11 @@ export class ChosenBuildChecks {
   }
 
   async list(channel: ReleaseChannel, options?: ReleaseBuildListOptions): Promise<ReleaseBuild[]> {
+    // The public channel picker can reach IPC before updater setup or version discovery.
+    if (isForkReleaseVersion(app.getVersion())) {
+      this.updater.forkEntrance.assertBuildSelectionAllowed()
+      return []
+    }
     return this.releaseBuildCache.list(channel, options)
   }
 

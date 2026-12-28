@@ -30,7 +30,7 @@ const DOT_STATES = hostUnionArms<AgentDotState>({
   permission: true
 })
 
-const AUTOMATION_RUN_STATUSES = hostUnionArms<AutomationRunStatus>({
+export const AUTOMATION_RUN_STATUSES = hostUnionArms<AutomationRunStatus>({
   pending: true,
   dispatching: true,
   dispatched: true,

@@ -31,6 +31,7 @@ import type { ScopedWorktreeReads } from './scoped-worktree-row-resolution'
 import { visibleWorktreeSnapshot } from './visible-worktree-snapshot'
 import { workspaceAsWorktreeRow } from './workspace-as-worktree-row'
 import type {
+  WindowTitleWorktrees,
   WorkspaceLookups as Lookups,
   WorkspaceLookupsDeps
 } from './workspace-lookups-contract'
@@ -39,6 +40,10 @@ const DEFAULT_WORKTREE_LIST_LIMIT = 200
 
 export class WorkspaceLookupsPart implements Lookups {
   readonly resolvedWorktrees = new RuntimeResolvedWorktreeCache()
+
+  get windowTitleWorktrees(): WindowTitleWorktrees {
+    return this.resolvedWorktrees
+  }
   private readonly storeAccess = {
     getStore: () => this.deps.host.store,
     requireStore: () => this.deps.host.requireStore()

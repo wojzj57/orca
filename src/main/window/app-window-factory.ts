@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { release } from 'node:os'
 import { mainI18n } from '../i18n/main-i18n'
+import { isForkBrand } from '../app-lifecycle/identity/fork-brand'
 import { app, BrowserWindow, nativeTheme } from 'electron'
 import { desktopPreloadPath, desktopRendererHtmlPath } from './desktop-bundle-paths'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
@@ -295,7 +296,10 @@ export function openAppWindow(options: OpenAppWindowOptions): BrowserWindow {
       window.setTitle(options.title())
     }
   }
-  mainI18n.on('languageChanged', updateTitle)
+  // Full Fork windows already refresh the current ownership title and glyph via the coordinator.
+  if (companion || !isForkBrand()) {
+    mainI18n.on('languageChanged', updateTitle)
+  }
 
   window.on('closed', () => {
     mainI18n.off('languageChanged', updateTitle)

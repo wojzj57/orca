@@ -19851,7 +19851,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca Ajan Panosu"
+              "title": "{{appName}} Ajan Panosu"
             }
           }
         },
@@ -30902,7 +30902,7 @@
     "unavailable": "Bu medya dosyası oynatılamıyor. Dosya kullanılamıyor olabilir veya desteklenmeyen bir codec kullanıyor olabilir."
   },
   "menu": {
-    "about": "Orca hakkında",
+    "about": "{{appName}} hakkında",
     "appearance": "Görünüm",
     "bringAllToFront": "Tümünü Öne Getir",
     "checkForUpdates": "Güncellemeleri Kontrol Et...",
@@ -30910,12 +30910,12 @@
     "cut": "Kes",
     "edit": "Düzenle",
     "exit": "Çıkış",
-    "exploreOrca": "Orca'yı Keşfet",
+    "exploreOrca": "{{appName}}'yı Keşfet",
     "file": "Dosya",
     "forceReload": "Zorla Yenile",
-    "gettingStarted": "Orca ile Başlarken",
+    "gettingStarted": "{{appName}} ile Başlarken",
     "help": "Yardım",
-    "hide": "Orca’yı gizle",
+    "hide": "{{appName}}’yı gizle",
     "hideOthers": "Diğerlerini gizle",
     "mainWindow": "Ana Pencere",
     "minimize": "Simge durumuna küçült",
@@ -30947,7 +30947,7 @@
     "unhide": "Tümünü göster",
     "view": "Görünüm",
     "window": "Pencere",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "Pencereyi büyüt",
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır"
@@ -30970,7 +30970,7 @@
       "appIconImage": "Uygulama simgesi görseli",
       "audio": "Ses",
       "cookieFiles": "Çerez Dosyaları",
-      "dashboardTitle": "Orca Ajan Panosu",
+      "dashboardTitle": "{{appName}} Ajan Panosu",
       "images": "Görseller",
       "importCookies": "Çerezleri İçe Aktar",
       "importGhosttyConfig": "Ghostty yapılandırmasını içe aktar",
@@ -30982,7 +30982,7 @@
       "pickAppIcon": "Uygulama simgesini seç",
       "pickPet": "Evcil hayvan seçin",
       "repoIconImages": "Repo simgesi görselleri",
-      "spaceTitle": "Orca Space Beta",
+      "spaceTitle": "{{appName}} Space Beta",
       "warpThemeYaml": "Warp teması YAML dosyası"
     }
   },
@@ -35450,12 +35450,12 @@
     "workspaceName": "Çalışma alanı adı"
   },
   "tray": {
-    "activityWaiting": "Orca - etkinlik bekleniyor",
+    "activityWaiting": "{{appName}} - etkinlik bekleniyor",
     "activityWaitingSuffix": "etkinlik bekleniyor",
     "minimizeNotice": {
-      "body": "Orca sistem tepsisinde çalışmaya devam ediyor"
+      "body": "{{appName}} sistem tepsisinde çalışmaya devam ediyor"
     },
-    "openOrca": "Orca'yı Aç",
+    "openOrca": "{{appName}}'yı Aç",
     "quit": "Çıkış"
   },
   "ui": {

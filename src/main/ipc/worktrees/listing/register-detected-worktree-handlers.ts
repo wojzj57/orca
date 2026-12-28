@@ -1,4 +1,5 @@
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
+import { beginDetectedTitleListing } from '../../../window/detected-worktree-title'
 import type { DetectedWorktreeListResult } from '../../../../shared/worktree/types'
 import type {
   HostQualifiedDetectedWorktreeResult,
@@ -86,6 +87,10 @@ export function registerDetectedWorktreeHandlers(
             }, DETECTED_WORKTREE_PROVIDER_TIMEOUT_MS)
           : undefined
         try {
+          const observe =
+            parsedHost?.kind === 'local'
+              ? beginDetectedTitleListing(context.runtime, args.repoId)
+              : undefined
           const providerResult = listHostQualifiedDetectedWorktrees(
             store,
             args,
@@ -96,9 +101,13 @@ export function registerDetectedWorktreeHandlers(
                 }
               : undefined
           )
-          return abortedResult
+          const reply = abortedResult
             ? await Promise.race([providerResult, abortedResult])
             : await providerResult
+          if (observe && reply.status === 'complete' && reply.authority.kind === 'local') {
+            observe(reply.result)
+          }
+          return reply
         } finally {
           if (timeout) {
             clearTimeout(timeout)

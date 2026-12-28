@@ -1,5 +1,6 @@
 import type { UpdateCheckOptions } from '../../shared/updater/update-status-types'
 import { ChosenBuildChecks } from './checks/chosen-build-checks'
+import { ForkEntrancePolicy } from './checks/fork-entrance-policy'
 import { UpdateCheckFailures } from './checks/update-check-failures'
 import { UpdateCheckMonitors } from './checks/update-check-monitors'
 import { UpdateCheckResults } from './checks/update-check-results'
@@ -22,6 +23,7 @@ import { UpdateNudgeCampaign } from './nudges/update-nudge-campaign'
 import { ReleaseFeedPin } from './releases/release-feed-pin'
 import { UpdateFeed } from './releases/update-feed'
 import { ForkUpdateManager } from './fork-release/fork-update-manager'
+import { updaterShutdownSignal } from './lifecycle/updater-setup-registration'
 
 export type UpdaterCollaborators = ReturnType<typeof createUpdaterCollaborators>
 
@@ -96,11 +98,29 @@ export function createUpdaterCollaborators() {
     results,
     nudges
   })
-  const chosenBuilds = new ChosenBuildChecks({ feed, available, check, status, results, nudges })
+  const forkEntrance: ForkEntrancePolicy = new ForkEntrancePolicy({
+    fork,
+    settings,
+    status,
+    schedule,
+    teamRules
+  })
+  const chosenBuilds = new ChosenBuildChecks({
+    settings,
+    feed,
+    available,
+    check,
+    status,
+    results,
+    nudges,
+    forkEntrance
+  })
   const checks: UpdateChecks = new UpdateChecks({
     settings,
     feed,
     check,
+    fork,
+    forkEntrance,
     status,
     schedule,
     results,
@@ -112,6 +132,7 @@ export function createUpdaterCollaborators() {
     handoff,
     macStaging
   })
+  forkEntrance.connectChecks(checks)
   const monitors = new UpdateCheckMonitors({
     settings,
     check,
@@ -121,8 +142,16 @@ export function createUpdaterCollaborators() {
     checks,
     teamRules,
     nudges,
-    fork
+    fork,
+    forkEntrance
   })
+  forkEntrance.connectMonitors(monitors)
+  fork.onIdentityReadFailed = () => checks.noteForkIdentityRetry()
+  fork.onIdentityResolved = () => {
+    if (!updaterShutdownSignal.aborted) {
+      forkEntrance.rearmCadence()
+    }
+  }
 
   // Installing.
   const quitTimeInstall = new QuitTimeInstall({ settings, feed, status, teamRules })

@@ -19967,7 +19967,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca 智能体仪表板"
+              "title": "{{appName}} 智能体仪表板"
             }
           }
         },
@@ -31291,7 +31291,7 @@
     "unavailable": "无法播放此媒体文件，文件可能不可用或使用了不支持的编解码器"
   },
   "menu": {
-    "about": "关于 Orca",
+    "about": "关于 {{appName}}",
     "appearance": "外观",
     "bringAllToFront": "前置全部窗口",
     "checkForUpdates": "检查更新...",
@@ -31299,12 +31299,12 @@
     "cut": "剪切",
     "edit": "编辑",
     "exit": "退出",
-    "exploreOrca": "探索 Orca",
+    "exploreOrca": "探索 {{appName}}",
     "file": "文件",
     "forceReload": "强制重新加载",
-    "gettingStarted": "Orca 入门",
+    "gettingStarted": "{{appName}} 入门",
     "help": "帮助",
-    "hide": "隐藏 Orca",
+    "hide": "隐藏 {{appName}}",
     "hideOthers": "隐藏其他",
     "mainWindow": "主窗口",
     "minimize": "最小化",
@@ -31336,7 +31336,7 @@
     "unhide": "全部显示",
     "view": "查看",
     "window": "窗口",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "缩放",
     "zoomIn": "放大",
     "zoomOut": "缩小"
@@ -31359,7 +31359,7 @@
       "appIconImage": "应用程序图标图片",
       "audio": "音频",
       "cookieFiles": "Cookie 文件",
-      "dashboardTitle": "Orca 智能体仪表盘",
+      "dashboardTitle": "{{appName}} 智能体仪表盘",
       "images": "图片",
       "importCookies": "导入 Cookie",
       "importGhosttyConfig": "导入 Ghostty 配置",
@@ -31371,7 +31371,7 @@
       "pickAppIcon": "选择应用程序图标",
       "pickPet": "选择宠物",
       "repoIconImages": "仓库图标图片",
-      "spaceTitle": "Orca 空间测试版",
+      "spaceTitle": "{{appName}} 空间测试版",
       "warpThemeYaml": "Warp 主题 YAML"
     },
     "pet": {
@@ -35958,12 +35958,12 @@
     "workspaceName": "工作区名称"
   },
   "tray": {
-    "activityWaiting": "Orca - 活动等待中",
+    "activityWaiting": "{{appName}} - 活动等待中",
     "activityWaitingSuffix": "有待处理活动",
     "minimizeNotice": {
-      "body": "Orca 仍在系统托盘中运行"
+      "body": "{{appName}} 仍在系统托盘中运行"
     },
-    "openOrca": "打开 Orca",
+    "openOrca": "打开 {{appName}}",
     "quit": "退出"
   },
   "ui": {

@@ -44,6 +44,23 @@ export function ownsOrcadProfileDirectory(
   return false
 }
 
+export async function assertOwnedProfileLock(directory: string): Promise<void> {
+  for (const [path, record] of ownedProfileLocks) {
+    if (relative(dirname(path), directory) !== '') {
+      continue
+    }
+    const current = parseOrcadInstanceLockRecord((await readBoundedLockFileAsync(path)) ?? '')
+    if (
+      current?.nonce === record.nonce &&
+      current.pid === process.pid &&
+      ownedProfileLocks.get(path) === record
+    ) {
+      return
+    }
+  }
+  throw new Error('The shared Orca profile lock is missing, unreadable or held by another process.')
+}
+
 type OrcadLockBeat = 'held' | 'lost' | 'unproven'
 
 async function lockIsAbsent(lockPath: string): Promise<boolean> {

@@ -26,12 +26,6 @@ import {
   parseReleaseTag
 } from './fork-release-policy.mjs'
 import { assertUtcReleaseDate, resolveBuildSourceTag } from './fork-build-contract.mjs'
-import { assertForkUpdateFeed } from './fork-update-feed-contract.mjs'
-import {
-  assertBuilderOutput,
-  assertBuildArtifactTree,
-  writeBuildManifestAssets
-} from './fork-build-artifacts.mjs'
 
 const root = resolve(import.meta.dirname, '../../..')
 const require = createRequire(import.meta.url)
@@ -55,7 +49,7 @@ function runBootstrap(program, args, options = {}) {
   return result.stdout?.trim()
 }
 
-async function packageInstaller({ env, root, version, skipInstall, lane }) {
+async function packageInstaller({ env, root, version, skipInstall, lane, tag }) {
   const pnpm = resolvePnpmCliInvocation()
   if (!skipInstall) {
     runBootstrap(
@@ -105,6 +99,12 @@ async function packageInstaller({ env, root, version, skipInstall, lane }) {
   ) {
     throw new Error(`The Bun binary ${installedBun} is older than the repository pin ${pinnedBun}.`)
   }
+  const { assembleRecoveryPayload, verifyAssembledInstaller } =
+    await import('../orcab-recovery/assemble-fork-recovery.mjs')
+  const payload = assembleRecoveryPayload({ root })
+  if (!payload.ok) {
+    throw new Error(`Recovery payload assembly failed: ${payload.problems.join('; ')}`)
+  }
   if (!skipInstall) {
     runPnpm('--dir', 'mobile', 'install', '--frozen-lockfile')
   }
@@ -124,17 +124,10 @@ async function packageInstaller({ env, root, version, skipInstall, lane }) {
   // carries stale payload into the next NSIS archive.
   const { rmSync } = await import('node:fs')
   rmSync(join(root, 'dist'), { recursive: true, force: true })
-  runPnpm(
-    'exec',
-    'electron-builder',
-    '--config',
-    'config/electron-builder.config.cjs',
-    '--win',
-    'nsis',
-    '--x64',
-    '--publish',
-    'never'
-  )
+  // Programmatic build injects NSIS recovery defines via real PackagerOptions hook; publish never.
+  runBootstrap(process.execPath, ['config/scripts/orcab-recovery/run-electron-builder-fork.mjs'], {
+    env
+  })
 
   const dist = join(root, 'dist')
   if (readPeMachine(join(dist, appPath)) !== PE_MACHINE.x64) {
@@ -152,7 +145,18 @@ async function packageInstaller({ env, root, version, skipInstall, lane }) {
     throw new Error('A public update manifest must not be packaged by this pipeline.')
   }
   const packagedUpdateConfig = join(dist, 'win-unpacked/resources/app-update.yml')
+  const { assertForkUpdateFeed } = await import('./fork-update-feed-contract.mjs')
   assertForkUpdateFeed(readFileSync(packagedUpdateConfig, 'utf8'))
+  const verdict = verifyAssembledInstaller({ root, tag })
+  if (!verdict.ok) {
+    throw new Error(
+      `Assembled installer failed static verification: ${verdict.problems.join('; ')}`
+    )
+  }
+  const {
+    verifyWindowsInstallerArchive
+  } = require('../desktop-distribution/windows/verify-windows-installer-archive.cjs')
+  await verifyWindowsInstallerArchive(verdict.asarEvidence.archive)
   return { dist: join(root, 'dist'), packagedVersion }
 }
 
@@ -210,6 +214,7 @@ async function build(
     env,
     root,
     version,
+    tag,
     lane: parsed.lane,
     skipInstall: workflowEnv.ORCA_FORK_SKIP_INSTALL === '1'
   })
@@ -244,6 +249,8 @@ async function build(
   if (handoff.tag !== tag || handoff.commit !== commit) {
     throw new Error('Workflow package step identity differs from the build arguments.')
   }
+  const { assertBuilderOutput, assertBuildArtifactTree, writeBuildManifestAssets } =
+    await import('./fork-build-artifacts.mjs')
   assertBuilderOutput(readdirSync(dist), { lane: parsed.lane })
   writeBuildManifestAssets({
     dist,

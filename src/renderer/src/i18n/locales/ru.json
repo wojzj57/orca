@@ -20605,7 +20605,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Панель агентов Orca"
+              "title": "Панель агентов {{appName}}"
             }
           }
         },
@@ -32216,7 +32216,7 @@
     "unavailable": "Не удалось воспроизвести медиафайл. Возможно, файл недоступен или использует неподдерживаемый кодек."
   },
   "menu": {
-    "about": "О программе Orca",
+    "about": "О программе {{appName}}",
     "appearance": "Внешний вид",
     "bringAllToFront": "Все окна — на передний план",
     "checkForUpdates": "Проверить обновления…",
@@ -32224,12 +32224,12 @@
     "cut": "Вырезать",
     "edit": "Правка",
     "exit": "Выход",
-    "exploreOrca": "Возможности Orca",
+    "exploreOrca": "Возможности {{appName}}",
     "file": "Файл",
     "forceReload": "Перезагрузить без кеша",
-    "gettingStarted": "Начало работы с Orca",
+    "gettingStarted": "Начало работы с {{appName}}",
     "help": "Справка",
-    "hide": "Скрыть Orca",
+    "hide": "Скрыть {{appName}}",
     "hideOthers": "Скрыть остальные",
     "mainWindow": "Главное окно",
     "minimize": "Свернуть",
@@ -32261,7 +32261,7 @@
     "unhide": "Показать все",
     "view": "Вид",
     "window": "Окно",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "Изменить размер окна",
     "zoomIn": "Увеличить масштаб",
     "zoomOut": "Уменьшить масштаб"
@@ -32284,7 +32284,7 @@
       "appIconImage": "Изображение значка приложения",
       "audio": "Аудио",
       "cookieFiles": "Файлы cookie",
-      "dashboardTitle": "Панель агентов Orca",
+      "dashboardTitle": "Панель агентов {{appName}}",
       "images": "Изображения",
       "importCookies": "Импортировать файлы cookie",
       "importGhosttyConfig": "Импортировать конфигурацию Ghostty",
@@ -32296,7 +32296,7 @@
       "pickAppIcon": "Выберите значок приложения",
       "pickPet": "Выбрать питомца",
       "repoIconImages": "Изображения для значка репозитория",
-      "spaceTitle": "Orca Space (бета)",
+      "spaceTitle": "{{appName}} Space (бета)",
       "warpThemeYaml": "YAML темы Warp"
     },
     "pet": {
@@ -37122,12 +37122,12 @@
     "workspaceName": "Название рабочего пространства"
   },
   "tray": {
-    "activityWaiting": "Orca — ожидает вашего ответа",
+    "activityWaiting": "{{appName}} — ожидает вашего ответа",
     "activityWaitingSuffix": "ожидает вашего ответа",
     "minimizeNotice": {
-      "body": "Orca продолжает работать в системном трее"
+      "body": "{{appName}} продолжает работать в системном трее"
     },
-    "openOrca": "Открыть Orca",
+    "openOrca": "Открыть {{appName}}",
     "quit": "Выход"
   },
   "ui": {

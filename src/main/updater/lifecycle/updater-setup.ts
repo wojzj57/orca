@@ -43,7 +43,8 @@ import type {
   UpdateInstallTrigger
 } from './updater-state'
 import { resolveWindowsUpdateInstallDirectory } from './windows-update-install-directory'
-import { arePublicUpdatesDisabled } from '#shared/updater/fork-release-update-policy'
+import { isForkReleaseVersion } from '#shared/updater/fork-release-update-policy'
+import { updaterShutdownSignal } from './updater-setup-registration'
 
 export type UpdaterSetupOptions = UpdateNudgeStore &
   UpdaterSettingsSource & {
@@ -80,7 +81,14 @@ export class UpdaterSetup {
   }
 
   openForkReleasePage(): void {
-    this.updater.fork.openManualReleasePage()
+    const { status, settings, fork } = this.updater
+    if (
+      status.current.state === 'error' &&
+      status.current.messageCode === 'forkUnsignedOfficialRelease' &&
+      !settings.isTeamUpdatesDisabled()
+    ) {
+      fork.openManualReleasePage()
+    }
   }
 
   async resolveForkUpdateApplicability(): Promise<boolean> {
@@ -230,7 +238,7 @@ export class UpdaterSetup {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!app.isPackaged || updaterShutdownSignal.aborted) {
       return
     }
 
@@ -263,11 +271,7 @@ export class UpdaterSetup {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     // Fork official clients never call the upstream release feed; the manager owns discovery and trust.
-    if (
-      feed.source === 'release' &&
-      !arePublicUpdatesDisabled(app.getVersion()) &&
-      !fork.isApplicable()
-    ) {
+    if (feed.source === 'release' && !isForkReleaseVersion(app.getVersion())) {
       feed.pointAt('https://github.com/stablyai/orca/releases/latest/download')
     }
     if (this.isInitialized) {

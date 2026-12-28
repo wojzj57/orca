@@ -20270,7 +20270,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Tableau de bord des agents Orca"
+              "title": "Tableau de bord des agents {{appName}}"
             }
           }
         },
@@ -31667,7 +31667,7 @@
     "unavailable": "Impossible de lire ce fichier multimédia. Le fichier peut être indisponible ou utiliser un codec non pris en charge."
   },
   "menu": {
-    "about": "À propos d'Orca",
+    "about": "À propos d'{{appName}}",
     "appearance": "Apparence",
     "bringAllToFront": "Tout ramener au premier plan",
     "checkForUpdates": "Rechercher les mises à jour...",
@@ -31675,12 +31675,12 @@
     "cut": "Couper",
     "edit": "Édition",
     "exit": "Quitter",
-    "exploreOrca": "Découvrir Orca",
+    "exploreOrca": "Découvrir {{appName}}",
     "file": "Fichier",
     "forceReload": "Forcer le rechargement",
-    "gettingStarted": "Premiers pas avec Orca",
+    "gettingStarted": "Premiers pas avec {{appName}}",
     "help": "Aide",
-    "hide": "Masquer Orca",
+    "hide": "Masquer {{appName}}",
     "hideOthers": "Masquer les autres",
     "mainWindow": "Fenêtre principale",
     "minimize": "Réduire",
@@ -31712,7 +31712,7 @@
     "unhide": "Tout afficher",
     "view": "Affichage",
     "window": "Fenêtre",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "Zoom",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière"
@@ -31735,7 +31735,7 @@
       "appIconImage": "Image de l'icône de l'application",
       "audio": "Audio",
       "cookieFiles": "Fichiers de cookies",
-      "dashboardTitle": "Tableau de bord des agents Orca",
+      "dashboardTitle": "Tableau de bord des agents {{appName}}",
       "images": "Images",
       "importCookies": "Importer des cookies",
       "importGhosttyConfig": "Importer la configuration Ghostty",
@@ -31747,7 +31747,7 @@
       "pickAppIcon": "Choisir l'icône de l'application",
       "pickPet": "Choisir une mascotte",
       "repoIconImages": "Images d’icône du dépôt",
-      "spaceTitle": "Espace Orca bêta",
+      "spaceTitle": "Espace {{appName}} bêta",
       "warpThemeYaml": "YAML de thème Warp"
     },
     "pet": {
@@ -36424,12 +36424,12 @@
     "workspaceName": "Nom de l’espace de travail"
   },
   "tray": {
-    "activityWaiting": "Orca - activité en attente",
+    "activityWaiting": "{{appName}} - activité en attente",
     "activityWaitingSuffix": "activité en attente",
     "minimizeNotice": {
-      "body": "Orca continue de tourner dans la zone de notification"
+      "body": "{{appName}} continue de tourner dans la zone de notification"
     },
-    "openOrca": "Ouvrir Orca",
+    "openOrca": "Ouvrir {{appName}}",
     "quit": "Quitter"
   },
   "ui": {

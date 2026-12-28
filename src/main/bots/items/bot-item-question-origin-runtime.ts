@@ -22,6 +22,7 @@ import { resolveBotItemRuntimeHostId } from './bot-item-answer-format'
 import type { OriginThread } from './bot-item-question-origin-card'
 import { BotItemSlackDrain } from './bot-item-slack-drain'
 import { botMailSession } from '../chats/bot-mail-chat'
+import { startupAllowsReplayCapableWork } from '../../orcab-recovery/data/startup-side-effects'
 
 const ORIGIN_ACT_TIMEOUT_MS = 30_000
 
@@ -186,6 +187,9 @@ export function installRuntimeBotItemSlackDrain(
       stopSlackCardsWatch()
       disposeDrain()
     }
+  }
+  if (!startupAllowsReplayCapableWork('slackDrainStartRecovery')) {
+    return slackDrain
   }
   void slackDrain.startRecovery()
   return slackDrain

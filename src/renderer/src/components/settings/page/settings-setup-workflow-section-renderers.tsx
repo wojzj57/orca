@@ -162,7 +162,11 @@ export function renderIntegrationsSettingsSection(
       searchEntries={navigation.getSectionSearchEntries('integrations')}
     >
       {view.isSectionMounted('integrations') ? (
-        <IntegrationsPane hostScope={model.settingsHostScope} />
+        <IntegrationsPane
+          hostScope={model.settingsHostScope}
+          gongfengHostPicked={model.settingsHostChoice != null}
+          gongfengAccount={model.gongfengAccount}
+        />
       ) : null}
     </SettingsSection>
   )

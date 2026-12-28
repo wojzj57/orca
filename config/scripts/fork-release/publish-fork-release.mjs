@@ -48,7 +48,7 @@ async function sha256(stream) {
   return hash.digest('hex')
 }
 
-function dispatchAuthorization() {
+function createAuthorizedReleaseApi() {
   if (process.env.ORCA_FORK_RELEASE_AUTHORIZED !== '1') {
     throw new Error(
       'Real GitHub publication is not authorized locally (ORCA_FORK_RELEASE_AUTHORIZED=1 required in GitHub Actions).'
@@ -64,14 +64,11 @@ function dispatchAuthorization() {
   if (!process.env.GH_TOKEN) {
     throw new Error('GH_TOKEN is required for publication.')
   }
+  return createReleaseApi({ token: process.env.GH_TOKEN })
 }
 
-function parsePromotionIdentityOrUndefined(value) {
-  return value === undefined ? undefined : parsePromotionIdentity(value)
-}
-
-async function main() {
-  const [command, lane, baseVersion, commit, directory, sourceTag, ...extra] = process.argv.slice(2)
+export async function runReleaseCommand(args, env, getApi) {
+  const [command, lane, baseVersion, commit, directory, sourceTag, ...extra] = args
   if (
     !['verify', 'publish'].includes(command) ||
     !['a', 'b'].includes(lane) ||
@@ -92,8 +89,8 @@ async function main() {
   }
   const tag = parsed.tag
   const version = parsed.version
-  const runUrl = process.env.GITHUB_RUN_ID
-    ? `https://github.com/${FORK_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+  const runUrl = env.GITHUB_RUN_ID
+    ? `https://github.com/${FORK_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`
     : undefined
   const notes = buildReleaseNotes({
     version,
@@ -134,10 +131,8 @@ async function main() {
     return
   }
 
-  dispatchAuthorization()
-  const api = createReleaseApi({ token: process.env.GH_TOKEN })
   await publish({
-    api,
+    api: getApi(),
     lane,
     tag,
     version,
@@ -149,7 +144,7 @@ async function main() {
     sourceTag,
     installer,
     assets,
-    selectedIdentity: parsePromotionIdentityOrUndefined(process.env[PROMOTION_IDENTITY_ENV])
+    selectedIdentity: env[PROMOTION_IDENTITY_ENV]
   })
 }
 
@@ -237,6 +232,8 @@ async function publish({
   assets = { [FORK_INSTALLER_NAME]: installer },
   selectedIdentity
 }) {
+  const identity =
+    selectedIdentity === undefined ? undefined : parsePromotionIdentity(selectedIdentity)
   let before = await api.listReleases()
   const existing = before.find((release) => release.tag_name === tag)
   if (existing) {
@@ -250,7 +247,9 @@ async function publish({
     }
   }
   if (lane === 'b') {
-    const identity = parsePromotionIdentity(selectedIdentity)
+    if (!identity) {
+      throw new Error('Missing trusted promotion identity from the plan outputs.')
+    }
     const selected = before.find((release) => release.tag_name === sourceTag)
     const selectedCommit = await resolveTagCommit(api, sourceTag)
     const verified = Boolean(selected && selected.draft === false && selectedCommit === commit)
@@ -322,7 +321,6 @@ async function publish({
     }
   }
   if (lane === 'b') {
-    const identity = parsePromotionIdentity(selectedIdentity)
     const selected = before.find((release) => release.tag_name === sourceTag)
     const selectedCommit = await resolveTagCommit(api, sourceTag)
     assertSourceMatchesPlan({ selected, sourceTag, selectedCommit, identity })
@@ -484,10 +482,12 @@ async function reserveTag(api, tag, commit) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error) => {
-    console.error(error.message)
-    process.exitCode = 1
-  })
+  runReleaseCommand(process.argv.slice(2), process.env, createAuthorizedReleaseApi).catch(
+    (error) => {
+      console.error(error.message)
+      process.exitCode = 1
+    }
+  )
 }
 
 export { publish, nextReleaseNumber, FORK_BUILD_TARGET }

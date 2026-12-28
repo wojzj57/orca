@@ -19,15 +19,13 @@ import { admitBotItemFiles } from './bot-files'
 import { BotItemError } from '../../../../../bots/items/bot-item-error'
 import { closeFinishedBotChat } from '../../../../../bots/chats/bot-finished-chat-close'
 import {
-  assertBotItemSetInput,
-  assertBotItemVersion
-} from '../../../../../bots/items/bot-items-edits'
-import {
   assertBotItemAttach,
   assertBotItemOwnerWrite
 } from '../../../../../bots/items/bot-items-tables'
 import {
   assertBotItemLinkRoom,
+  assertBotItemSetInput,
+  assertBotItemVersion,
   uniqueBotItemLinks,
   type BotItemLinkInput
 } from '../../../../../bots/items/bot-items-input'

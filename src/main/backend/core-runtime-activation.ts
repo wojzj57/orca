@@ -1,3 +1,6 @@
+import { assertOwnedProfileLock } from '../orcad/instance-lock/orcad-instance-lock-hold'
+import { isForkReleaseVersion } from '../../shared/updater/fork-release-update-policy'
+import { join } from 'node:path'
 import { scheduleRebootRecovery } from '../startup/pty-startup/reboot-recovery'
 import type { BackendCoreHost } from './core-runtime'
 import type { OrcadHandle } from '../orcad/serve-startup/orcad-start-contract'
@@ -28,6 +31,11 @@ import {
 } from '../../shared/ai-vault/search/ai-vault-search-settings'
 import { adoptWslHostLoginEnvironmentLogged } from '../orcad/host-runtime/orcad-wsl-host-login-environment'
 import { createOrcadStartupTimingForHost } from '../orcad/diagnostics/orcad-startup-timing'
+import {
+  startupAllowsReplayCapableWork,
+  prepareStartupControl
+} from '../orcab-recovery/data/startup-side-effects'
+import { defaultOrcadAppVersion } from '../orcad/updates/orcad-remote-updater-eligibility'
 import { restoreOrcadTerminalAuthority } from '../orcad/host-runtime/orcad-restored-terminal-authority'
 import { installOrcadFeatureReadiness } from '../runtime/rpc/startup/orcad-readiness'
 import { registerRuntimeMetadataCleanup } from './runtime-metadata-cleanup'
@@ -57,6 +65,22 @@ export async function activateBackendRuntime(
   setObservabilityCleanup: (close: () => Promise<void>) => void
 ): Promise<Pick<OrcadHandle, 'readiness'>> {
   const { time: timed, report } = createOrcadStartupTimingForHost(host.onProgress)
+  const app = getAppEnvironment()
+  const expectedBuildId = host.desktopTerminal ? app.getVersion() : defaultOrcadAppVersion()
+  const protectedBuild = process.platform === 'win32' && isForkReleaseVersion(expectedBuildId)
+  const admitted = await prepareStartupControl(
+    {
+      userDataPath: host.userDataPath,
+      orcaHome: join(app.getPath('home'), '.orca'),
+      expectedBuildId
+    },
+    protectedBuild && !host.desktopTerminal
+      ? () => assertOwnedProfileLock(host.userDataPath)
+      : undefined
+  )
+  if (protectedBuild && !admitted) {
+    throw new Error('The recovery state could not be verified before opening this profile.')
+  }
   // Overlap login-shell probing with imports and store startup.
   const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
   const { ready: daemonStartup } = await prepareBackendDaemon(
@@ -301,7 +325,9 @@ export async function activateBackendRuntime(
   rpc.openCommittedAdmission()
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
-  worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+  if (startupAllowsReplayCapableWork('finishInterruptedWorktreeRemovals')) {
+    worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+  }
   sweepOrcadWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
   const { automations } = startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()

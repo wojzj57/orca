@@ -11,7 +11,8 @@ import { ensureJournalQueueHoldColumns } from './journal-queue-hold-columns'
 import { ensureAgentSessionBackgroundTable } from '../../../runtime/agent-session/records/agent-session-background-meta'
 import { ensureAgentSessionPastConversationsTable } from '../../../runtime/agent-session/records/agent-session-past-conversation-rows'
 
-export const JOURNAL_DOMAIN_SCHEMA_VERSION = 2
+import { JOURNAL_DOMAIN_SCHEMA_VERSION } from './journal-schema-contract'
+export { JOURNAL_DOMAIN_SCHEMA_VERSION }
 
 /** The domain database starts at one frozen schema; shipped source formats import separately. */
 export function migrateJournalDomainSchema(db: Database.Database): void {

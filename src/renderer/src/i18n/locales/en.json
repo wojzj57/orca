@@ -20016,7 +20016,7 @@
         "dashboard": {
           "popout": {
             "window": {
-              "title": "Orca Agent Dashboard"
+              "title": "{{appName}} Agent Dashboard"
             }
           }
         },
@@ -31382,7 +31382,7 @@
     "unavailable": "Unable to play this media file. The file may be unavailable or use an unsupported codec."
   },
   "menu": {
-    "about": "About Orca",
+    "about": "About {{appName}}",
     "appearance": "Appearance",
     "bringAllToFront": "Bring All to Front",
     "checkForUpdates": "Check for Updates...",
@@ -31390,12 +31390,12 @@
     "cut": "Cut",
     "edit": "Edit",
     "exit": "Exit",
-    "exploreOrca": "Explore Orca",
+    "exploreOrca": "Explore {{appName}}",
     "file": "File",
     "forceReload": "Force Reload",
-    "gettingStarted": "Getting Started with Orca",
+    "gettingStarted": "Getting Started with {{appName}}",
     "help": "Help",
-    "hide": "Hide Orca",
+    "hide": "Hide {{appName}}",
     "hideOthers": "Hide Others",
     "mainWindow": "Main Window",
     "minimize": "Minimize",
@@ -31427,7 +31427,7 @@
     "unhide": "Show All",
     "view": "View",
     "window": "Window",
-    "windowTitleFormat": "{{title}} — Orca",
+    "windowTitleFormat": "{{title}} — {{appName}}",
     "zoom": "Zoom",
     "zoomIn": "Zoom In",
     "zoomOut": "Zoom Out"
@@ -31450,7 +31450,7 @@
       "appIconImage": "App icon image",
       "audio": "Audio",
       "cookieFiles": "Cookie Files",
-      "dashboardTitle": "Orca Agent Dashboard",
+      "dashboardTitle": "{{appName}} Agent Dashboard",
       "images": "Images",
       "importCookies": "Import Cookies",
       "importGhosttyConfig": "Import Ghostty Config",
@@ -31462,7 +31462,7 @@
       "pickAppIcon": "Choose app icon",
       "pickPet": "Pick pet",
       "repoIconImages": "Repo icon images",
-      "spaceTitle": "Orca Space Beta",
+      "spaceTitle": "{{appName}} Space Beta",
       "warpThemeYaml": "Warp theme YAML"
     },
     "pet": {
@@ -36072,12 +36072,12 @@
     "workspaceName": "Workspace name"
   },
   "tray": {
-    "activityWaiting": "Orca - activity waiting",
+    "activityWaiting": "{{appName}} - activity waiting",
     "activityWaitingSuffix": "activity waiting",
     "minimizeNotice": {
-      "body": "Orca is still running in the system tray"
+      "body": "{{appName}} is still running in the system tray"
     },
-    "openOrca": "Open Orca",
+    "openOrca": "Open {{appName}}",
     "quit": "Quit"
   },
   "ui": {

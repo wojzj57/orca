@@ -119,7 +119,6 @@ golden-recording.ts compareGolden
 golden-recording.ts expectGoldenFile
 golden-recording.ts goldenRecording
 golden-recording.ts writeGolden
-gongfeng-integration-card.tsx GongfengIntegrationCard
 gongfeng-review-error.ts checksPanelRefreshErrorText
 gongfeng-status.ts gongfengCheckLabel
 gongfeng-task-project.ts getGongfengTaskProjects
@@ -298,3 +297,11 @@ wsl-move-state-projection.ts WSL_MOVE_PROJECTION_DEFERRED
 wsl-move-state-projection.ts projectWslMoveState
 wsl-moved-project.ts withoutReleasedWslMovedProjectKeys
 wsl-stopped-distro-hold.ts hasWslStoppedDistroHoldListeners
+bot-item-slack-intents.ts ensureItemSlackIntentsTable
+fork-update-manager.ts ForkReleaseArtifacts
+fork-update-manager.ts createForkUpdateManager
+inventory.ts assertInsideRoot
+recovery-operations.ts RecoveryPoint
+recovery-root.ts ORCAB_INSTALL_DIR_ENV
+startup-side-effects.ts startupSuspensionIsActive
+startup-suspension.ts REPLAY_EVIDENCE_FILE

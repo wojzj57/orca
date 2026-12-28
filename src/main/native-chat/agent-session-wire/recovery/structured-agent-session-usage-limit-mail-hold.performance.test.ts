@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { primeTestHost } from '../../../orcab-recovery/data/startup-control.test-fixture'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { countIo, expectIoAtScale } from '../../../../shared/testing/operation-count.test-support'
 import { start } from './structured-agent-session-host-background'
 import type { HostUsageLimitCut } from './structured-agent-session-usage-limit-chain'
@@ -212,6 +216,12 @@ function createMailHoldSweepHarness(
 // Guards STA-32031 (#76300): shared quota resets must pace mail-hold wakes through the
 // 2-per-pass / 12-restart sweep budget instead of opening and waking every limited chat in one pass.
 describe('usage-limit sweep shared-reset mail-wake pacing', () => {
+  beforeEach(async () => {
+    const root = mkdtempSync(join(tmpdir(), 'orca-mail-startup-'))
+    onTestFinished(() => rmSync(root, { recursive: true, force: true }))
+    await primeTestHost(root)
+  })
+
   afterEach(() => {
     vi.useRealTimers()
   })

@@ -37,8 +37,14 @@ import type {
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
 import type { ScopedWorktreeReads } from './scoped-worktree-row-resolution'
 
+export type WindowTitleWorktrees = Pick<
+  RuntimeResolvedWorktreeCache,
+  'lookup' | 'onTitleRowsChanged'
+>
+
 /** Resolves repositories, worktrees and workspace selectors. */
 export type WorkspaceLookups = {
+  readonly windowTitleWorktrees: WindowTitleWorktrees
   readonly resolvedWorktrees: RuntimeResolvedWorktreeCache
   readonly repoScans: RepoWorktreeScans
   readonly worktreeCatalog: ResolvedWorktreeCatalog

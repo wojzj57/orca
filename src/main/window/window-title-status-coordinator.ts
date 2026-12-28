@@ -144,6 +144,11 @@ export class WindowTitleStatusCoordinator {
     this.lastAppliedTitleByWindowKey.delete(windowKey)
   }
 
+  refreshMainWindowTitle(): void {
+    this.baseTitleByWindowKey.delete(MAIN_WINDOW_KEY)
+    this.syncWindowTitle(MAIN_WINDOW_KEY)
+  }
+
   /** Clear cached base titles (ownership change, rename, or locale switch) and re-sync all windows. */
   invalidateBaseTitles(): void {
     this.baseTitleByWindowKey.clear()

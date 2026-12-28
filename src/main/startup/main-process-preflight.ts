@@ -1,3 +1,4 @@
+import { scheduleProfileMoveRecovery } from './profile-startup/orcab-startup'
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
 import { app } from 'electron'
@@ -66,8 +67,12 @@ import { initDataPath, getCanonicalUserDataPath } from '../persistence/loading-s
 import { applyMacPressAndHoldDefaultAtStartup } from '../window/desktop-integration/macos-press-and-hold-default'
 import { configureSessionParseCachePersistence } from '../ai-vault/parse-cache/session-parse-cache-options'
 // oxfmt-ignore
-import { getProfileUserDataPath, initOrcaProfilePaths } from '../orca-profiles/profile-storage-paths'
 import { recoverPendingProfileProjectMoves } from '../orca-profiles/project-transfer/profile-project-move-intent'
+import { getActiveProfileStateLocation } from '../persistence/profile-state/offline-access/profile-state-active-location'
+import {
+  getProfileUserDataPath,
+  initOrcaProfilePaths
+} from '../orca-profiles/profile-storage-paths'
 import { initStatsPath } from '../stats/collector'
 import { registerDocPreviewSchemePrivileges } from '../browser/document-preview/doc-preview-scheme-privileges'
 import { PRIVILEGED_CUSTOM_SCHEMES } from './chromium-policy/privileged-custom-schemes'
@@ -89,7 +94,6 @@ import { mainProcessState as state } from './main-process-state'
 import { initializeBrowserProcessUserAgent } from '../browser/identity/browser-process-user-agent'
 import { initializeBrowserIdentityModeStore } from '../browser/identity/mode/browser-identity-mode-store'
 import { acquireProfileStateRuntimeAdmission } from '../persistence/profile-state/access/profile-state-access'
-import { getActiveProfileStateLocation } from '../persistence/profile-state/offline-access/profile-state-active-location'
 import {
   acquireDesktopProfileLockOrExplain,
   handleMainProcessPreflightFailure
@@ -116,6 +120,9 @@ export function runMainProcessPreflight(options: MainProcessPreflightOptions): b
 function initializeMainProcessPreflight(options: MainProcessPreflightOptions): boolean {
   const isDev = !app.isPackaged
   // Resolve Windows appData before recovery/instance-lock steps can read userData.
+  if (process.platform === 'win32' && app.isPackaged && app.getName().toLowerCase() === 'orcab') {
+    app.setName('Orca')
+  }
   ensureWindowsAppDataPath(app)
   if (runProfileStateRecoveryPreflight()) {
     return false
@@ -297,11 +304,13 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   })
   initOrcaProfilePaths()
   // Recover cross-profile moves before Store opens either profile so no reader sees half-committed ownership.
-  const profileUserDataPath = getProfileUserDataPath()
-  recoverPendingProfileProjectMoves(
-    profileUserDataPath,
-    getActiveProfileStateLocation(profileUserDataPath)?.profileId
-  )
+  scheduleProfileMoveRecovery(() => {
+    const profileUserDataPath = getProfileUserDataPath()
+    recoverPendingProfileProjectMoves(
+      profileUserDataPath,
+      getActiveProfileStateLocation(profileUserDataPath)?.profileId
+    )
+  })
   // Capture stats/usage paths before app naming can shift userData.
   initStatsPath()
   captureBackendBootstrap()
