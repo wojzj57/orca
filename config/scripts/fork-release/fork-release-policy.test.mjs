@@ -35,36 +35,38 @@ describe('static CI and packaging gates', () => {
     expect(found).toEqual(['fork-windows-prerelease.yml', 'fork-windows-promotion.yml'])
     expect(problems).toEqual([])
   })
-  it('rejects a package job that invokes the build entry without a preceding install', async () => {
+  it.each([
+    ['fork-windows-promotion.yml', 'package'],
+    ['fork-windows-prerelease.yml', 'publish'],
+    ['fork-windows-promotion.yml', 'publish']
+  ])('rejects missing or late dependency steps in %s:%s', async (name, jobId) => {
     const { parse } = await import('yaml')
     const directory = resolve(import.meta.dirname, '../../../.github/workflows')
-    const promotion = 'fork-windows-promotion.yml'
-    const workflow = parse(readFileSync(join(directory, promotion), 'utf8'))
-    const steps = workflow.jobs.package.steps
-    const installed = steps.findIndex((step) =>
-      /pnpm install --frozen-lockfile --ignore-scripts/.test(step.run ?? '')
+    const source = readFileSync(join(directory, name), 'utf8')
+    const workflow = parse(source)
+    const job = workflow.jobs[jobId]
+    const steps = job.steps
+    const install = steps.find(
+      (step) => step.run === 'pnpm install --frozen-lockfile --ignore-scripts'
     )
-    const build = steps.findIndex((step) => /build-fork-windows-x64\.mjs/.test(step.run ?? ''))
-    expect(installed).toBeGreaterThanOrEqual(0)
-    expect(installed).toBeLessThan(build)
-    const withoutInstall = {
-      ...workflow,
-      jobs: {
-        ...workflow.jobs,
-        package: {
-          ...workflow.jobs.package,
-          steps: steps.filter((_, index) => index !== installed)
-        }
+    const setup = steps.find((step) => step.uses === 'pnpm/setup@v2')
+    for (const required of jobId === 'package' ? [install] : [install, setup]) {
+      const remaining = steps.filter((step) => step !== required)
+      for (const invalid of [remaining, [...remaining, required]]) {
+        job.steps = invalid
+        const { problems } = await collectWorkflowProblems({
+          bootstrapProblems: () => ({ problems: [] }),
+          loadParser: async () => (text) => (text === source ? workflow : parse(text))
+        })
+        const reason =
+          jobId === 'publish'
+            ? 'set up pnpm and install frozen dependencies before publication.'
+            : invalid === remaining
+              ? 'build entry needs a frozen-lockfile install before it.'
+              : 'frozen-lockfile install must precede the build entry.'
+        expect(problems).toContain(`${name}:${jobId}: ${reason}`)
       }
     }
-    const { problems } = await collectWorkflowProblems({
-      bootstrapProblems: () => ({ problems: [] }),
-      loadParser: async () => (text) =>
-        text === readFileSync(join(directory, promotion), 'utf8') ? withoutInstall : parse(text)
-    })
-    expect(problems).toContain(
-      `${promotion}:package: build entry needs a frozen-lockfile install before it.`
-    )
   })
   it('rejects a pre-install step importing a workspace package', async () => {
     const { problems } = await collectWorkflowProblems({

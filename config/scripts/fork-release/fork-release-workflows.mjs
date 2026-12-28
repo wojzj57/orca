@@ -12,8 +12,9 @@ const WORKFLOWS = join(ROOT, '.github/workflows')
 const TARGET_WORKFLOWS = ['fork-windows-prerelease.yml', 'fork-windows-promotion.yml']
 const FORBIDDEN_EVENTS = new Set(['pull_request_target', 'workflow_run', 'issue_comment'])
 const PRE_INSTALL_SCRIPT = 'config/scripts/fork-release/prepare-windows-build-env.mjs'
+const FROZEN_INSTALL = 'pnpm install --frozen-lockfile --ignore-scripts'
 
-// verify/publish run sparse checkouts with no node_modules; load the installed parser only when present.
+// Report a missing parser as a gate failure instead of failing at module import.
 async function loadYamlParser() {
   const { parse } = await import('yaml')
   return parse
@@ -113,9 +114,23 @@ export async function collectWorkflowProblems({
           }
         }
         const steps = job.steps ?? []
-        const installIndex = steps.findIndex((step) =>
-          /pnpm install --frozen-lockfile --ignore-scripts/.test(step.run ?? '')
-        )
+        const installIndex = steps.findIndex((step) => {
+          const run = String(step.run ?? '')
+          return jobId === 'publish' ? run.trim() === FROZEN_INSTALL : run.includes(FROZEN_INSTALL)
+        })
+        if (jobId === 'publish') {
+          const setupIndex = steps.findIndex(
+            (step) => step.uses === 'pnpm/setup@v2' && step.with?.install === false
+          )
+          const publishIndex = steps.findIndex((step) =>
+            /publish-fork-release\.mjs\s+publish\b/.test(step.run ?? '')
+          )
+          if (setupIndex === -1 || setupIndex >= installIndex || installIndex >= publishIndex) {
+            problems.push(
+              `${file}:${jobId}: set up pnpm and install frozen dependencies before publication.`
+            )
+          }
+        }
         const buildStepIndex = steps.findIndex((step) =>
           /build-fork-windows-x64\.mjs/.test(step.run ?? '')
         )
