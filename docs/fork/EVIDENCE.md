@@ -59,6 +59,23 @@ this sync does not pass and waits for a new user decision.
 
 CI run `52220728075` on PR #28 failed `preflight_ratchets` with `The number of runtime shortcut names grew by 551`, making `PR checks passed` red, so the A registration did not deliver. With user direction (item 55 e4059), option B applies a minimal comparison-base correction: `check-runtime-shortcut-name-ratchet.mjs` resolves the locked release source commit as base only when HEAD merges an upstream release commit (second parent subject `release: vX.Y.Z`), leaving `resolveComparisonBase` for all other changes. Gate effectiveness proof: injecting `fakeNewShortcutForGateTest` into `RUNTIME_WORKSPACES_API` fails with `grew by 1`; removing it passes with 0. The fork-wired `resolveManagedForgeReviewBase` now uses `runtime.parts.workspaces` (ratchet guidance), no new shortcut name. Companion CI fixes: `.oxlintrc.json` adopts upstream 500-line cap; `oxfmt` on 8 files; `#shared` aliases on changed relative imports; casting suppression moved to its cast line; six `Rows.tsx` Button restyles replaced with `quiet-fill` variant and size classes. No exemption label, no gate disable, no verifier/CI workflow/release-policy change.
 
+## Local install/UI acceptance exception (D11)
+
+The local isolated real silent-install / hidden-launch / Chinese-UI acceptance could not be
+completed on this machine (user decision e4256, item 55). Silent install `/S /D=` exits 2:
+Orcab recovery's install preflight rejects the user's real HKCU dual official/Orcab
+registration (`Install operation conflicts with the registered owner`), and under a fresh
+temporary Windows user with empty HKCU, `runningImagesUnder` finds 14 running Orca processes
+from the user's current client (`Orca or a background process is active or unreadable`).
+Two diagnostic approaches produced no result; the user's registry, running client and data were
+untouched; the temporary user, scheduled tasks and test artifacts were removed. This acceptance
+is NOT passed. Substitute evidence: installer SHA-256
+`9d5313d6e972536d99c3867e4ae58821d56c87c3ab53318f9d0168703b467e7b` (291,245,668 bytes,
+unsigned, inert feed), `verify-windows-installer-archive` OK on 5,896 NSIS payload files,
+the v1.4.323 round's real install/UI PASS (earlier section of this file), this round's
+independent review 7/7 PASS and all local gates. Scoped to this machine state; no ratchet,
+verifier, CI workflow, release-policy change or exemption label, no CI-gate bypass.
+
 ## Prerelease
 
 Recorded after the automatic prerelease flow completes.

@@ -128,3 +128,25 @@ longer fits upstream files), `oxfmt` on 8 files, `#shared` import aliases on cha
 casting suppression moved onto its cast line, and six `Rows.tsx` Button restyles replaced with
 `quiet-fill` variant / size classes. All are compatibility/test fixes; no fork customization or
 upstream contract is downgraded.
+
+## D11 — Local install/UI acceptance exception for v1.4.324
+
+The Orcab offline-recovery capability merged from fork main (PR #30/#31) adds a pre-install
+protection to the NSIS installer. Silent install (`/S /D=`) on this machine exits 2 because the
+recovery preflight refuses: (1) the user's real HKCU registry contains both the official and Orcab
+install registrations (`Install operation conflicts with the registered owner`), and (2) even under
+a fresh temporary Windows user with an empty HKCU, `runningImagesUnder` scans machine-wide
+`Win32_Process` and finds 14 running Orca processes from the user's current client
+(`Orca or a background process is active or unreadable`). Two diagnostic approaches produced no
+result; the user's registry, running client and data were left untouched, and the temporary user,
+scheduled tasks and test artifacts were removed. This is the "two failed approaches to one
+blocker" case: preserve the scene and report.
+
+User decision (item 55, 2026-12-29, e4256): option 1, register this as an environment exception
+and continue the delivery chain, based on (a) the packaged Windows x64 installer's SHA-256
+`9d5313d6e972536d99c3867e4ae58821d56c87c3ab53318f9d0168703b467e7b` (291,245,668 bytes, unsigned),
+(b) `verify-windows-installer-archive` OK on 5,896 NSIS payload files, (c) the v1.4.323 round's
+real silent-install / hidden-launch / Chinese-UI acceptance PASS, and (d) this round's independent
+review 7/7 PASS and all local gates. The local install/UI acceptance is NOT recorded as passed;
+the exception is scoped to this machine state only, does not extend to CI required checks, and
+changes no ratchet, verifier, CI workflow, release policy or exemption label.
