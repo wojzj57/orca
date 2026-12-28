@@ -85,10 +85,11 @@
       "versionUnreadable": "Orca could not read the OpenCode version. Run the configured OpenCode command with --version to check its output, or omit the model choice."
     }
   },
-  "agentPicker": {
-    "searchModels": "Search models"
-  },
   "aiVault": {
+    "childSessions_one": "{{count}} child session",
+    "childSessions_other": "{{count}} child sessions",
+    "messageCount_one": "{{count}} message",
+    "messageCount_other": "{{count}} messages",
     "scanIssues": {
       "invalidResultsSkipped_one": "Skipped {{count}} invalid Agent Session History result entry.",
       "invalidResultsSkipped_other": "Skipped {{count}} invalid Agent Session History result entries.",
@@ -118,13 +119,12 @@
       "wslTranscriptFsCapacity": "WSL transcript discovery is temporarily unavailable because too many filesystem requests are already waiting. Try again shortly or restart Orca if the issue continues.",
       "wslTranscriptFsProcessFailed": "WSL transcript files are temporarily unavailable because the filesystem helper process failed ({{detail}}). Try again shortly or restart Orca if the issue continues.",
       "wslTranscriptFsSlow": "WSL transcript files are temporarily unavailable because filesystem access is taking too long. Try again shortly or restart Orca if the issue continues."
-    },
-    "childSessions_one": "{{count}} child session",
-    "childSessions_other": "{{count}} child sessions",
-    "messageCount_one": "{{count}} message",
-    "messageCount_other": "{{count}} messages"
+    }
   },
   "auto": {
+    "App": {
+      "5096cbbc86": "Orca"
+    },
     "components": {
       "GitHubItemDialog": {
         "filesViewed_one": "{{viewed}} / {{count}} file viewed",
@@ -148,21 +148,13 @@
       "NativeChatResumeToast": {
         "agentsResumed_one": "{{count}} agent resumed",
         "agentsResumed_other": "{{count}} agents resumed",
-        "failedCount_one": "{{count}} agent didn’t resume",
-        "failedCount_other": "{{count}} agents didn’t resume",
-        "needYou_one": "{{count}} needs you",
-        "needYou_other": "{{count}} need you",
-        "resuming_one": "Resuming {{count}} agent…",
-        "resuming_other": "Resuming {{count}} agents…",
-        "stopped_one": "{{count}} agent stopped",
-        "stopped_other": "{{count}} agents stopped",
-        "waitingApproval_one": "{{count}} waiting for approval",
-        "waitingApproval_other": "{{count}} waiting for approval",
         "changeInSettings": "Change in Settings",
         "details": "Details",
         "didntResumeOn_one": "{{count}} agent didn’t resume on {{machine}}.",
         "didntResumeOn_other": "{{count}} agents didn’t resume on {{machine}}.",
         "dismiss": "Dismiss",
+        "failedCount_one": "{{count}} agent didn’t resume",
+        "failedCount_other": "{{count}} agents didn’t resume",
         "failedSome_one": "Resume failed: {{count}}/{{total}}",
         "failedSome_other": "Resume failed: {{count}}/{{total}}",
         "groupNeedsYou_one": "Needs you · {{count}}",
@@ -171,6 +163,8 @@
         "groupResuming_other": "Resuming · {{count}}",
         "groupStopped_one": "Stopped · {{count}}",
         "groupStopped_other": "Stopped · {{count}}",
+        "needYou_one": "{{count}} needs you",
+        "needYou_other": "{{count}} need you",
         "open": "Open",
         "promptsNotResent": "Resuming won’t send your prompts again.",
         "resumedAutomatically": "Resumed automatically.",
@@ -178,6 +172,8 @@
         "resumedCount_other": "Resumed {{count}}",
         "resumedMany_one": "Resumed {{count}} agent",
         "resumedMany_other": "Resumed {{count}} agents",
+        "resuming_one": "Resuming {{count}} agent…",
+        "resuming_other": "Resuming {{count}} agents…",
         "stateNeedsYou": "Needs you",
         "stateResumed": "Resumed",
         "stateResuming": "Resuming",
@@ -186,7 +182,11 @@
         "stoppedRestart_one": "{{count}} agent stopped when Orca closed.",
         "stoppedRestart_other": "{{count}} agents stopped when Orca closed.",
         "stoppedUpdate_one": "{{count}} agent stopped when Orca updated.",
-        "stoppedUpdate_other": "{{count}} agents stopped when Orca updated."
+        "stoppedUpdate_other": "{{count}} agents stopped when Orca updated.",
+        "stopped_one": "{{count}} agent stopped",
+        "stopped_other": "{{count}} agents stopped",
+        "waitingApproval_one": "{{count}} waiting for approval",
+        "waitingApproval_other": "{{count}} waiting for approval"
       },
       "PullRequestPage": {
         "statusChecksFailing_one": "{{count}} check failing",
@@ -287,20 +287,27 @@
           "f0202f3a89": "Daily"
         },
         "AutomationsPage": {
+          "1e2e41392f": "Don't ask again",
+          "36f71740a7": "Selected workspace",
+          "8500baacb4": "external source",
           "moveOriginalKept": "Created on {host}, but the original could not be deleted. Remove it on the old host.",
           "moveOriginalUnverified": "Created on {host}, but the original deletion could not be verified. Check the old host before retrying.",
           "runUsageSummaryTokens_one": "{{cost}} est. · {{tokens}} token",
           "runUsageSummaryTokens_other": "{{cost}} est. · {{tokens}} tokens",
           "tableLastRun": "Last run",
           "tableName": "Name",
-          "tableProject": "Project",
-          "1e2e41392f": "Don't ask again",
-          "36f71740a7": "Selected workspace",
-          "8500baacb4": "external source"
+          "tableProject": "Project"
         },
         "ExternalAutomationManagers": {
           "automationCount_one": "{{count}} automation",
           "automationCount_other": "{{count}} automations"
+        },
+        "automation": {
+          "schedule": {
+            "label": {
+              "ba20c92073": "Custom schedule"
+            }
+          }
         },
         "capturedOwner": {
           "hostReselection": "Edit the automation and reselect its host before running it."
@@ -350,12 +357,12 @@
       "browser": {
         "pane": {
           "BrowserToolbarMenu": {
+            "c5f0e4d3b2a1": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_one": "Imported {{value0}} cookie from {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_other": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2": "Imported {{value0}} cookies from {{value1}}.",
             "d6a1f5e4c3b2_one": "Imported {{value0}} cookie from {{value1}}.",
-            "d6a1f5e4c3b2_other": "Imported {{value0}} cookies from {{value1}}.",
-            "c5f0e4d3b2a1": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
-            "d6a1f5e4c3b2": "Imported {{value0}} cookies from {{value1}}."
+            "d6a1f5e4c3b2_other": "Imported {{value0}} cookies from {{value1}}."
           }
         }
       },
@@ -523,6 +530,7 @@
       "right": {
         "sidebar": {
           "AiVaultPanel": {
+            "resumePastSessions": "Resume past sessions",
             "transcriptsSkippedCount_one": "{{count}} transcript skipped",
             "transcriptsSkippedCount_other": "{{count}} transcripts skipped"
           },
@@ -535,28 +543,55 @@
             "fileCount_other": "{{value0}} files"
           },
           "AiVaultSessionDetails": {
+            "agentRole": "Agent",
             "queuedMessageCount_one": "{{count}} queued message",
             "queuedMessageCount_other": "{{count}} queued messages",
             "recoverableEmptyDetailCount_one": "This session has no saved conversation, but {{count}} recoverable item survives.",
             "recoverableEmptyDetailCount_other": "This session has no saved conversation, but {{count}} recoverable items survive.",
+            "sessionRole": "Session",
             "subagentTranscriptCount_one": "{{count}} subagent transcript",
-            "subagentTranscriptCount_other": "{{count}} subagent transcripts"
+            "subagentTranscriptCount_other": "{{count}} subagent transcripts",
+            "systemRole": "System",
+            "toolRole": "Tool",
+            "userRole": "You"
+          },
+          "AiVaultSessionRow": {
+            "messageCount": "{{value0}} msgs",
+            "recoverableBadge": "Not saved",
+            "subagentCountPlural": "{{value0}} subagents",
+            "subagentCountSingular": "1 subagent"
+          },
+          "AiVaultSessionSubagents": {
+            "messageCount": "{{value0}} msgs"
           },
           "BulkActionBar": {
             "selectedCount_one": "{{count}} selected",
             "selectedCount_other": "{{count}} selected"
           },
+          "ChecksPanel": {
+            "192e686e57": "Open on {{value0}}",
+            "b6ce28da5b": "{{value0}} #{{value1}} is already open",
+            "cf9e69f3be": "{{value0}} is already open"
+          },
           "SourceControl": {
+            "011f9713fc": "Commit blocked",
+            "493f963029": "Change base ref",
+            "715d229c86": "Branch compare unavailable",
+            "97d8b03cdf": "Branch compare failed",
+            "b6922abb13": "Unable to load branch compare.",
             "branchFilesChangedVsBase_one": "{{count}} file changed vs {{ref}}",
             "branchFilesChangedVsBase_other": "{{count}} files changed vs {{ref}}",
             "clearNotesFromFile_one": "Clear {{count}} note from {{path}}?",
             "clearNotesFromFile_other": "Clear {{count}} notes from {{path}}?",
             "clearNotesFromWorkspace_one": "Clear {{count}} note from this workspace?",
             "clearNotesFromWorkspace_other": "Clear {{count}} notes from this workspace?",
+            "commitsAheadShort_one": "{{count}} ahead",
+            "commitsAheadShort_other": "{{count}} ahead",
             "compareBaseCommitsAhead_one": "{{count}} commit ahead of {{ref}}",
             "compareBaseCommitsAhead_other": "{{count}} commits ahead of {{ref}}",
             "compareBaseCommitsBehind_one": "{{count}} commit behind {{ref}}",
             "compareBaseCommitsBehind_other": "{{count}} commits behind {{ref}}",
+            "comparingAgainstRef": "Comparing against {{ref}}",
             "conflictCount_one": "{{count}} conflict",
             "conflictCount_other": "{{count}} conflicts",
             "conflictsSection": "Conflicts",
@@ -570,14 +605,15 @@
             "discardStagedKeptWorktree_other": "Unstaged {{count}} files without changing their working copies",
             "noteCount_one": "{{count}} note",
             "noteCount_other": "{{count}} notes",
+            "pushRecovery": {
+              "011f9713fc": "Push blocked",
+              "kindHook": "Hook",
+              "kindLint": "Lint"
+            },
             "scopeCommitCount_one": "{{count}} commit",
             "scopeCommitCount_other": "{{count}} commits",
             "scopeFileCount_one": "{{count}} file",
-            "scopeFileCount_other": "{{count}} files",
-            "493f963029": "Change base ref",
-            "commitsAheadShort_one": "{{count}} ahead",
-            "commitsAheadShort_other": "{{count}} ahead",
-            "comparingAgainstRef": "Comparing against {{ref}}"
+            "scopeFileCount_other": "{{count}} files"
           },
           "checks": {
             "panel": {
@@ -725,11 +761,17 @@
                     "chip": {
                       "additions_one": "{{count}} addition",
                       "additions_other": "{{count}} additions",
+                      "daa8e8e59b": "{{value0}} lines added, {{value1}} lines deleted",
                       "deletions_one": "{{count}} deletion",
-                      "deletions_other": "{{count}} deletions",
-                      "daa8e8e59b": "{{value0}} lines added, {{value1}} lines deleted"
+                      "deletions_other": "{{count}} deletions"
                     }
                   }
+                }
+              },
+              "compare": {
+                "summary": {
+                  "commitsAhead_one": "{{count}} commit ahead of {{ref}}",
+                  "commitsAhead_other": "{{count}} commits ahead of {{ref}}"
                 }
               },
               "discard": {
@@ -755,12 +797,6 @@
                   "titleUnpublishedForcePushCount_one": "Force push {{count}} branch commit with lease and set an upstream if needed.",
                   "titleUnpublishedForcePushCount_other": "Force push {{count}} branch commits with lease and set an upstream if needed."
                 }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} commit ahead of {{ref}}",
-                  "commitsAhead_other": "{{count}} commits ahead of {{ref}}"
-                }
               }
             }
           },
@@ -775,11 +811,6 @@
             "importFailedCount_other": "Failed to import {{count}} files.",
             "importSkippedCount_one": "Skipped {{count}} file.",
             "importSkippedCount_other": "Skipped {{count}} files."
-          },
-          "ChecksPanel": {
-            "192e686e57": "Open on {{value0}}",
-            "b6ce28da5b": "{{value0}} #{{value1}} is already open",
-            "cf9e69f3be": "{{value0}} is already open"
           }
         }
       },
@@ -882,6 +913,9 @@
         "ReleaseChannelSection": {
           "devChannelPlatforms": "macOS, Windows, and Linux"
         },
+        "RepositoryPane": {
+          "projectRuntimeDescription": "Choose whether this project runs on Windows or WSL."
+        },
         "RepositoryRemoveProjectSection": {
           "checkoutCount_one": "{{count}} checkout",
           "checkoutCount_other": "{{count}} checkouts",
@@ -889,6 +923,13 @@
           "hostCount_other": "{{count}} hosts",
           "terminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "terminalWarning_other": "{{count}} open terminals in this project will be closed."
+        },
+        "RuntimeEnvironmentsPane": {
+          "5120beaac6": "Checking…",
+          "62ac182a27": "Update client",
+          "86ed75bec8": "Update server",
+          "9a91c4a0eb": "Compatible",
+          "c8791efc45": "Status unavailable"
         },
         "SshPane": {
           "syncedServerPlural": "Synced {{count}} servers",
@@ -910,14 +951,17 @@
           "import_theme_one": "Import {{value0}} Theme",
           "import_theme_other": "Import {{value0}} Themes"
         },
+        "accountsPaneActionErrors": {
+          "codexSignInTimedOut": "Codex sign-in took too long to finish. Please try again."
+        },
         "agent-awake-copy": {
+          "lidNoteDefault": "Orca requests that this device stay awake with the lid closed if power settings allow.",
+          "lidNoteMac": "Closing the lid still puts this Mac to sleep.",
+          "lidNoteWindows": "Lid-close behavior follows this device's power settings.",
           "modeDescriptionDefault": "Agent mode prevents sleep while agents work, even with the lid closed if power settings allow.",
           "modeDescriptionMac": "Agent mode prevents idle sleep while agents work. Keep the lid open.",
           "modeDescriptionWindows": "Agent mode prevents sleep while agents work. Power settings control what happens when you close the lid.",
-          "modeTitle": "Keep computer awake",
-          "lidNoteDefault": "Orca requests that this device stay awake with the lid closed if power settings allow.",
-          "lidNoteMac": "Closing the lid still puts this Mac to sleep.",
-          "lidNoteWindows": "Lid-close behavior follows this device's power settings."
+          "modeTitle": "Keep computer awake"
         },
         "agent-generated-tab-title-copy": {
           "19ad21615a": "Name tabs automatically",
@@ -927,9 +971,46 @@
           "7707c15abb": "Agent status hooks",
           "a68a642835": "Show when agents are working, waiting or done. Turning this off removes Orca’s hooks."
         },
+        "agents": {
+          "search": {
+            "agentRuntimeDescription": "Choose Windows or WSL for agent detection and launch."
+          }
+        },
         "computerUseSummary": {
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
+        },
+        "integrations": {
+          "search": {
+            "03a7b275be": "ado",
+            "129fc59aa8": "gitea",
+            "20540996ef": "credentials",
+            "2ec2bd328c": "api token",
+            "33180e8c10": "self-hosted",
+            "371ee914d2": "merge request",
+            "41ccade05c": "gh",
+            "50d20817f7": "bitbucket",
+            "581844769a": "mr",
+            "7319e3015b": "linear",
+            "7345b7c3e6": "atlassian",
+            "8c568d761c": "pull request",
+            "a626990bd2": "disconnect",
+            "af5ae87847": "access token",
+            "b38b5d27f1": "azure devops",
+            "b40cbe5de4": "glab",
+            "b79c21bd42": "github",
+            "b939695c69": "gitlab",
+            "c450244ad7": "integration",
+            "cnbLogin": "cnb login",
+            "e1263dd748": "jira",
+            "ed63380247": "azure repos",
+            "faa0b5a0d9": "api key"
+          }
+        },
+        "repository": {
+          "search": {
+            "projectRuntimeDescription": "Choose whether this project runs on Windows or WSL."
+          }
         },
         "restartServer": {
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Orca’s server.",
@@ -984,56 +1065,11 @@
           "imported_other": "Imported {{value0}} themes",
           "over_limit_one": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new theme and try again.",
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
-        },
-        "RepositoryPane": {
-          "projectRuntimeDescription": "Choose whether this project runs on Windows or WSL."
-        },
-        "RuntimeEnvironmentsPane": {
-          "5120beaac6": "Checking…",
-          "62ac182a27": "Update client",
-          "86ed75bec8": "Update server",
-          "9a91c4a0eb": "Compatible",
-          "c8791efc45": "Status unavailable"
-        },
-        "agents": {
-          "search": {
-            "agentRuntimeDescription": "Choose Windows or WSL for agent detection and launch."
-          }
-        },
-        "integrations": {
-          "search": {
-            "03a7b275be": "ado",
-            "129fc59aa8": "gitea",
-            "20540996ef": "credentials",
-            "2ec2bd328c": "api token",
-            "33180e8c10": "self-hosted",
-            "371ee914d2": "merge request",
-            "41ccade05c": "gh",
-            "50d20817f7": "bitbucket",
-            "581844769a": "mr",
-            "7319e3015b": "linear",
-            "7345b7c3e6": "atlassian",
-            "8c568d761c": "pull request",
-            "a626990bd2": "disconnect",
-            "af5ae87847": "access token",
-            "b38b5d27f1": "azure devops",
-            "b40cbe5de4": "glab",
-            "b79c21bd42": "github",
-            "b939695c69": "gitlab",
-            "c450244ad7": "integration",
-            "cnbLogin": "cnb login",
-            "e1263dd748": "jira",
-            "ed63380247": "azure repos",
-            "faa0b5a0d9": "api key"
-          }
-        },
-        "repository": {
-          "search": {
-            "projectRuntimeDescription": "Choose whether this project runs on Windows or WSL."
-          }
-        },
-        "accountsPaneActionErrors": {
-          "codexSignInTimedOut": "Codex sign-in took too long to finish. Please try again."
+        }
+      },
+      "shared": {
+        "useDaemonActions": {
+          "01d6b7c64e": "Open terminals and agents will restart. Terminals on remote hosts are not affected."
         }
       },
       "sidebar": {
@@ -1100,11 +1136,11 @@
           "reviewHiddenWorktrees_other": "Review {{count}} hidden worktrees in {{scope}}"
         },
         "ProjectGroupDeleteDialog": {
-          "removeContainedProjects_one": "Remove {{count}} contained project",
-          "removeContainedProjects_other": "Remove {{count}} contained projects",
           "deleteGroupDescription": "Delete <name>{{name}}</name>.",
           "moreProjects_one": "+{{count}} more",
-          "moreProjects_other": "+{{count}} more"
+          "moreProjects_other": "+{{count}} more",
+          "removeContainedProjects_one": "Remove {{count}} contained project",
+          "removeContainedProjects_other": "Remove {{count}} contained projects"
         },
         "RemoveFolderDialog": {
           "linkedWorkspaceWarning_one": "{{count}} workspace in this project will also be removed from Orca.",
@@ -1166,6 +1202,9 @@
             }
           }
         },
+        "newExternalWorktreesInboxActions": {
+          "a11c2f6d89": "Could not keep external worktrees hidden. Try again."
+        },
         "preserved": {
           "branch": {
             "batch": {
@@ -1192,15 +1231,12 @@
           "sleepCount_one": "Sleep {{count}} Workspace",
           "sleepCount_other": "Sleep {{count}} Workspaces"
         },
+        "workspaceKanbanStatusLane": {
+          "newWorkspaceInStatus": "New workspace in {{status}}"
+        },
         "worktreeCardModel": {
           "sparsePreviewMore_one": "{{preview}}, +{{count}} more",
           "sparsePreviewMore_other": "{{preview}}, +{{count}} more"
-        },
-        "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Could not keep external worktrees hidden. Try again."
-        },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "New workspace in {{status}}"
         }
       },
       "skills": {
@@ -1295,6 +1331,10 @@
       },
       "status": {
         "bar": {
+          "InlineUsageBars": {
+            "now": "now",
+            "resetsNow": "resets now"
+          },
           "NativeChatResumeStatusSegment": {
             "chatsFailedLabel_one": "{{count}} agent failed to resume",
             "chatsFailedLabel_other": "{{count}} agents failed to resume",
@@ -1330,20 +1370,39 @@
             "moreSshHosts_other": "Find among {{count}} more SSH hosts…"
           },
           "StatusBar": {
+            "a95969101f": "{{value0}} credits",
             "a95969101f_one": "{{value0}} credit",
             "a95969101f_other": "{{value0}} credits",
+            "claudeConfirmAccountReset": "This uses one {{kind}} for {{account}} and {{effect}}.",
+            "claudeConfirmAccountResetCount": "This uses one of {{count}} {{kind}} for {{account}} and {{effect}}.",
+            "claudeConfirmActiveReset": "This uses one {{kind}} for the active account and {{effect}}.",
+            "claudeConfirmActiveResetCount": "This uses one of {{count}} {{kind}} for the active account and {{effect}}.",
+            "claudeConfirmHostReset": "This uses one {{kind}} for {{account}} on {{host}} and {{effect}}.",
+            "claudeConfirmHostResetCount": "This uses one of {{count}} {{kind}} for {{account}} on {{host}} and {{effect}}.",
             "claudeLimitResetsAvailable_one": "{{count}} reset available",
             "claudeLimitResetsAvailable_other": "{{count}} resets available",
+            "claudeResetEffectFable": "returns what Fable used to its weekly limit",
+            "claudeResetEffectFull": "refills its 5-hour and weekly limit now",
+            "claudeResetEffectSession": "refills its 5-hour limit now",
+            "claudeResetEffectWeekly": "refills its weekly limit now",
+            "claudeResetKindFableTitle": "Fable reset",
             "claudeResetKindFable_one": "Fable reset",
             "claudeResetKindFable_other": "Fable resets",
+            "claudeResetKindFullTitle": "Full reset",
             "claudeResetKindFull_one": "full reset",
             "claudeResetKindFull_other": "full resets",
+            "claudeResetKindSessionTitle": "5-hour reset",
             "claudeResetKindSession_one": "5-hour reset",
             "claudeResetKindSession_other": "5-hour resets",
+            "claudeResetKindWeeklyTitle": "Weekly reset",
             "claudeResetKindWeekly_one": "weekly reset",
             "claudeResetKindWeekly_other": "weekly resets",
+            "claudeResetOptionLeft": "{{count}} left",
+            "claudeResetOptionLeftUntil": "{{count}} left · use by {{date}}",
+            "claudeRetryResetTooltip": "Reset didn't finish. Retry won't use a second reset",
             "claudeUseMultiKindTooltip_one": "Uses 1 of {{count}} reset",
             "claudeUseMultiKindTooltip_other": "Uses 1 of {{count}} resets",
+            "claudeUseSingleKindTooltip": "Uses 1 of {{count}} {{kind}}",
             "codexSignInError": "Codex sign-in failed. Please try again.",
             "rateLimitResetsAvailable_one": "{{count}} reset available",
             "rateLimitResetsAvailable_other": "{{count}} resets available",
@@ -1351,11 +1410,14 @@
             "rateLimitResetsUnsupportedAntigravity_other": "{{count}} resets available · claim in Antigravity",
             "rateLimitResetsUnsupportedWsl_one": "{{count}} reset available · not in WSL yet",
             "rateLimitResetsUnsupportedWsl_other": "{{count}} resets available · not in WSL yet",
+            "resetClaudeLimitTitle": "Reset Claude limit?",
             "staleCodexSessions_one": "{{count}} Codex session is still on the old account.",
             "staleCodexSessions_other": "{{count}} Codex sessions are still on the old account.",
             "useResetTooltip_one": "Uses 1 of {{count}} reset",
-            "useResetTooltip_other": "Uses 1 of {{count}} resets",
-            "a95969101f": "{{value0}} credits"
+            "useResetTooltip_other": "Uses 1 of {{count}} resets"
+          },
+          "UsageRosterPanel": {
+            "resetsNow": "Resets now"
           },
           "WorkspaceSpaceManagerPanel": {
             "removedFromSpace_one": "{{count}} workspace removed from Space.",
@@ -1376,11 +1438,11 @@
             }
           },
           "tooltip": {
+            "87b5bda4d3": "{{value0}} credits available",
             "87b5bda4d3_one": "{{value0}} credit available",
             "87b5bda4d3_other": "{{value0}} credits available",
             "rateLimitResetsAvailable_one": "{{count}} reset available",
-            "rateLimitResetsAvailable_other": "{{count}} resets available",
-            "87b5bda4d3": "{{value0}} credits available"
+            "rateLimitResetsAvailable_other": "{{count}} resets available"
           },
           "workspaceSpaceDecision": {
             "activeAgents_one": "{{count}} active agent",
@@ -1401,13 +1463,6 @@
           "workspaceSpaceFormat": {
             "scanningRepos_one": "Scanning {{scanned}} of {{count}} repo · {{current}}",
             "scanningRepos_other": "Scanning {{scanned}} of {{count}} repos · {{current}}"
-          },
-          "InlineUsageBars": {
-            "now": "now",
-            "resetsNow": "resets now"
-          },
-          "UsageRosterPanel": {
-            "resetsNow": "Resets now"
           }
         }
       },
@@ -1442,6 +1497,15 @@
       },
       "terminal": {
         "pane": {
+          "PinnedTabCloseDialog": {
+            "0d1963f4a6": "This tab is pinned. Are you sure you want to close it?",
+            "dont_ask_again": "Don't ask again for pinned tabs",
+            "unsent_notes_description": "This tab has notes you haven't sent. Closing it discards them."
+          },
+          "TerminalContextMenu": {
+            "39809d152f": "Set Title…",
+            "clearPaneTitle": "Clear Pane Title"
+          },
           "TerminalErrorToast": {
             "hostTerminalCap": "The host is already running as many terminals as Orca allows. Close a terminal you no longer need, then try again.",
             "ptyAllocationLimit": "Your system cannot allocate any more pty devices. Close some terminals you are not using, in Orca or another program, then try again.",
@@ -1462,25 +1526,11 @@
                 "uploadingFiles_other": "Uploading {{count}} files to runtime…"
               }
             }
-          },
-          "PinnedTabCloseDialog": {
-            "0d1963f4a6": "This tab is pinned. Are you sure you want to close it?",
-            "dont_ask_again": "Don't ask again for pinned tabs",
-            "unsent_notes_description": "This tab has notes you haven't sent. Closing it discards them."
-          },
-          "TerminalContextMenu": {
-            "39809d152f": "Set Title…",
-            "clearPaneTitle": "Clear Pane Title"
           }
         }
       }
     },
     "hooks": {
-      "useGlobalFileDrop": {
-        "nativeDropTempCopyFailed": "Orca couldn't copy {{count}} dropped files.",
-        "nativeDropTempCopyFailed_one": "Orca couldn't copy {{count}} dropped file.",
-        "nativeDropTempCopyFailed_other": "Orca couldn't copy {{count}} dropped files."
-      },
       "useComposerState": {
         "3db83fc58a": "No project path is available on this host for attachments.",
         "addAttachmentFailed": "Failed to add attachment.",
@@ -1488,36 +1538,61 @@
         "dropPartiallyAttached_one": "{{failureCount}} of {{count}} item could not be attached.",
         "dropPartiallyAttached_other": "{{failureCount}} of {{count}} items could not be attached."
       },
+      "useGlobalFileDrop": {
+        "nativeDropTempCopyFailed": "Orca couldn't copy {{count}} dropped files.",
+        "nativeDropTempCopyFailed_one": "Orca couldn't copy {{count}} dropped file.",
+        "nativeDropTempCopyFailed_other": "Orca couldn't copy {{count}} dropped files."
+      },
       "useMacosTccPromptNotice": {
         "titleOne": "macOS just showed a file prompt"
       }
     },
     "lib": {
+      "agent": {
+        "skill": {
+          "cli": {
+            "prerequisite": {
+              "0f116999f1": "Restart your shell or add the Orca CLI directory to PATH before setup.",
+              "15cbedc3e3": "Install the Orca CLI before running agent skill setup.",
+              "2db0bd7515": "Orca CLI registration is unavailable",
+              "79371593b0": "Orca CLI is not visible on PATH yet",
+              "8d6eedf97e": "Failed to register the Orca CLI in PATH.",
+              "e99d7dc36f": "Orca CLI registration needs attention",
+              "refreshCliRegistration": "Refresh CLI registration status and try again.",
+              "windowsPathUnknown": "Orca could not check your Windows user PATH"
+            }
+          }
+        }
+      },
+      "agentSkillCliPrerequisite": {
+        "registrationToastDescription": "Approve the system prompt so skill setup can use the Orca CLI command.",
+        "registrationToastTitle": "Orca needs to register its CLI on PATH."
+      },
       "browser": {
         "cookie": {
           "import": {
             "toast": {
+              "cookiesSkipped": "{{value0}} cookies skipped.",
               "cookiesSkipped_one": "{{value0}} cookie skipped.",
               "cookiesSkipped_other": "{{value0}} cookies skipped.",
+              "otherUndecryptableCookies": "{{count}} more cookies could not be decrypted for another reason.",
               "otherUndecryptableCookies_one": "{{count}} more cookie could not be decrypted for another reason.",
               "otherUndecryptableCookies_other": "{{count}} more cookies could not be decrypted for another reason.",
+              "partitionSkipped": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
               "partitionSkipped_one": "{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Orca.",
               "partitionSkipped_other": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
+              "undecryptableKeyring": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
+              "undecryptableKeyringMixed": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyringMixed_one": "{{value0}} cookie could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyringMixed_other": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyring_one": "{{value0}} cookie could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyring_other": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
+              "undecryptableUnknown": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
               "undecryptableUnknown_one": "{{value0}} cookie could not be decrypted and was skipped. Close the source browser completely and try the import again.",
               "undecryptableUnknown_other": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
+              "undecryptableUnrecognizedReason": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
               "undecryptableUnrecognizedReason_one": "{{value0}} cookie could not be decrypted and was skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
-              "undecryptableUnrecognizedReason_other": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
-              "cookiesSkipped": "{{value0}} cookies skipped.",
-              "otherUndecryptableCookies": "{{count}} more cookies could not be decrypted for another reason.",
-              "partitionSkipped": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
-              "undecryptableKeyring": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
-              "undecryptableKeyringMixed": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
-              "undecryptableUnknown": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
-              "undecryptableUnrecognizedReason": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again."
+              "undecryptableUnrecognizedReason_other": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again."
             }
           }
         }
@@ -1560,11 +1635,11 @@
         "tooLarge": "Too large to upload to this host."
       },
       "dropSkipReason": {
+        "folder": "Folders cannot be uploaded. Attach the files in them instead.",
         "missing": "No longer at its original path.",
         "permissionDenied": "Permission denied.",
         "symlink": "Symbolic links cannot be attached.",
-        "unsupported": "Unsupported file type.",
-        "folder": "Folders cannot be uploaded. Attach the files in them instead."
+        "unsupported": "Unsupported file type."
       },
       "feedback": {
         "image": {
@@ -1573,6 +1648,19 @@
             "additionalErrors_other": "{{count}} additional images could not be attached."
           }
         }
+      },
+      "local": {
+        "file": {
+          "manager": {
+            "label": {
+              "57b632c0bd": "Open in ",
+              "85cc2c844c": "Open in {{name}}"
+            }
+          }
+        }
+      },
+      "nativeChatCliFork": {
+        "noSavedConversation": "This chat has no saved conversation to copy."
       },
       "rateLimits": {
         "errors": {
@@ -1703,39 +1791,6 @@
           "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}",
           "zcodeAccountChanged": "ZCode Coding Plan account changed during refresh"
         }
-      },
-      "agent": {
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "0f116999f1": "Restart your shell or add the Orca CLI directory to PATH before setup.",
-              "15cbedc3e3": "Install the Orca CLI before running agent skill setup.",
-              "2db0bd7515": "Orca CLI registration is unavailable",
-              "79371593b0": "Orca CLI is not visible on PATH yet",
-              "8d6eedf97e": "Failed to register the Orca CLI in PATH.",
-              "e99d7dc36f": "Orca CLI registration needs attention",
-              "refreshCliRegistration": "Refresh CLI registration status and try again.",
-              "windowsPathUnknown": "Orca could not check your Windows user PATH"
-            }
-          }
-        }
-      },
-      "agentSkillCliPrerequisite": {
-        "registrationToastDescription": "Approve the system prompt so skill setup can use the Orca CLI command.",
-        "registrationToastTitle": "Orca needs to register its CLI on PATH."
-      },
-      "local": {
-        "file": {
-          "manager": {
-            "label": {
-              "57b632c0bd": "Open in ",
-              "85cc2c844c": "Open in {{name}}"
-            }
-          }
-        }
-      },
-      "nativeChatCliFork": {
-        "noSavedConversation": "This chat has no saved conversation to copy."
       }
     },
     "runtime": {
@@ -1748,6 +1803,12 @@
         "worktrees": {
           "localBaseRefLocalOnlyCommits_one": "{{count}} commit only on local {{value0}}.",
           "localBaseRefLocalOnlyCommits_other": "{{count}} commits only on local {{value0}}.",
+          "localBaseRefRefreshTurnOff": "Disable Check",
+          "localBaseRefRefreshTurnOffHelp": "What Disable Check does",
+          "localBaseRefRefreshTurnOffTooltip": "Turns off the Orca setting {{value0}}. Orca will stop updating local {{value1}} when you create a workspace, and this warning will stop appearing. New workspaces are unaffected. Turn it back on anytime in Settings › Git.",
+          "localBaseRefShallowHistory": "Your workspace was created from {{value0}} and is unaffected. Orca could not also update your local {{value1}} branch because this clone only has recent history, so Git cannot confirm local {{value1}} is just behind. To fix this for every new workspace, run once:",
+          "localBaseRefShallowHistoryNamed": "\"{{value0}}\" was created from {{value1}} and is unaffected. Orca could not also update your local {{value2}} branch because this clone only has recent history, so Git cannot confirm local {{value2}} is just behind. To fix this for every new workspace, run once:",
+          "localBaseRefShallowHistoryTitle": "Local {{value0}} not updated: shallow clone",
           "localBaseRefSyncTooltip_one": "Move {{count}} commit to a new branch, then match {{value0}}",
           "localBaseRefSyncTooltip_other": "Move {{count}} commits to a new branch, then match {{value0}}",
           "localBaseRefSyncedMoved_one": "New branch {{value0}} has your {{count}} commit",
@@ -1759,9 +1820,6 @@
       "preloadApi": {
         "cliManagedOnServer": "CLI registration is managed on the Orca server, not in the web browser."
       }
-    },
-    "App": {
-      "5096cbbc86": "Orca"
     }
   },
   "automations": {
@@ -1775,6 +1833,10 @@
         "githubRepo": "{{count}} repositories",
         "githubRepo_one": "a repository",
         "githubRepo_other": "{{count}} repositories",
+        "larkApp_one": "a Feishu / Lark app",
+        "larkApp_other": "{{count}} Feishu / Lark apps",
+        "larkGroup_one": "a Feishu / Lark group",
+        "larkGroup_other": "{{count}} Feishu / Lark groups",
         "linearProject_one": "a Linear project",
         "linearProject_other": "{{count}} Linear projects",
         "linearTeam": "{{count}} Linear teams",
@@ -1790,10 +1852,6 @@
         "slackChannel_other": "{{count}} Slack channels",
         "slackWorkspace_one": "a Slack workspace",
         "slackWorkspace_other": "{{count}} Slack workspaces",
-        "larkApp_one": "a Feishu / Lark app",
-        "larkApp_other": "{{count}} Feishu / Lark apps",
-        "larkGroup_one": "a Feishu / Lark group",
-        "larkGroup_other": "{{count}} Feishu / Lark groups",
         "telegramBot_one": "a Telegram bot",
         "telegramBot_other": "{{count}} Telegram bots",
         "telegramGroup_one": "a Telegram group",
@@ -1894,6 +1952,7 @@
       "confirmMaySkipApprovals": "May act without asking first",
       "confirmNoApprovals": "Acts without asking first",
       "confirmRoleScope": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}}.",
+      "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you.",
       "confirmWarning": "They’ll act as you on {{computer}}.",
       "controlBrief": "They can act as you here.",
       "controlBriefIfAdded": "Anyone you add can act as you here.",
@@ -1960,8 +2019,7 @@
       "undo": "Undo",
       "whoCanAsk": "Who can ask {{name}}",
       "whoeverAskedApproves": "If it asks, whoever asked can approve.",
-      "yourComputer": "your computer",
-      "confirmRoleWarning": "Anyone with {{roles}} in {{server}} — including people added later — can ask {{name}} and use its tools. Approvals still require you."
+      "yourComputer": "your computer"
     },
     "accessRequest": {
       "decideFailed": "Couldn’t save your answer. Try again.",
@@ -2099,6 +2157,9 @@
       "lookInterrupted": "Orca stopped during the last look.",
       "lookTimedOut": "The last look was stopped after {{minutes}} min.",
       "lookUnfinished": "The last look didn't finish.",
+      "mcpServerGone": "This server is no longer on this host.",
+      "mcpServerNameTaken": "This host already has a server named {{name}}.",
+      "mcpServerStale": "This server changed since the editor opened. Reopen it before saving.",
       "tidyUpAllSkipped": "Orca skipped every change the last tidy-up asked for, so nothing changed. ({{detail}})",
       "tidyUpAsleep": "The last tidy-up was missed because this computer was asleep.",
       "tidyUpBadTopic": "The last tidy-up named a topic file Orca can't write, so nothing changed.",
@@ -2144,18 +2205,15 @@
       "toolSourceManaged": "Orca manages this tool. Change it where you set it up.",
       "toolValueMissing": "Enter a value for each row, or remove the row.",
       "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them.",
-      "mcpServerGone": "This server is no longer on this host.",
-      "mcpServerNameTaken": "This host already has a server named {{name}}.",
-      "mcpServerStale": "This server changed since the editor opened. Reopen it before saving.",
       "toolsChanged": "Tools changed since this editor opened. Close and reopen it before saving."
     },
     "folders": {
+      "destination": "Move into",
+      "find": "Search bots and group chats",
       "items_one": "{{count}} item",
       "items_other": "{{count}} items",
       "size_one": "{{count}} bot",
-      "size_other": "{{count}} bots",
-      "destination": "Move into",
-      "find": "Search bots and group chats"
+      "size_other": "{{count}} bots"
     },
     "github": {
       "pill": {
@@ -2173,6 +2231,7 @@
       "allBotsCount": "All bots · {{count}}",
       "correctMention": "Correct mention",
       "mentionedCount": "{{count}} mentioned",
+      "peerFollowedUp": "{{bot}} followed up",
       "remoteAsked": "Asked on {{computer}}",
       "remoteMayAnswer": "May still answer on {{computer}}.",
       "remoteNotSent": "Not sent to {{computer}}",
@@ -2250,6 +2309,10 @@
       "webhookNeedsLook": "{{bot}}'s webhook needs a look",
       "webhookRefusals": "\"{{automation}}\" refused {{refused}} calls in the last 10 minutes. If you don't expect them, pause it."
     },
+    "offlineSkills": {
+      "inWsl": "Skills not loaded from offline WSL projects: {{projects}}. To use them, copy their skill folders into {{bot}}'s own skills in its settings.",
+      "onDrive": "Skills not loaded from offline projects on a Windows drive: {{projects}}. See each project in the sidebar for how to open it, then start a new chat."
+    },
     "options": {
       "activeFilters_one": "Bot options ({{count}} filter active)",
       "activeFilters_other": "Bot options ({{count}} filters active)"
@@ -2268,6 +2331,9 @@
       "working": "{{count}} working",
       "working_one": "{{count}} working",
       "working_other": "{{count}} working"
+    },
+    "pins": {
+      "also": "Also pinned:"
     },
     "row": {
       "reading": "Reading your message",
@@ -2307,6 +2373,18 @@
         }
       }
     },
+    "tools": {
+      "input": {
+        "invalid": "Enter a valid server name and URL or executable.",
+        "namesRepeat": "Each header or environment name must be unique.",
+        "rowInvalid": "Enter a valid name and value for every row, or remove the row."
+      },
+      "paste": {
+        "badCommand": "Use a single start command with balanced quotes, or enter the details manually. Shell expressions are not supported.",
+        "badUrl": "Use an HTTP or HTTPS URL without embedded credentials.",
+        "notConfig": "Paste a server URL or start command, or enter the configuration in Edit details."
+      }
+    },
     "webhooks": {
       "card": {
         "starts": "Webhook · starts “{{automation}}”",
@@ -2336,22 +2414,6 @@
     "windowMenu": {
       "openCountInNewWindow_one": "Open {{count}} Bot in New Window",
       "openCountInNewWindow_other": "Open {{count}} Bots in New Window"
-    },
-    "offlineSkills": {
-      "inWsl": "Skills not loaded from offline WSL projects: {{projects}}. To use them, copy their skill folders into {{bot}}'s own skills in its settings.",
-      "onDrive": "Skills not loaded from offline projects on a Windows drive: {{projects}}. See each project in the sidebar for how to open it, then start a new chat."
-    },
-    "tools": {
-      "input": {
-        "invalid": "Enter a valid server name and URL or executable.",
-        "namesRepeat": "Each header or environment name must be unique.",
-        "rowInvalid": "Enter a valid name and value for every row, or remove the row."
-      },
-      "paste": {
-        "badCommand": "Use a single start command with balanced quotes, or enter the details manually. Shell expressions are not supported.",
-        "badUrl": "Use an HTTP or HTTPS URL without embedded credentials.",
-        "notConfig": "Paste a server URL or start command, or enter the configuration in Edit details."
-      }
     }
   },
   "browser": {
@@ -2434,29 +2496,29 @@
       "cookiesUndecryptable": "{{count}} cookies couldn't be decrypted. Make sure the browser is fully closed.",
       "cookiesUndecryptable_one": "{{count}} cookie couldn't be decrypted. Make sure the browser is fully closed.",
       "cookiesUndecryptable_other": "{{count}} cookies couldn't be decrypted. Make sure the browser is fully closed.",
+      "fileImported": "Imported {{count}} cookies from file.",
       "fileImported_one": "Imported {{count}} cookie from file.",
       "fileImported_other": "Imported {{count}} cookies from file.",
       "passwordsUndecryptableCsvHint": "{{count}} saved passwords couldn't be decrypted. Export a CSV from {{browser}} to import them.",
       "passwordsUndecryptableCsvHint_one": "{{count}} saved password couldn't be decrypted. Export a CSV from {{browser}} to import it.",
       "passwordsUndecryptableCsvHint_other": "{{count}} saved passwords couldn't be decrypted. Export a CSV from {{browser}} to import them.",
       "result": {
+        "cookiesCount": "{{count}} cookies imported",
         "cookiesCount_one": "{{count}} cookie imported",
         "cookiesCount_other": "{{count}} cookies imported",
+        "historyCount": "{{count}} pages imported",
         "historyCount_one": "{{count}} page imported",
         "historyCount_other": "{{count}} pages imported",
+        "passwordsCount": "{{count}} passwords added",
         "passwordsCount_one": "{{count}} password added",
-        "passwordsCount_other": "{{count}} passwords added",
-        "cookiesCount": "{{count}} cookies imported",
-        "historyCount": "{{count}} pages imported",
-        "passwordsCount": "{{count}} passwords added"
+        "passwordsCount_other": "{{count}} passwords added"
       },
       "sites": {
         "cookieCount_one": "{{count}} cookie",
         "cookieCount_other": "{{count}} cookies",
         "count_one": "{{count}} site chosen.",
         "count_other": "{{count}} sites chosen."
-      },
-      "fileImported": "Imported {{count}} cookies from file."
+      }
     },
     "loadFailure": {
       "blockedDescription": "An extension blocked this page. To open it, allow this site in the extension, then retry.",
@@ -2661,6 +2723,7 @@
         "gmail": "Gmail",
         "happened": "Happened",
         "instructions": "Instructions",
+        "lark": "Feishu / Lark",
         "linear": "Linear",
         "memberAccess": "{{name}} was on Who can ask when this ran.",
         "noDeadline": "No deadline",
@@ -2692,6 +2755,7 @@
         "someMemberAccess": "Someone on Who can ask sent this when it ran.",
         "someoneWrote": "Someone wrote",
         "startError": "Error",
+        "telegram": "Telegram",
         "thenAt": "Runs once at {{time}}",
         "thenLine": "Then",
         "thenOnce": "Runs once, when it happens",
@@ -2732,6 +2796,9 @@
           "gmail": {
             "new_email": "New email"
           },
+          "lark": {
+            "message": "Message"
+          },
           "linear": {
             "assigned": "Assigned",
             "issue_created": "Issue created",
@@ -2744,43 +2811,17 @@
             "message": "Message",
             "reaction": "Reaction"
           },
-          "lark": {
-            "message": "Message"
-          },
           "telegram": {
             "message": "Message"
           }
         },
         "whatAt": "{{what}} · {{where}}",
         "whatIn": "{{what}} in {{where}}",
-        "whatOn": "{{what}} on {{where}}",
-        "lark": "Feishu / Lark",
-        "telegram": "Telegram"
+        "whatOn": "{{what}} on {{where}}"
       },
       "backgroundTasks": {
         "agent": "Background agent",
         "command": "Background command",
-        "detailsUnavailable": "Task details are unavailable for this session.",
-        "groupAgents": "Agents",
-        "groupMonitors": "Monitors",
-        "groupShell": "Shell",
-        "groupTasks": "Tasks",
-        "groupWorkflows": "Workflows",
-        "monitor": "Background monitor",
-        "outputFile": "Output: {{value0}}",
-        "reasonBlocked": "failed",
-        "reasonWaiting": "needs approval",
-        "stateBlocked": "blocked",
-        "stateDone": "done",
-        "stateIdle": "stopped",
-        "stateMonitoring": "monitoring",
-        "stateUnverifiable": "status unavailable",
-        "stateWaiting": "waiting",
-        "stateWorking": "working",
-        "stop": "Stop",
-        "stopTask": "Stop {{value0}}",
-        "task": "Background task",
-        "workflow": "Background workflow",
         "countAgents_one": "{{count}} agent",
         "countAgents_other": "{{count}} agents",
         "countMonitors_one": "{{count}} monitor",
@@ -2792,32 +2833,53 @@
         "countTasks_other": "{{count}} tasks",
         "countWorkflows_one": "{{count}} workflow",
         "countWorkflows_other": "{{count}} workflows",
+        "detailsUnavailable": "Task details are unavailable for this session.",
+        "groupAgents": "Agents",
+        "groupMonitors": "Monitors",
+        "groupShell": "Shell",
+        "groupTasks": "Tasks",
+        "groupWorkflows": "Workflows",
         "headerTotal": "{{value0}} background tasks",
         "headerTotal_one": "{{count}} background task",
         "headerTotal_other": "{{count}} background tasks",
+        "monitor": "Background monitor",
         "monitoring": "Monitoring background tasks",
+        "outputFile": "Output: {{value0}}",
+        "reasonBlocked": "failed",
+        "reasonWaiting": "needs approval",
+        "stateBlocked": "blocked",
         "stateBlockedCount": "{{value0}} blocked",
         "stateBlockedCount_one": "{{value0}} blocked",
         "stateBlockedCount_other": "{{value0}} blocked",
+        "stateDone": "done",
         "stateDoneCount": "{{value0}} done",
         "stateDoneCount_one": "{{value0}} done",
         "stateDoneCount_other": "{{value0}} done",
+        "stateIdle": "stopped",
         "stateIdleCount": "{{value0}} stopped",
         "stateIdleCount_one": "{{value0}} stopped",
         "stateIdleCount_other": "{{value0}} stopped",
+        "stateMonitoring": "monitoring",
         "stateMonitoringCount": "{{value0}} monitoring",
         "stateMonitoringCount_one": "{{value0}} monitoring",
         "stateMonitoringCount_other": "{{value0}} monitoring",
+        "stateUnverifiable": "status unavailable",
         "stateUnverifiableCount": "{{value0}} with status unavailable",
         "stateUnverifiableCount_one": "{{value0}} with status unavailable",
         "stateUnverifiableCount_other": "{{value0}} with status unavailable",
+        "stateWaiting": "waiting",
         "stateWaitingCount": "{{value0}} waiting",
         "stateWaitingCount_one": "{{value0}} waiting",
         "stateWaitingCount_other": "{{value0}} waiting",
+        "stateWorking": "working",
         "stateWorkingCount": "{{value0}} working",
         "stateWorkingCount_one": "{{value0}} working",
         "stateWorkingCount_other": "{{value0}} working",
-        "stopAll": "Stop background tasks"
+        "stop": "Stop",
+        "stopAll": "Stop background tasks",
+        "stopTask": "Stop {{value0}}",
+        "task": "Background task",
+        "workflow": "Background workflow"
       },
       "botContext": {
         "memory": "Memory edited outside this chat",
@@ -2953,7 +3015,12 @@
         "commandUnavailable": "This command isn't available in {{agent}} chats, so it was not sent.",
         "compactionFailed": "Compaction failed.",
         "compactionFailedQuoted": "Compaction failed: {{detail}}.",
+        "compactionMediaTooLarge": "Compaction failed: the attached images or files are too large.",
+        "compactionNotEnoughFreed": "Compaction failed: it could not free enough space.",
+        "compactionTooFewMessages": "Compaction failed: there are too few earlier messages to compact.",
         "compactionUnconfirmed": "Compaction completion is unconfirmed.",
+        "contextFull": "Context is full.",
+        "contextFullNotFreed": "Context is full, and compacting could not free enough space. Start a new chat, or shorten large instruction files such as CLAUDE.md.",
         "conversationHeldByOrcaServer": "Orca's own Codex server still holds this conversation. Close your other Codex chats, wait about two minutes, then try again.",
         "conversationOpenElsewhere": "Another Codex window, terminal or chat has this conversation open. Close it there and try again.",
         "conversationOpenInTerminal": "{{agent}} is already running this conversation in another terminal. Quit {{agent}} there or close that terminal to continue here.",
@@ -3039,12 +3106,7 @@
         "usageLimitWindowSession": "session",
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
-        "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent.",
-        "compactionMediaTooLarge": "Compaction failed: the attached images or files are too large.",
-        "compactionNotEnoughFreed": "Compaction failed: it could not free enough space.",
-        "compactionTooFewMessages": "Compaction failed: there are too few earlier messages to compact.",
-        "contextFull": "Context is full.",
-        "contextFullNotFreed": "Context is full, and compacting could not free enough space. Start a new chat, or shorten large instruction files such as CLAUDE.md."
+        "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent."
       },
       "goal": {
         "checks_one": "{{count}} check",
@@ -3088,6 +3150,18 @@
         "summaryRemoved_other": "{{count}} removed"
       },
       "notes": {
+        "add": "Add",
+        "addNote": "Add note",
+        "clear": "Clear",
+        "closeAdds": "Added to your message when you close",
+        "closeEditor": "Close editor",
+        "copyToRecover": "Copy notes, paste them somewhere safe, then Discard to close.",
+        "draftOnly": "Notes go to your draft. Nothing is sent.",
+        "emptyBox": "Drag to box an area",
+        "emptyPin": "Click to pin a spot",
+        "notAdded": "Note {{number}} isn’t added yet.",
+        "notSaved": "Your change to note {{number}} isn’t saved.",
+        "remove": "Remove",
         "removed_one": "{{count}} removed",
         "removed_other": "{{count}} removed",
         "showNotes_one": "Show notes ({{count}})",
@@ -3140,6 +3214,11 @@
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
         "byteCount_other": "{{count}} bytes"
+      },
+      "question": {
+        "answered": "Answered",
+        "nextQuestion": "Next question",
+        "previous": "Previous question"
       },
       "queuedMessages": {
         "editChanged": "This message changed while you were editing. Your edit is in the chat box.",
@@ -3233,6 +3312,7 @@
         "workingFor": "Working for {{value0}}"
       },
       "subagents": {
+        "needsYou": "Needs you",
         "ran_one": "Ran {{count}} subagent",
         "ran_other": "Ran {{count}} subagents",
         "started_one": "Kicked off {{count}} subagent",
@@ -3260,8 +3340,7 @@
           "workingCount_one": "{{count}} working",
           "workingCount_other": "{{count}} working"
         },
-        "tokens": "{{value0}} tokens",
-        "needsYou": "Needs you"
+        "tokens": "{{value0}} tokens"
       },
       "taskList": {
         "progress": "{{completed}} of {{total}} tasks completed",
@@ -3451,11 +3530,6 @@
         "waitForWorkerTask": "Try again after that task ends.",
         "waitMoment": "Wait a moment.",
         "workerTaskOpen": "This chat still has an open worker task."
-      },
-      "question": {
-        "answered": "Answered",
-        "nextQuestion": "Next question",
-        "previous": "Previous question"
       }
     },
     "notes": {
@@ -3673,6 +3747,10 @@
       "uninstallableFile": "{{extension}} files cannot be installed here.",
       "unknownDeviceOrAvd": "\"{{device}}\" is not a running device or a known AVD.",
       "workspaceChanged": "The workspace changed while the emulator was starting. Reattach the emulator."
+    },
+    "opening": {
+      "firstUse": "Choose your first device. Orca will remember successful selections on this computer.",
+      "firstUseOnServer": "Choose your first device. Orca will remember successful selections on {{host}}."
     }
   },
   "ephemeralVm": {
@@ -3727,13 +3805,39 @@
     "moreRefs_one": "{{count}} more branch or tag",
     "moreRefs_other": "{{count}} more branches and tags"
   },
+  "gongfengIntegration": {
+    "keywordCli": "studyzy/gongfeng-cli",
+    "keywordGongfeng": "gongfeng",
+    "keywordSite": "git.woa.com",
+    "keywordWsl": "WSL"
+  },
   "hostCopy": {
     "antigravityIdentifyUnreachable": "Could not reach Google to identify the Antigravity account; nothing was saved.",
     "antigravityKeychainDenied": "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
     "antigravityKeychainUnanswered": "The keychain didn't answer. Unlock it and try again.",
     "antigravityMultipleSignInRequests": "Antigravity started more than one Google sign-in request.",
     "antigravitySigningInSelectLater": "Antigravity is signing in. Select an account after it finishes.",
+    "chatCopyAfterRewind": "Send a message after rewinding this chat, then open it in a terminal.",
+    "chatCopyNotOnHost": "This chat has no saved conversation available on this host.",
+    "chatCopySaveUnconfirmed": "Could not confirm this conversation was saved. Try again after the agent responds.",
+    "claudeAccountAlreadyAdded": "This Claude account is already added.",
+    "claudeCommandExited": "Claude command exited with code {{code}}.",
+    "claudeCommandExitedWithoutCode": "Claude command exited with code unknown.",
+    "claudeLoginAlreadyUsed": "You signed in as {{login}}, which another Claude account already uses. Sign in again as {{account}}.",
+    "claudeLoginMismatch": "You signed in as {{login}}, not {{account}}. Sign in again as {{account}}, or add it as a new account.",
+    "claudeLoginWithoutEmail": "Claude login completed, but Orca could not resolve the account email.",
+    "claudePastedCodeRejected": "Claude did not accept that code. Start the sign-in again.",
+    "claudeSignInDenied": "Claude sign-in was denied. Please try again.",
+    "claudeSignInTimedOut": "Claude sign-in took too long to finish.",
     "claudeUnrenderableContent": "Claude sent content Orca cannot display yet",
+    "codexAppServerTimedOut": "codex app-server session exceeded {{limit}}",
+    "codexCliCannotRun": "Codex CLI found but could not run — Node.js may not be in your PATH.",
+    "codexCliNotFound": "Codex CLI not found.",
+    "codexCustomProviderPinned": "Orca cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to \"openai\") before adding an OAuth account. Orca left your config unchanged.",
+    "codexLoginExited": "Codex login exited with code {{code}}.",
+    "codexLoginExitedWithoutCode": "Codex login exited with code unknown.",
+    "codexLoginWithoutEmail": "Codex login completed, but Orca could not resolve the account email.",
+    "codexNoSignInLink": "Codex did not return a sign-in link.",
     "commandNotStarted": "The command has not started yet.",
     "desktopClientSteps": "In Google Cloud Console, open Credentials ({{page}}), choose Create credentials › OAuth client ID › Desktop app, then click Download JSON in the \"OAuth client created\" dialog.",
     "gitAmInProgress": "Finish or abort the git am in progress before committing.",
@@ -3771,26 +3875,6 @@
     "skillSourceClaudePlugins": "Claude plugins",
     "skillSourceRepo": "Repo {{name}}",
     "transcriptUnavailable": "Transcript unavailable",
-    "chatCopyAfterRewind": "Send a message after rewinding this chat, then open it in a terminal.",
-    "chatCopyNotOnHost": "This chat has no saved conversation available on this host.",
-    "chatCopySaveUnconfirmed": "Could not confirm this conversation was saved. Try again after the agent responds.",
-    "claudeAccountAlreadyAdded": "This Claude account is already added.",
-    "claudeCommandExited": "Claude command exited with code {{code}}.",
-    "claudeCommandExitedWithoutCode": "Claude command exited with code unknown.",
-    "claudeLoginAlreadyUsed": "You signed in as {{login}}, which another Claude account already uses. Sign in again as {{account}}.",
-    "claudeLoginMismatch": "You signed in as {{login}}, not {{account}}. Sign in again as {{account}}, or add it as a new account.",
-    "claudeLoginWithoutEmail": "Claude login completed, but Orca could not resolve the account email.",
-    "claudePastedCodeRejected": "Claude did not accept that code. Start the sign-in again.",
-    "claudeSignInDenied": "Claude sign-in was denied. Please try again.",
-    "claudeSignInTimedOut": "Claude sign-in took too long to finish.",
-    "codexAppServerTimedOut": "codex app-server session exceeded {{limit}}",
-    "codexCliCannotRun": "Codex CLI found but could not run — Node.js may not be in your PATH.",
-    "codexCliNotFound": "Codex CLI not found.",
-    "codexCustomProviderPinned": "Orca cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to \"openai\") before adding an OAuth account. Orca left your config unchanged.",
-    "codexLoginExited": "Codex login exited with code {{code}}.",
-    "codexLoginExitedWithoutCode": "Codex login exited with code unknown.",
-    "codexLoginWithoutEmail": "Codex login completed, but Orca could not resolve the account email.",
-    "codexNoSignInLink": "Codex did not return a sign-in link.",
     "workspacePortCannotStopSelf": "Orca cannot stop its own process.",
     "workspacePortHostMismatch": "This port was found on a different host than the workspace runs on. Rescan first.",
     "workspacePortInvalidTarget": "Invalid process or port.",
@@ -3815,6 +3899,15 @@
   "localBuild": {
     "liveTerminals_one": "{{count}} live terminal will reconnect after restart.",
     "liveTerminals_other": "{{count}} live terminals will reconnect after restart."
+  },
+  "mcpServers": {
+    "paste": {
+      "badAddCommand": "Check the mcp add command: a name and a URL or command.",
+      "badCommand": "Put the values themselves in the mcp add command: Orca can’t fill in $VARIABLES or other shell expressions.",
+      "badJson": "Check the pasted JSON: it doesn’t parse.",
+      "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported.",
+      "unsupported": "Orca can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment."
+    }
   },
   "menu": {
     "about": "About {{appName}}",
@@ -3964,18 +4057,19 @@
     "status": {
       "roots_one": "{{count}} session folder could not be checked.",
       "roots_other": "{{count}} session folders could not be checked.",
+      "searchable": "{{sessions}} sessions · {{messages}} messages searchable",
+      "searchableSessions": "{{sessions}} sessions searchable",
       "searchableSessions_one": "{{sessions}} session searchable",
       "searchableSessions_other": "{{sessions}} sessions searchable",
       "searchable_one": "{{sessions}} session · {{messages}} messages searchable",
       "searchable_other": "{{sessions}} sessions · {{messages}} messages searchable",
       "unreadable_one": "{{count}} session could not be read and will be retried.",
-      "unreadable_other": "{{count}} sessions could not be read and will be retried.",
-      "searchable": "{{sessions}} sessions · {{messages}} messages searchable",
-      "searchableSessions": "{{sessions}} sessions searchable"
+      "unreadable_other": "{{count}} sessions could not be read and will be retried."
     }
   },
   "sessionSearch": {
     "panel": {
+      "indexedHistory": "Indexed history",
       "resultCount_one": "{{count}} result",
       "resultCount_other": "{{count}} results",
       "sessionCount_one": "{{count}} session",
@@ -3998,6 +4092,8 @@
       "permissionOverridesKept_other": "{{count}} agents still use their own permission setting:"
     },
     "bots": {
+      "connectorOnlyYou": "Only you",
+      "connectorPeopleCount": "{{count}} with access",
       "connectorRequests": "{{count}} requests",
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
@@ -4036,6 +4132,8 @@
         "alsoTidied_other": "Also tidied {{count}} lines",
         "changes_one": "{{count}} change",
         "changes_other": "{{count}} changes",
+        "everyDayAfterLine": "Every day after {{time}}",
+        "everySevenDaysAfterLine": "Every 7 days after {{time}}",
         "filed_one": "Filed {{count}} line into memory/{{topic}}.md",
         "filed_other": "Filed {{count}} lines into memory/{{topic}}.md",
         "fromChatsAt_one": "From {{count}} chat · {{at}}",
@@ -4047,12 +4145,8 @@
         "moved_one": "Moved {{count}} old line to memory/archive.md",
         "moved_other": "Moved {{count}} old lines to memory/archive.md",
         "readChats_one": "read {{count}} chat",
-        "readChats_other": "read {{count}} chats",
-        "everyDayAfterLine": "Every day after {{time}}",
-        "everySevenDaysAfterLine": "Every 7 days after {{time}}"
-      },
-      "connectorOnlyYou": "Only you",
-      "connectorPeopleCount": "{{count}} with access"
+        "readChats_other": "read {{count}} chats"
+      }
     },
     "browser": {
       "passwords": {
@@ -4195,8 +4289,8 @@
       "sharing": "Sharing",
       "skillsMcp": "Skills & MCP",
       "terminal": "Terminal",
-      "workspacesInput": "Workspaces & input",
-      "usageAccounts": "Usage & accounts"
+      "usageAccounts": "Usage & accounts",
+      "workspacesInput": "Workspaces & input"
     },
     "project": {
       "header": {
@@ -4223,6 +4317,13 @@
       }
     },
     "shortcuts": {
+      "actions": {
+        "tab": {
+          "newAgent": "New agent tab (default agent)",
+          "newAgentNamed": "New {{agent}} tab"
+        }
+      },
+      "conflict": "{{binding}} conflicts with {{titles}}.",
       "diagnostics": {
         "conflictingOverrides": "Conflicting custom shortcuts were ignored: {{actions}}.",
         "platformsNotObject": "platforms must be an object with darwin, linux, or win32 sections.",
@@ -4231,6 +4332,11 @@
         "shortcutIgnored": "Shortcut for \"{{actionId}}\" was ignored: {{reason}}",
         "unknownAction": "Unknown keybinding action \"{{actionId}}\" was ignored.",
         "unknownPlatform": "Unknown platform \"{{platform}}\" was ignored."
+      },
+      "filters": {
+        "all": "All",
+        "conflicts": "Conflicts",
+        "modified": "Modified"
       },
       "groups": {
         "agents": "Agents",
@@ -4246,31 +4352,19 @@
         "terminalPanes": "Terminal Panes"
       },
       "validation": {
+        "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
         "digitKeyRequired": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
+        "exampleChord": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
         "fileNotObject": "Keybindings file must contain a JSON object.",
         "invalidBindingValue": "Use a string, string array, null, or false.",
         "invalidFormat": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
         "mixedModifiers": "Use either Mod or a platform-specific modifier, not both.",
+        "modOrPlatform": "Use either Mod or a platform-specific modifier, not both.",
         "modifierOnly": "Press a key, not only a modifier.",
         "modifierRequired": "Include at least one modifier key.",
-        "stringArrayRequired": "Use a string array.",
-        "digitIndex": "Pick a number key 1–9 with a modifier, like Cmd+1 or Ctrl+1.",
-        "exampleChord": "Use a shortcut like Ctrl+Shift+P or Cmd+K.",
-        "modOrPlatform": "Use either Mod or a platform-specific modifier, not both.",
         "needModifier": "Include at least one modifier key.",
-        "needNonModifier": "Press a key, not only a modifier."
-      },
-      "actions": {
-        "tab": {
-          "newAgent": "New agent tab (default agent)",
-          "newAgentNamed": "New {{agent}} tab"
-        }
-      },
-      "conflict": "{{binding}} conflicts with {{titles}}.",
-      "filters": {
-        "all": "All",
-        "conflicts": "Conflicts",
-        "modified": "Modified"
+        "needNonModifier": "Press a key, not only a modifier.",
+        "stringArrayRequired": "Use a string array."
       }
     },
     "ssh": {
@@ -4371,28 +4465,49 @@
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
     },
+    "hiddenProjects": {
+      "sectionTitle": "Hidden projects ({{count}})",
+      "sectionTitle_one": "Hiding {{count}} project",
+      "sectionTitle_other": "Hiding {{count}} projects"
+    },
+    "hoverCard": {
+      "issue": "Issue {{reference}}",
+      "madeWithCli": "Made with the Orca CLI",
+      "mergeRequest": "Merge request {{reference}}",
+      "pullRequest": "Pull request {{reference}}",
+      "startedBy": "Started by {{name}}",
+      "startedByAutomation": "Started by an automation",
+      "stopNamedPort": "Stop {{name}}",
+      "stopPort": "Stop"
+    },
     "windowMenu": {
       "andMore_one": "and {{count}} more",
       "andMore_other": "and {{count}} more",
       "openCountInNewWindow_one": "Open {{count}} Workspace in New Window",
       "openCountInNewWindow_other": "Open {{count}} Workspaces in New Window"
     },
+    "wslHostOffer": {
+      "foldersNotAdded_one": "{{count}} WSL folder wasn't added",
+      "foldersNotAdded_other": "{{count}} WSL folders weren't added"
+    },
     "wslHosts": {
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
+        "diskFull": "{{distro}} doesn’t have enough free disk space for Orca’s server. Free up space in {{distro}}, then try again.",
         "distroListUnavailable": "Windows didn’t give Orca its list of installed WSL distros. Try again in a moment.",
         "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
-        "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
-        "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
-        "sshManaged": "{{distro}} already runs the Orca server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.",
-        "wsl1": "{{distro}} runs WSL 1, which Orca no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}",
-        "diskFull": "{{distro}} doesn’t have enough free disk space for Orca’s server. Free up space in {{distro}}, then try again.",
         "distroStoppedInSetUp": "{{distro}} stopped while Orca was setting it up. Add it again to start it.",
+        "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
         "nodeDownload": "Orca couldn’t download Node.js for the {{distro}} host. Check your network or proxy, or set a Node.js download mirror.",
         "nodeDownloadMirrorTried": "Orca couldn’t download Node.js for the {{distro}} host, including from your Node.js download mirror. Check your network or proxy, and the mirror setting.",
-        "nodeDownloadNoMirror": "Orca couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again."
+        "nodeDownloadNoMirror": "Orca couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again.",
+        "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
+        "sshManaged": "{{distro}} already runs the Orca server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.",
+        "wsl1": "{{distro}} runs WSL 1, which Orca no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}"
       },
       "statusDetails": {
+        "downloadingNode": "Downloading Node.js, which the Orca server needs. This can take several minutes on a slow connection.",
+        "downloadingNodeSized": "Downloading Node.js ({{mb}} MB), which the Orca server needs. This can take several minutes on a slow connection.",
         "guestUnanswered": "The distro is running but didn’t answer Orca’s check.",
         "installLockWaitGivesUp_one": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minute.",
         "installLockWaitGivesUp_other": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minutes.",
@@ -4419,18 +4534,8 @@
         "setAsidePortOtherDistro": "A program in another WSL distro is using port {{port}}. Close it, then try again.",
         "setAsideServerRunning": "An Orca server is still running in {{distro}} (process {{pid}}). Close Orca anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.",
         "setAsideUnanswered": "Orca couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Orca anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.",
-        "setAsideUnfinished": "Orca couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again.",
-        "downloadingNode": "Downloading Node.js, which the Orca server needs. This can take several minutes on a slow connection.",
-        "downloadingNodeSized": "Downloading Node.js ({{mb}} MB), which the Orca server needs. This can take several minutes on a slow connection."
+        "setAsideUnfinished": "Orca couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again."
       }
-    },
-    "hiddenProjects": {
-      "sectionTitle_one": "Hiding {{count}} project",
-      "sectionTitle_other": "Hiding {{count}} projects"
-    },
-    "wslHostOffer": {
-      "foldersNotAdded_one": "{{count}} WSL folder wasn't added",
-      "foldersNotAdded_other": "{{count}} WSL folders weren't added"
     }
   },
   "sourceControl": {
@@ -4463,6 +4568,10 @@
       "deleteUntrackedFilesDescription_other": "This will permanently delete these {{count}} untracked files. This cannot be undone.",
       "unstagedFilesIncludingUntrackedDescription_one": "This will revert unstaged changes and permanently delete any untracked files among {{count}} file. This cannot be undone.",
       "unstagedFilesIncludingUntrackedDescription_other": "This will revert unstaged changes and permanently delete any untracked files among these {{count}} files. This cannot be undone."
+    },
+    "gongfengReview04": {
+      "hostUnavailable": "The Gongfeng repository host is unavailable.",
+      "verifyLink": "Could not verify the original Gongfeng MR URL in its repository. Check the repository and try again."
     },
     "textGeneration": {
       "errors": {
@@ -4548,10 +4657,6 @@
         "timedOut": "Generation timed out after {{seconds}}s.",
         "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Orca sends the prompt on stdin."
       }
-    },
-    "gongfengReview04": {
-      "hostUnavailable": "The Gongfeng repository host is unavailable.",
-      "verifyLink": "Could not verify the original Gongfeng MR URL in its repository. Check the repository and try again."
     }
   },
   "stats": {
@@ -4646,12 +4751,18 @@
       "count_other": "{{count}} running terminals"
     }
   },
+  "threads": {
+    "optionsActiveFilters_one": "Thread options ({{count}} filter active)",
+    "optionsActiveFilters_other": "Thread options ({{count}} filters active)"
+  },
   "updates": {
     "failure": {
       "automaticInstallCheckpointFailed": "Orca could not save the current window before restarting. Try installing the update again.",
       "automaticInstallTerminalBusy": "Restarting now would interrupt active work. Orca will try again on a later update check.",
       "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS, Windows, and Linux.",
       "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Orca, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Orca, and install it manually from its release page.",
+      "forkUnsignedOfficialRelease": "Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.",
+      "forkUpdateVerificationFailed": "The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually.",
       "installerStartFailed": "Could not start the update installer. Orca remains open.",
       "invalidReleaseTag": "\"{{tag}}\" is not a valid release tag.",
       "linuxPackageExternallyManaged": "This copy of Orca is managed by your system package manager, so Orca cannot install updates itself. Update Orca through your distribution instead.",
@@ -4686,9 +4797,7 @@
       "serveUpdateIncomplete": "The server update did not complete: {{reason}}",
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Orca's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
-      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes.",
-      "forkUnsignedOfficialRelease": "Orca {{version}} is available. This client cannot verify signed fork releases, so download the installer from its release page and run it manually.",
-      "forkUpdateVerificationFailed": "The official fork release could not be verified, so no update was downloaded. Download the installer from its release page and run it manually."
+      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
     }
   },
   "workspace": {
@@ -4758,6 +4867,33 @@
       "ariaActiveCount_other": "Filter: {{count}} active."
     }
   },
+  "wslDriveRuntimeAsk": {
+    "global": {
+      "unaffected": "Existing projects keep the runtime they use now. Projects inside WSL (\\\\wsl.localhost) are not affected."
+    }
+  },
+  "wslDriveWorktreeMove": {
+    "card": {
+      "onWindowsGit_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive. The old folder stays on disk; Orca deletes nothing in it.",
+      "onWindowsGit_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive. The old folders stay on disk; Orca deletes nothing in them.",
+      "text": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them.",
+      "text_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Orca deletes nothing in it.",
+      "text_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them."
+    },
+    "confirm": {
+      "closedChats": "{{count}} closed chats stay in the history, but you may not be able to continue them in the new folder: {{names}}",
+      "closedChats_one": "One closed chat stays in the history, but you may not be able to continue it in the new folder: {{names}}",
+      "closedChats_other": "{{count}} closed chats stay in the history, but you may not be able to continue them in the new folder: {{names}}",
+      "title": "Move {{count}} workspaces to Windows?",
+      "title_one": "Move one workspace to Windows?",
+      "title_other": "Move {{count}} workspaces to Windows?"
+    },
+    "notice": {
+      "moved": "{{count}} workspaces are now on your Windows drive, and this project uses Git for Windows.",
+      "moved_one": "One workspace is now on your Windows drive, and this project uses Git for Windows.",
+      "moved_other": "{{count}} workspaces are now on your Windows drive, and this project uses Git for Windows."
+    }
+  },
   "wslMove": {
     "entry": {
       "hostRowOffer_one": "{{count}} project opens this distro's files from Windows.",
@@ -4792,52 +4928,6 @@
       "autoMovedNoticeUnlisted_one": "{{count}} more project also stayed on this computer. Move projects on the {{distro}} host in Settings says why.",
       "autoMovedNoticeUnlisted_other": "{{count}} more projects also stayed on this computer. Move projects on the {{distro}} host in Settings says why.",
       "distroReplaced": "{{distro}} was replaced or restored since your projects moved to it. Move them to its host, or remove the host from Orca. Nothing in the distro is deleted."
-    }
-  },
-  "gongfengIntegration": {
-    "keywordCli": "studyzy/gongfeng-cli",
-    "keywordGongfeng": "gongfeng",
-    "keywordSite": "git.woa.com",
-    "keywordWsl": "WSL"
-  },
-  "wslDriveRuntimeAsk": {
-    "global": {
-      "unaffected": "Existing projects keep the runtime they use now. Projects inside WSL (\\\\wsl.localhost) are not affected."
-    }
-  },
-  "mcpServers": {
-    "paste": {
-      "badAddCommand": "Check the mcp add command: a name and a URL or command.",
-      "badCommand": "Put the values themselves in the mcp add command: Orca can’t fill in $VARIABLES or other shell expressions.",
-      "badJson": "Check the pasted JSON: it doesn’t parse.",
-      "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported.",
-      "unsupported": "Orca can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment."
-    }
-  },
-  "threads": {
-    "optionsActiveFilters_one": "Thread options ({{count}} filter active)",
-    "optionsActiveFilters_other": "Thread options ({{count}} filters active)"
-  },
-  "wslDriveWorktreeMove": {
-    "card": {
-      "onWindowsGit_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive. The old folder stays on disk; Orca deletes nothing in it.",
-      "onWindowsGit_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive. The old folders stay on disk; Orca deletes nothing in them.",
-      "text": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them.",
-      "text_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Orca deletes nothing in it.",
-      "text_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them."
-    },
-    "confirm": {
-      "closedChats": "{{count}} closed chats stay in the history, but you may not be able to continue them in the new folder: {{names}}",
-      "closedChats_one": "One closed chat stays in the history, but you may not be able to continue it in the new folder: {{names}}",
-      "closedChats_other": "{{count}} closed chats stay in the history, but you may not be able to continue them in the new folder: {{names}}",
-      "title": "Move {{count}} workspaces to Windows?",
-      "title_one": "Move one workspace to Windows?",
-      "title_other": "Move {{count}} workspaces to Windows?"
-    },
-    "notice": {
-      "moved": "{{count}} workspaces are now on your Windows drive, and this project uses Git for Windows.",
-      "moved_one": "One workspace is now on your Windows drive, and this project uses Git for Windows.",
-      "moved_other": "{{count}} workspaces are now on your Windows drive, and this project uses Git for Windows."
     }
   }
 }

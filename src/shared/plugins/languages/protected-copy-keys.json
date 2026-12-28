@@ -2591,6 +2591,10 @@
     "terminal.unkeptTerminalsBanner.restart",
     "terminal.unkeptTerminalsBanner.title",
     "updates.emergencyRequired.title",
+    "updates.fork.newReleaseSummary",
+    "updates.fork.newReleaseTitle",
+    "updates.fork.openReleasePage",
+    "updates.fork.signatureUnconfigured",
     "updates.installBlock.browserGuidance",
     "updates.installBlock.browserSummary",
     "updates.installBlock.busyGuidance",
@@ -2719,12 +2723,7 @@
     "wslMove.orchestrator.notFoundOne",
     "wslMove.orchestrator.removeNotFound",
     "wslMove.orchestrator.removeNotFoundBody",
-    "wslMove.orchestrator.removeNotFoundTitle",
-    "auto.components.shared.useDaemonActions.01d6b7c64e",
-    "updates.fork.newReleaseSummary",
-    "updates.fork.newReleaseTitle",
-    "updates.fork.openReleasePage",
-    "updates.fork.signatureUnconfigured"
+    "wslMove.orchestrator.removeNotFoundTitle"
   ],
   "prefixes": [
     "bots.access."
