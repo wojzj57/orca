@@ -20,7 +20,8 @@ it('reads the current main selection and drops removed or transferred workspaces
       activeWorkspaceOf: (key: string) => (key === MAIN_WINDOW_KEY ? active : null),
       ownerOf: () => owner
     },
-    requireStore: () => ({ getFolderWorkspace: (id: string) => folders.get(id) })
+    requireStore: () => ({ getFolderWorkspace: (id: string) => folders.get(id) }),
+    parts: { sidebar: { workspaceRows: null, pairedServerRows: null }, catalog: {} }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: supplies the selection, owner and folder reads used by this test.
   const read = () => mainWorkspaceTitle(runtime as unknown as OrcaRuntimeService)
@@ -47,9 +48,10 @@ it('follows only the selected host across late catalog publications and invalida
   let name: string | undefined
   const runtime = {
     windowOwnership: { activeWorkspaceOf: () => active, ownerOf: () => MAIN_WINDOW_KEY },
-    workspaceRows: null,
-    pairedServerRows: null,
-    windowTitleWorktrees: cache,
+    parts: {
+      sidebar: { workspaceRows: null, pairedServerRows: null },
+      catalog: { windowTitleWorktrees: cache }
+    },
     requireStore: () => ({
       peekWorktreeMetaForHost: () =>
         name === undefined ? undefined : { displayName: name, hostId: 'local' }
