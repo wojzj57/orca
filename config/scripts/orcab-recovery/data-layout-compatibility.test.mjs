@@ -8,7 +8,7 @@ import {
   createRecoveryTestScene,
   seedProfileDatabase
 } from '../../../src/main/orcab-recovery/data/data-recovery.test-fixture.ts'
-import { BotItemsStore } from '../../../src/main/bots/bot-items-store.ts'
+import { BotItemsStore } from '../../../src/main/bots/items/bot-items-store.ts'
 import {
   createAndVerifyRecoveryPoint,
   evaluateCompatibility,
