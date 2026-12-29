@@ -3,6 +3,84 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.325 — merged via PR #33 (2026-12-29)
+
+- Release: `v1.4.325`, published `2026-12-28T14:46:36Z`, id `500910146`, `draft=false`,
+  `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag object
+  `962397c2f252ece06f712f3812df784ba06e5cd4` dereferences to source commit
+  `baae60bf2c9fa34f072c8b6b7c4863ec8859c8cb` (`release: v1.4.325`), parent
+  `a7b547a580f64bdd5b6274ba390917a2da1057ca`.
+- Fork `main` at start and before merge: `ca3b8d80cd8f9238f06173b1bac38400893e4126`;
+  common ancestor `3876b1899dce0eb37fd8f51a0e902d4be64b07fd`; compare diverged
+  (ahead 1803 / behind 191), source commit not an ancestor of fork main. Scale: 1,803
+  upstream first-parent commits / 14,175 changed files (+305,783/-89,246), fork side 850
+  changed files (+466,566/-392,156), 206 both-modified paths, 68 conflicts (63 content,
+  4 add/add, 1 modify/delete). Upstream v1.4.324 source `d785a30f…` and v1.4.325 source
+  `baae60bf…` are release-branch siblings (12 commits 324-only / 1,803 commits 325-only).
+- Three domain workers (src/main, renderer/shared, mobile/config) plus an independent reviewer
+  and re-reviewer, all `claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`; D7 option A full
+  semantic port, no customization downgrade. Upstream internalized two fork features
+  (launch-prompt attachments, ListFilter icon) without duplicate implementations.
+- Merge commit: `7f2ec8c01ec8f77a74c32ea7813db3d884ece193`, parents
+  `ca3b8d80cd8f9238f06173b1bac38400893e4126` (fork main) and
+  `baae60bf2c9fa34f072c8b6b7c4863ec8859c8cb` (upstream release), hooks isolated per D8.
+  Follow-up commits on the branch: `0f185121b86` (CNB/Gongfeng, composer and localization
+  adaptations), `84f054f84d0` (CI path lists, worker budget, react-compiler baseline),
+  `25ee9a508da` (changed-code quality and format findings). Final PR head
+  `25ee9a508daa05f5c6d800e9537ae01b7e15d4b3`. [PR #33](https://github.com/wojzj57/orca/pull/33)
+  merged as Merge Commit `a394dda50e0b5a714702528a472d9b587ceaac78` (parents
+  `ca3b8d80cd8`, `25ee9a508da`), `2026-12-28T23:46:48Z`; the source commit is an ancestor
+  of the resulting main.
+- Resolutions: D4 three-way i18n key union on 11 locales, `en-runtime-required.json`,
+  2 mobile locales and `protected-copy-keys.json`; independent audit of 357,698 leaf keys
+  found zero lost fork-only keys, zero lost upstream keys, zero upstream-priority violations
+  and zero changed fork-only values. D9 registered 76 additional retained keys (existing
+  150 untouched, per-row reasons), 4 ratchet baselines prune-only, D10 ratchet untouched.
+  D3 adaptations: `onStdout` observer restored on upstream's `ProcessSpec`/`runProcess`
+  after upstream 95aa6dbad25 removed it, `process-spec-worker-launch.ts` stdout discard
+  gate kept, Gongfeng RPC uses `runtime.parts.catalog.showManagedWorktree`, start-page
+  `NewWorkspaceComposerBody.tsx` and `workspace-identity-state.ts` keep
+  `initialForgeReviewStartPoint`, R075 renamed worker-view-results path added to
+  `pr-package-test-paths.mjs` and `computer-e2e.yml`, `usage-scan-worker-entry` budget
+  minimally raised to 5.05 MiB (measured 5,245,301 bytes vs old 5,242,880 cap).
+- Author-side gates: `pnpm tc:node` (25,787), `tc:web` (20,949), `tc:cli` (6,960) zero
+  errors; localization suite (9 verifiers, `verify:localization-extraction` 0 named
+  nowhere in source), `pnpm verify:rpc-params-catalog`, `pnpm check:ratchets`,
+  `node tests/fork/check-fork-contract.mjs` (8 capabilities / 85 anchors), fork regression
+  102 files / 540 passed (1 skipped), Windows x64 NSIS packaging 292,114,524 bytes
+  (SHA-256 `2b8cc4f85eec5cf62d7b9cdd1e2766be46e6447bfaa756d00827ce1082fc9265`, unsigned,
+  inert feed, 5,938 NSIS payload files verified). Windows environment exception: local
+  `pnpm check:changed` hits ENAMETOOLONG / CRLF format / 30-minute timeouts with ~14,188
+  changed paths; equivalent gates ran individually and CI runs the full aggregate.
+- Independent review: first pass PASS on all six customization domains but FAIL on the
+  `check:changed` aggregate (6/68 checks: format, CI jobs of moved files, oxlint,
+  react-compiler-compat-ratchet, changed-code quality, unit tests (related)); the
+  R075 CI path-list gap and three changed-code quality findings were fixed by ordinary
+  pushes, then the re-review PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`).
+  CI run `52403499490` attempt 2: `PR checks passed` SUCCESS, all required checks success,
+  `PR checks passed` aggregate `162113207181`; fork customization contract
+  `52403499490`, Windows package/native smoke and 32 test shards pass; transient macOS
+  arm64 smoke and round-trip checkout failures were retried, with no required-check bypass.
+- Registered environment exception (D11 continuation): local isolated real silent-install /
+  hidden-launch / Chinese-UI acceptance could not run on this machine. `/S /D=` EXIT=2
+  because Orcab recovery's install preflight rejects the user's real HKCU dual
+  official/Orcab registration and machine-wide scan of 14 running Orca processes; two
+  approaches (plain isolated directory, isolated USERPROFILE/APPDATA/LOCALAPPDATA/TEMP)
+  produced no result, user registry/client/data untouched. This acceptance is NOT passed.
+  Substitute evidence: installer SHA-256 `2b8cc4f8…9265` (292,114,524 bytes, unsigned,
+  inert feed), 5,938 NSIS payload files verified, v1.4.323 round real install/UI PASS,
+  independent review 7/7 PASS and all local gates. Scoped to this machine state; no
+  ratchet/verifier/CI/release-policy change or exemption label, no CI-gate bypass.
+- [v1.4.325-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.325-a1), id
+  `501648521`, published `2026-12-29T00:10:45Z`,
+  `target_commitish=a394dda50e0b5a714702528a472d9b587ceaac78`, run `52411197321`
+  (4/4 jobs success: plan, Windows x64 NSIS build, installer/provenance verification,
+  a-series publication). Asset `orca-windows-setup.exe`, id `961681083`, 292,096,950 bytes,
+  `digest=sha256:74b395ed…20e`. SHA-256
+  `74b395ed2464df3b25e57b4f6af937e29c4c35888d639bdff1831315cbf2207e` identical in the
+  GitHub asset digest, Release body and locally computed downloaded installer. Unsigned,
+  `Public updates: disabled`, inert feed; no stable promotion, no public b release.
+
 ## v1.4.324 — merged via PR #28 (2026-12-28)
 
 - Release: `v1.4.324`, published `2026-12-27T09:30:20Z`, id `499350429`, `draft=false`,
