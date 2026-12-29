@@ -8,8 +8,10 @@ import {
   createWindowsSystemHost,
   createStateStore,
   readJson,
+  runProcess,
   RECOVERY_PACKAGES_DIR
 } from './windows-system-host.mjs'
+import { readWindowsInstallerContext } from './windows-installer-context.mjs'
 import { runRecoveryEntry } from './recovery-entry.mjs'
 import { cancelInstall } from './install-cancellation.mjs'
 import { readEvidence, GUARD_FILE_NAME } from './recovery-evidence.mjs'
@@ -50,6 +52,18 @@ function print(value: unknown) {
   process.stdout.write(`${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}\n`)
 }
 
+function printInstallerResult(
+  opts: ReturnType<typeof parseArgs>,
+  result: { ok: boolean; code?: string; reason?: string; details?: string[] }
+) {
+  if (opts.nsis === '1' && !result.ok) {
+    const reason = result.details?.join(' ') || result.reason || result.code || 'Unknown error'
+    print(reason.replace(/\s+/g, ' ').trim().slice(0, 400))
+  } else {
+    print(result)
+  }
+}
+
 function usage() {
   return `Orcab Recovery (standalone, offline)
   ui (default graphical entry from the Start Menu)
@@ -69,9 +83,11 @@ async function main(argv: string[], system = {}) {
     entryRoot: import.meta.dir,
     load: async () => import('./data-bridge.mjs')
   })
-  const built = createWindowsSystemHost({ ...system, adapter })
+  const context =
+    process.platform === 'win32' ? await readWindowsInstallerContext(runProcess) : null
+  const built = createWindowsSystemHost({ ...context, ...system, adapter })
   if (!built.ok) {
-    print({ ok: false, code: 'incomplete-inventory', details: [built.reason] })
+    printInstallerResult(opts, { ok: false, code: 'incomplete-inventory', reason: built.reason })
     return 1
   }
   const { host, paths } = built
@@ -158,7 +174,7 @@ async function main(argv: string[], system = {}) {
   }
 
   if (!adapter.ok || adapter.productionReady !== true) {
-    print({
+    printInstallerResult(opts, {
       ok: false,
       code: 'adapter-missing',
       details: [adapter.reason ?? 'No packaged data adapter.']
@@ -168,7 +184,7 @@ async function main(argv: string[], system = {}) {
 
   if (['preflight', 'verify-install-dir', 'complete-install'].includes(String(opts.mode))) {
     const result = await installerCommand({ opts, paths, host, adapter })
-    print(result)
+    printInstallerResult(opts, result)
     return result.ok ? 0 : 1
   }
 
@@ -244,7 +260,7 @@ if (import.meta.main) {
       process.exitCode = code
     })
     .catch((error: unknown) => {
-      print({
+      printInstallerResult(parseArgs(process.argv.slice(2)), {
         ok: false,
         code: 'incomplete-inventory',
         details: [error instanceof Error ? error.message : String(error)]

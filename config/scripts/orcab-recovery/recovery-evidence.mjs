@@ -1,7 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { collectRegistrationProblems, sameInstallLocation } from './windows-install-registry.mjs'
+import {
+  classifyRegistration,
+  collectRegistrationProblems,
+  FORK_APP_ID,
+  isPathInside,
+  OFFICIAL_APP_ID,
+  OFFICIAL_DISPLAY_NAME,
+  sameInstallLocation
+} from './windows-install-registry.mjs'
 import scenarios from './recovery-scenarios.cjs'
 
 const { collectScenarioProblems, resolveRecoveryOperation, selectInstallOperation } = scenarios
@@ -52,6 +60,37 @@ export function resolveInstallScenario({
   installDir,
   runningIdentity
 }) {
+  if (
+    !Array.isArray(registrations) ||
+    registrations.length !== 4 ||
+    registrations.some((r) => !r)
+  ) {
+    return { ok: false, problems: ['Incomplete installation registration inventory.'] }
+  }
+  const current = (appId) =>
+    registrations.find((r) => r.hive === 'HKCU' && r.appId === appId && r.status === 'present')
+  const fork = current(FORK_APP_ID)
+  const official = current(OFFICIAL_APP_ID)
+  const legacy = fork?.displayName === OFFICIAL_DISPLAY_NAME && fork.lane === 'a'
+  let companion
+  if (fork && official && sameInstallLocation(fork.installLocation, installDir)) {
+    const other = official.installLocation
+    // Validate both owners independently. The guard still binds all four original records.
+    const without = (owner) =>
+      registrations.map((r) =>
+        r === owner ? classifyRegistration({ hive: r.hive, appId: r.appId }) : r
+      )
+    if (
+      sameInstallLocation(other, installDir) ||
+      isPathInside(other, installDir) ||
+      isPathInside(installDir, other) ||
+      collectRegistrationProblems({ registrations: without(fork), installDir: other }).length
+    ) {
+      return { ok: false, problems: ['The official installation cannot be safely isolated.'] }
+    }
+    companion = official
+    registrations = without(official)
+  }
   const selected = selectInstallOperation(registrations)
   const scenario = resolveRecoveryOperation({ operation: operation ?? selected, targetId })
   if (!scenario.ok || scenario.operation !== selected) {
@@ -60,6 +99,7 @@ export function resolveInstallScenario({
   const problems = [
     ...collectRegistrationProblems({
       registrations,
+      forkDisplay: legacy ? OFFICIAL_DISPLAY_NAME : undefined,
       installDir: scenario.destructive ? installDir : undefined,
       runningIdentity
     }),
@@ -68,7 +108,7 @@ export function resolveInstallScenario({
   if (registrations.some((r) => r.status === 'present' && r.hive !== 'HKCU')) {
     problems.push('A machine installation cannot be replaced by a per-user installer.')
   }
-  return problems.length ? { ok: false, problems } : scenario
+  return problems.length ? { ok: false, problems } : { ...scenario, legacy, companion }
 }
 
 function consume(file, expected) {

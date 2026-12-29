@@ -25,9 +25,14 @@ import { OFFICIAL_AUTHENTICODE_PUBLISHER } from './offline-package.mjs'
 import { resolveOrcabRecoveryRoot } from '../../../src/shared/orcab-recovery/recovery-root.ts'
 import * as evidence from './recovery-evidence.mjs'
 import { packageStore, estimateRequiredBytes } from './recovery-packages.mjs'
+import {
+  INSTALLER_SCOPE_ERROR,
+  quote,
+  readInstallRegistration
+} from './windows-installer-context.mjs'
 export { acquireOfflinePackage } from './recovery-packages.mjs'
 
-const { classifyRegistration, uninstallRegistryKey } = registry
+const { classifyRegistration } = registry
 const { collectRegistrationProblems, sameInstallLocation, resolveReplacementSource } = registry
 const { bindSwitchGuard, consumeSwitchGuard, clearGuard, readEvidence, evidenceDigest } = evidence
 
@@ -41,10 +46,6 @@ export {
   readPeVersionMetadata,
   REG_QUERY_VIEW
 } from './windows-install-registry.mjs'
-
-function quote(value) {
-  return `'${value.replaceAll("'", "''")}'`
-}
 
 async function powershell(exec, script) {
   return exec(
@@ -68,6 +69,7 @@ export function createWindowsSystemHost({
   platform = process.platform,
   env = process.env,
   exec = runProcess,
+  sessionOwner = null,
   now = () => new Date().toISOString(),
   adapter,
   clock = () => Date.now()
@@ -132,39 +134,13 @@ export function createWindowsSystemHost({
       }
     }
   })
-  const readRegistry = async (hive, appId) => {
-    const root = hive === 'HKCU' ? 'CurrentUser' : 'LocalMachine'
-    const result = await powershell(
-      exec,
-      [
-        `$base=[Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::${
-          root
-        }, [Microsoft.Win32.RegistryView]::Registry64)`,
-        `$location=$base.OpenSubKey(${quote(`Software\\${registry.INSTALL_GUID[appId]}`)})`,
-        `$uninstall=$base.OpenSubKey(${quote(uninstallRegistryKey(appId))})`,
-        'if(!$location -and !$uninstall){Write-Output "null";exit 0}',
-        'if(!$location -or !$uninstall){throw "Incomplete registration"}',
-        '$id=[Security.Principal.WindowsIdentity]::GetCurrent()',
-        '$elevated=([Security.Principal.WindowsPrincipal]::new($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)',
-        "@{InstallLocation=$location.GetValue('InstallLocation');DisplayName=$uninstall.GetValue('DisplayName');DisplayVersion=$uninstall.GetValue('DisplayVersion');UninstallString=$uninstall.GetValue('UninstallString');Publisher=$uninstall.GetValue('Publisher');Elevated=$elevated} | ConvertTo-Json -Compress"
-      ].join('; ')
-    )
-    if (result.code !== 0) {
-      return { values: {}, readError: result.stderr || 'Registry read failed.' }
-    }
-    try {
-      const values = JSON.parse(result.stdout)
-      if (values === null) {
-        return { values: {}, readError: null }
-      }
-      if (!values.InstallLocation || values.Elevated !== false) {
-        throw new Error('Unresolved registration or elevation.')
-      }
-      return { values, readError: null }
-    } catch (error) {
-      return { values: {}, readError: error.message }
-    }
-  }
+  const readRegistry = (hive, appId) =>
+    readInstallRegistration({
+      hive,
+      appId,
+      sessionOwner,
+      execute: (script) => powershell(exec, script)
+    })
   const host = {
     store,
     async ownerExited(pid) {
@@ -200,8 +176,10 @@ export function createWindowsSystemHost({
       if (present && !env.ORCAB_INSTALL_DIR) {
         paths.installDir = present.installLocation
       }
+      const invalidScope = registrations.some((entry) => entry.readError === INSTALLER_SCOPE_ERROR)
       return {
-        ok: true,
+        ok: !invalidScope,
+        ...(invalidScope ? { reason: INSTALLER_SCOPE_ERROR } : {}),
         registrations,
         installDir: paths.installDir ?? present?.installLocation ?? null,
         runningIdentity: {
@@ -586,10 +564,15 @@ export async function readJson(path) {
 }
 
 /** Bounded child process: no shell, hidden window, no inherited cwd-side code. */
-export function runProcess(program, args, { windowsHide = true, timeoutMs = 120_000 } = {}) {
+export function runProcess(
+  program,
+  args,
+  { windowsHide = true, timeoutMs = 120_000, env = process.env } = {}
+) {
   return new Promise((resolve) => {
     const child = spawn(program, args, {
       windowsHide,
+      env,
       stdio: ['ignore', 'pipe', 'pipe'],
       shell: false
     })

@@ -1,4 +1,11 @@
 import { commitHistory } from './recovery-history.mjs'
+import {
+  canonicalDirectory,
+  hasInstallSpace,
+  installationBytes,
+  matchesManualInstall,
+  preserveManualInstall
+} from './manual-install-backup.mjs'
 import { cancelInstall, cancelledFreshBuild } from './install-cancellation.mjs'
 import { randomUUID } from 'node:crypto'
 import { mkdir, lstat } from 'node:fs/promises'
@@ -65,27 +72,49 @@ async function executeInstallerCommand({ opts, paths, host, adapter }) {
   const guard = readEvidence(file)
   const registration = await host.inspectRegistrations()
   if (!registration.ok || registration.runningIdentity?.installMode !== 'current') {
-    return fail('The installer only supports a verified per-user scope.')
+    return fail(registration.reason ?? 'The installer only supports a verified per-user scope.')
   }
   const source = resolveReplacementSource(registration.registrations, installDir)
   const local = { ...paths, installDir }
   const request = { root, file, installDir, installer, session, version }
   const command = { opts, host, adapter, local }
-  if (opts.mode === 'complete-install') {
-    return completeInstall(command, request, guard, registration, source)
-  }
   const scenario = resolveInstallScenario({
     ...registration,
     installDir,
-    operation: opts.operation,
+    operation: opts.mode === 'complete-install' ? 'upgradeFork' : opts.operation,
     targetId: opts.target
   })
   if (!scenario.ok) {
     return fail(scenario.problems.join(' '))
   }
+  if (scenario.companion) {
+    const other = scenario.companion.installLocation
+    if (
+      !resolveRecoveryPaths({ ...paths, installDir: other }).ok ||
+      !(await canonicalDirectory(other)) ||
+      !(await canonicalDirectory(installDir))
+    ) {
+      return fail('Cannot isolate the official and fork installations.')
+    }
+    registration.installDir = source.installLocation
+  }
+  if (opts.mode === 'complete-install') {
+    return completeInstall(command, request, guard, scenario, source)
+  }
   const directory = await host.checkDirectory({ registration, installDir, scenario })
   if (!directory.ok) {
     return fail(directory.reason)
+  }
+  if (scenario.companion || source?.lane === 'a') {
+    const identity = await host.store.verifyInstalled({
+      installDir,
+      version: source.displayVersion,
+      kind: 'verifiedFork',
+      legacy: scenario.legacy
+    })
+    if (!identity.ok) {
+      return fail(identity.reason)
+    }
   }
   if (opts.mode === 'verify-install-dir') {
     return verifyInstallDirectory(command, request, guard, registration, source, scenario)
@@ -104,7 +133,7 @@ async function executeInstallerCommand({ opts, paths, host, adapter }) {
   return prepareInstall(command, request, registration, source, scenario)
 }
 
-async function completeInstall({ host, adapter, local }, request, guard, registration, source) {
+async function completeInstall({ host, adapter, local }, request, guard, scenario, source) {
   const { file, installDir, installer, session, version } = request
   if (
     !guard?.consumed ||
@@ -114,7 +143,8 @@ async function completeInstall({ host, adapter, local }, request, guard, registr
     !sameInstallLocation(guard.installDir, installDir) ||
     !source ||
     source.displayVersion !== version ||
-    !resolveInstallScenario({ ...registration, installDir, operation: 'upgradeFork' }).ok
+    scenario.legacy ||
+    guard.companionDigest !== (scenario.companion && evidenceDigest(scenario.companion))
   ) {
     return fail('Installed owner or session changed.')
   }
@@ -200,6 +230,7 @@ async function verifyInstallDirectory(command, request, guard, registration, sou
   if (
     !guard ||
     guard.cancelRequested ||
+    (guard.rollback && scenario.companion) ||
     (!guard.rollback &&
       (guard.phase !== 'ready' ||
         (guard.ownerPid && guard.ownerPid !== Number(opts['installer-pid'])))) ||
@@ -225,6 +256,36 @@ async function verifyInstallDirectory(command, request, guard, registration, sou
       if (!packages.ok || evidenceDigest(packages.packages) !== guard.packagesDigest) {
         return fail('Rollback material changed.')
       }
+      if (!packages.packages.length) {
+        const prior = await host.store.prepare({ scenario, source, installer, version })
+        if (
+          !prior.manualBackup ||
+          prior.inventoryDigest !== guard.intent.inventoryDigest ||
+          !(await matchesManualInstall(root, source, guard.point, guard.intent.manualBackup))
+        ) {
+          return fail('The manual installation or its backup changed.')
+        }
+      }
+    }
+  }
+  if (guard.intent?.manualBackup || scenario.companion) {
+    if (!guard.intent?.manualBackup) {
+      await installationBytes(installDir)
+    }
+    if (opts.nsis === '1' && !(await hasInstallSpace(request, opts['unpacked-kib']))) {
+      return fail('Insufficient space to unpack and install Orcab after backup.')
+    }
+    // Copying and hashing a complete installation can outlast the initial ownership check.
+    const current = await host.inspectRegistrations()
+    const idle = await host.collectQuiescence({ paths: local })
+    if (
+      !current.ok ||
+      current.runningIdentity?.installMode !== 'current' ||
+      guard.registrationDigest !== evidenceDigest(current.registrations) ||
+      !idle.ok ||
+      idle.inventoryHash !== guard.inventoryHash
+    ) {
+      return fail('The installation owner or running processes changed during backup.')
     }
   }
   const claimed = consumeRegistrationGuard({
@@ -305,11 +366,15 @@ async function prepareInstall(command, request, registration, source, scenario) 
     installVersion: version,
     operation: scenario.operation,
     targetId: scenario.targetId,
+    companionDigest: scenario.companion && evidenceDigest(scenario.companion),
     registrationDigest: evidenceDigest(registration.registrations),
     inventoryHash: quiet.inventoryHash
   }
   const switchGuard = readEvidence(join(root, SWITCH_GUARD_FILE))
   if (switchGuard) {
+    if (scenario.companion) {
+      return fail('Rollback requires a single registered installation.')
+    }
     return preflightRollback(host, root, source, shared, switchGuard)
   }
   const cancelled = await cancelledFreshBuild(root, scenario, registration)
@@ -326,10 +391,12 @@ async function prepareInstall(command, request, registration, source, scenario) 
   }
   await mkdir(root, { recursive: true })
   const space = await host.checkSpace({ paths: local, packages: prepared.packages })
+  const backupBytes = prepared.manualBackup ? await installationBytes(installDir) : 0
   if (
     !space.ok ||
     !Number.isSafeInteger(space.freeBytes) ||
-    space.freeBytes < space.requiredBytes
+    !Number.isSafeInteger(backupBytes) ||
+    space.freeBytes < space.requiredBytes + backupBytes
   ) {
     return fail('Insufficient recovery space.')
   }
@@ -377,6 +444,10 @@ async function prepareInstall(command, request, registration, source, scenario) 
     ...input,
     expectation: captured.expectation,
     packages,
+    ...(prepared.manualBackup && {
+      inventoryDigest: prepared.inventoryDigest,
+      manualBackup: await preserveManualInstall(root, source, point.recoveryPoint)
+    }),
     incoming: incoming.current
   }
   const binding = { operationId, token: randomUUID(), expectedBuildId: version }

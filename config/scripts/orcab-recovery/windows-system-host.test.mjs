@@ -100,6 +100,51 @@ describe('default trusted Windows host', () => {
     expect(denied.registrations.every((entry) => entry.status === 'unknown')).toBe(true)
   })
 
+  it('reads a per-user inventory with a full token only for the verified session owner', async () => {
+    async function inspect(authorization, sessionOwner = null) {
+      let reads = 0
+      const built = createWindowsSystemHost({
+        platform: 'win32',
+        env: ENV,
+        sessionOwner,
+        exec: async () => ({
+          code: 0,
+          stderr: '',
+          stdout: JSON.stringify({
+            ...authorization,
+            ...(reads++ === 0
+              ? {
+                  InstallLocation: ENV.ORCAB_INSTALL_DIR,
+                  DisplayName: 'Orca',
+                  DisplayVersion: '1.4.321',
+                  UninstallString: `"${ENV.ORCAB_INSTALL_DIR}\\Uninstall Orca.exe" /currentuser`
+                }
+              : { Absent: true })
+          })
+        })
+      })
+      return built.host.inspectRegistrations()
+    }
+
+    const sameUser = { Elevated: true, UacDisabled: true, SessionOwnerMatches: true }
+    expect(
+      (await inspect(sameUser, 'WORKSTATION\\tester')).registrations.map((entry) => entry.status)
+    ).toEqual(['present', 'absent', 'absent', 'absent'])
+    expect((await inspect({ Elevated: false })).registrations.map((entry) => entry.status)).toEqual(
+      ['present', 'absent', 'absent', 'absent']
+    )
+    for (const [authorization, owner] of [
+      [sameUser, null],
+      [{ ...sameUser, UacDisabled: false }, 'WORKSTATION\\tester'],
+      [{ ...sameUser, SessionOwnerMatches: false }, 'WORKSTATION\\tester'],
+      [null, 'WORKSTATION\\tester']
+    ]) {
+      const blocked = await inspect(authorization, owner)
+      expect(blocked.ok).toBe(false)
+      expect(blocked.registrations.every((entry) => entry.status === 'unknown')).toBe(true)
+    }
+  })
+
   it('scopes process images to the install dir and refuses an unreadable scan', async () => {
     const ok = await runningImagesUnder(ENV.ORCAB_INSTALL_DIR, {
       exec: async () => ({ code: 0, stdout: '', stderr: '' })

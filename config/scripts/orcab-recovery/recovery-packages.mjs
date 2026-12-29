@@ -1,4 +1,5 @@
 import { parse } from 'yaml'
+import { compareAppVersions } from '../../../src/shared/app-lifecycle/identity/app-version.ts'
 import {
   compareForkBVersions,
   isForkBVersion
@@ -9,7 +10,7 @@ import {
 } from '../../../src/shared/updater/daemon-protocol-downgrade.ts'
 import { PROTOCOL_VERSION } from '../../../src/main/daemon/protocol/daemon-protocol-version.ts'
 import { createHash, randomUUID } from 'node:crypto'
-import { readFile, mkdir, link, rm, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, link, lstat, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
   collectOfficialBaselineIdentityProblems,
@@ -83,7 +84,7 @@ export function packageStore({ root, readSignature, readMetadata }) {
   const save = (packages, installed) =>
     writeNewEvidence(index, { version: 1, packages, installed }, { overwrite: true })
 
-  async function verifyInstalled({ installDir, version, kind }) {
+  async function verifyInstalled({ installDir, version, kind, legacy = false }) {
     const resources = join(installDir, 'resources')
     const binary = join(installDir, 'Orca.exe')
     const marker = readEvidence(join(resources, 'orca-fork-identity.json'))
@@ -91,7 +92,13 @@ export function packageStore({ root, readSignature, readMetadata }) {
     const feed = parse(await readFile(join(resources, 'app-update.yml'), 'utf8'))
     const signature = await readSignature(binary)
     const pe = await readMetadata(binary)
-    if (metadata?.version !== version || pe.productName !== expectedDisplayName(kind)) {
+    const product = legacy ? 'Orca' : expectedDisplayName(kind)
+    if (
+      metadata?.version !== version ||
+      pe.productName !== product ||
+      (legacy &&
+        (metadata.name !== 'orca-compiled-output' || !/^[a-f0-9]{40}$/.test(metadata.commit)))
+    ) {
       return refuse('Installed product or version is wrong.')
     }
     if (kind === 'officialBaseline') {
@@ -295,6 +302,29 @@ export function packageStore({ root, readSignature, readMetadata }) {
     }
   }
 
+  async function planManualBackup({ source, version, prior, legacy }) {
+    const ordered = (v) => v.replace(/-([ab])(\d+)$/, '-$1.$2')
+    if (
+      source.lane !== 'a' ||
+      compareAppVersions(ordered(version), ordered(source.displayVersion)) < 0
+    ) {
+      return refuse('A manual installation backup cannot authorize a downgrade.')
+    }
+    if (legacy) {
+      const exists = await lstat(index).catch((error) => {
+        if (error.code !== 'ENOENT') {
+          throw error
+        }
+      })
+      if (exists || version === source.displayVersion) {
+        return refuse('The legacy installation conflicts with existing recovery evidence.')
+      }
+    } else if (prior.version !== 1 || !/^[a-f0-9]{64}$/.test(prior.installed.sha256)) {
+      return refuse('Invalid manual installation proof.')
+    }
+    return { ok: true, packages: [], manualBackup: true, inventoryDigest: evidenceDigest(prior) }
+  }
+
   async function prepare({ scenario, source, installer, version }) {
     const prior = readEvidence(index)
     const saved = prior === null ? [] : prior.packages
@@ -333,6 +363,9 @@ export function packageStore({ root, readSignature, readMetadata }) {
       }
     } else if (kind === 'verifiedFork') {
       const current = prior?.installed
+      if (scenario.legacy) {
+        return planManualBackup({ source, version, prior, legacy: true })
+      }
       if (!current || current.version !== source.displayVersion) {
         return refuse('Missing or damaged current installation proof.')
       }
@@ -347,12 +380,9 @@ export function packageStore({ root, readSignature, readMetadata }) {
         }
       }
       if (current.kind === 'manual') {
-        if (!saved.length) {
-          return refuse(
-            'This manual a build has no verified rollback package. Preserve it until an offline recovery source is available.'
-          )
-        }
-        return { ok: true, packages: saved }
+        return saved.length
+          ? { ok: true, packages: saved }
+          : planManualBackup({ source, version, prior, legacy: false })
       }
       if (
         current.kind !== 'verifiedFork' ||

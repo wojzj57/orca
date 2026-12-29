@@ -134,6 +134,20 @@
 !macro customInstall
   !ifmacrodef ORCAB_RECOVERY_COMMAND
     !insertmacro ORCAB_RECOVERY_COMMAND complete-install
+    !ifndef DO_NOT_CREATE_START_MENU_SHORTCUT
+      ${if} $orcabPreservedStartMenuLink == "1"
+      ${andIfNot} ${FileExists} "$newStartMenuLink"
+        !insertmacro createMenuDirectory
+        !insertmacro ORCA_REWRITE_SHORTCUT "$newStartMenuLink"
+      ${endIf}
+    !endif
+    !ifndef DO_NOT_CREATE_DESKTOP_SHORTCUT
+      ${ifNot} ${isNoDesktopShortcut}
+      ${andIf} $orcabPreservedDesktopLink == "1"
+      ${andIfNot} ${FileExists} "$newDesktopLink"
+        !insertmacro ORCA_REWRITE_SHORTCUT "$newDesktopLink"
+      ${endIf}
+    !endif
     !insertmacro ORCAB_RECOVERY_ROOT $R9
     ${if} ${FileExists} "$R9\${ORCAB_RECOVERY_EXE}"
       CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
