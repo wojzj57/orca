@@ -3,6 +3,87 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.326 — merged via PR #35 (2026-12-29)
+
+- Release: `v1.4.326`, published `2026-12-28T21:09:31Z`, id `501433451`, `draft=false`,
+  `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag object
+  `b6f7007f4593eeb4324d9a1892c6e2f1779ff743` dereferences to source commit
+  `27524a42ce82a97ec55cf1ea27f0c7c4179a1dd2` (`release: v1.4.326`), parent
+  `d3529f7f130048941d683f54d25d9ed2bce019ca`. That parent is the upstream revert of
+  `fix(ui): eliminate abrupt size changes across renderer (#89180)` (mitigates STA-38733,
+  Minified React error #301 infinite re-render crash spike in v1.4.325), whose parent is the
+  merge-base `a7b547a580f64bdd5b6274ba390917a2da1057ca`.
+- Fork `main` at start and before merge: `d07b6316b21ee196058ad2ec57475abdaed93496`;
+  compare diverged (ahead 2 / behind 199); source commit not an ancestor of fork main, so a real
+  update. Scale relative to the locked source commit: 2 upstream commits / 197 changed files
+  (+4,233/-6,470), all `M`: 195 under `src/renderer/src/`, plus `package.json` and
+  `config/react-compiler-bailout-baseline.txt`. Fork side 799 changed files since the
+  merge-base; 8 both-modified paths, 7 content conflicts. No upstream added/deleted/renamed
+  files, no git/credential/data-migration or release-policy change.
+- D7 option A full semantic port (existing authorization, items 53/55): the upstream revert
+  removed `Collapse`-based animation from 197 renderer files. The 8 overlap conflicts were
+  resolved keeping fork customizations on the reverted upstream contracts: CNB/Gongfeng checks
+  panel (`GongfengChecksList`, `gongfengChecksRead`, `isCnbReview`/`isGongfengReview`,
+  `showInlineDetails={false}`, `renderRowDetail`/`getProviderRowKey`), fork b-series release
+  links (`isForkBVersion`/`getForkReleaseUrl`/`updateReleaseNotesUrl`), `manualRelease`/
+  `forkRelease`/`openForkRelease`, `motion-reduce` markers and the `eslint/max-lines` exception.
+  The `ui/collapse.tsx` primitive survives upstream and remains referenced; no dangling import.
+  `react-compiler-bailout-baseline.txt` auto-merged as the union of fork's 3 rows and upstream's
+  `IssueTable.tsx` row (525 rows). No customization downgrade or duplicate feature.
+- Merge commit: `79a0e7fc5dc6cf71e482c2d3bdf6d48d0d9ee936`, parents
+  `d07b6316b21ee196058ad2ec57475abdaed93496` (fork main) and
+  `27524a42ce82a97ec55cf1ea27f0c7c4179a1dd2` (upstream release), hooks isolated per D8.
+  Follow-up commit `5e73ddc4c32` fixed 3 new design-system findings introduced by upstream's
+  reverted lines: `QuickOpen.tsx` (`<CommandList>` + inner `<div className="p-2">`),
+  `NewWorkspaceComposerNameSection.tsx` (`text-status-warning-text` token), and one oxfmt blank
+  line in `UpdateDownloadCardContent.tsx`. Final PR head
+  `5e73ddc4c329fd6521d25d396c6a263f0352f799`. [PR #35](https://github.com/wojzj57/orca/pull/35)
+  merged as Merge Commit `75f03fed451d067c23373030bcc308b4717ebdb0` (parents
+  `d07b6316b21`, `5e73ddc4c32`) at `2026-12-29T01:38:13Z`; the source commit is an ancestor of
+  the resulting main.
+- Independent review: dispatch `ctx_e20be6c0f248` then re-review `ctx_5f890fe0bf3d`, both
+  `claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`, reviewer-only. First pass PASS on all six
+  customization domains but FAIL on `check:changed` (2/68: CRLF format exception and 3 new
+  design-system findings); after the ordinary-push fix, the re-review PASS with 67/68 checks
+  and the LF-copy `oxfmt --check` equivalence proof. Report kept outside the public repo at
+  `D:/tmp/orca-upgrade-326/review-report.md`.
+- Author-side gates: `pnpm tc:node` (25,787), `tc:web` (20,949), `tc:cli` (6,960) zero errors;
+  `pnpm check:ratchets`; localization suite (9 verifiers, `verify:localization-extraction`
+  0 named nowhere in source); `pnpm verify:rpc-params-catalog`;
+  `node tests/fork/check-fork-contract.mjs` (8 capabilities / 85 anchors); three-way i18n audit
+  of 35 catalogs / 438,353 leaf keys with zero lost fork/upstream keys and zero changed fork-only
+  values; fork regression 66 files / 384 passed (1 skipped); related unit tests 6 files /
+  34 passed; release simulator happy path and workflow-contract checks pass.
+  `pnpm check:changed --base=origin/main` 67/68 checks pass; the only failure is the registered
+  Windows `core.autocrlf=true` format exception (3 CRLF-checked-out files, LF blobs pass the
+  same `oxfmt --check`), and CI checks out LF. D9 registry, D10 ratchet and D11 docs unchanged.
+- CI run `52425100194` on final head: `PR checks passed` SUCCESS, 54 pass / 3 skipping,
+  including typecheck, static analysis, code quality, localization and generated files,
+  ratchets, cross-version wire compatibility, fork customization contract (`52425100112`),
+  package (windows), package tests (windows) and all 32 test shards. No failing required check,
+  no exemption label, no protection bypass.
+- Windows x64 NSIS local packaging: 292,082,511 bytes, SHA-256
+  `91d4032ded8c6cdc6a35e31a76a55c046f8fdbeffa3a6eebe947ba1d01dc1d58`, unsigned, inert feed,
+  `verify-windows-installer-archive` OK on 5,938 NSIS payload files.
+- Registered environment exception (D11 continuation): local isolated real silent-install /
+  hidden-launch / Chinese-UI acceptance could not run on this machine. `/S /D=` EXIT=2 because
+  Orcab recovery's install preflight rejects the user's real HKCU dual official/Orcab
+  registration and machine-wide scan of running Orca processes; two approaches (plain isolated
+  directory; isolated `USERPROFILE`/`APPDATA`/`LOCALAPPDATA`/`TEMP`) produced no result, user
+  registry/client/data untouched. This acceptance is NOT passed. Substitute evidence: installer
+  SHA-256 above (292,082,511 bytes, unsigned, inert feed), 5,938 NSIS payload files verified,
+  v1.4.323 round real install/UI PASS, independent review + re-review PASS and all local gates.
+  Scoped to this machine state; no ratchet/verifier/CI/release-policy change or exemption label,
+  no CI-gate bypass.
+- [v1.4.326-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.326-a1), id
+  `501740002`, published `2026-12-29T02:00:10Z`,
+  `target_commitish=75f03fed451d067c23373030bcc308b4717ebdb0`, run `52426658973`
+  (4/4 jobs success: plan, Windows x64 NSIS build, installer/provenance verification,
+  a-series publication). Only asset `orca-windows-setup.exe`, 292,082,110 bytes. SHA-256
+  `ce15950947f7054f87766b67dad021eb93400dfd310c9672cd661b26c0718db2` identical in the GitHub
+  asset digest, Release body's Installer SHA-256 and the downloaded installer's computed hash.
+  Unsigned, `Public updates: disabled`, inert feed; no stable promotion, no public b release.
+
 ## v1.4.325 — merged via PR #33 (2026-12-29)
 
 - Release: `v1.4.325`, published `2026-12-28T14:46:36Z`, id `500910146`, `draft=false`,
