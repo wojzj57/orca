@@ -1,3 +1,94 @@
+# v1.4.325 sync evidence
+
+Companion to [sync-log.md](./sync-log.md) for the 2026-12-29 desktop stable sync. Evidence
+files (review reports, screenshots, ui-state, launch log, downloaded installer, check outputs)
+are kept outside the public repo; this file records only verifiable identifiers and outcomes.
+
+## Locked release and source
+
+- Release `v1.4.325`, id `500910146`, `draft=false`, `prerelease=false`,
+  `published_at=2026-12-28T14:46:36Z`, `orca-windows-setup.exe` present.
+- Annotated tag `962397c2f252ece06f712f3812df784ba06e5cd4` → source commit
+  `baae60bf2c9fa34f072c8b6b7c4863ec8859c8cb`; parent `a7b547a580f64bdd5b6274ba390917a2da1057ca`.
+- Fork main before merge `ca3b8d80cd8f9238f06173b1bac38400893e4126`, merge base
+  `3876b1899dce0eb37fd8f51a0e902d4be64b07fd`; upstream side 1,803 first-parent commits /
+  14,175 changed files, fork side 850 changed files, 206 both-modified paths, 68 conflicts.
+- Three domain workers, an independent reviewer and a re-reviewer, all `claude` +
+  `lightbox/hy4-eval.db46495ab794492b[1m]`; D7 option A full semantic port.
+
+## Merge and PR
+
+- Merge commit `7f2ec8c01ec8f77a74c32ea7813db3d884ece193`, parents
+  `ca3b8d80cd8f9238f06173b1bac38400893e4126` (fork main) and
+  `baae60bf2c9fa34f072c8b6b7c4863ec8859c8cb` (upstream release); hooks isolated per D8.
+  Follow-up adaptations `0f185121b86`, `84f054f84d0`, `25ee9a508da`.
+- PR [#33](https://github.com/wojzj57/orca/pull/33), head `25ee9a508daa05f5c6d800e9537ae01b7e15d4b3`,
+  merged as Merge Commit `a394dda50e0b5a714702528a472d9b587ceaac78` at
+  `2026-12-28T23:46:48Z`; CI run `52403499490` attempt 2 (`PR checks passed` success).
+
+## Gates
+
+| Gate                                                     | Result                                                                                                                |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pnpm tc:node` / `tc:web` / `tc:cli`                     | 25,787 / 20,949 / 6,960 files, zero errors                                                                            |
+| `node tests/fork/check-fork-contract.mjs`                | 8 capabilities, 85 anchors, 64 contains markers                                                                       |
+| localization suite (9 verifiers)                         | pass, `verify:localization-extraction` 0 named nowhere in source                                                      |
+| D4 three-way i18n audit                                  | 357,698 leaf keys; zero lost fork-only/upstream keys, zero upstream-priority violations, zero fork-only value changes |
+| `pnpm check:ratchets` / `pnpm verify:rpc-params-catalog` | pass                                                                                                                  |
+| Fork regression                                          | 102 files, 540 passed, 1 skipped                                                                                      |
+| Independent review + re-review                           | PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`); six customization domains PASS, incremental fixes PASS    |
+| Windows x64 NSIS packaging                               | local 292,114,524 bytes (`2b8cc4f8…9265`) and prerelease 292,096,950 bytes (`74b395ed…20e`), unsigned, inert feed     |
+| Isolated install/launch/UI                               | see D11 continuation exception below; v1.4.323 round passed with `/S /D=C:\orca-v323-ui`, CDP 1440x900, `lang=zh`     |
+
+Windows exceptions: `check:changed` full run hits ENAMETOOLONG/CRLF format/30-minute timeout
+with ~14,188 changed paths; equivalent single gates passed and CI ran the full aggregate
+(`PR checks passed` is the required check under the `Protect main` ruleset). First-pass
+independent review found 6/68 failing checks; the R075 CI path-list gap and three
+changed-code quality findings were fixed by ordinary pushes, then re-review PASS.
+
+## Incremental maintenance (D9/D10 continuation)
+
+- D9 per-key registration: 76 new rows (70 fork-only keys whose upstream call sites were
+  removed/rewritten, 6 unchanged keys registered as retained); existing 150 rows untouched,
+  no verifier/CI/Catalog/release-policy change.
+- D10 minimal gate fix `check-runtime-shortcut-name-ratchet.mjs` unchanged; four ratchet
+  baselines prune-only, `react-compiler-bailout-baseline.txt` 558→524 rows with no new
+  exemptions; `usage-scan-worker-entry` budget 5→5.05 MiB (measured 5,245,301 bytes vs
+  old 5,242,880 cap), following the minimal-budget-adaptation precedent.
+- D3 adaptations: `onStdout` observer restored on `ProcessSpec`/`runProcess`, stdout
+  discard gate kept, Gongfeng RPC on `runtime.parts.catalog`, start-page composer keeps
+  `initialForgeReviewStartPoint`, R075 renamed worker-view-results path wired back into
+  `pr-package-test-paths.mjs` and `computer-e2e.yml`.
+
+## Local install/UI acceptance exception (D11 continuation)
+
+The local isolated real silent-install / hidden-launch / Chinese-UI acceptance could not be
+completed on this machine. Silent install `/S /D=` exits 2: Orcab recovery's install preflight
+rejects the user's real HKCU dual official/Orcab registration and the machine-wide scan of
+14 running Orca processes from the user's current client. Two approaches (plain isolated
+directory; isolated `USERPROFILE`/`APPDATA`/`LOCALAPPDATA`/`TEMP`) produced no result; the
+user's registry, running client and data were untouched. This acceptance is NOT passed.
+Substitute evidence: installer SHA-256
+`2b8cc4f85eec5cf62d7b9cdd1e2766be46e6447bfaa756d00827ce1082fc9265` (292,114,524 bytes,
+unsigned, inert feed), `verify-windows-installer-archive` OK on 5,938 NSIS payload files,
+the v1.4.323 round's real install/UI PASS, this round's independent review 7/7 PASS and
+all local gates. Scoped to this machine state; no ratchet, verifier, CI workflow,
+release-policy change or exemption label, no CI-gate bypass.
+
+## Prerelease
+
+- [v1.4.325-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.325-a1), id `501648521`,
+  published `2026-12-29T00:10:45Z`, `target_commitish=a394dda50e0b5a714702528a472d9b587ceaac78`,
+  run `52411197321` (4/4 jobs success: plan, Windows x64 NSIS build, installer/provenance
+  verification, a-series publication).
+- Asset `orca-windows-setup.exe`, id `961681083`, 292,096,950 bytes,
+  `digest=sha256:74b395ed…20e`.
+- SHA-256 `74b395ed2464df3b25e57b4f6af937e29c4c35888d639bdff1831315cbf2207e` identical in
+  the GitHub asset digest, Release body and locally computed downloaded installer.
+- Unsigned, `Public updates: disabled`, inert feed; no stable promotion, no public b release.
+
+---
+
 # v1.4.324 sync evidence
 
 Companion to [sync-log.md](./sync-log.md) for the 2026-12-28 desktop stable sync. Evidence
