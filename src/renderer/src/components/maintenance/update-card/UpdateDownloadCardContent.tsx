@@ -38,7 +38,6 @@ export function UpdateDownloadingContent({
   const release = changelog?.release
   const releaseNotesUrl = release ? release.releaseNotesUrl : updateReleaseNotesUrl(version)
   const showMedia =
-
     release?.mediaUrl && !mediaFailed && !(prefersReducedMotion && isAnimatedGif(release.mediaUrl))
   return (
     <div className="flex flex-col gap-3 p-4">
