@@ -10,7 +10,6 @@ import {
   LoaderCircle
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Collapse } from '@/components/ui/collapse'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { SpinnerFrame } from '@/components/ui/LoadingSpinner'
@@ -189,8 +188,8 @@ export function ChecksList(
               )}
           </div>
         )
-      ) : (
-        <Collapse open={checksExpanded}>
+      ) : !checksExpanded ? null : (
+        <>
           <div
             className={cn('py-1', shouldConstrainCheckList && 'overflow-y-auto scrollbar-sleek')}
             style={shouldConstrainCheckList ? { maxHeight: detailsHeight } : undefined}
@@ -270,7 +269,7 @@ export function ChecksList(
                     </span>
                   </div>
                   {display?.renderRowDetail?.(check, row.key)}
-                  <Collapse open={expanded}>
+                  {expanded && (
                     <CheckRunDetails
                       check={check}
                       state={detailsByCheckKey[row.key]}
@@ -281,7 +280,7 @@ export function ChecksList(
                       githubRepository={githubRepository}
                       onRetry={() => requestCheckDetails(row)}
                     />
-                  </Collapse>
+                  )}
                 </div>
               )
             })}
@@ -308,7 +307,7 @@ export function ChecksList(
               )}
             </div>
           )}
-        </Collapse>
+        </>
       )}
     </>
   )
