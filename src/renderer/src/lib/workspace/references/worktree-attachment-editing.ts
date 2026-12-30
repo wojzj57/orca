@@ -2,6 +2,7 @@ import {
   restoredGongfengSelection,
   selectedWorkspaceReviewMatches
 } from '#shared/workspace-attachments/gongfeng-review-attachment'
+import { gongfengReviewLink } from '#shared/gongfeng/gongfeng-review-binding'
 import type { HostedReviewProvider } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { WorkspaceAttachmentMutation } from '../../../../../shared/workspace-attachments/workspace-attachment-mutation'
 import { translate } from '@/i18n/i18n'
@@ -106,6 +107,16 @@ export function parseWorkspaceAttachmentInput(
   const jira = parseJiraIssueUrl(value)
   const linear = parseLinearIssueInput(value)
   if (isLink) {
+    const gongfeng = gongfengReviewLink(value)
+    if (gongfeng) {
+      return {
+        provider: 'gongfeng',
+        type: 'mr',
+        number: gongfeng.iid,
+        url: value,
+        gongfengReview: gongfeng
+      }
+    }
     if (github) {
       return { provider: 'github', type: github.type, number: github.number, url: value }
     }
