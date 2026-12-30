@@ -227,6 +227,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       ...(destination ? { destination } : {}),
       // A setup choice that relies on the current mode must not land after a switch to existing.
       ...(setupDecision && !updates.workspaceMode ? { expectedWorkspaceMode: 'new_per_run' } : {}),
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fork-only CNB/Gongfeng task-source providers widen the shared update type; the wire schema still accepts them.
       updates: {
         ...updates,
         ...(precheck !== undefined ? { precheck } : {}),

@@ -205,6 +205,7 @@ export async function updateAutomationForTarget(
     'automation.update',
     {
       id: automation.id,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fork-only CNB/Gongfeng task-source providers widen the shared update type; the wire schema still accepts them.
       updates: toRuntimeAutomationUpdateInput(
         prepared
       ) as RpcSendParams<'automation.update'>['updates']
