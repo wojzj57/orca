@@ -16,16 +16,16 @@ Companion to [sync-log.md](./sync-log.md) for the 2026-12-31 desktop stable sync
 
 ## Gates
 
-| Gate | Result |
-| ---- | ------ |
-| node tests/fork/check-fork-contract.mjs | 8 capabilities, 85 anchors |
-| pnpm tc:node / tc:web / tc:cli | 26,336 / 21,509 / 7,157 files, zero errors |
-| pnpm check:ratchets, verify:rpc-params-catalog | pass (shrink-only baselines) |
-| localization suite (9 verifiers) | pass, 0 named nowhere in source |
-| fork regression suites | 26 files / 194 tests; 24 files / 198 tests; 27 bot-item files / 142 tests |
-| independent review | 7/7 PASS (claude + lightbox/hy4-eval.db46495ab794492b[1m]/max); report D:/tmp/orca-upgrade-328/review-report.md |
-| pnpm build:desktop, Windows x64 --dir packaging | pass with prepared MSVC x64 environment |
-| isolated install/launch/UI | D11 continuation environment exception, NOT passed |
+| Gate                                            | Result                                                                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| node tests/fork/check-fork-contract.mjs         | 8 capabilities, 85 anchors                                                                                      |
+| pnpm tc:node / tc:web / tc:cli                  | 26,336 / 21,509 / 7,157 files, zero errors                                                                      |
+| pnpm check:ratchets, verify:rpc-params-catalog  | pass (shrink-only baselines)                                                                                    |
+| localization suite (9 verifiers)                | pass, 0 named nowhere in source                                                                                 |
+| fork regression suites                          | 26 files / 194 tests; 24 files / 198 tests; 27 bot-item files / 142 tests                                       |
+| independent review                              | 7/7 PASS (claude + lightbox/hy4-eval.db46495ab794492b[1m]/max); report D:/tmp/orca-upgrade-328/review-report.md |
+| pnpm build:desktop, Windows x64 --dir packaging | pass with prepared MSVC x64 environment                                                                         |
+| isolated install/launch/UI                      | D11 continuation environment exception, NOT passed                                                              |
 
 ## v1.4.327 sync evidence
 
