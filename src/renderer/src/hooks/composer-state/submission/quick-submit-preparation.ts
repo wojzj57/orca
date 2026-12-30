@@ -35,11 +35,8 @@ export function useQuickSubmitPreparation(
     preparingWorkspace,
     settings
   } = groups.composerTargetStore
-  const {
-    selectedRepo,
-    selectedRepoExecutionHostId,
-    selectedRepoIsGit
-  } = groups.runtimeTargetSelection
+  const { selectedRepo, selectedRepoExecutionHostId, selectedRepoIsGit } =
+    groups.runtimeTargetSelection
   const { name, note, taskSourceContext } = groups.sourceContextState
   const {
     branchIntent,
@@ -231,23 +228,26 @@ export function useQuickSubmitPreparation(
 
       const trimmedNote = note.trim()
 
-      return Object.assign({ ...source, ...reviewSource }, {
-        effectiveSetupDecision,
-        hookPreparation,
-        linkedLinearIssue,
-        linkedLinearIssueWorkspaceId,
-        linkedLinearIssueOrganizationUrlKey,
-        effectiveBranchNameOverride,
-        branchIntent:
-          smartGitHubResolution.kind === 'none' &&
-          (effectiveBranchNameOverride || branchIntent === 'create-new')
-            ? branchIntent
-            : undefined,
-        submitBaseBranch,
-        createDisplayName,
-        pendingFirstAgentMessageRename,
-        trimmedNote
-      })
+      return Object.assign(
+        { ...source, ...reviewSource },
+        {
+          effectiveSetupDecision,
+          hookPreparation,
+          linkedLinearIssue,
+          linkedLinearIssueWorkspaceId,
+          linkedLinearIssueOrganizationUrlKey,
+          effectiveBranchNameOverride,
+          branchIntent:
+            smartGitHubResolution.kind === 'none' &&
+            (effectiveBranchNameOverride || branchIntent === 'create-new')
+              ? branchIntent
+              : undefined,
+          submitBaseBranch,
+          createDisplayName,
+          pendingFirstAgentMessageRename,
+          trimmedNote
+        }
+      )
     },
     [
       branchNameOverridePreservesNameEdits,

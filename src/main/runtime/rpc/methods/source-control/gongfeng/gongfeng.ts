@@ -57,7 +57,11 @@ async function worktreeRepository(
     if (worktree.repoId !== repo.id || worktree.hostId !== LOCAL_EXECUTION_HOST_ID) {
       throw new GongfengError('unsupported-scope')
     }
-    const projectRuntime = resolveLocalWorkspaceRuntime(runtime.parts.host.requireStore(), repo, worktree.path)
+    const projectRuntime = resolveLocalWorkspaceRuntime(
+      runtime.parts.host.requireStore(),
+      repo,
+      worktree.path
+    )
     if (projectRuntime?.status === 'repair-required') {
       throw new GongfengError('unsupported-scope')
     }
@@ -95,7 +99,10 @@ async function repository(
     return worktreeRepository(runtime, repo, worktreeId)
   }
   try {
-    const localGitExecOptions = getLocalProjectReviewExecOptions(runtime.parts.host.requireStore(), repo)
+    const localGitExecOptions = getLocalProjectReviewExecOptions(
+      runtime.parts.host.requireStore(),
+      repo
+    )
     return { repoPath: repo.path, executionHostId: 'local', localGitExecOptions }
   } catch {
     throw new GongfengError('unsupported-scope')

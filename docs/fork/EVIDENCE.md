@@ -38,18 +38,18 @@ public repo; this file records only verifiable identifiers and outcomes.
 
 ## Gates
 
-| Gate                                                     | Result                                                                                                                           |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm tc:node` / `tc:web` / `tc:cli`                     | 25,957 / 21,221 / 7,041 files, zero errors                                                                                       |
-| `node tests/fork/check-fork-contract.mjs`                | 8 capabilities, 85 anchors, 64 contains markers                                                                                  |
-| localization suite (9 verifiers)                         | pass, `verify:localization-extraction` 0 named nowhere in source                                                                 |
-| D4 three-way i18n audit                                  | 11 catalogs / 339,149 leaf keys; zero lost keys, zero changed fork-only values; one shared-changed key upstream-wins with `{{appName}}` |
-| `pnpm check:ratchets` / `pnpm verify:rpc-params-catalog` | pass                                                                                                                             |
-| Fork regression                                          | 66 files, 385 passed, 1 skipped; oxlint on changed code 0 findings                                                                |
-| Independent review                                       | 7/7 PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`/max); report `D:/tmp/orca-upgrade-327/review-report.md`           |
+| Gate                                                     | Result                                                                                                                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm tc:node` / `tc:web` / `tc:cli`                     | 25,957 / 21,221 / 7,041 files, zero errors                                                                                                                                  |
+| `node tests/fork/check-fork-contract.mjs`                | 8 capabilities, 85 anchors, 64 contains markers                                                                                                                             |
+| localization suite (9 verifiers)                         | pass, `verify:localization-extraction` 0 named nowhere in source                                                                                                            |
+| D4 three-way i18n audit                                  | 11 catalogs / 339,149 leaf keys; zero lost keys, zero changed fork-only values; one shared-changed key upstream-wins with `{{appName}}`                                     |
+| `pnpm check:ratchets` / `pnpm verify:rpc-params-catalog` | pass                                                                                                                                                                        |
+| Fork regression                                          | 66 files, 385 passed, 1 skipped; oxlint on changed code 0 findings                                                                                                          |
+| Independent review                                       | 7/7 PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`/max); report `D:/tmp/orca-upgrade-327/review-report.md`                                                       |
 | `pnpm check:changed --base=origin/main`                  | 66/70 checks pass; failures: registered Windows CRLF format exception, react-compiler baseline (fixed), `ENAMETOOLONG` / 30-min related-test timeout at 5,168 changed files |
-| Windows x64 NSIS packaging                               | local 283,713,531 bytes (`80e8afbf…c90b5b`), unsigned, inert feed, 5,898 NSIS payload files verified                           |
-| Isolated install/launch/UI                               | see D11 continuation exception below; v1.4.323 round passed with `/S /D=C:\orca-v323-ui`, CDP 1440x900, `lang=zh`                |
+| Windows x64 NSIS packaging                               | local 283,713,531 bytes (`80e8afbf…c90b5b`), unsigned, inert feed, 5,898 NSIS payload files verified                                                                        |
+| Isolated install/launch/UI                               | see D11 continuation exception below; v1.4.323 round passed with `/S /D=C:\orca-v323-ui`, CDP 1440x900, `lang=zh`                                                           |
 
 ## Incremental maintenance (D9/D10/D11 continuation)
 

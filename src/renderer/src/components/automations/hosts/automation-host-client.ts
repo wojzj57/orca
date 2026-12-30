@@ -205,7 +205,9 @@ export async function updateAutomationForTarget(
     'automation.update',
     {
       id: automation.id,
-      updates: toRuntimeAutomationUpdateInput(prepared) as RpcSendParams<'automation.update'>['updates']
+      updates: toRuntimeAutomationUpdateInput(
+        prepared
+      ) as RpcSendParams<'automation.update'>['updates']
     },
     { timeoutMs: 15_000 }
   )

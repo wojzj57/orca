@@ -12,16 +12,7 @@ import { installRuntimeServiceCommandSurface } from './runtime-service-command-s
 /** Gives the service the commands that a part's controllers hold, each under its own name. */
 export function installCommandSurfaces(
   service: OrcaRuntimeService,
-  {
-    host,
-    catalog,
-    input,
-    browser,
-    startupPrompts,
-    commands,
-    projects,
-    workspaces
-  }: RuntimeParts
+  { host, catalog, input, browser, startupPrompts, commands, projects, workspaces }: RuntimeParts
 ): void {
   Object.assign(service, {
     repositoryCommitIdentity: new RuntimeRepositoryCommitIdentity({
