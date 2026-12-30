@@ -15,11 +15,14 @@ import { isTeamUpdatesDisabled, type TeamUpdatePolicy } from '../releases/update
 import type { UpdateCheckResults } from './update-check-results'
 import type { UpdateCheckRun } from './update-check-run'
 import { dailyCheckDelayMs, type UpdateCheckSchedule } from './update-check-schedule'
+import { nextAutoUpdateCheckDelayMs } from '#shared/updater/automatic-update-mode'
+import { FORK_RELEASE_CONFIG } from '../fork-release/fork-release-config'
 import type { UpdateChecks } from './update-checks'
 import type { ForkEntrancePolicy } from './fork-entrance-policy'
 import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
 
 /** What makes Orca check by itself: the daily timer, wake and focus, nudges and policy changes. */
+const FORK_CHECK_INTERVAL_MS = FORK_RELEASE_CONFIG.checkIntervalMs
 export class UpdateCheckMonitors {
   private nudgeCheckTimer: ReturnType<typeof setTimeout> | null = null
   private nudgeCheckInFlight = false
@@ -107,7 +110,10 @@ export class UpdateCheckMonitors {
       return
     }
     const lastCheck = options?.lastUpdateCheckAt ?? settings.lastCheckAt()
-    const delay = dailyCheckDelayMs(lastCheck)
+    // Fork builds keep their own daily cadence; upstream v1.4.328 shortened the default to six hours.
+    const delay = this.updater.fork.isApplicable()
+      ? nextAutoUpdateCheckDelayMs(lastCheck, Date.now(), FORK_CHECK_INTERVAL_MS)
+      : dailyCheckDelayMs(lastCheck)
     if (delay === 0 || options?.forceImmediate) {
       checks.runInBackground()
       schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
