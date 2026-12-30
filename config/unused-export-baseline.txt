@@ -28,7 +28,6 @@ bot-activity-schema.ts botActivityView
 bot-chat-dispatches.ts botDispatches
 bot-group-store-db.ts UnreadBotGroupRoomMailRow
 bot-item-sent-answers.ts botItemPendingAnswersOnly
-bot-item-slack-intents.ts ensureItemSlackIntentsTable
 bot-items-page-host.ts useBotItemsPageOpen
 bot-memory-editor-save.ts heldBotMemorySaves
 bot-memory-salvage-store.ts salvageNextProposal
