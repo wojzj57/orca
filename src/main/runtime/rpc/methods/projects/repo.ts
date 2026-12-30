@@ -226,7 +226,7 @@ export const REPO_METHODS = [
   defineMethod({
     name: 'repo.commitIdentity',
     ...notShared('workspace'),
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: RepoWithHost,
     handler: (params, { runtime }) =>
       runtime.repositoryCommitIdentity.read(
@@ -236,7 +236,7 @@ export const REPO_METHODS = [
   defineMethod({
     name: 'repo.setCommitIdentity',
     ...notShared('workspace'),
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: RepoSetCommitIdentity,
     handler: (params, { runtime }) =>
       runtime.repositoryCommitIdentity.write(

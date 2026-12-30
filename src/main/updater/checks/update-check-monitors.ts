@@ -142,6 +142,10 @@ export class UpdateCheckMonitors {
       if (!schedule.isTeamPolicyCheckPending && schedule.isRetryBackoffActive()) {
         return
       }
+      // The Fork manager owns its own daily cadence; a wake must not double-check the release feed.
+      if (this.updater.fork.isApplicable()) {
+        return
+      }
       if (dailyCheckDelayMs(settings.lastCheckAt()) === 0) {
         checks.runInBackground()
         schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
