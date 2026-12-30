@@ -39,7 +39,7 @@ type ProjectComboboxProps = {
     chatSelected: boolean
   }
   onAddProject?: () => void
-  onManageProjects?: () => void
+  onManageProjects: () => void
   addProjectMenu?: ProjectComboboxAddProjectMenu
   placeholder?: string
   triggerClassName?: string
@@ -107,10 +107,14 @@ export default function ProjectCombobox({
     (query: string): string[] => [
       ...(onChat && !query ? [CHAT_KEY] : []),
       ...sectionsFor(query).flatMap((section) => section.items.map((match) => match.option.id)),
-      ...(hasAddProjectRow ? [ADD_PROJECT_KEY] : []),
-      ...(hasManageProjectsRow ? [MANAGE_PROJECTS_KEY] : [])
+      ADD_PROJECT_KEY,
+      MANAGE_PROJECTS_KEY
     ],
+<<<<<<< HEAD
     [hasAddProjectRow, hasManageProjectsRow, onChat, sectionsFor]
+=======
+    [onChat, sectionsFor]
+>>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   )
   const {
     query,
@@ -172,7 +176,7 @@ export default function ProjectCombobox({
         return
       }
       if (key === MANAGE_PROJECTS_KEY) {
-        onManageProjects?.()
+        onManageProjects()
         return
       }
       onValueChange(key)
@@ -501,8 +505,6 @@ export default function ProjectCombobox({
               cascadeOpen={cascadeOpen}
               cascadeAutoFocus={cascadeAutoFocus}
               addProjectMenu={addProjectMenu}
-              onAddProject={onAddProject}
-              onManageProjects={onManageProjects}
               onArm={() => arm(ADD_PROJECT_KEY)}
               onArmManage={() => {
                 setCascadeOpen(false)

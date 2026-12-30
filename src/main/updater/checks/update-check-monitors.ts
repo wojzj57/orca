@@ -37,6 +37,7 @@ export class UpdateCheckMonitors {
       nudges: UpdateNudgeCampaign
       fork: ForkUpdateManager
       forkEntrance: ForkEntrancePolicy
+      invalidateActiveDownload?: () => void
     }
   ) {}
 
@@ -120,7 +121,7 @@ export class UpdateCheckMonitors {
   }
 
   start(options?: { lastUpdateCheckAt?: number | null; forceImmediate?: boolean }): void {
-    const { settings, check, status, schedule, checks } = this.updater
+    const { settings, check, status, schedule, checks, nudges } = this.updater
     watchUpdaterShutdown()
     void this.checkForNudge()
     const checkDailyOnWake = () => {
@@ -131,8 +132,14 @@ export class UpdateCheckMonitors {
       if (
         check.launchPending ||
         status.current.state === 'checking' ||
-        status.current.state === 'downloading'
+        status.current.state === 'downloading' ||
+        (status.current.state === 'downloaded' &&
+          !schedule.isTeamPolicyCheckPending &&
+          !nudges.isAwaitingOutcome)
       ) {
+        return
+      }
+      if (!schedule.isTeamPolicyCheckPending && schedule.isRetryBackoffActive()) {
         return
       }
       if (dailyCheckDelayMs(settings.lastCheckAt()) === 0) {
@@ -160,10 +167,19 @@ export class UpdateCheckMonitors {
   }
 
   applyTeamPolicyChange(next: TeamUpdatePolicy | undefined): void {
-    const { settings, schedule, results } = this.updater
+    const { settings, status, schedule, results, checks, teamRules, invalidateActiveDownload } =
+      this.updater
     if (isTeamUpdatesDisabled(next, app.getVersion())) {
       this.updater.forkEntrance.revokeForDisabledTeam()
       results.cancelBackgroundCheck({ includeUserInitiated: true })
+      invalidateActiveDownload?.()
+      if (
+        status.current.state === 'available' ||
+        status.current.state === 'downloading' ||
+        status.current.state === 'downloaded'
+      ) {
+        teamRules.hold(status.pendingInstallVersion(), false)
+      }
       return
     }
     if (!settings.areBackgroundChecksEnabled()) {

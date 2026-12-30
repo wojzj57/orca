@@ -11,7 +11,14 @@ import type { AgentStatusProjection } from '@/store/slices/agent-status/projecti
 import { getTerminalTabOwners } from '@/store/terminals/ownership/terminal-tab-owner-index'
 import type { ActivityThreadSnapshot } from '../../../activity/threads/activity-thread-projection'
 import type { SidebarThread } from '../thread-record'
-import { inventoryChanges } from '../thread-inventory-changes'
+import { inventoryChanges, runtimeWorkerTabIds } from '../thread-inventory-changes'
+
+type TerminalOptions = { cardsShown: boolean; listsTerminals: boolean }
+type TerminalRows = {
+  rows: SidebarThread[]
+  titlePanes: Map<string, string>
+  titleAgents: Map<string, SidebarThread['agentType']>
+}
 
 type TerminalOptions = { cardsShown: boolean; listsTerminals: boolean }
 type TerminalRows = {
@@ -150,11 +157,8 @@ function plainTerminalThreads(
   { cardsShown, listsTerminals }: TerminalOptions
 ): TerminalRows {
   const { projection } = store.agentStatusByPaneKey
-  const workerTabs = new Set(
-    Object.keys(store.runtimeAgentOrchestrationByPaneKey).map(
-      (key) => parseAgentStatusPaneIdentity(key)?.tabId
-    )
-  )
+  const workerTabs = runtimeWorkerTabIds(store.runtimeAgentOrchestrationByPaneKey)
+  const displayedWorkers = new Set<string>()
   const rows: SidebarThread[] = []
   const titlePanes = new Map<string, string>()
   const titleAgents = new Map<string, SidebarThread['agentType']>()
@@ -169,6 +173,7 @@ function plainTerminalThreads(
     for (const key of displayed) {
       const row = projection.row(key)
       if (!row) {
+<<<<<<< HEAD
         continue
       }
       const work = row.entry.orchestration
@@ -188,6 +193,31 @@ function plainTerminalThreads(
       if (workerTabs.has(tab.id) || !store.agentStatusByPaneKey.keysForTab(tab.id).next().done) {
         continue
       }
+=======
+        continue
+      }
+      const work = row.entry.orchestration
+      if (work && !isRestoredLineage(work)) {
+        displayedWorkers.add(row.tab.id)
+      } else if (row.entry.observation?.origin === 'title') {
+        // Never make one agent's button act on a sibling in a split tab.
+        agentTabs.set(row.tab.id, agentTabs.has(row.tab.id) ? null : key)
+        titleAgents.set(key, row.agentType)
+      } else if (cardsShown && listsTerminals) {
+        agentTabs.set(row.tab.id, null)
+      }
+    }
+    let hosts: Map<string, ExecutionHostId | undefined> | undefined
+    for (const tab of store.tabsByWorktree[worktreeId] ?? []) {
+      const titlePane = agentTabs.get(tab.id)
+      if (
+        workerTabs.has(tab.id) ||
+        displayedWorkers.has(tab.id) ||
+        !store.agentStatusByPaneKey.keysForTab(tab.id).next().done
+      ) {
+        continue
+      }
+>>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
       if (tab.launchAgent) {
         const pane = launchPane(tab, titlePane, projection)
         if (pane) {

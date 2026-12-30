@@ -200,6 +200,13 @@ export function useSourceControlHostedReviewCreation({
             },
             { ...context, openAfterCreate: currentDefaults.openAfterCreate }
           )
+          if (
+            context.openChecks &&
+            currentDefaults.openAfterCreate &&
+            createdReviewIsForeground(context.worktreeId)
+          ) {
+            openAppHttpLink(result.url, { worktreeId: activeWorktreeId })
+          }
           return
         }
 

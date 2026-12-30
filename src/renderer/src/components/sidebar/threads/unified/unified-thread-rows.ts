@@ -69,6 +69,12 @@ const MAX_THREADS = 6
 export const workspaceRowKey = (worktree: Worktree) =>
   `workspace:${getWorktreeHostIdentity(worktree)}`
 
+/** Whether the heading stands for another copy of the workspace's project, such as one on C:. */
+export const isUnderAnotherCopy = (
+  heading: Pick<ThreadListHeading, 'repo'> | undefined,
+  { repoId }: Worktree
+): boolean => heading?.repo !== undefined && heading.repo.id !== repoId
+
 /** The first six, and past them any thread with something to say and the one in front. */
 function capThreads(
   threads: readonly SidebarThread[],
@@ -133,36 +139,12 @@ export function buildThreadListRows(
     frontKey: string | undefined
     /** Of the workspaces without a thread, those that get a row of their own. */
     shownWorkspaces: ReadonlySet<Worktree>
-    present?: (row: SidebarThread) => SidebarThread
-    live: ReadonlyMap<string, SidebarThread>
-    arranged: ReturnType<typeof arrangeThreadListProjects> | null
-  }
-): ThreadListRow[] {
-  const rows: ThreadListRow[] = []
-  const { lanes, records } = args
-  const wakes = records.hasWoke === false ? undefined : records
-  const current = (row: SidebarThread) => {
-    const listed = args.live.get(row.paneKey) ?? row
-    return args.present ? args.present(listed) : listed
-  }
-  let depth = 0
-  const addLine = (line: ThreadListLine) => rows.push({ ...line, depth })
-  const addThreads = (
-    threads: readonly SidebarThread[],
-    { archived = false, snoozed = false } = {}
-  ): void => {
-    for (const thread of threads) {
-      addLine({ kind: 'thread', key: thread.paneKey, thread, archived, snoozed })
-    }
-  }
-  const addPending = (creations: readonly PendingCreationRef[] = []): void => {
-    for (const creation of creations) {
-      addLine({ kind: 'pending', key: `pending:${creation.creationId}`, ...creation })
-    }
-  }
-  const addWorkspaces = (workspaces: readonly Worktree[]): void => {
+  const addWorkspaces = (workspaces: readonly Worktree[], heading?: ThreadListHeading): void => {
     for (const worktree of workspaces) {
-      if (args.shownWorkspaces.has(worktree)) {
+      if (
+        args.shownWorkspaces.has(worktree) ||
+        (isUnderAnotherCopy(heading, worktree) && args.offlineCopies.includes(worktree))
+      ) {
         addLine({ kind: 'workspace', key: workspaceRowKey(worktree), worktree })
       }
     }
@@ -200,7 +182,7 @@ export function buildThreadListRows(
     }
     addPending(pending)
     addCappedThreads(ordered, `${heading.key}:more`)
-    addWorkspaces(workspaces)
+    addWorkspaces(workspaces, heading)
     return true
   }
 

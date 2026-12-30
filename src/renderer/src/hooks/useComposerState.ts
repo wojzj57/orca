@@ -12,7 +12,6 @@ import {
   type ComposerFilled,
   type ComposerSnapshotSource
 } from './composer-state/composer-choices'
-import type { ParentBranchPrefill } from './composer-state/workspace-start-point/parent-branch-start-point'
 import type {
   ComposerCardActionProps,
   ComposerCardSourceProps
@@ -25,41 +24,15 @@ export type UseComposerStateResult = {
   projectChips?: StartPageProjects
   composerRef: RefObject<HTMLDivElement | null>
   nameInputRef: RefObject<HTMLInputElement | null>
-  submitQuick: (agent: TuiAgent | null, options?: QuickSubmitOptions) => Promise<void>
+  submitQuick: (agent: TuiAgent | null, options: QuickSubmitOptions) => Promise<void>
   createDisabled: boolean
   prompt: { value: string; onChange: (value: string) => void }
-  parentBranchPrefill?: ParentBranchPrefill
   snapshotSource: ComposerSnapshotSource
   /** Reads refs, so only from an effect or event. */
   readFilled: () => ComposerFilled
   hasStoppedForSetup: boolean
-  /** Every host this client knows, whichever project is selected. */
-  hosts: readonly ExecutionHostRegistryEntry[]
-  pendingProjectGroupId: string | null
-  awaitingProjectChoice: boolean
-  waitForProjectChoice: () => void
-  selectAddedProjectGroup: (groupId: string) => boolean
-  selectAddedProjectRepo: (repoId: string) => void
-}
-
-export function useComposerState(options: ComposerStateInput): UseComposerStateResult {
-  const groups = useComposerGroups(options)
-  const { cardProps, createDisabled } = buildComposerCardProps(groups)
-  return {
-    cardProps,
-    projectChips: groups.composerTargetStore.projectChips,
-    composerRef: groups.asyncComposerState.composerRef,
-    nameInputRef: groups.asyncComposerState.nameInputRef,
-    submitQuick: groups.quickSubmitAction.submitQuick,
-    createDisabled,
-    prompt: {
-      value: groups.sourceContextState.agentPrompt,
-      onChange: groups.sourceContextState.setAgentPrompt
-    },
-    parentBranchPrefill: groups.workspaceIdentityState.parentBranchPrefill,
-    snapshotSource: composerSnapshotSource(groups),
-    readFilled: () => readComposerFilled(groups),
-    hasStoppedForSetup: groups.asyncComposerState.hasStoppedForSetup,
+    isRestoredTarget: groups.runtimeTargetSelection.isRestoredTarget,
+    isTargetMissing: groups.runtimeTargetSelection.isTargetMissing,
     hosts: groups.composerTargetStore.hostOptions,
     pendingProjectGroupId: groups.initialTargetState.pendingProjectGroupId,
     awaitingProjectChoice: groups.initialTargetState.awaitingProjectChoice,

@@ -30,112 +30,8 @@ export function useThreadListRows(
 ) {
   const t = useTranslate()
   const { active, snoozed, archived, workspaces, shownWorkspaces, repoMap, present } = list
-  const { hostIds, projectFilter, records, folded, repos, projectGroups, emptyRepoIds } = list
-  const { threadGroupBy } = view
-  const lanes = useThreadListLanes(threadGroupBy, repoMap, active, shownWorkspaces)
-  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
-  const toggleMore = (key: string): void =>
-    setOpened((keys) => {
-      const next = new Set(keys)
-      if (!next.delete(key)) {
-        next.add(key)
-      }
-      return next
-    })
-  const openMore = useCallback((key: string): void => {
-    setOpened((keys) => {
-      if (keys.has(key)) {
-        return keys
-      }
-      const next = new Set(keys)
-      next.add(key)
-      return next
-    })
-  }, [])
-  const projectOrderBy = useAppStoreKey('projectOrderBy')
-  const { projects, setups } = useProjectHostSetupProjection()
-  const groupingSettings = useAppStoreKey('settings', getProjectGroupingSettings)
-  const projectGrouping = useMemo(
-    () => ({ projects, projectHostSetups: setups, groupingSettings }),
-    [projects, setups, groupingSettings]
-  )
-  const [order] = useState(createThreadOrder)
-  const ordered = useMemo(
-    () => order(active, threadSortTime(threadGroupBy, records, present)),
-    [order, active, threadGroupBy, records, present]
-  )
-  const live = useMemo(() => new Map(active.map((row) => [row.paneKey, row])), [active])
-  const frontKey = useFrontThreadKey(true, (tabId) =>
-    [`launch-${tabId}`, plainTerminalKey(tabId)].find((key) => live.has(key))
-  )
-  // Creation IDs alone, so progress does not rebuild the list.
-  const pendingKeys = useAppStoreKey(
-    'pendingWorktreeCreations',
-    useShallow((creations) => selectPendingWorktreeCreationKeys(creations))
-  )
-  const pending = useMemo(() => toPendingCreationRefs(pendingKeys), [pendingKeys])
-  const catalog = useMemo(
-    () => ({
-      repos,
-      repoMap,
-      projectGroups: filterProjectGroupsForVisibleHosts(
-        projectGroups,
-        hostIds && new Set(hostIds),
-        LOCAL_EXECUTION_HOST_ID
-      ),
-      projectGrouping,
-      projectOrderBy,
-      emptyRepoIds,
-      hideEmptyGroups: projectFilter
-    }),
-    [
-      repos,
-      repoMap,
-      projectGroups,
-      hostIds,
-      projectGrouping,
-      projectOrderBy,
-      emptyRepoIds,
-      projectFilter
-    ]
-  )
-  const arranged = useMemo(
-    () =>
-      threadGroupBy === 'repo'
-        ? arrangeThreadListProjects(
-            { threads: ordered.sorted, workspaces, pending },
-            catalog,
-            ordered.timeOf
-          )
-        : null,
-    [ordered, workspaces, pending, catalog, threadGroupBy]
-  )
-  const build = useMemo<ThreadListRowsBuilder>(
-    () =>
-      createThreadListRowsBuilder(
-        (folds, options) =>
-          buildThreadListRows({
-            threads: ordered.sorted,
-            live,
-            present,
-            arranged,
-            snoozed,
-            archived,
-            records,
-            workspaces,
-            pending,
-            // The lanes have a Done of their own.
-            archivedLabel: lanes
-              ? t('sidebar.unified.doneThreads', 'Threads marked done')
-              : t('threads.done', 'Done'),
-            snoozedLabel: t('threads.snooze.section', 'Snoozed'),
-            groupBy: threadGroupBy,
-            lanes,
-            folded: folds,
-            opened,
-            uncapped: options?.uncapped,
-            frontKey,
-            shownWorkspaces
+            shownWorkspaces,
+            offlineCopies
           }),
         opened,
         openMore
@@ -156,7 +52,8 @@ export function useThreadListRows(
       opened,
       openMore,
       frontKey,
-      shownWorkspaces
+      shownWorkspaces,
+      offlineCopies
     ]
   )
   const rows = useMemo(() => build(folded), [build, folded])

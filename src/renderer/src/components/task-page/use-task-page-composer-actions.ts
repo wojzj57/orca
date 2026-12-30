@@ -48,7 +48,6 @@ export function useTaskPageComposerActions(
   const { selectedLinearWorkspaceId, jiraSites } = groups.accountScope
   const { taskSource } = groups.sourceState
   const { linearTaskSourceContext, jiraTaskSourceContext } = groups.sourceHosts
-  const { gitlabDialogItem } = groups.gitlabPage
   const { dialogWorkItem } = groups.codeHostDetail
   const { selectedJiraIssue } = groups.jiraDetail
   const { selectedLinearIssue, clearSelectedLinearIssue } = groups.linearDetail
@@ -286,7 +285,6 @@ export function useTaskPageComposerActions(
   const taskPageListChromeHidden = shouldHideTaskPageListChrome({
     taskSource,
     hasGitHubDetail: Boolean(dialogWorkItem),
-    hasGitLabDetail: Boolean(gitlabDialogItem),
     hasJiraDetail: Boolean(selectedJiraIssue),
     hasLinearIssueDetail: Boolean(selectedLinearIssue),
     hasLinearProjectContext: Boolean(selectedLinearProject),

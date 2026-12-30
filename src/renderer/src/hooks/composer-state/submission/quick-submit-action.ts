@@ -1,8 +1,3 @@
-import {
-  getRepoWorkspaceCreationTargetHint,
-  type WorkspaceCreationTargetHint
-} from '@/lib/workspace/creation/project-host-workspace-target'
-import { canPinProjectHostSetup } from '@/lib/workspace/creation/project-host-workspace-target-legacy'
 import { useCallback } from 'react'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -38,8 +33,7 @@ export function useQuickSubmitAction(
     | 'quickCreationExecution'
   >
 ) {
-  const { draftScopeKey, isInFront, isSubmissionCancelled, onCreated, telemetrySource } =
-    groups.composerTargetStore
+  const { draftScopeKey, isInFront, isSubmissionCancelled, onCreated } = groups.composerTargetStore
   const {
     isProjectGroupTarget,
     repoId,
@@ -48,22 +42,9 @@ export function useQuickSubmitAction(
     selectedTargetNeedsVisibleHost,
     selectedWorkspaceTarget
   } = groups.runtimeTargetSelection
-  const { agentPrompt, linkedWorkItem, name, note, taskSourceContext } = groups.sourceContextState
-  const {
-    baseBranch,
-    linkedGitLabMR,
-    linkedPR,
-    parentBranchPrefill,
-    parentWorktreeId,
-    sourceIntentBlocksCreate
-  } = groups.workspaceIdentityState
-  const {
-    lastAutoNoteRef,
-    setCreateError,
-    setCreating,
-    smartSourceSelectionRef,
-    stopForSetupChoice
-  } = groups.asyncComposerState
+  const { name } = groups.sourceContextState
+  const { linkedGitLabMR, linkedPR, sourceIntentBlocksCreate } = groups.workspaceIdentityState
+  const { setCreateError, setCreating, stopForSetupChoice } = groups.asyncComposerState
   const { effectiveLinkedPR, fallbackCreatureName, parsedLinkedIssueNumber } =
     groups.derivedComposerState
   const { decision: setupDecision, needsChoice } = groups.setupScript
@@ -73,7 +54,7 @@ export function useQuickSubmitAction(
   const { submitFolderTarget } = groups.folderSubmitOrchestration
   const { executeQuickCreation } = groups.quickCreationExecution
   const submitQuick = useCallback(
-    async (requestedAgent: TuiAgent | null, options?: QuickSubmitOptions): Promise<void> => {
+    async (requestedAgent: TuiAgent | null, options: QuickSubmitOptions): Promise<void> => {
       if (isProjectGroupTarget) {
         await submitFolderTarget(requestedAgent, options)
         return
@@ -156,12 +137,13 @@ export function useQuickSubmitAction(
           ?.projectId ??
         null
       const memberDraft = getComposerMemberDraft(draftScopeKey, activeProjectId)
-      const source = smartSourceSelectionRef.current
-      const initialNoteIsAuto = note === lastAutoNoteRef.current
 
       setCreating(true)
       const sourceSelection = smartSourceSelectionRef.current
       const startPageDraft = options?.startPageDraft
+=======
+      const startPageDraft = options.startPageDraft
+>>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
       const handoff = scheduleComposerCreateHandoff({
         stagingRequest: {
           repoId,
@@ -172,7 +154,7 @@ export function useQuickSubmitAction(
           ...(effectiveLinkedPR != null ? { linkedPR: effectiveLinkedPR } : {}),
           setupDecision: setupDecision ?? 'inherit',
           agent: requestedAgent,
-          showChatWhilePreparing: options?.launchChoice?.route === 'structured-native-chat',
+          showChatWhilePreparing: options.launchChoice?.route === 'structured-native-chat',
           pendingFirstAgentMessageRename: false,
           note: '',
           startupPlan: null,
@@ -185,9 +167,10 @@ export function useQuickSubmitAction(
         isCancelled: isSubmissionCancelled,
         isInFront,
         reopenComposer: () => {
-          if (options?.onReopen?.()) {
-            return
+          if (!options.onReopen?.()) {
+            options.openForm()
           }
+<<<<<<< HEAD
           const liveSetups = useAppStore.getState().projectHostSetups
           let reopenTarget: WorkspaceCreationTargetHint | undefined
           if (workspaceRunContext) {
@@ -277,8 +260,6 @@ export function useQuickSubmitAction(
       }
     },
     [
-      agentPrompt,
-      baseBranch,
       draftScopeKey,
       effectiveLinkedPR,
       executeQuickCreation,
@@ -286,15 +267,10 @@ export function useQuickSubmitAction(
       isInFront,
       isProjectGroupTarget,
       isSubmissionCancelled,
-      lastAutoNoteRef,
       linkedGitLabMR,
       linkedPR,
-      linkedWorkItem,
       name,
-      note,
       onCreated,
-      parentBranchPrefill,
-      parentWorktreeId,
       parsedLinkedIssueNumber,
       repoId,
       needsChoice,
@@ -308,12 +284,9 @@ export function useQuickSubmitAction(
       setCreating,
       setupDecision,
       showProjectRequiredError,
-      smartSourceSelectionRef,
       sourceIntentBlocksCreate,
       sparseError,
-      submitFolderTarget,
-      taskSourceContext,
-      telemetrySource
+      submitFolderTarget
     ]
   )
 

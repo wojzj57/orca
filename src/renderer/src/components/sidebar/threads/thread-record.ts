@@ -20,6 +20,10 @@ import {
 } from './snooze/snooze-history'
 import { isClientAuthoritativeAgentStatusPane } from '@/lib/agent-status/ownership/renderer-owned-agent-status-registry'
 import { threadMessageIdentity } from '#shared/notifications/thread-snooze'
+<<<<<<< HEAD
+=======
+import { threadTurn } from '#shared/threads/thread-record'
+>>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
 import type { AgentPaneThread } from '../../activity/threads/activity-thread-types'
 
 export type PendingClose = { revision?: number } & (
@@ -122,6 +126,7 @@ export async function saveChanges(profile: string, rows: SavedThread[], removed:
 
 function threadActivity(thread: SidebarThread, entry?: AgentStatusEntry) {
   return {
+<<<<<<< HEAD
     turn:
       entry?.turnStartedAt ??
       // A conversation command or background child work keeps the row working without a request turn.
@@ -129,6 +134,9 @@ function threadActivity(thread: SidebarThread, entry?: AgentStatusEntry) {
         ? ((entry.mainAgent?.state === 'working' ? entry.mainAgent.stateStartedAt : undefined) ??
           entry.stateStartedAt)
         : undefined),
+=======
+    turn: threadTurn(entry),
+>>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     ...(entry?.mirroredSubmission ??
       threadMessageIdentity(
         entry,

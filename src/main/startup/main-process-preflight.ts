@@ -1,3 +1,4 @@
+import { defaultAgyUnifiedLogin } from '../antigravity/credentials/native-credential-slot'
 import { scheduleProfileMoveRecovery } from './profile-startup/orcab-startup'
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
@@ -19,6 +20,7 @@ import {
   patchPackagedProcessPath
 } from './configure-process'
 import * as serveUpdateHandoff from '../updater/serve-update-handoff'
+import { exitIfMacUpdateRestartInProgress } from '../updater/mac-install/update-reopen-guard'
 import {
   installUncaughtExceptionQuitGuard,
   installUnhandledRejectionLogging
@@ -124,6 +126,9 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     app.setName('Orca')
   }
   ensureWindowsAppDataPath(app)
+  if (exitIfMacUpdateRestartInProgress()) {
+    return false
+  }
   if (runProfileStateRecoveryPreflight()) {
     return false
   }
@@ -169,6 +174,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installUnhandledRejectionLogging()
   // Expose version without Electron imports for main/daemon TERM_PROGRAM_VERSION.
   process.env.ORCA_APP_VERSION = app.getVersion()
+  defaultAgyUnifiedLogin(process.env)
   configureRemoteServerUpdater(
     {
       getSnapshot: async (runtimeId) =>

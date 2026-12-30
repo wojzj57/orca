@@ -28,6 +28,29 @@ export {
   type OwnershipWorktreeCreationQueuedChatMessage
 } from './window-ownership-agent-launch'
 
+export {
+  OWNERSHIP_LIST_NOTES_SEND_TARGETS_CHANNEL,
+  OWNERSHIP_NOTES_SEND_TARGETS_REPLY_CHANNEL,
+  OWNERSHIP_NOTES_SEND_TARGETS_REQUEST_CHANNEL,
+  OWNERSHIP_SEND_NOTES_TO_AGENT_CHANNEL,
+  OWNERSHIP_SEND_NOTES_TO_AGENT_REPLY_CHANNEL,
+  OWNERSHIP_SEND_NOTES_TO_AGENT_REQUEST_CHANNEL,
+  OWNERSHIP_SEND_NOTES_TO_AGENT_SETTLED_CHANNEL,
+  parseNotesWorkspaceRef,
+  parseOwnershipNotesSendTargetsReply,
+  parseOwnershipSendNotesToAgentInput,
+  parseOwnershipSendNotesToAgentReply,
+  type CrossWindowNotesSendTarget,
+  type OwnershipNotesSendTargetsQuery,
+  type OwnershipNotesSendTargetsReply,
+  type OwnershipSendNotesSettledNotice,
+  type OwnershipSendNotesToAgentInput,
+  type OwnershipSendNotesToAgentReply,
+  type OwnershipSendNotesToAgentRequest,
+  type OwnershipSendNotesToAgentResult,
+  type WindowLocalNotesSendTarget
+} from './window-ownership-notes-send'
+
 export type ClaimCause = 'user' | 'agent'
 
 /** A tab to pop out; main splits it into its own group and claims that group. */
@@ -105,7 +128,30 @@ export type WindowDropTab = {
   /** Another workspace on its host can take it, so a window showing one is asked where it would land. */
   readonly canChangeWorkspace?: true
 }
+  /** Another workspace on its host can take it, so a window showing one is asked where it would land. */
+  readonly canChangeWorkspace?: true
+}
 
+export const OWNERSHIP_TAB_SPOT_CHANNEL = 'ownership:tabSpot'
+export const OWNERSHIP_TAB_SPOT_ASKED_CHANNEL = 'ownership:tabSpotAsked'
+export const OWNERSHIP_TAB_SPOT_ANSWER_CHANNEL = 'ownership:tabSpotAnswer'
+
+/** Where a tab dragged out of its workspace lands in another; no group means the one last used there. */
+export type TabWorkspaceSpot = WindowWorkspaceRef & {
+  readonly groupId?: string
+  /** Null for the front of the group; absent for its end. */
+  readonly afterTabId?: string | null
+  readonly splitSide?: GroupSide
+}
+
+/** Asks the window under the pointer, in its own coordinates; null once the tab left it. */
+export type TabSpotQuestion = {
+  readonly seq: number
+  readonly x: number
+  readonly y: number
+  readonly from: WindowWorkspaceRef
+  /** Asked as the tab is let go: a workspace opened for it stays open. */
+  readonly dropping?: true
 export const OWNERSHIP_TAB_SPOT_CHANNEL = 'ownership:tabSpot'
 export const OWNERSHIP_TAB_SPOT_ASKED_CHANNEL = 'ownership:tabSpotAsked'
 export const OWNERSHIP_TAB_SPOT_ANSWER_CHANNEL = 'ownership:tabSpotAnswer'
@@ -217,7 +263,7 @@ export type OwnershipMoveFailedNotice = {
   readonly reason: string
 }
 
-export const OWNERSHIP_CREATED_ELSEWHERE_CHANNEL = 'ownership:createdElsewhere'
+export { OWNERSHIP_CREATED_ELSEWHERE_CHANNEL } from './window-ownership-channels'
 
 export type OwnershipCreatedElsewhereNotice = {
   readonly workspace: WorkspaceIdentity

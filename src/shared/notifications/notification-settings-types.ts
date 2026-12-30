@@ -44,6 +44,9 @@ export type NotificationSettings = {
   dockUnreadBadge: boolean
 }
 
+/** A client-configured notification source, not authority for executing work. */
+export type NotificationSourceId = ExecutionHostId
+
 /** The switches a host applies to its own phone pushes; sounds and per-source mutes stay with each client. */
 export type HostNotificationSettings = Pick<
   NotificationSettings,
@@ -195,6 +198,7 @@ export type NotificationSoundDataResult =
       data: Uint8Array
       mimeType: string
       path: string
+      revision?: string
     }
   | {
       ok: false
@@ -202,7 +206,12 @@ export type NotificationSoundDataResult =
     }
 
 export type NotificationSoundPathResult =
-  | { ok: true; path: string }
+  | {
+      ok: true
+      path: string
+      /** Metadata fingerprint of the file; absent when it cannot be inspected. */
+      revision?: string
+    }
   | {
       ok: false
       reason: 'missing-path' | 'invalid-path' | 'unsupported-type' | 'focus-active'

@@ -160,6 +160,8 @@ function performSafeFit(pane: ManagedPane): boolean {
 export function safeFit(pane: ManagedPane): boolean {
   const completed = performSafeFit(pane)
   if (completed) {
+    // Record the measured grid before a late attach can fail and schedule a DOM refit.
+    pane.fitAddon.recordFit?.()
     // Successful fit is a recovery opportunity for DOM-stuck panes.
     notifyPaneFitSucceeded(pane)
     // Record last: a fit that lets WebGL attach was already measured with its cells.

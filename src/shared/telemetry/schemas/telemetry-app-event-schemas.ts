@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { AUTOMATIC_UPDATE_MODES } from '../../updater/automatic-update-mode'
 import { appStarSourceSchema } from '../../github/repositories/gh-star-source'
 import {
   FEATURE_INTERACTION_CATEGORIES,
@@ -107,50 +108,26 @@ export const appOpenedSchema = lazyZodSchema(() =>
       nth_repo_added: nthRepoAddedSchema,
       activity_bar_position: activityBarPositionSchema.optional(),
       agent_dashboard_enabled: z.boolean().optional(),
+      automatic_update_mode: z.enum(AUTOMATIC_UPDATE_MODES).optional(),
       bun_aot_runtime_enabled: z.boolean().optional(),
-      automatic_account_switching: z.boolean().optional(),
-      signing_provider: signingProviderSchema.optional(),
-      linux_package_type: linuxPackageTypeSchema.optional(),
-      linux_distro_id: linuxDistroIdSchema.optional(),
-      linux_repo_configured: z.boolean().optional(),
-      unified_sidebar_mode: unifiedSidebarModeSchema.optional(),
-      // App rail adoption at launch, whichever way a profile turned it on.
-      app_rail_enabled: z.boolean().optional(),
-      activity_center_enabled: z.boolean().optional(),
-      app_rail_auto_hide: z.boolean().optional(),
-      slack_question_cards_enabled: z.boolean().optional(),
-      bot_workspace_cleanup_enabled: z.boolean().optional(),
-      hook_profile: agentHookProfileSchema.optional(),
-      hooks: agentHookStateSchema.optional(),
-      surface: agentHookSurfaceSchema.optional(),
-      // Accept retired sampling fields from older callers; current builds no longer emit them.
-      tab_close_sampled: z.boolean().optional(),
-      tab_close_sample_rate: z.literal(0.1).optional(),
-      health_sampled: z.boolean().optional()
-    })
-    .strict()
-)
-
-export const MAIN_WINDOW_LAUNCH_FAILED_REASONS = [
-  'renderer_gone',
-  'load_failed',
-  'page_never_loaded',
-  'app_not_started',
-  'not_painted'
-] as const
-
-export type MainWindowLaunchFailedReason = (typeof MAIN_WINDOW_LAUNCH_FAILED_REASONS)[number]
-
-export const mainWindowLaunchFailedSchema = lazyZodSchema(() =>
-  z
-    .object({
-      reason: z.enum(MAIN_WINDOW_LAUNCH_FAILED_REASONS)
-    })
-    .strict()
-)
-
-export const appEventSchemas = {
-  app_opened: appOpenedSchema,
+  app_update_outcome: appUpdateOutcomeSchema,
+  opencode_account_removed_continued: lazyZodSchema(() =>
+    z
+      .object({
+        result: z.enum([
+          'answered',
+          'no_account',
+          'sign_in_failed',
+          'start_failed',
+          'context_missing',
+          'turn_failed',
+          'cancelled',
+          'unconfirmed'
+        ]),
+        destination: z.enum(['saved', 'system']).optional()
+      })
+      .strict()
+  ),
   unified_sidebar_changed: lazyZodSchema(() =>
     z.object({ previous_mode: unifiedSidebarModeSchema, mode: unifiedSidebarModeSchema }).strict()
   ),

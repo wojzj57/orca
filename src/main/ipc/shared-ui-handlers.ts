@@ -8,7 +8,27 @@ import { activityMarkRegistryFor } from '../runtime/client/activity-marks/activi
 import { updateStoreUIWithHookTrust } from '../runtime/client/mutate-trusted-orca-hooks'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 
+const hostFields = ['botSidebarFolders', 'threadNotificationSnoozes', 'threadRecords'] as const
 const hostFields = ['botSidebarFolders', 'threadNotificationSnoozes'] as const
+
+/** Host-only writes should not make every renderer rebuild its repo state. */
+export function onlyHostUIChanged(previous: PersistedUIState, next: PersistedUIState): boolean {
+  if (
+    !hostFields.some(
+      (key) =>
+        previous[key] !== next[key] || Object.hasOwn(previous, key) !== Object.hasOwn(next, key)
+    )
+  ) {
+    return false
+  }
+  const before = { ...previous }
+  const after = { ...next }
+  for (const key of hostFields) {
+    delete before[key]
+    delete after[key]
+  }
+  return persistedUIValuesEqual(before, after)
+}
 
 /** Host-only writes should not make every renderer rebuild its repo state. */
 export function onlyHostUIChanged(previous: PersistedUIState, next: PersistedUIState): boolean {

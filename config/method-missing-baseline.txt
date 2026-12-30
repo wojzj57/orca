@@ -1,8 +1,8 @@
 # Hand-written uses of method_not_found per file.
-# This is a RATCHET: counts may only go DOWN. A check that a host is too old for a method
-# uses isMethodMissing(error, HOSTS_BEFORE.<release>) from src/shared/older-versions/hosts-before.ts.
 # Hosts and fixtures that answer with the code, and lists of codes that are not about age, stay here.
 # Prune after a fix: pnpm check:ratchets method-missing --prune
+# This is a RATCHET: counts may only go DOWN. A check that a host is too old for a method
+# uses isMethodMissing(error, HOSTS_BEFORE.<release>) from src/shared/older-versions/hosts-before.ts.
 1 mobile/src/automations/automation-error.ts
 1 mobile/src/automations/use-automation-create-attempt.ts
 1 mobile/src/bots/links/bot-access-request-redeem.ts
@@ -11,7 +11,6 @@
 1 mobile/src/files/attachments/mobile-clipboard-image.ts
 1 mobile/src/host-screen/workspace-actions/workspace-delete-loss.ts
 1 mobile/src/new-workspace/creation/setup-hook-trust.ts
-2 mobile/src/pairing/pairing-relay-rpc-unavailable.ts
 1 mobile/src/session/agent-launch/agent-launch-request.ts
 1 mobile/src/session/native-chat/composer/attachments/use-mobile-native-chat-file-search.ts
 1 mobile/src/session/native-chat/input/prompts/use-mobile-worker-approvals.ts
@@ -22,9 +21,8 @@
 1 mobile/src/transport/rpc/mobile-method-unavailable.ts
 1 mobile/src/transport/rpc/rpc-acceptance-policies.ts
 1 mobile/src/transport/web-bundle/mobile-web-bundle-pack-fetch.ts
-2 src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
+1 src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
 1 src/main/bots/team-share/bot-share-chats.ts
-2 src/main/bots/team-share/teammate-call-admission.ts
 1 src/main/browser/client-hosts/file-transfers/browser-client-download-relay.ts
 1 src/main/browser/document-preview/doc-preview-file-reader.ts
 1 src/main/browser/document-preview/doc-preview-ranged-read.ts
@@ -40,8 +38,6 @@
 1 src/main/runtime/orchestration/legacy-remote-home/federated-fleet-snapshot.ts
 1 src/main/runtime/orchestration/legacy-remote-home/federated-worker-read.ts
 1 src/main/runtime/orchestration/legacy-remote-home/federated-worker-release.ts
-2 src/main/runtime/rpc/dispatch/bot-share-call-admission.ts
-2 src/main/runtime/rpc/dispatch/rpc-request-admission-prologue.ts
 1 src/main/runtime/rpc/methods/preflight/installed-agents.ts
 1 src/main/runtime/workspace-layout/remote-server-upstream-session.ts
 1 src/main/runtime/workspaces/sleep/remote-workspace-terminal-sleep.ts
@@ -56,7 +52,6 @@
 1 src/renderer/src/components/bots/hosts/use-paired-server-asks.ts
 1 src/renderer/src/components/bots/hosts/use-paired-server-client-mentions.ts
 1 src/renderer/src/components/bots/webhooks/webhook-host-client.ts
-2 src/renderer/src/components/native-chat-recovery/offers/native-chat-restart-host-offer.ts
 1 src/renderer/src/components/native-chat/NativeChatOfferActions.tsx
 1 src/renderer/src/components/native-chat/host-access/native-chat-terminal-sign-in.ts
 1 src/renderer/src/components/native-chat/links/previews/native-chat-github-repo.ts
@@ -72,12 +67,9 @@
 1 src/renderer/src/components/sidebar/project-admission/create/runtime-create-project-parent.ts
 1 src/renderer/src/components/sidebar/workspace-actions/deletion/use-delete-worktree-at-risk-local-files.ts
 1 src/renderer/src/components/status-bar/host-connections/runtime-host-resources.ts
-3 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/lookup/host-pane-lookup.ts
-3 src/renderer/src/diagnostics/telemetry/remote-outcome-telemetry.ts
 1 src/renderer/src/lib/agent-session/launch/structured-agent-session-launch-create-call.ts
 1 src/renderer/src/lib/agent-session/messaging/terminal/active-agent-terminal-send-readiness.ts
-2 src/renderer/src/lib/agent-session/resume/history/ai-vault-session-resume-preparation.ts
-2 src/renderer/src/lib/bot-connector-host-calls.ts
+1 src/renderer/src/lib/agent-session/resume/history/ai-vault-session-resume-preparation.ts
 1 src/renderer/src/lib/bot-host-orca-account-browser.ts
 1 src/renderer/src/lib/bot-item-mark-host-sync.ts
 1 src/renderer/src/lib/bot-read-retry.ts
@@ -85,7 +77,6 @@
 1 src/renderer/src/lib/browser/cookies/browser-cookie-source-sites.ts
 1 src/renderer/src/lib/orchestration-session-workers.ts
 1 src/renderer/src/lib/project-secrets/project-secret-host-client.ts
-2 src/renderer/src/lib/workspace-ports/workspace-port-scan-client.ts
 1 src/renderer/src/runtime/browser/creation/web-runtime-browser-create-failure-code.ts
 1 src/renderer/src/runtime/hosts/updates/remote-server-update-errors.ts
 1 src/renderer/src/runtime/repository-cnb/cnb-global-account-client.ts
@@ -110,7 +101,7 @@
 1 src/shared/agent-session/failures/agent-session-write-failure.ts
 1 src/shared/agent-session/requests/agent-session-current-requests-reader.ts
 1 src/shared/agent-session/requests/structured-agent-session-send-evidence.ts
-3 src/shared/agent-session/view/open-structured-agent-session.ts
+1 src/shared/agent-session/view/open-structured-agent-session.ts
 1 src/shared/ai-vault/contracts/ai-vault-runtime-session-delete.ts
 1 src/shared/ai-vault/resume/ai-vault-resume-preparation.ts
 1 src/shared/ai-vault/search/ai-vault-search-client.ts
@@ -119,4 +110,17 @@
 1 src/shared/remote-runtime/recipe-vm-wake.ts
 1 src/shared/remote-runtime/requests/runtime-rpc-staged-reply-adapter.ts
 1 src/shared/telemetry/schemas/telemetry-agent-share-event-schemas.ts
+1 src/shared/terminal/pty/lifecycle/terminal-process-inspection.ts
+2 mobile/src/pairing/pairing-relay-rpc-unavailable.ts
+2 src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
+2 src/main/bots/team-share/teammate-call-admission.ts
+2 src/main/runtime/rpc/dispatch/bot-share-call-admission.ts
+2 src/main/runtime/rpc/dispatch/rpc-request-admission-prologue.ts
+2 src/renderer/src/components/native-chat-recovery/offers/native-chat-restart-host-offer.ts
+2 src/renderer/src/lib/agent-session/resume/history/ai-vault-session-resume-preparation.ts
+2 src/renderer/src/lib/bot-connector-host-calls.ts
+2 src/renderer/src/lib/workspace-ports/workspace-port-scan-client.ts
 2 src/shared/terminal/pty/lifecycle/terminal-process-inspection.ts
+3 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/lookup/host-pane-lookup.ts
+3 src/renderer/src/diagnostics/telemetry/remote-outcome-telemetry.ts
+3 src/shared/agent-session/view/open-structured-agent-session.ts

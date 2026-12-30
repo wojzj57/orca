@@ -1,4 +1,3 @@
-import type { RuntimeAutomationCommandSurface } from '../integrations/automations/runtime-automation-command-surface'
 import type { RuntimeEdgeCommandSurface } from './runtime-edge-command-controller'
 import type { RuntimeLinearCommandSurface } from '../integrations/linear/runtime-linear-command-surface'
 import type { RuntimeFileCommandSurface } from './runtime-file-command-surface'

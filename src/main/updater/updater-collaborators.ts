@@ -73,7 +73,8 @@ export function createUpdaterCollaborators() {
     check,
     status,
     schedule,
-    fork
+    fork,
+    onWithdraw: () => downloads.invalidateActiveAttempt()
   })
   const handoff = new InstallHandoff()
   const macStaging = new MacStagingWatch(status)
@@ -143,7 +144,8 @@ export function createUpdaterCollaborators() {
     teamRules,
     nudges,
     fork,
-    forkEntrance
+    forkEntrance,
+    invalidateActiveDownload: () => downloads.invalidateActiveAttempt()
   })
   forkEntrance.connectMonitors(monitors)
   fork.onIdentityReadFailed = () => checks.noteForkIdentityRetry()
@@ -207,7 +209,8 @@ export function createUpdaterCollaborators() {
     macStaging,
     handoff,
     preparation,
-    installs
+    installs,
+    recheck: (options) => checks.checkFromMenu(options)
   })
 
   return {

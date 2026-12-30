@@ -2,6 +2,8 @@ import { useCallback } from 'react'
 import { appStoreActions } from '@/store/actions'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import { resolveCreatedHostedReviewLink } from '../../source-control/review/source-control-created-review-link'
+import { forgetCreateReviewDraft } from '../../source-control/panel/worktree-operation-store'
+import { matchesCreatedGitLabReview } from '../refresh/checks-panel-git-status-snapshot'
 import type { CreatedHostedReview } from '../../source-control/review/hosted-review-creation-state'
 import type { CreatedReviewTarget } from '../../hosted-review/creation/created-review-foreground'
 import { linkCreatedGongfengReview } from '../../hosted-review/creation/link-created-gongfeng-review'
@@ -14,6 +16,7 @@ export function useChecksPanelCreatedReview({
   reviewActions
 }: Pick<ChecksPanelGroups, 'review' | 'polling' | 'reviewActions'>) {
   const { fetchHostedReviewForBranch, updateWorktreeMeta } = appStoreActions
+
   const {
     fallbackGitHubPRNumber,
     linkedAzureDevOpsPR,
@@ -89,7 +92,14 @@ export function useChecksPanelCreatedReview({
             mrNumberOverride: result.number,
             headShaOverride: refreshedGitLabReview?.headSha,
             projectRefOverride: refreshedGitLabReview?.gitlabProject,
-            commitAsCurrent: true
+            commitAsCurrent: true,
+            isRequestCurrent: () =>
+              panel.mountedRef.current &&
+              matchesCreatedGitLabReview(
+                panel.panelContextKey,
+                panel.panelContextKeyRef.current,
+                result.number
+              )
           })
           return
         }
@@ -109,6 +119,8 @@ export function useChecksPanelCreatedReview({
       linkedGiteaPR,
       linkedGitLabMR,
       linkedPR,
+      operationStore,
+      panel,
       refreshLinkedGitHubPullRequest,
       updateWorktreeMeta
     ]

@@ -15,10 +15,6 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import { ComposerBaseRefPicker } from '../new-workspace/branch-selection/ComposerBaseRefPicker'
 import { ComposerBranchToggle } from '../new-workspace/branch-selection/ComposerBranchToggle'
 import { shouldShowComposerBaseRefPicker } from '../new-workspace/branch-selection/base-ref-picker-visibility'
-import {
-  PROPERTY_KEY_CLASS,
-  PROPERTY_ROW_CLASS
-} from '../new-workspace/composer/composer-property-row-classes'
 import { ComposerAgentPicker } from '../new-workspace/composer/ComposerAgentPicker'
 import { NativeChatComposerPrimaryButton } from '../native-chat/composer/controls/NativeChatComposerPrimaryButton'
 import type { StepEffort } from '#shared/native-chat/input/session-options/native-chat-effort-levels'
@@ -38,169 +34,7 @@ import { linkedReviewNote } from '@/lib/workspace/creation/linked-review-note'
 import { focusOpenStartPage } from '@/lib/workspace/creation/start-page-field-focus'
 import { useStartPageContactPicker } from './start-page-contact-choices'
 import { StartPageNotices } from './StartPageNotices'
-import { StartPageQuickOpen } from './StartPageQuickOpen'
-import { MovableElementSlot, useMovableElement } from './MovableElementSlot'
-import { hostUpdateTakesSend, StartPageHostUpdateButton } from './StartPageHostUpdateButton'
-import { StartPageHostUpdateLine } from './StartPageHostUpdateLine'
-import { useSendAfterHostUpdate } from './use-send-after-host-update'
-import { StartPageAddButton } from './StartPageAddButton'
-import { useStartPageSourceMenu } from './use-start-page-source-menu'
-import type { StartPageHostUpdate } from '@/lib/workspace/creation/start-page-host-update'
-import './start-page.css'
-
-function createActionLabel(
-  createsWorkspace: boolean,
-  agent: TuiAgent | null,
-  hasTask: boolean,
-  t: Translate
-): string {
-  if (createsWorkspace) {
-    return t('startPage.createWorkspace', 'Create workspace')
-  }
-  if (agent === null) {
-    return t('startPage.openTerminal', 'Open terminal')
-  }
-  return hasTask
-    ? t('startPage.send', 'Send')
-    : t('startPage.openAgent', 'Open {{agent}}', { agent: getAgentLabel(agent) })
-}
-
-/** Whether the user chose any of the options; what the project or the linked item filled in is not theirs. */
-function changesWorkspaceOptions(props: NewWorkspaceComposerCardProps): boolean {
-  const { linkedWorkItem, smartNameSelection } = props
-  const note = props.note.trim()
-  const filledInNote =
-    linkedWorkItem?.type === 'pr' || linkedWorkItem?.type === 'mr'
-      ? linkedReviewNote(linkedWorkItem.type, linkedWorkItem.number, linkedWorkItem.title).trim()
-      : ''
-  // The other sources name the branch themselves, and the options leave it out.
-  const asksForBranch =
-    !props.canReuseSelectedBranch &&
-    (!smartNameSelection ||
-      smartNameSelection.kind === 'branch' ||
-      smartNameSelection.kind === 'jira')
-  return Boolean(
-    (note && note !== filledInNote) ||
-    props.parentWorktreeId ||
-    props.sparseSelectedPresetId ||
-    (props.setupConfig &&
-      props.setupDecision &&
-      !props.shouldWaitForSetupCheck &&
-      props.setupDecision !== props.defaultSetupDecision) ||
-    (asksForBranch && props.branchNameOverride?.trim())
-  )
-}
-
-function workspaceOptions(props: NewWorkspaceComposerCardProps, startsThread: boolean) {
-  const { smartNameSelection } = props
-  const choosesBase = shouldShowComposerBaseRefPicker({
-    selectedRepoIsGit: props.selectedRepoIsGit,
-    branchesEnabled: props.branchesEnabled ?? true,
-    // The Branch list closes here, so its mode says nothing about the start.
-    smartNameMode: 'smart',
-    smartNameSelectionKind: smartNameSelection?.kind ?? null
-  })
-  // A new branch from a picked one starts there; choosing another start drops the pick.
-  const basePicker =
-    props.onBaseBranchChange &&
-    (choosesBase || (props.canReuseSelectedBranch && !props.reuseSelectedBranch)) ? (
-      <ComposerBaseRefPicker
-        repoId={props.repoId}
-        baseBranch={props.baseBranch}
-        onBaseBranchChange={props.onBaseBranchChange}
-        resetHint={null}
-        readOnly={props.selectedRepoRequiresConnection}
-        row
-      />
-    ) : null
-  const base = choosesBase && props.onBaseBranchChange ? props.baseBranch : undefined
-  return {
-    open: !startsThread && props.advancedOpen,
-    base,
-    changed: Boolean(base) || changesWorkspaceOptions(props),
-    basePicker
-  }
-}
-
-/** Until then, a chat could still turn into a terminal. */
-function listsAgents({ agentSurfaceRows }: NewWorkspaceComposerCardProps): boolean {
-  const model = agentSurfaceRows?.model
-  return model?.state === 'settled' && model.detection.detectedIds !== null
-}
-
-/** What the machine's chip shows of its old Orca; the line beside it says it in words. */
-function hostUpdateMark(
-  update: StartPageHostUpdate | null
-): 'failed' | 'blocked' | 'old' | undefined {
-  const failed =
-    update?.entry?.phase === 'failed' &&
-    !update.entry.managedCheckFailed &&
-    !update.running &&
-    !update.checking
-  if (failed) {
-    return 'failed'
-  }
-  return update?.need ? (update.need === 'start' ? 'blocked' : 'old') : undefined
-}
-
-/** "What should we work on?": the create form as one prompt box with its choices under it. */
-// oxlint-disable-next-line max-lines-per-function, complexity -- lays out the one form; its rows only choose which shared field to draw.
-export function StartPageComposer({
-  nameRow,
-  box,
-  projectSection,
-  runTargetSection,
-  nameSection,
-  memberBranchesSection,
-  advancedSection,
-  startsThread,
-  threadListOnly,
-  starting,
-  uploading,
-  showsName,
-  source,
-  placement,
-  contacts,
-  contact,
-  prompt,
-  task,
-  quickOpen,
-  command,
-  modelPill,
-  readWorkspaceChoices,
-  hostUpdate: pickedHostUpdate = null,
-  draftScopeKey,
-  host,
-  projectErrorId,
-  onAddProject,
-  disabledReason,
-  ...props
-}: NewWorkspaceComposerCardProps &
-  StartPageComposerProps &
-  ComposerPageSections): React.JSX.Element {
-  const t = useTranslate()
-  const disabledReasonId = useId()
-  const { quickAgent, createDisabled, creating, onCreate, smartNameSelection } = props
-  const submitting = creating || starting
-  const busy = submitting || uploading
-  // One that is not listed yet still gets a box, so what was written to it shows.
-  const taskAgent = contact ? (contact.agent ?? quickAgent ?? 'claude') : quickAgent
-  const shortcut = useAppStoreKey('settings', nativeChatSendShortcut)
-  const submitLabel = taskAgent
-    ? getNativeChatSendShortcutLabel(shortcut)
-    : command
-      ? '↵'
-      : `${getScreenSubmitModifierLabel()}↵`
-  const namesCreate = !startsThread && !threadListOnly
-  const action =
-    contact && !task.hasTask
-      ? t('startPage.openAgent', 'Open {{agent}}', { agent: contact.name })
-      : createActionLabel(namesCreate, taskAgent, task.hasTask, t)
-  const { choices: contactChoices, picture } = useStartPageContactPicker({
-    contacts,
-    contact,
-    draftScopeKey,
-    noProject: props.noProject,
+    projectCount: props.projectChips?.ranked.length || (props.projectOptions?.length ?? 0),
     disabled: busy || Boolean(disabledReason || props.projectLocked)
   })
   const pickAgent = useLatestHandler((...pick: Parameters<typeof props.onQuickAgentChange>) => {
@@ -281,7 +115,7 @@ export function StartPageComposer({
       <ComposerAgentPicker
         {...props}
         onPicked={focusOpenStartPage}
-        inline="chip"
+        chip
         disabled={uploading}
         modelPill={modelPill}
         stepEffortRef={stepEffortRef}
@@ -342,10 +176,10 @@ export function StartPageComposer({
     <NativeChatPaneFileDropSurface className="relative flex min-w-0 flex-col gap-2">
       <h1
         className={cn(
-          'text-center text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground transition-opacity duration-150 md:text-[1.75rem]',
-          contact || props.projectLocked ? 'pb-7' : 'pb-8',
-          // A one-line menu or the dictation pill would cut the headline in half.
-          '[[data-dictation-open]_&]:opacity-0',
+          'text-center text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground transition-[opacity,translate] duration-150 motion-reduce:transition-opacity md:text-[1.75rem]',
+          // Without the project row, the dictation pill rises past pb-7; lift the headline clear of it.
+          contact || props.projectLocked ? 'pb-7 [[data-dictation-open]_&]:-translate-y-6' : 'pb-8',
+          // A one-line menu would cut the headline in half.
           source?.menu && 'opacity-0'
         )}
       >
@@ -394,6 +228,8 @@ export function StartPageComposer({
             agent: taskAgent,
             contactName: contact?.name,
             worktreeId: task.worktreeId,
+            skillHostId: task.skillHostId,
+            skillRepoId: task.skillRepoId,
             hostId: task.hostId,
             holdsFiles: task.holdsFiles,
             handle: task.box,
@@ -475,17 +311,13 @@ export function StartPageComposer({
                   changed: options.changed || disabledReason !== undefined,
                   onSubmit: createDisabled || busy ? null : submit,
                   content: (
-                    <>
-                      {basePicker ? (
-                        <div className={PROPERTY_ROW_CLASS}>
-                          <span className={PROPERTY_KEY_CLASS}>
-                            {t('startPage.startFrom', 'Start from')}
-                          </span>
-                          {basePicker}
-                        </div>
-                      ) : null}
+                    <StartPageOptionsFields
+                      name={props.name}
+                      onNameValueChange={props.onNameValueChange}
+                      basePicker={basePicker}
+                    >
                       {advancedSection}
-                    </>
+                    </StartPageOptionsFields>
                   )
                 })}
           </div>
