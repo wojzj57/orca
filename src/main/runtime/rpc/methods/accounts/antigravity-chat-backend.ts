@@ -107,7 +107,7 @@ export function sharedAgyLaunchHome(
     if (process.platform === 'win32' || (await antigravityUsesFileStoreAsync(process.env))) {
       return undefined
     }
-    const settings = runtime.parts.host.requireStore().getSettings()
+    const settings = runtime.requireStore().getSettings()
     const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
     // The launch environment can keep a file per HOME even where Orca's own uses the keyring.
     return (await antigravityUsesFileStoreAsync(env)) ? undefined : (env.HOME ?? env.USERPROFILE)

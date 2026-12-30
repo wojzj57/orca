@@ -25,7 +25,6 @@ export function createWebAppApi(): Partial<PreloadApi> {
           dockBadgeLabel: null
         }),
       getDisplayAppName: () => ORCA_APP_NAME,
-      getFeatureWallAssetBaseUrl: () => Promise.resolve('/'),
       getLocalHostname: () => Promise.resolve(''),
       setWindowMaterialSuppressed: () => Promise.resolve(),
       relaunch: () => Promise.resolve(window.location.reload()),

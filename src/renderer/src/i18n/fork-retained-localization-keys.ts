@@ -229,5 +229,33 @@ export const FORK_RETAINED_LOCALIZATION_KEYS = [
   'emulator.opening.firstUse', // fork-only: v1.4.325 removed/rewrote the call site; fork copy kept per D4
   'emulator.opening.firstUseOnServer', // fork-only: v1.4.325 removed/rewrote the call site; fork copy kept per D4
   'bots.groups.peerFollowedUp', // fork-only: v1.4.325 removed/rewrote the call site; fork copy kept per D4
-  'bots.pins.also' // fork-only: v1.4.325 removed/rewrote the call site; fork copy kept per D4
+  'bots.pins.also', // fork-only: v1.4.325 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.sidebar.SetupGuideSidebarEntry.b0a7bfc34c', // fork-only: upstream v1.4.327 removed the sidebar checklist entry; fork copy kept per D4
+  'auto.components.sidebar.SetupGuideSidebarEntry.88d402b71d', // fork-only: upstream v1.4.327 removed the sidebar checklist entry; fork copy kept per D4
+  'auto.components.setup.guide.SetupGuideModal.f3b5ffb2a6', // fork-only: upstream v1.4.327 rewrote the setup guide modal; fork copy kept per D4
+  'auto.components.right.sidebar.AiVaultScanProgressStrip.scanning', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.right.sidebar.AiVaultScanProgressStrip.checking', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.feature.wall.FeatureWallPreview.a666384798', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.dashboard.DashboardAgentRow.5ae84475cc', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.dashboard.DashboardAgentRow.b06e13fcf7', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'auto.runtime.errors.quickOpenUpdateRequired', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'components.native-chat.goal.attachmentsUnsupported', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'terminal.claudeThemeSyncOffer.accepted', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'terminal.claudeThemeSyncOffer.acceptedDescription', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'accounts.directory.reapply', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'accounts.automaticSwitchReason.onwardMoved', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'agentPicker.openInTerminal', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile01.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile02.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile03.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile04.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile05.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile06.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile07.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile08.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile09.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile10.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile11.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'featureWall.tiles.tile12.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
+  'sidebarPill.restart' // fork-only: upstream v1.4.327 removed the ready pill; fork copy kept per D4
 ] as const

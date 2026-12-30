@@ -92,7 +92,7 @@ export function createMarkdownTabDiskHost(runtime: MarkdownTabDiskRuntime): Mark
       }
       const { bytes, size } = await readLocalRuntimeFilePrefix(
         file.filePath,
-        runtime.parts.host.requireStore(),
+        runtime.requireStore(),
         maxBytes,
         { forSave }
       )

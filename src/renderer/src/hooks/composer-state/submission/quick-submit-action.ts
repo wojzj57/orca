@@ -72,8 +72,6 @@ export function useQuickSubmitAction(
   const { showProjectRequiredError } = groups.branchStartPointActions
   const { submitFolderTarget } = groups.folderSubmitOrchestration
   const { executeQuickCreation } = groups.quickCreationExecution
-  const { smartSourceSelectionRef } = groups.asyncComposerState
-
   const submitQuick = useCallback(
     async (requestedAgent: TuiAgent | null, options?: QuickSubmitOptions): Promise<void> => {
       if (isProjectGroupTarget) {

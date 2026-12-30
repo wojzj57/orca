@@ -3729,7 +3729,7 @@
     "minimizeNotice": {
       "body": "{{appName}} sistem tepsisinde çalışmaya devam ediyor"
     },
-    "activityWaiting": "Orca - bekleyen etkinlik var",
+    "activityWaiting": "{{appName}} - bekleyen etkinlik var",
     "activityWaitingSuffix": "bekleyen etkinlik var"
   },
   "worktreeJumpPalette": {

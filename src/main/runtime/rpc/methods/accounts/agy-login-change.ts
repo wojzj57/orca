@@ -45,7 +45,7 @@ export function forgetAgyLogin(
 ): void {
   noteAgyLoginChanged()
   if (options?.signedIn) {
-    const settings = runtime.parts.host.requireStore().getSettings()
+    const settings = runtime.requireStore().getSettings()
     const antigravityChatAuth = settings.antigravityChatAuth
     if (savedChatAuthUsesAgyLogin(antigravityChatAuth)) {
       noteAntigravityAgySignedIn(

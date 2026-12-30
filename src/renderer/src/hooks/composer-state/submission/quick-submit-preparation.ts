@@ -256,7 +256,6 @@ export function useQuickSubmitPreparation(
       initialForgeReviewStartPoint,
       smartSourceSelectionRef,
       taskSourceContext,
-      workspaceRunContext,
       branchIntent,
       enableIssueAutomation,
       isSubmissionCancelled,

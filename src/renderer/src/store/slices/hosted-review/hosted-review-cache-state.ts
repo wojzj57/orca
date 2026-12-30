@@ -8,9 +8,7 @@ import type {
   HostedReviewCreationEligibility,
   HostedReviewForBranchArgs,
   HostedReviewForBranchOutcome,
-  HostedReviewForBranchReply,
-  HostedReviewInfo,
-  hostedReviewForBranchOutcome
+  HostedReviewInfo
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'

@@ -14,7 +14,8 @@
     },
     "automaticSwitchReason": {
       "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
-      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets."
+      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
+      "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}."
     },
     "claude": {
       "switchSessions": {
@@ -25,6 +26,9 @@
         "reviewBody_one": "{{count}} Claude session wasn't moved to {{next}}.",
         "reviewBody_other": "{{count}} Claude sessions weren't moved to {{next}}."
       }
+    },
+    "directory": {
+      "reapply": "Reapply account"
     },
     "hostSignIn": {
       "errors": {
@@ -84,6 +88,9 @@
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice.",
       "versionUnreadable": "Orca could not read the OpenCode version. Run the configured OpenCode command with --version to check its output, or omit the model choice."
     }
+  },
+  "agentPicker": {
+    "openInTerminal": "Open in terminal"
   },
   "aiVault": {
     "childSessions_one": "{{count}} child session",
@@ -374,6 +381,8 @@
           "showChildAgents_other": "Show {{count}} child agents"
         },
         "DashboardAgentRow": {
+          "5ae84475cc": "Dismiss",
+          "b06e13fcf7": "Dismiss agent",
           "dispatchedAgents_one": "{{agentType}} - dispatched {{count}} agent",
           "dispatchedAgents_other": "{{agentType}} - dispatched {{count}} agents"
         }
@@ -466,6 +475,13 @@
           }
         }
       },
+      "feature": {
+        "wall": {
+          "FeatureWallPreview": {
+            "a666384798": "Also in this workflow"
+          }
+        }
+      },
       "github": {
         "PRFilterSections": {
           "authorCount_one": "{{count}} author",
@@ -537,10 +553,12 @@
           "AiVaultScanProgressStrip": {
             "agentCheckedCount_one": "{{agent}}: {{settled}} of {{total}} history candidate checked",
             "agentCheckedCount_other": "{{agent}}: {{settled}} of {{total}} history candidates checked",
+            "checking": "Checking {{value0}}",
             "databaseCount_one": "{{value0}} database",
             "databaseCount_other": "{{value0}} databases",
             "fileCount_one": "{{value0}} file",
-            "fileCount_other": "{{value0}} files"
+            "fileCount_other": "{{value0}} files",
+            "scanning": "Scanning {{value0}}"
           },
           "AiVaultSessionDetails": {
             "agentRole": "Agent",
@@ -1067,6 +1085,13 @@
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
         }
       },
+      "setup": {
+        "guide": {
+          "SetupGuideModal": {
+            "f3b5ffb2a6": "Hide checklist"
+          }
+        }
+      },
       "shared": {
         "useDaemonActions": {
           "01d6b7c64e": "Open terminals and agents will restart. Terminals on remote hosts are not affected."
@@ -1147,6 +1172,10 @@
           "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Orca.",
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
+        },
+        "SetupGuideSidebarEntry": {
+          "88d402b71d": "Onboarding checklist",
+          "b0a7bfc34c": "Hide from sidebar"
         },
         "SetupScriptCodeBlock": {
           "showMore_one": "Show {{count}} more line",
@@ -1793,6 +1822,9 @@
       }
     },
     "runtime": {
+      "errors": {
+        "quickOpenUpdateRequired": "Quick Open search requires a newer paired Orca host. Update the remote host and reconnect."
+      },
       "githubCheckDetailsTimeout": {
         "timedOut": "Timed out loading check details."
       }
@@ -3112,6 +3144,7 @@
         "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent."
       },
       "goal": {
+        "attachmentsUnsupported": "Remove attachments before setting a goal.",
         "checks_one": "{{count}} check",
         "checks_other": "{{count}} checks"
       },
@@ -3788,6 +3821,46 @@
       "startRefUnresolved": "Could not resolve provisioned-root start ref: {{ref}}",
       "suspendExited": "Suspend exited with code {{exitCode}}.",
       "suspendExitedWithoutCode": "Suspend exited with code unknown."
+    }
+  },
+  "featureWall": {
+    "tiles": {
+      "tile01": {
+        "title": "Parallel workspace orchestration"
+      },
+      "tile02": {
+        "title": "Ghostty-class terminal"
+      },
+      "tile03": {
+        "title": "GitHub & Linear, native"
+      },
+      "tile04": {
+        "title": "Supported CLI agents"
+      },
+      "tile05": {
+        "title": "Embedded browser + Design Mode"
+      },
+      "tile06": {
+        "title": "Remote workspaces"
+      },
+      "tile07": {
+        "title": "Monaco editor, drag-to-agent"
+      },
+      "tile08": {
+        "title": "Inline review, back to the agent"
+      },
+      "tile09": {
+        "title": "Orca CLI"
+      },
+      "tile10": {
+        "title": "Keyboard-native"
+      },
+      "tile11": {
+        "title": "Usage & rate-limit aware"
+      },
+      "tile12": {
+        "title": "PDFs, images, CSV, Markdown"
+      }
     }
   },
   "fileExplorer": {
@@ -4543,6 +4616,9 @@
       }
     }
   },
+  "sidebarPill": {
+    "restart": "Restart"
+  },
   "sourceControl": {
     "branchPicker": {
       "dirty_one": "Commit or discard {{count}} changed file before switching branches.",
@@ -4733,6 +4809,10 @@
     }
   },
   "terminal": {
+    "claudeThemeSyncOffer": {
+      "accepted": "Claude Code theme sync is on",
+      "acceptedDescription": "New Claude Code sessions on this computer use your Orca theme."
+    },
     "codexRestart": {
       "bulkDeferredRemoteNote_one": "{{count}} remote session will restart when opened.",
       "bulkDeferredRemoteNote_other": "{{count}} remote sessions will restart when opened.",

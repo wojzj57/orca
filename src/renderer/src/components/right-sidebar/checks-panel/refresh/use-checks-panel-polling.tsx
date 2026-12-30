@@ -88,7 +88,7 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
     requestIdentityRef,
     policyRef
   )
-  const gitLabDetailsLoadingGenerationRef = useRef(0)
+  const latestGitLabReadRef = useRef<{ key: string } | null>(null)
   const sameFlushGitLabReadRef = useRef<{
     key: string
     read: ReturnType<typeof fetchGitLabMRDetailsForChecks>

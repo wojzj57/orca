@@ -137,7 +137,7 @@ async function countStartupActions() {
     shouldSuspendAutomationLaunches: startupSuspendsAutomationLaunches
   })
   let waits = 0
-  runtime.startupWorkerAuthority.wait = async () => {
+  runtime.parts.orchestration.startupWorkerAuthority.wait = async () => {
     waits++
   }
   try {

@@ -8,3 +8,7 @@
 1 src/renderer/src/store/github/checks/github-pr-checks-reply.ts # fork remote PR checks reply is hand-typed for older hosts
 1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR
 1 src/renderer/src/store/slices/hosted-review/hosted-review-origin.ts # fork paired gongfeng origin link is hand-typed for older hosts
+1 src/renderer/src/store/slices/hosted-review/paired-gongfeng-review-creation.ts # fork paired gongfeng creation reply is hand-typed for older hosts
+2 src/renderer/src/store/slices/hosted-review/paired-gongfeng-review-readback.ts # fork paired gongfeng readback reply is hand-typed for older hosts
+1 src/renderer/src/store/slices/hosted-review/paired-hosted-review-eligibility.ts # fork paired gongfeng eligibility reply is hand-typed for older hosts
+1 src/renderer/src/web/preload-api/workspaces/web-worktree-forge-review-base.ts # fork forge review base reply is not in RpcResultByMethod

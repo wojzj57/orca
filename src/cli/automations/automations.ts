@@ -1,4 +1,5 @@
 import type { AutomationUpdateInput } from '../../shared/automations/automation-definition'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import type { WorkspaceRunContext } from '../../shared/work-items/task-source-context'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
@@ -230,7 +231,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
         ...updates,
         ...(precheck !== undefined ? { precheck } : {}),
         ...(bot ? { bot } : {})
-      },
+      } as RpcSendParams<'automation.update'>['updates'],
       ...callerChat()
     })
     printSavedAutomation(result, json, on, current)

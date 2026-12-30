@@ -32,7 +32,6 @@ import { translate } from '@/i18n/i18n'
 import { webWorktreeAutoNameCalls } from './web-worktree-auto-name-calls'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import { resolveWebForgeReviewBase } from './web-worktree-forge-review-base'
-import type { WorkspaceSleepOutcome } from '../../../../../shared/workspace/lifecycle/workspace-sleep'
 
 // Past the host's two-minute chat stop, so a slow stop answers rather than timing out.
 const WEB_WORKSPACE_SLEEP_TIMEOUT_MS = 150_000
