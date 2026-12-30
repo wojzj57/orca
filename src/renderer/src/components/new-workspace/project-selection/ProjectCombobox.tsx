@@ -90,8 +90,6 @@ export default function ProjectCombobox({
   // The field's own arrow keys arm a row from the closed list, so its order must already match.
   const defaultRecentIds = useRecentProjectIds(!searchInMenu)
   const recentIds = menuTrigger?.recentIds ?? defaultRecentIds
-  const hasAddProjectRow = Boolean(onAddProject || addProjectMenu)
-  const hasManageProjectsRow = Boolean(onManageProjects)
   const sectionsFor = useCallback(
     (query: string) =>
       projectComboboxSections(
@@ -110,11 +108,7 @@ export default function ProjectCombobox({
       ADD_PROJECT_KEY,
       MANAGE_PROJECTS_KEY
     ],
-<<<<<<< HEAD
-    [hasAddProjectRow, hasManageProjectsRow, onChat, sectionsFor]
-=======
     [onChat, sectionsFor]
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   )
   const {
     query,

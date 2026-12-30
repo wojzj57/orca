@@ -38,7 +38,6 @@ import {
 } from './pane-fit-continuation-registry'
 import type { PendingSafeFitContinuation } from './pane-fit-continuation-registry'
 import { notifyPaneFitSucceeded } from './pane-fit-webgl-attach-signal'
-import { recordPaneFit } from './pane-fit-client-size'
 import { repairPaneWebglCanvasDpr } from '../terminal-rendering/terminal-canvas-dpr-repair'
 
 export type SafeFitContinuationHandle = {
@@ -164,8 +163,6 @@ export function safeFit(pane: ManagedPane): boolean {
     pane.fitAddon.recordFit?.()
     // Successful fit is a recovery opportunity for DOM-stuck panes.
     notifyPaneFitSucceeded(pane)
-    // Record last: a fit that lets WebGL attach was already measured with its cells.
-    recordPaneFit(pane)
     // A successful ordinary fit makes renderer dimensions authoritative for waiting replay transactions.
     flushPendingSafeFitContinuations(pane)
     clearPaneFitContinuationRetry(pane)

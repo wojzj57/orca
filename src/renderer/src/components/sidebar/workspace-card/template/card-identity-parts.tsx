@@ -1,4 +1,3 @@
-import { isThreadWorktree } from '#shared/folder-workspaces/thread-home-worktree'
 import React from 'react'
 import CacheTimer from '../activity/CacheTimer'
 import { TruncatedSidebarLabel } from '../../../ui/truncated-sidebar-label'

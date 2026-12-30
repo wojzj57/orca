@@ -8,7 +8,14 @@ import { decodeURIComponentOrOriginal } from '../../../shared/text/lenient-uri-d
 
 // Scoped local fork of the hosted-git-info@9.0.3 behavior Orca used.
 // Keep only the provider parsing and file/commit URL construction needed by source links.
-type HostedRemoteProvider = 'github' | 'gitlab' | 'bitbucket' | 'gitea' | 'azure-devops'
+type HostedRemoteProvider =
+  | 'github'
+  | 'gitlab'
+  | 'bitbucket'
+  | 'gitea'
+  | 'azure-devops'
+  | 'gongfeng'
+  | 'cnb'
 
 export type HostedRemote = {
   host: string

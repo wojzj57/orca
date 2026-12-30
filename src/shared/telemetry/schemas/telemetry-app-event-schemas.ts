@@ -110,6 +110,76 @@ export const appOpenedSchema = lazyZodSchema(() =>
       agent_dashboard_enabled: z.boolean().optional(),
       automatic_update_mode: z.enum(AUTOMATIC_UPDATE_MODES).optional(),
       bun_aot_runtime_enabled: z.boolean().optional(),
+      opencode_saved_accounts: z.enum(['0', '1', '2+', 'unreadable']).optional(),
+      automatic_account_switching: z.boolean().optional(),
+      signing_provider: signingProviderSchema.optional(),
+      linux_package_type: linuxPackageTypeSchema.optional(),
+      linux_distro_id: linuxDistroIdSchema.optional(),
+      linux_repo_configured: z.boolean().optional(),
+      unified_sidebar_mode: unifiedSidebarModeSchema.optional(),
+      // App rail adoption at launch, whichever way a profile turned it on.
+      app_rail_enabled: z.boolean().optional(),
+      activity_center_enabled: z.boolean().optional(),
+      app_rail_auto_hide: z.boolean().optional(),
+      bot_workspace_cleanup_enabled: z.boolean().optional(),
+      hook_profile: agentHookProfileSchema.optional(),
+      hooks: agentHookStateSchema.optional(),
+      surface: agentHookSurfaceSchema.optional(),
+      // Accept retired sampling fields from older callers; current builds no longer emit them.
+      tab_close_sampled: z.boolean().optional(),
+      tab_close_sample_rate: z.literal(0.1).optional(),
+      health_sampled: z.boolean().optional()
+    })
+    .strict()
+)
+
+export const MAIN_WINDOW_LAUNCH_FAILED_REASONS = [
+  'renderer_gone',
+  'load_failed',
+  'page_never_loaded',
+  'app_not_started',
+  'not_painted'
+] as const
+
+export type MainWindowLaunchFailedReason = (typeof MAIN_WINDOW_LAUNCH_FAILED_REASONS)[number]
+
+export const mainWindowLaunchFailedSchema = lazyZodSchema(() =>
+  z
+    .object({
+      reason: z.enum(MAIN_WINDOW_LAUNCH_FAILED_REASONS)
+    })
+    .strict()
+)
+
+export const appUpdateOutcomeSchema = lazyZodSchema(() =>
+  z
+    .object({
+      stage: z.enum(['download', 'install']),
+      trigger: z.enum(['background', 'manual', 'quit', 'team', 'unknown']),
+      result: z.enum(['succeeded', 'handoff', 'failed', 'deferred']),
+      reason: z.enum([
+        'none',
+        'download_stalled',
+        'download_error',
+        'externally_managed',
+        'signature_check_blocked',
+        'blocked_by_process',
+        'restart_required',
+        'running_instances',
+        'prepare_failed',
+        'mac_staging_slow',
+        'native_install_failed',
+        'serve_unsupervised',
+        'serve_handoff_failed'
+      ])
+    })
+    .strict()
+)
+
+export type AppUpdateOutcome = z.infer<typeof appUpdateOutcomeSchema>
+
+export const appEventSchemas = {
+  app_opened: appOpenedSchema,
   app_update_outcome: appUpdateOutcomeSchema,
   opencode_account_removed_continued: lazyZodSchema(() =>
     z

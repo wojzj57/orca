@@ -4,6 +4,112 @@ import type { BotItemActivityMark } from '../bots/items/bot-item-activity-marks'
 import type { JiraQuickFilterState } from '../jira/jira-quick-filters'
 import type { BrowserDevToolsDockLayout } from '../browser/devtools/browser-devtools-dock'
 import type { ThreadNotificationSnooze } from '../notifications/thread-snooze'
+import type { ThreadRecords } from '../threads/thread-record'
+import type { JiraSavedFilterState } from '../jira/jira-saved-filters'
+import type { ReleaseChannel } from '../updater/release-channel'
+import type { WorkspaceCleanupUIState } from '../workspace-cleanup/workspace-cleanup'
+import type { FeatureTipSeenId } from '../feature-education/feature-tips'
+import type { ContextualTourId } from '../feature-education/contextual-tours/contextual-tours'
+import type { FeatureInteractionState } from '../feature-education/interactions/feature-interactions'
+import type { UsagePercentageDisplay } from '../agent-usage/display/usage-percentage-display'
+import type { StatusBarUsageMode } from '../status-bar/status-bar-usage-mode'
+import type { UsageMachine } from '../agent-usage/display/usage-machine'
+import type { StatusBarUsageFormat } from '../status-bar/status-bar-usage-format'
+import type { PersistedTrustedOrcaHooks } from '../workspace-setup/orca-yaml-hook-types'
+import type { CustomPet } from '../pets/pet-types'
+import type {
+  AgentActivityDisplayMode,
+  ManualRepoOrderEntry,
+  ProjectOrderBy,
+  ActivityBarPosition,
+  RightSidebarExplorerView,
+  RightSidebarTab,
+  StatusBarItem,
+  TaskResumeState,
+  TopLevelView,
+  VisibleWorkspaceHostIds,
+  WorkspaceHostOrder,
+  WorkspaceHostScope,
+  WorktreeCardProperty
+} from '../ui-chrome/ui-chrome-types'
+import type {
+  ActivityGroupBy,
+  ActivityInboxStatusFilter,
+  ThreadReadFilter
+} from '../agent-status/presentation/agents-view-thread-filters'
+import type { WorkspaceStatusDefinition } from '../worktree/types'
+import type { PersistedAutomationHostFilter } from '../automations/ownership/automation-host-filter'
+import type { PendingRuntimeRepoRemoval } from '../remote-runtime/host-catalog/pending-runtime-repo-removal'
+import type { BotFolderMirror } from '../bots/folders/bot-folder-mirror'
+import type { BotSidebarView } from '../bots/sidebar/bot-sidebar-view'
+
+export type PersistedUIState = {
+  gitGraphFiltersByWorktree?: Record<string, GitHistoryRefs>
+  /** Paired-server project removals still owed to their server; optional so older builds ignore it. */
+  pendingRuntimeRepoRemovals?: PendingRuntimeRepoRemoval[]
+  jiraSavedFilterState?: JiraSavedFilterState
+  jiraQuickFilterState?: JiraQuickFilterState
+  lastActiveRepoId: string | null
+  lastActiveWorktreeId: string | null
+  /** Active top-level view at save time, restored on relaunch; sanitized to 'terminal' if unknown or now-gated. */
+  activeView: TopLevelView
+  sidebarWidth: number
+  sidebarOpen?: boolean
+  rightSidebarOpen: boolean
+  rightSidebarTab: RightSidebarTab
+  rightSidebarExplorerView: RightSidebarExplorerView
+  rightSidebarWidth: number
+  /** Right sidebar activity-bar edge. Missing on older profiles, which stay at the top. */
+  activityBarPosition?: ActivityBarPosition
+  activityBarOrder?: string[]
+  activityBarBotOrder?: string[]
+  activityBarHidden?: string[]
+  markdownTocPanelWidth?: number
+  combinedDiffFileTreeWidth?: number
+  groupBy: 'none' | 'workspace-status' | 'repo' | 'pr-status'
+  sortBy: 'name' | 'smart' | 'recent' | 'repo' | 'manual'
+  /** Project-header order in repo grouping, independent of workspace sort: manual permits drag, recent follows visible activity. */
+  projectOrderBy: ProjectOrderBy
+  /** Deprecated; the Active only filter is retired and ignored on hydration. */
+  showActiveOnly: boolean
+  /** Hide sleeping/inactive workspaces from workspace navigation. Off by default. */
+  hideSleepingWorkspaces?: boolean
+  /** Which execution hosts the sidebar shows; `all` = mixed view, specific IDs focus without tearing down other hosts' sessions. */
+  workspaceHostScope?: WorkspaceHostScope
+  /** Which execution hosts the sidebar shows; `null` = sticky all-hosts so new hosts appear automatically. */
+  visibleWorkspaceHostIds?: VisibleWorkspaceHostIds
+  /** User-defined sidebar order for host sections; missing/new hosts append in discovered order. */
+  workspaceHostOrder?: WorkspaceHostOrder
+  /** Automations page host filter. Stores only a canonical host key; invalid values degrade to all hosts. */
+  automationHostFilter?: PersistedAutomationHostFilter
+  /** Desktop-owned all-host repo order; host-qualified identities keep a manual cross-host interleaving while each host owns its local permutation. */
+  manualRepoOrder?: ManualRepoOrderEntry[]
+  /** Deprecated legacy positive-form setting. Ignored on hydration. */
+  showSleepingWorkspaces?: boolean
+  /** Deprecated legacy name used by a short-lived build. Ignored on hydration. */
+  showInactiveWorkspaces?: boolean
+  /** Hide the repo's checked-out branch from workspace nav (sidebar, Cmd+J); folder-mode repos are unaffected (empty-branch worktrees excluded). */
+  hideDefaultBranchWorkspace: boolean
+  /** Hide workspaces created by automation new-per-run dispatches. */
+  hideAutomationGeneratedWorkspaces?: boolean
+  /** Hide workspaces created through `orca worktree create`. */
+  hideCliCreatedWorkspaces?: boolean
+  /** Hide workspaces sitting on a detached HEAD; folder workspaces (no head at all) are unaffected. */
+  hideDetachedHeadWorkspaces?: boolean
+  /** Hide workspaces with known provenance from another paired device or the host UI. */
+  hideWorkspacesFromOtherDevices?: boolean
+  /** Hide workspaces, folder workspaces, and projects owned by another desktop window. */
+  hidePoppedOutWorkspaces?: boolean
+  /** Keep each project's main workspace out of the "Hide sleeping" sweep. Absent means on (#8873). */
+  alwaysShowDefaultBranchWorkspace?: boolean
+  /** Per-worktree Explorer dotfile visibility. Missing entries inherit the default: show. */
+  _explorerDisplayRootMigrated?: boolean
+  explorerDisplayRootByWorktree?: Record<string, string>
+  showDotfilesByWorktree?: Record<string, boolean>
+  /** Per-worktree notification mute. Missing entries inherit the default: not muted. */
+  notificationsMutedByWorktree?: Record<string, boolean>
+  /** Expired entries keep only the last revision, so an offline client cannot restart a mute. */
+  threadNotificationSnoozes?: Record<string, ThreadNotificationSnooze | number>
   /** Done and closed threads of the agents this host runs, by thread key. */
   threadRecords?: ThreadRecords
   filterRepoIds: string[]

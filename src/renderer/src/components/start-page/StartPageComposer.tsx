@@ -34,6 +34,170 @@ import { linkedReviewNote } from '@/lib/workspace/creation/linked-review-note'
 import { focusOpenStartPage } from '@/lib/workspace/creation/start-page-field-focus'
 import { useStartPageContactPicker } from './start-page-contact-choices'
 import { StartPageNotices } from './StartPageNotices'
+import { StartPageOptionsFields } from './StartPageOptionsPanel'
+import { StartPageQuickOpen } from './StartPageQuickOpen'
+import { MovableElementSlot, useMovableElement } from './MovableElementSlot'
+import { hostUpdateTakesSend, StartPageHostUpdateButton } from './StartPageHostUpdateButton'
+import { StartPageHostUpdateLine } from './StartPageHostUpdateLine'
+import { useSendAfterHostUpdate } from './use-send-after-host-update'
+import { StartPageAddButton } from './StartPageAddButton'
+import { useStartPageSourceMenu } from './use-start-page-source-menu'
+import type { StartPageHostUpdate } from '@/lib/workspace/creation/start-page-host-update'
+import './start-page.css'
+
+function createActionLabel(
+  createsWorkspace: boolean,
+  agent: TuiAgent | null,
+  hasTask: boolean,
+  t: Translate
+): string {
+  if (createsWorkspace) {
+    return t('startPage.createWorkspace', 'Create workspace')
+  }
+  if (agent === null) {
+    return t('startPage.openTerminal', 'Open terminal')
+  }
+  return hasTask
+    ? t('startPage.send', 'Send')
+    : t('startPage.openAgent', 'Open {{agent}}', { agent: getAgentLabel(agent) })
+}
+
+/** Whether the user chose any of the options; what the project or the linked item filled in is not theirs. */
+function changesWorkspaceOptions(props: NewWorkspaceComposerCardProps): boolean {
+  const { linkedWorkItem, smartNameSelection } = props
+  const note = props.note.trim()
+  const filledInNote =
+    linkedWorkItem?.type === 'pr' || linkedWorkItem?.type === 'mr'
+      ? linkedReviewNote(linkedWorkItem.type, linkedWorkItem.number, linkedWorkItem.title).trim()
+      : ''
+  // The other sources name the branch themselves, and the options leave it out.
+  const asksForBranch =
+    !props.canReuseSelectedBranch &&
+    (!smartNameSelection ||
+      smartNameSelection.kind === 'branch' ||
+      smartNameSelection.kind === 'jira')
+  return Boolean(
+    (note && note !== filledInNote) ||
+    props.parentWorktreeId ||
+    props.sparseSelectedPresetId ||
+    (props.setupConfig &&
+      props.setupDecision &&
+      !props.shouldWaitForSetupCheck &&
+      props.setupDecision !== props.defaultSetupDecision) ||
+    (asksForBranch && props.branchNameOverride?.trim())
+  )
+}
+
+function workspaceOptions(props: NewWorkspaceComposerCardProps, startsThread: boolean) {
+  const { smartNameSelection } = props
+  const choosesBase = shouldShowComposerBaseRefPicker({
+    selectedRepoIsGit: props.selectedRepoIsGit,
+    branchesEnabled: props.branchesEnabled ?? true,
+    // The Branch list closes here, so its mode says nothing about the start.
+    smartNameMode: 'smart',
+    smartNameSelectionKind: smartNameSelection?.kind ?? null
+  })
+  // A new branch from a picked one starts there; choosing another start drops the pick.
+  const basePicker =
+    props.onBaseBranchChange &&
+    (choosesBase || (props.canReuseSelectedBranch && !props.reuseSelectedBranch)) ? (
+      <ComposerBaseRefPicker
+        repoId={props.repoId}
+        baseBranch={props.baseBranch}
+        onBaseBranchChange={props.onBaseBranchChange}
+        resetHint={null}
+        readOnly={props.selectedRepoRequiresConnection}
+        row
+      />
+    ) : null
+  const base = choosesBase && props.onBaseBranchChange ? props.baseBranch : undefined
+  return {
+    open: !startsThread && props.advancedOpen,
+    base,
+    changed: Boolean(base) || changesWorkspaceOptions(props),
+    basePicker
+  }
+}
+
+/** Until then, a chat could still turn into a terminal. */
+function listsAgents({ agentSurfaceRows }: NewWorkspaceComposerCardProps): boolean {
+  const model = agentSurfaceRows?.model
+  return model?.state === 'settled' && model.detection.detectedIds !== null
+}
+
+/** What the machine's chip shows of its old Orca; the line beside it says it in words. */
+function hostUpdateMark(
+  update: StartPageHostUpdate | null
+): 'failed' | 'blocked' | 'old' | undefined {
+  const failed =
+    update?.entry?.phase === 'failed' &&
+    !update.entry.managedCheckFailed &&
+    !update.running &&
+    !update.checking
+  if (failed) {
+    return 'failed'
+  }
+  return update?.need ? (update.need === 'start' ? 'blocked' : 'old') : undefined
+}
+
+/** "What should we work on?": the create form as one prompt box with its choices under it. */
+// oxlint-disable-next-line max-lines-per-function, complexity -- lays out the one form; its rows only choose which shared field to draw.
+export function StartPageComposer({
+  nameRow,
+  box,
+  projectSection,
+  runTargetSection,
+  nameSection,
+  memberBranchesSection,
+  advancedSection,
+  startsThread,
+  threadListOnly,
+  starting,
+  uploading,
+  showsName,
+  source,
+  placement,
+  contacts,
+  contact,
+  prompt,
+  task,
+  quickOpen,
+  command,
+  modelPill,
+  readWorkspaceChoices,
+  hostUpdate: pickedHostUpdate = null,
+  draftScopeKey,
+  host,
+  projectErrorId,
+  onAddProject,
+  disabledReason,
+  ...props
+}: NewWorkspaceComposerCardProps &
+  StartPageComposerProps &
+  ComposerPageSections): React.JSX.Element {
+  const t = useTranslate()
+  const disabledReasonId = useId()
+  const { quickAgent, createDisabled, creating, onCreate, smartNameSelection } = props
+  const submitting = creating || starting
+  const busy = submitting || uploading
+  // One that is not listed yet still gets a box, so what was written to it shows.
+  const taskAgent = contact ? (contact.agent ?? quickAgent ?? 'claude') : quickAgent
+  const shortcut = useAppStoreKey('settings', nativeChatSendShortcut)
+  const submitLabel = taskAgent
+    ? getNativeChatSendShortcutLabel(shortcut)
+    : command
+      ? '↵'
+      : `${getScreenSubmitModifierLabel()}↵`
+  const namesCreate = !startsThread && !threadListOnly
+  const action =
+    contact && !task.hasTask
+      ? t('startPage.openAgent', 'Open {{agent}}', { agent: contact.name })
+      : createActionLabel(namesCreate, taskAgent, task.hasTask, t)
+  const { choices: contactChoices, picture } = useStartPageContactPicker({
+    contacts,
+    contact,
+    draftScopeKey,
+    noProject: props.noProject,
     projectCount: props.projectChips?.ranked.length || (props.projectOptions?.length ?? 0),
     disabled: busy || Boolean(disabledReason || props.projectLocked)
   })

@@ -31,6 +31,34 @@ export type UseComposerStateResult = {
   /** Reads refs, so only from an effect or event. */
   readFilled: () => ComposerFilled
   hasStoppedForSetup: boolean
+  isRestoredTarget: boolean
+  isTargetMissing: boolean
+  /** Every host this client knows, whichever project is selected. */
+  hosts: readonly ExecutionHostRegistryEntry[]
+  pendingProjectGroupId: string | null
+  awaitingProjectChoice: boolean
+  waitForProjectChoice: () => void
+  selectAddedProjectGroup: (groupId: string) => boolean
+  selectAddedProjectRepo: (repoId: string) => void
+}
+
+export function useComposerState(options: ComposerStateInput): UseComposerStateResult {
+  const groups = useComposerGroups(options)
+  const { cardProps, createDisabled } = buildComposerCardProps(groups)
+  return {
+    cardProps,
+    projectChips: groups.composerTargetStore.projectChips,
+    composerRef: groups.asyncComposerState.composerRef,
+    nameInputRef: groups.asyncComposerState.nameInputRef,
+    submitQuick: groups.quickSubmitAction.submitQuick,
+    createDisabled,
+    prompt: {
+      value: groups.sourceContextState.agentPrompt,
+      onChange: groups.sourceContextState.setAgentPrompt
+    },
+    snapshotSource: composerSnapshotSource(groups),
+    readFilled: () => readComposerFilled(groups),
+    hasStoppedForSetup: groups.asyncComposerState.hasStoppedForSetup,
     isRestoredTarget: groups.runtimeTargetSelection.isRestoredTarget,
     isTargetMissing: groups.runtimeTargetSelection.isTargetMissing,
     hosts: groups.composerTargetStore.hostOptions,

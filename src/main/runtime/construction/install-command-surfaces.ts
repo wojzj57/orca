@@ -28,7 +28,8 @@ export function installCommandSurfaces(
     projectGroups: projects.projectGroups,
     reviews: commands.reviews,
     repositoryHooks: commands.repositoryHooks,
-    repositoryIssueCommand: commands.repositoryIssueCommand
+    repositoryIssueCommand: commands.repositoryIssueCommand,
+    workspaces
   })
   installRuntimeReviewCommandSurface(service, commands.reviews)
   installRuntimeServiceCommandSurface(service, {
@@ -44,5 +45,5 @@ export function installCommandSurfaces(
     messageWaiters: input.messageWaiters
   })
   installRuntimeSkillCommandSurface(service, commands.skillCommands)
-  Object.assign(service, browser.edgeCommands.surface)
+  Object.assign(service, browser.edgeCommands.surface, commands.automations)
 }

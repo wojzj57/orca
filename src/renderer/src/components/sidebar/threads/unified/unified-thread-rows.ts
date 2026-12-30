@@ -139,6 +139,35 @@ export function buildThreadListRows(
     frontKey: string | undefined
     /** Of the workspaces without a thread, those that get a row of their own. */
     shownWorkspaces: ReadonlySet<Worktree>
+    /** Offline WSL workspaces that get a row where another copy of their project has the heading. */
+    offlineCopies: readonly Worktree[]
+    present?: (row: SidebarThread) => SidebarThread
+    live: ReadonlyMap<string, SidebarThread>
+    arranged: ReturnType<typeof arrangeThreadListProjects> | null
+  }
+): ThreadListRow[] {
+  const rows: ThreadListRow[] = []
+  const { lanes, records } = args
+  const wakes = records.hasWoke === false ? undefined : records
+  const current = (row: SidebarThread) => {
+    const listed = args.live.get(row.paneKey) ?? row
+    return args.present ? args.present(listed) : listed
+  }
+  let depth = 0
+  const addLine = (line: ThreadListLine) => rows.push({ ...line, depth })
+  const addThreads = (
+    threads: readonly SidebarThread[],
+    { archived = false, snoozed = false } = {}
+  ): void => {
+    for (const thread of threads) {
+      addLine({ kind: 'thread', key: thread.paneKey, thread, archived, snoozed })
+    }
+  }
+  const addPending = (creations: readonly PendingCreationRef[] = []): void => {
+    for (const creation of creations) {
+      addLine({ kind: 'pending', key: `pending:${creation.creationId}`, ...creation })
+    }
+  }
   const addWorkspaces = (workspaces: readonly Worktree[], heading?: ThreadListHeading): void => {
     for (const worktree of workspaces) {
       if (

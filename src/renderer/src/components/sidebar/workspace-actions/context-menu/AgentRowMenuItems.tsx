@@ -121,20 +121,6 @@ function AgentRowMenuItems({
           label={t('components.sidebar.agentRowMenu.copyId', 'Copy ID')}
         />
       ) : null}
-      {tab?.localChat ? (
-        <NativeChatCliForkMenuItems
-          tab={tab.localChat.tab}
-          nativeChat={tab.localChat.nativeChat}
-          leadingSeparator={false}
-          menuKind="dropdown"
-          // Keyed per open, so a late fork completion closes only the menu that started it.
-          onComplete={() => {
-            if (live.current) {
-              onClose()
-            }
-          }}
-        />
-      ) : null}
       {onArchive ? (
         <DropdownMenuItem disabled={running} onSelect={select(() => onArchive(agent.paneKey))}>
           <Check className="size-3.5" />

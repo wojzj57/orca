@@ -65,7 +65,8 @@ export function createProjectUpdateActions(
                           dropRemoteRuntimePreference(project, normalizedProject, reposById)
                         ),
                     updates,
-                    reposById
+                    reposById,
+                    target.kind === 'local'
                   )
                 : project
             ),

@@ -114,3 +114,34 @@ export async function runVerifiedForkUpdateDownload(
     hooks.setDownloadInFlight(false)
   }
 }
+
+/** Auto mode and explicit downloads share the one verified Fork entry; no separate weak path. */
+export function startForkUpdateDownload(
+  fork: ForkUpdateManager,
+  automatic: boolean,
+  status: { current: UpdateStatus; send: (next: UpdateStatus) => void },
+  available: {
+    version: string | null
+    isDownloadInFlight: boolean
+    offer: (version: string) => void
+    beginDownload: (version: string, automatic: boolean) => void
+    endDownload: () => void
+  },
+  autoUpdater: ElectronAutoUpdater
+): boolean {
+  if (!fork.isApplicable()) {
+    return false
+  }
+  if (status.current.state !== 'available') {
+    return true
+  }
+  void runVerifiedForkUpdateDownload(fork, autoUpdater, {
+    getStatus: () => status.current,
+    sendStatus: (next) => status.send(next),
+    setAvailableVersion: (version) => available.offer(version),
+    isDownloadInFlight: () => available.isDownloadInFlight,
+    setDownloadInFlight: (value) =>
+      value ? available.beginDownload(available.version ?? '', automatic) : available.endDownload()
+  })
+  return true
+}

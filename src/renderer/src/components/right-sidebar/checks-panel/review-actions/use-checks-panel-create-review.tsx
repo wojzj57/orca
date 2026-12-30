@@ -194,7 +194,6 @@ export function useChecksPanelCreateReview(
                 result.number
               ))
           ) {
-          ) {
             openAppHttpLink(result.url, { worktreeId: activeWorktreeId })
           }
           await handlePullRequestCreated(

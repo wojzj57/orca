@@ -1,7 +1,6 @@
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import { isRestoredLineage } from '#shared/agent-status/contracts/agent-status-types'
-import { parseAgentStatusPaneIdentity } from '#shared/agent-status/identity/agent-status-worktree-attribution'
 import { isTerminalLeafId, makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { resolveTerminalTabTitle } from '#shared/workspace-layout/tab-groups/tab-title-resolution'
 import type { Worktree } from '#shared/worktree/types'
@@ -12,13 +11,6 @@ import { getTerminalTabOwners } from '@/store/terminals/ownership/terminal-tab-o
 import type { ActivityThreadSnapshot } from '../../../activity/threads/activity-thread-projection'
 import type { SidebarThread } from '../thread-record'
 import { inventoryChanges, runtimeWorkerTabIds } from '../thread-inventory-changes'
-
-type TerminalOptions = { cardsShown: boolean; listsTerminals: boolean }
-type TerminalRows = {
-  rows: SidebarThread[]
-  titlePanes: Map<string, string>
-  titleAgents: Map<string, SidebarThread['agentType']>
-}
 
 type TerminalOptions = { cardsShown: boolean; listsTerminals: boolean }
 type TerminalRows = {
@@ -173,27 +165,6 @@ function plainTerminalThreads(
     for (const key of displayed) {
       const row = projection.row(key)
       if (!row) {
-<<<<<<< HEAD
-        continue
-      }
-      const work = row.entry.orchestration
-      if (work && !isRestoredLineage(work)) {
-        workerTabs.add(row.tab.id)
-      } else if (row.entry.observation?.origin === 'title') {
-        // Never make one agent's button act on a sibling in a split tab.
-        agentTabs.set(row.tab.id, agentTabs.has(row.tab.id) ? null : key)
-        titleAgents.set(key, row.agentType)
-      } else if (cardsShown && listsTerminals) {
-        agentTabs.set(row.tab.id, null)
-      }
-    }
-    let hosts: Map<string, ExecutionHostId | undefined> | undefined
-    for (const tab of store.tabsByWorktree[worktreeId] ?? []) {
-      const titlePane = agentTabs.get(tab.id)
-      if (workerTabs.has(tab.id) || !store.agentStatusByPaneKey.keysForTab(tab.id).next().done) {
-        continue
-      }
-=======
         continue
       }
       const work = row.entry.orchestration
@@ -217,7 +188,6 @@ function plainTerminalThreads(
       ) {
         continue
       }
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
       if (tab.launchAgent) {
         const pane = launchPane(tab, titlePane, projection)
         if (pane) {

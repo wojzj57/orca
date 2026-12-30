@@ -49,14 +49,6 @@ export function SidebarUpdatePill() {
     isLocalAgentCliBusy,
     false
   )
-  const localCliBusy = useAppStoreKeyWhen(
-    v?.appKind === 'fail' &&
-      updateStatus.state === 'error' &&
-      updateStatus.retryAction === 'install',
-    'agentCliUpdates',
-    isLocalAgentCliBusy,
-    false
-  )
   // The pill outlives its update, so an open popover must not return with the next one.
   if (!v && open) {
     setOpen(false)
@@ -115,11 +107,7 @@ export function SidebarUpdatePill() {
       ? [Loader2, 'animate-spin text-muted-foreground motion-reduce:animate-none']
       : v?.phase === 'failed'
         ? [CircleAlert, '']
-<<<<<<< HEAD
-        : v.appKind === 'ready-man'
-=======
         : v?.appKind === 'ready-man'
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
           ? [CircleCheck, 'text-status-success']
           : v?.appKind === 'wait'
             ? [Clock3, 'text-status-warning-text']
@@ -136,35 +124,6 @@ export function SidebarUpdatePill() {
       : t('sidebarPill.details', 'Details')
 
   return (
-<<<<<<< HEAD
-    <div>
-      <span role="status" className="sr-only">
-        {v.phase === 'offer'
-          ? ''
-          : v.phase === 'updating'
-            ? t('agentCliUpdate.updating', 'Updating…')
-            : v.label}
-      </span>
-      <Popover open={open} onOpenChange={setOpen}>
-        <div data-sidebar-update-pill="" data-phase={v.phase} className={cn(PILL, tone)}>
-          <PopoverTrigger asChild>
-            <button type="button" title={v.title} aria-label={v.title ?? v.label} className={TRIG}>
-              <Icon className={cn('size-3.5 shrink-0', ic)} />
-              <span className="truncate font-medium">{v.label}</span>
-            </button>
-          </PopoverTrigger>
-          {v.action && (
-            <Button
-              type="button"
-              size="xs"
-              variant={v.phase === 'failed' ? 'destructive-chip' : 'outline'}
-              onClick={onPrimary}
-            >
-              {v.action.label}
-            </Button>
-          )}
-        </div>
-=======
     // The popover stays outside the exit content, so it closes at once when the pill goes.
     <Popover open={open} onOpenChange={setOpen}>
       <CollapsePresence value={entered ? v : null} className="shrink-0">
@@ -204,7 +163,6 @@ export function SidebarUpdatePill() {
         )}
       </CollapsePresence>
       {v ? (
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
         <PopoverContent
           tone="panel"
           side="top"

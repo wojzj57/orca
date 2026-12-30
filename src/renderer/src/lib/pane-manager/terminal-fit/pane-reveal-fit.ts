@@ -5,7 +5,7 @@ import {
   flushDeferredPaneMetricOptionsIfMeasurable
 } from './pane-fit-measurability'
 import { flushPendingSafeFitContinuations } from './pane-fit-continuation-registry'
-import { readFitClientSize, recordPaneFit } from './pane-fit-client-size'
+import { readFitClientSize } from './pane-fit-client-size'
 import { requestStablePaneFit } from './pane-fit-resize-observer'
 import { clearPaneFitContinuationRetry } from './pane-fit-continuation-retry'
 import { resumePendingFitScrollRestoreAfterFit } from '../terminal-scroll/pane-scroll'

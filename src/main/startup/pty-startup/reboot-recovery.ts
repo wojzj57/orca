@@ -43,7 +43,7 @@ export async function recoverRestoredTerminals(
 }
 
 /** Capture before the dead-terminal sweep retires the rows. Never block startup on launches. */
-async function scheduleRebootRecovery(
+export async function scheduleRebootRecovery(
   runtime: OrcaRuntimeService,
   store: Store,
   server: AgentHookServer,

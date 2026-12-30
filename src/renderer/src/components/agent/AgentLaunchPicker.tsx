@@ -199,14 +199,9 @@ export const AgentLaunchPicker = memo(
       worktreeId,
       model,
       (open || Boolean(LaunchDefaultsFields)) && !setupDisabled && !suppliedEntries,
-      (open ? selected : undefined) ?? agent ?? undefined,
-      seedSource,
-      closedAgentPickerReads(usesModelPicker, !setupDisabled && triggerLabel === undefined, value)
-=======
       (open ? selected : undefined) ?? tuiAgent ?? undefined,
       chip ? 'chat' : 'configured',
       closedAgentPickerReads(chip, !setupDisabled && triggerLabel === undefined, value)
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     )
     const entries = suppliedEntries ?? observedEntries
     const selectAgent = useCallback(
@@ -234,12 +229,7 @@ export const AgentLaunchPicker = memo(
       if (open && suppliedEntries && tuiAgent) {
         onCatalogOpen?.(tuiAgent)
       }
-<<<<<<< HEAD
-    }, [catalogAgent, onCatalogOpen])
-    const chosen = !LaunchDefaultsFields && !suppliedEntries && (usesModelPicker ? 'options' : true)
-=======
     }, [open, suppliedEntries, tuiAgent, onCatalogOpen])
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     const entry = entries.find((entry) => entry.agent === agent)
     const draft = entry
       ? ((value?.agent === entry.agent ? value : undefined) ??
@@ -263,54 +253,6 @@ export const AgentLaunchPicker = memo(
       },
       [onPick, recordPick]
     )
-<<<<<<< HEAD
-    // Why keyed on the draft's content and UI language: forms re-derive an equal draft on every
-    // render, the summary rebuilds the agent's model catalog, and its labels are translated.
-    const summaryKey =
-      entry && draft && !setupDisabled && triggerLabel === undefined
-        ? JSON.stringify([languageRevision, draft])
-        : null
-    const pickedModel = usePickedAgentModel(
-      entry?.agent,
-      entry?.rows[0]?.executionHostId,
-      draft?.choices.model
-    )
-    const summary = useMemo((): { model?: string; options: string[]; parts: string[] } => {
-      if (!entry || !summaryKey) {
-        return { options: [], parts: [] }
-      }
-      const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
-      const modelId = parsed.choices.model
-      const listed =
-        entry.catalog.origin !== 'unknown' &&
-        entry.catalog.models.some((model) => model.id === modelId)
-      const state = agentLaunchSetupState(
-        pickedModel && !listed
-          ? {
-              ...entry,
-              catalog: {
-                origin: 'probe',
-                fetchedAt: 0,
-                models: [
-                  ...(entry.catalog.origin === 'unknown' ? [] : entry.catalog.models),
-                  pickedModel
-                ]
-              }
-            }
-          : entry,
-        parsed
-      )
-      const { model, level, fast, speedLabel } = agentLaunchSetupSummaryParts(
-        entry,
-        state,
-        defaultModelLabel,
-        chosen,
-        inline === 'chip' ? sayStartPageSessionOption : undefined
-      )
-      const speed = fast || inline === 'chip' ? speedLabel : undefined
-      const options = [level, speed].filter((part): part is string => Boolean(part))
-      return { model, options, parts: model ? [model, ...options] : options }
-    }, [entry, summaryKey, pickedModel, defaultModelLabel, chosen, inline])
     const surface =
       entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
         ? cli
@@ -319,38 +261,6 @@ export const AgentLaunchPicker = memo(
         : cli
           ? 'terminal'
           : undefined
-<<<<<<< HEAD
-    const selectLabel = t('agentPicker.select', 'Select agent')
-    // A form field shows the surface at its right edge, so the agent name stays plain.
-    const surfaceAside = inline || triggerLabel !== undefined || !agent ? undefined : surface
-    const agentLabel = agent
-      ? surfaceAside
-        ? (entry?.label ?? getAgentLabel(agent))
-        : surface === 'terminal'
-          ? rowLabel({ kind: 'cli', agent }, t)
-          : surface === 'chat'
-            ? `${entry?.label ?? getAgentLabel(agent)} ${t('agentPicker.chatTag', '(Chat)')}`
-            : (entry?.label ?? getAgentLabel(agent))
-      : (emptyLabel ?? selectLabel)
-    // The pill leads with the model, as a chat's does, and says when it opens a terminal instead.
-    const terminalPill =
-      inline === 'chip' && agent && triggerLabel === undefined && surface === 'terminal'
-    const shownLabel =
-      triggerLabel ??
-      (terminalPill ? (summary.model ?? entry?.label ?? getAgentLabel(agent)) : agentLabel)
-    const inTerminal = t('agentPicker.inTerminal', 'in terminal')
-    const shownDetail = triggerLabel
-      ? triggerDetail
-      : terminalPill
-        ? summary.options.join(' ')
-        : agent
-          ? summary.parts.join(' · ')
-          : undefined
-    const triggerName =
-      shownLabel === selectLabel
-        ? selectLabel
-        : `${selectLabel}, ${[shownLabel, shownDetail].filter(Boolean).join(' ')}${surfaceAside ? `, ${agentSurfaceName(surfaceAside, t)}` : terminalPill ? `, ${inTerminal}` : ''}`
-=======
     const { label, detail, spokenName, surfaceAside, terminalPill } = useAgentLaunchPickerFieldText(
       {
         agent,
@@ -366,7 +276,6 @@ export const AgentLaunchPicker = memo(
         chosenOnly: !LaunchDefaultsFields && !suppliedEntries && (chip ? 'options' : true)
       }
     )
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     const close = useCallback(() => setOpen(false), [setOpen])
     useEffect(() => AgentLaunchPickerPopupBody.preload(), [])
     const searchable = setupDisabled || entries.length > 0

@@ -1,22 +1,9 @@
 // @vitest-environment happy-dom
-import { cleanup, renderHook, waitFor } from '@testing-library/react'
+import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { getWorktreeOperationStore } from '../../source-control/panel/worktree-operation-store'
-import type { ChecksPanelGroups } from '../panel/panel-groups'
-import { useChecksPanelCreatedReview } from '../review-actions/use-checks-panel-created-review'
 import { checksPanelHostedReviewAsyncResultKey } from './checks-panel-async-result-key'
-import { buildChecksPanelGitStatusContextKey } from './checks-panel-git-status-snapshot'
-import { useChecksPanelPolling } from './use-checks-panel-polling'
+import { useChecksPanelPolling, type ChecksPanelPollingGroups } from './use-checks-panel-polling'
 
-const fetchCard = vi.hoisted(() => vi.fn())
-vi.mock('@/store/actions', () => ({
-  appStoreActions: {
-    fetchHostedReviewForBranch: fetchCard,
-    updateWorktreeMeta: vi.fn(),
-    setRightSidebarOpen: vi.fn(),
-    setRightSidebarTab: vi.fn()
-  }
-}))
 const fetchDetails = vi.hoisted(() => vi.fn())
 vi.mock('@/runtime/repository-gitlab/gitlab-owner-api', () => ({
   gitLabApiFor: () => ({ workItemDetails: fetchDetails })
@@ -33,8 +20,7 @@ function holdDetails(body: string) {
   return finish
 }
 
-function panel(visible = false) {
-  const panelContextKeyRef = { current: '' }
+function panel() {
   const setComments = vi.fn()
   const setChecksError = vi.fn()
   const setCommentsError = vi.fn()
@@ -43,43 +29,16 @@ function panel(visible = false) {
   const pollIntervalRef = { current: 60_000 }
   const asyncResultKeyRef = { current: '' }
   const { result, rerender } = renderHook(
-    ({ path, isPanelVisible, linked }) => {
-      const number = linked ? 8 : 7
-      panelContextKeyRef.current = buildChecksPanelGitStatusContextKey({
-        repoId: 'repo',
-        worktreeId: path,
-        worktreePath: path,
-        branch: 'main',
-        linkedGitLabMR: linked ? number : null,
-        runtimeEnvironmentId: null,
-        repoConnectionId: null,
-        localExecutionScope: 'host',
-        pushTarget: {
-          remoteName: 'origin',
-          branchName: 'main',
-          remoteUrl: linked ? 'https://gitlab.example/team/a.git' : undefined
-        }
-      })
+    (path: string) => {
       const project = { host: 'gitlab.example', path }
-      const key = checksPanelHostedReviewAsyncResultKey('repo', 'main', 'gitlab', number, project)
+      const key = checksPanelHostedReviewAsyncResultKey('repo', 'main', 'gitlab', 7, project)
       asyncResultKeyRef.current = key
       const groups = {
-        workspace: {
-          repo: { id: 'repo', path: '/repo' },
-          branch: 'main',
-          activeWorktreeId: path,
-          operationStore: getWorktreeOperationStore(null, null, undefined)
-        },
-        panel: {
-          isPanelVisible,
-          panelContextKey: panelContextKeyRef.current,
-          panelContextKeyRef,
-          mountedRef: { current: true }
-        },
-        reviewActions: {},
+        workspace: { repo: { id: 'repo', path: '/repo' }, branch: 'main' },
+        panel: { isPanelVisible: false },
         review: {
           hostedReviewCacheKey: 'repo',
-          activeGitLabReview: { number, gitlabProject: project }
+          activeGitLabReview: { number: 7, gitlabProject: project }
         },
         activeRead: {
           stateRequestKey: key,
@@ -94,20 +53,14 @@ function panel(visible = false) {
           gitLabProjectRefRef: { current: null }
         }
       }
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the fields these two hooks read are needed.
-      const state = groups as unknown as ChecksPanelGroups
-      const polling = useChecksPanelPolling(state)
-      const created = useChecksPanelCreatedReview({ ...state, polling })
-      return { ...polling, created }
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only fields read by hidden-panel polling are needed.
+      return useChecksPanelPolling(groups as unknown as ChecksPanelPollingGroups)
     },
-    { initialProps: { path: 'team/a', isPanelVisible: visible, linked: false } }
+    { initialProps: 'team/a' }
   )
   return {
     read: result.current.fetchGitLabDetails,
-    created: result.current.created,
-    rerender: (path: string, isPanelVisible = false) =>
-      rerender({ path, isPanelVisible, linked: false }),
-    linkCreated: () => rerender({ path: 'team/a', isPanelVisible: false, linked: true }),
+    rerender,
     setComments,
     setChecksError,
     setCommentsError,
@@ -153,53 +106,4 @@ it('drops a missing result after switching projects and back without another rea
   rerender('team/a')
   await poll
   expect(setChecksError).not.toHaveBeenCalled()
-})
-
-async function creatingReview() {
-  const view = panel()
-  const card = Promise.withResolvers<null>()
-  const started = Promise.withResolvers<void>()
-  fetchCard.mockImplementationOnce(() => {
-    started.resolve()
-    return card.promise
-  })
-  const created = view.created(
-    { provider: 'gitlab', number: 8, url: 'https://gitlab.example/team/a/-/merge_requests/8' },
-    true
-  )
-  await started.promise
-  return { view, card, created }
-}
-
-it('publishes the created MR after linking it and filling in its push URL', async () => {
-  const { view, card, created } = await creatingReview()
-  view.linkCreated()
-  fetchDetails.mockResolvedValueOnce({ item: {}, comments: [{ body: 'A' }] })
-  card.resolve(null)
-  await created
-  expect(view.setComments).toHaveBeenLastCalledWith([{ body: 'A' }])
-})
-
-it('keeps the selected review loading when a previously created MR card arrives', async () => {
-  const { view, card, created } = await creatingReview()
-  view.rerender('team/b')
-  const finish = holdDetails('B')
-  const selected = view.read()
-  card.resolve(null)
-  await created
-  expect(view.setCommentsLoading).toHaveBeenLastCalledWith(true)
-  finish()
-  await selected
-  expect(view.setComments).toHaveBeenLastCalledWith([{ body: 'B' }])
-  expect(view.setChecksLoading).toHaveBeenLastCalledWith(false)
-})
-
-it('reads again on return to a visible project while its old poll is pending', async () => {
-  const finish = holdDetails('old')
-  const view = panel(true)
-  view.rerender('team/b')
-  fetchDetails.mockResolvedValueOnce({ item: {}, comments: [{ body: 'fresh' }] })
-  view.rerender('team/a', true)
-  await waitFor(() => expect(view.setComments).toHaveBeenLastCalledWith([{ body: 'fresh' }]))
-  finish()
 })

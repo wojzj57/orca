@@ -17,6 +17,31 @@ import type { StartPageContact } from '@/lib/workspace/creation/start-page-conta
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { focusOpenStartPage } from '@/lib/workspace/creation/start-page-field-focus'
 import {
+  passToStartPageProjectPicker,
+  registerStartPageProjectPicker,
+  type StartPageProjectShortcut
+} from '@/lib/workspace/creation/start-page-project-shortcut'
+
+const LISTED = 3
+
+function ContactPicture({ contact }: { contact: StartPageContact | undefined }): React.JSX.Element {
+  const [first] = contact?.members ?? []
+  if (contact?.kind === 'group') {
+    return (
+      <BotGroupFaces
+        faces={botGroupFaces(contact.members, botRefKey)}
+        slot={16}
+        className="size-4"
+      />
+    )
+  }
+  return first ? (
+    <BotAvatar bot={first} className="size-4 shrink-0 rounded-full text-[9px]" />
+  ) : (
+    <BotFaceIcon className="size-4" />
+  )
+}
+
 const botRunsOn = ({ agent, launch }: Bot): AgentPickerChoice['bot'] => {
   const model = botSettingsModelLabel(agent, undefined, launch?.model)?.label
   return { runsOn: model ?? getAgentLabel(agent), usesChatDefault: !model }

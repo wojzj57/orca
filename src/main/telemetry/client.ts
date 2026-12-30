@@ -122,6 +122,71 @@ export function initTelemetry(
 ): void {
   // Retain Store even for contributor builds so opt-out persists.
   storeRef = store
+  activeLaunchId = options?.launchId ?? null
+  appOpenedUuid = activeLaunchId ? appOpenedEventIdForLaunch(activeLaunchId) : null
+  sidebarChoices?.stop()
+  sidebarChoices = undefined
+  // Rollout cohorts bucket by install whatever telemetry consent says; nothing leaves the machine.
+  setRolloutInstallId(store.getSettings().telemetry?.installId ?? null)
+  resetBurstCapsForSession()
+  dailyRows = observationExpiries.item.length = observationExpiries.other.length = 0
+  sampling.resetEventSamplingForSession()
+  openPerformanceSummary.resetOpenPerformanceSummary()
+  shuttingDown = false
+  // Reset banner/app-open gating each launch, not once per install.
+  appOpened.reset()
+  appOpenedSkippedForLaunch = false
+  trackedDashboardActiveDays.clear()
+  protectedMilestones.bindSession(store, enqueueCapture, isTelemetryEnabled)
+  remote.bindRemoteOutcomeSession(store, activeInstallId, track)
+  bindAgentHookTelemetrySession(store, track, onTelemetryAvailable, isTelemetryEnabled)
+  bindUpdaterTelemetrySession(track)
+  postHogStart.resetStart()
+  stopObservingTeamCapabilities?.()
+  stopObservingTeamCapabilities = null
+  stopObservingAppOpenedFlush?.()
+  stopObservingAppOpenedFlush = null
+  recordSharingAtLaunch(store)
+
+  if (!TELEMETRY_ENABLED || !IS_OFFICIAL_BUILD || BUILD_IDENTITY === null || WRITE_KEY === null) {
+    return
+  }
+
+  const settings = store.getSettings()
+  const installId = settings.telemetry?.installId
+  if (!installId) {
+    // Missing migrated install identity must not transmit an absent distinct_id.
+    console.warn('[telemetry] installId missing after migration; skipping transport init')
+    return
+  }
+
+  commonProps = transport.buildCommonProps(
+    installId,
+    options?.sessionId ?? randomUUID(),
+    BUILD_IDENTITY,
+    options?.desktopCoreOwner
+  )
+
+  // Official builds only; contributor builds retain the original announcement behavior.
+  Object.assign(commonProps, experimentCohortProps(store))
+
+  // Validate singleton common properties once; invalid identity would collapse installs into one subject.
+  const parsedCommon = commonPropsSchema.safeParse(commonProps)
+  if (!parsedCommon.success) {
+    console.warn('[telemetry] common props failed schema validation; skipping transport init')
+    commonProps = null
+    return
+  }
+
+  posthog = null
+  stopObservingTeamCapabilities = transport.observeTeamPolicyConsentSync({
+    getClient: () => posthog,
+    getStore: () => (shuttingDown ? null : storeRef),
+    isStartDeferred: postHogStart.isStartDeferred,
+    onTelemetryEnabled: () => telemetryAdmissionListeners.notify(),
+    onTelemetryDisabled: syncFirstHookHeardListener
+  })
+  postHogStart.deferStart(WRITE_KEY, store, scheduleStart, () => void startPostHogClient())
   startOwnedSidebarChoices(false)
   openPerformanceSummary.bindOpenPerformanceSummary(store, isTelemetryEnabled, track)
   telemetryAdmissionListeners.notify()

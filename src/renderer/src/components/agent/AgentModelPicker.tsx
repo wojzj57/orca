@@ -1,19 +1,5 @@
-import {
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type Ref
-} from 'react'
-=======
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
 import { Command, CommandInput, CommandList } from '@/components/ui/command'
-import { OverlayFocusScope } from '@/components/ui/use-overlay-focus-scope'
-import { overlayFocusContains } from '@/lib/overlay-interaction/overlay-focus-ownership'
 import { useTranslate } from '@/i18n/use-translate'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
@@ -24,12 +10,8 @@ import {
   type AgentModelPickerSectionContent as Section,
   type AgentModelPickerRow as Row
 } from './AgentModelPickerSection'
-<<<<<<< HEAD
-import { AgentModelPickerSetup } from './AgentModelPickerSetup'
-=======
 import { agentModelCard, agentModelCardRow } from './AgentModelPickerCard'
 import { AgentModelPickerRail } from './AgentModelPickerRail'
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
 import { AgentModelPickerSetupDock } from './AgentModelPickerSetupDock'
 import { AgentPickerRowIcon } from './AgentPickerRowIcon'
 import { usePointerHeadedToSetup, useSetupFitsBeside } from './agent-model-setup-beside'
@@ -65,8 +47,6 @@ import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { AgentDedicatedChoices } from '#shared/agent-launch/choices/agent-launch-choices'
 
 const NO_CHOICES: readonly AgentPickerChoice[] = []
-<<<<<<< HEAD
-const TAB_STOPS = 'input, button, [role="slider"]'
 /** Long enough to cross the gap between the list and the setup card. */
 const LEAVE_MS = 200
 
@@ -102,28 +82,7 @@ export function AgentModelPicker({
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const menu = useContext(OverlayFocusScope)
-  useEffect(() => {
-    // A control can stop pointerdown before Radix sees it. The portaled setup belongs to this menu.
-    const dismissOutside = ({ target }: PointerEvent): void => {
-      const content = menu?.current
-      if (
-        content?.dataset.state === 'open' &&
-        content.style.pointerEvents !== 'none' &&
-        target instanceof Element &&
-        target.closest('[data-agent-launch-picker-trigger]')?.getAttribute('aria-controls') !==
-          content.id &&
-        !overlayFocusContains(content, target)
-      ) {
-        onClose()
-      }
-    }
-    document.addEventListener('pointerdown', dismissOutside, true)
-    return () => document.removeEventListener('pointerdown', dismissOutside, true)
-  }, [menu, onClose])
-=======
   useDismissModelPickerOutside(onClose)
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState(initialQuery)
@@ -396,30 +355,6 @@ export function AgentModelPicker({
       focusSearch()
     }
   }
-<<<<<<< HEAD
-  const setup =
-    shownEntry && shownDraft && shownEntry.surfaces.length > 0 ? (
-      <div
-        ref={setupPanel}
-        onPointerEnter={() => clearTimeout(leaving.current)}
-        onPointerLeave={(event) => {
-          if (!event.buttons && !setupPanel.current?.contains(document.activeElement)) {
-            leave()
-          }
-        }}
-      >
-        <AgentModelPickerSetup
-          draftScope={draftScope}
-          selected={shown?.current || shown?.key === edited}
-          entry={shownEntry}
-          draft={shownDraft}
-          disabled={disabled}
-          onEdit={(edit) => editShown(applyAgentPickerEdit(shownEntry, shownDraft, edit))}
-          onSurface={(surface) => editShown(switchSurface(shownEntry, shownDraft, surface))}
-          onDone={onClose}
-        />
-      </div>
-    ) : null
   const settings = choices.find((choice) => choice.id === AGENT_SETTINGS_CHOICE)
   const searchLabel = choices.some((choice) => choice.id !== AGENT_SETTINGS_CHOICE)
     ? t('agentPicker.searchBotsAndModels', 'Search bots and models')

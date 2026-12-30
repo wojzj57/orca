@@ -197,7 +197,6 @@ export function createUpdaterCollaborators() {
   })
   const downloads = new UpdateDownloads({
     settings,
-    fork,
     feed,
     available,
     check,

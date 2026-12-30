@@ -23,7 +23,7 @@ export class UpdateCheckSchedule {
   constructor(
     private readonly updater: {
       settings: UpdaterSettings
-      runBackgroundCheck: () => boolean
+      runBackgroundCheck: () => void
       fork: ForkUpdateManager
     }
   ) {}
@@ -79,9 +79,8 @@ export class UpdateCheckSchedule {
         this.consecutiveRetries += 1
       }
       this.timer = setTimeout(() => {
-        if (!this.updater.runBackgroundCheck()) {
-          this.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
-        }
+        this.timer = null
+        this.updater.runBackgroundCheck()
       }, interval)
       return
     }

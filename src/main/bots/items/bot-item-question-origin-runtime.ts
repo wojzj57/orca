@@ -168,23 +168,6 @@ export function installRuntimeBotItemSlackDrain(runtime: OrcaRuntimeService): Bo
   const slackDrain = runtimeBotItemSlackDrain(runtime)
   runtime.parts.bots.botItems.slackDrain?.dispose()
   runtime.parts.bots.botItems.slackDrain = slackDrain
-  let slackCardsEnabled = store.getSettings().experimentalSlackQuestionCards === true
-  const stopSlackCardsWatch = store.onSettingsChanged?.((_updates, settings) => {
-    const next = settings.experimentalSlackQuestionCards === true
-    if (next !== slackCardsEnabled) {
-      slackCardsEnabled = next
-      if (!next) {
-        void slackDrain.onDisabled()
-      }
-    }
-  })
-  if (stopSlackCardsWatch) {
-    const disposeDrain = slackDrain.dispose
-    slackDrain.dispose = () => {
-      stopSlackCardsWatch()
-      disposeDrain()
-    }
-  }
   if (!startupAllowsReplayCapableWork('slackDrainStartRecovery')) {
     return slackDrain
   }

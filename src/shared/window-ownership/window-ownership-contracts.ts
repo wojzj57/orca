@@ -128,9 +128,6 @@ export type WindowDropTab = {
   /** Another workspace on its host can take it, so a window showing one is asked where it would land. */
   readonly canChangeWorkspace?: true
 }
-  /** Another workspace on its host can take it, so a window showing one is asked where it would land. */
-  readonly canChangeWorkspace?: true
-}
 
 export const OWNERSHIP_TAB_SPOT_CHANNEL = 'ownership:tabSpot'
 export const OWNERSHIP_TAB_SPOT_ASKED_CHANNEL = 'ownership:tabSpotAsked'
@@ -142,28 +139,6 @@ export type TabWorkspaceSpot = WindowWorkspaceRef & {
   /** Null for the front of the group; absent for its end. */
   readonly afterTabId?: string | null
   readonly splitSide?: GroupSide
-}
-
-/** Asks the window under the pointer, in its own coordinates; null once the tab left it. */
-export type TabSpotQuestion = {
-  readonly seq: number
-  readonly x: number
-  readonly y: number
-  readonly from: WindowWorkspaceRef
-  /** Asked as the tab is let go: a workspace opened for it stays open. */
-  readonly dropping?: true
-export const OWNERSHIP_TAB_SPOT_CHANNEL = 'ownership:tabSpot'
-export const OWNERSHIP_TAB_SPOT_ASKED_CHANNEL = 'ownership:tabSpotAsked'
-export const OWNERSHIP_TAB_SPOT_ANSWER_CHANNEL = 'ownership:tabSpotAnswer'
-
-/** Where a tab dragged out of its workspace lands in another; no group means the one last used there. */
-export type TabWorkspaceSpot = WindowWorkspaceRef & {
-  readonly groupId?: string
-  /** Null for the front of the group; absent for its end. */
-  readonly afterTabId?: string | null
-  readonly splitSide?: GroupSide
-  /** Its row was reached but it is not open yet: a release now leaves the tab where it was. */
-  readonly opening?: true
 }
 
 /** Asks the window under the pointer, in its own coordinates; null once the tab left it. */

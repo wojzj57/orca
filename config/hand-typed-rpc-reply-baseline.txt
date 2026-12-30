@@ -1,14 +1,12 @@
-# Counts may only go DOWN. Prune: pnpm check:ratchets hand-typed-rpc-reply --prune
 # callRuntimeRpc<Reply>, callRememberedRuntimeWrite<Reply>, callAuthority<Reply> and CLI client.call<Reply> or callOrchestrationMutation<Reply> calls into a domain whose replies are in RpcResultByMethod, per file.
-1 src/renderer/src/components/native-chat/composer/pickers/use-native-chat-skills.ts # an older host omits the owner of a skill source
-1 src/renderer/src/runtime/skills/configuration/runtime-skills-client.ts # an older host omits the owner of a skill source
+# Counts may only go DOWN. Prune: pnpm check:ratchets hand-typed-rpc-reply --prune
+2 src/renderer/src/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client.ts # builds the method name from an action, whose params differ
 1 src/renderer/src/runtime/source-control/git/runtime-git-commit-identity.ts # fork git.commitIdentity reply is not in RpcResultByMethod
 1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
 1 src/renderer/src/store/github/checks/github-pr-checks-reply.ts # fork remote PR checks reply is hand-typed for older hosts
 1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR
 1 src/renderer/src/store/slices/hosted-review/hosted-review-origin.ts # fork paired gongfeng origin link is hand-typed for older hosts
 1 src/renderer/src/store/slices/hosted-review/paired-gongfeng-review-creation.ts # fork paired gongfeng creation reply is hand-typed for older hosts
+2 src/renderer/src/store/slices/hosted-review/paired-gongfeng-review-readback.ts # fork paired gongfeng readback reply is hand-typed for older hosts
 1 src/renderer/src/store/slices/hosted-review/paired-hosted-review-eligibility.ts # fork paired gongfeng eligibility reply is hand-typed for older hosts
 1 src/renderer/src/web/preload-api/workspaces/web-worktree-forge-review-base.ts # fork forge review base reply is not in RpcResultByMethod
-2 src/renderer/src/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client.ts # builds the method name from an action, whose params differ
-2 src/renderer/src/store/slices/hosted-review/paired-gongfeng-review-readback.ts # fork paired gongfeng readback reply is hand-typed for older hosts

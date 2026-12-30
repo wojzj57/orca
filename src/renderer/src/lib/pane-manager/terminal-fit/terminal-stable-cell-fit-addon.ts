@@ -81,10 +81,6 @@ export class StableCellFitAddon extends FitAddon {
     this.recordMeasurement('webgl', true, getPaneWebglDpr(pane))
   }
 
-  constructor(private readonly measureAsWebgl: () => boolean = () => false) {
-    super()
-  }
-
   public override activate(terminal: Terminal): void {
     this.stableCellTerminal = terminal
     super.activate(terminal)

@@ -1,6 +1,5 @@
 import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
-import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import type { CheckStatus } from '../../../../../../shared/github/pull-requests/pull-request-types'
 import type { HostedReviewInfo } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { getCheckCounts } from '@/components/github/pr-check-counts'

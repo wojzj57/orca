@@ -137,7 +137,6 @@ export function createPaneDOM(
     terminalGpuAcceleration: options.terminalGpuAcceleration ?? 'auto',
     gpuRenderingEnabled: ENABLE_WEBGL_RENDERER,
     webglAttachmentDeferred: false,
-    lastFitUsedWebgl: false,
     webglDisabledAfterContextLoss: false,
     webglRebuildDeferred: false,
     hasComplexScriptOutput: false,

@@ -1,5 +1,4 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -224,23 +223,13 @@ function OpenIn({
   const t = useTranslate()
   const label = t('agentPicker.openIn', 'Open in')
   return (
-<<<<<<< HEAD
-    <div className="mt-2 flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs first:mt-0">
-=======
     <div className="mt-1 flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs first:mt-0">
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
       {label}
       <ToggleGroup
         type="single"
         orientation="horizontal"
-<<<<<<< HEAD
-        variant="segmented"
-        size="xs"
-        spacing={0.5}
-=======
         variant="segmented-pill"
         size="xs"
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
         aria-label={label}
         value={surface}
         disabled={disabled}

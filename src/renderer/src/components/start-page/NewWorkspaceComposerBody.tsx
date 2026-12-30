@@ -78,23 +78,6 @@ function isGenericStartPage(data: ComposerModalData): boolean {
   )
 }
 
-function hasRequestedProject(data: ComposerModalData): boolean {
-  return Boolean(data.initialRepoId || data.initialProjectGroupId || data.initialWorkspaceTarget)
-}
-
-function isGenericStartPage(data: ComposerModalData): boolean {
-  return !(
-    data.lockProject ||
-    data.initialRepoId ||
-    data.initialProjectGroupId ||
-    data.initialWorkspaceTarget ||
-    data.taskSourceContext ||
-    data.resumed ||
-    data.directSetup ||
-    (asksForNewWorkspace(data) && !data.reopenAnyDraft)
-  )
-}
-
 function useComposerLaunch(
   {
     modalData,
@@ -121,13 +104,11 @@ function useComposerLaunch(
   } = composer
   const [openedInWorkspace] = useState(() => Boolean(useAppStore.getState().activeWorktreeId))
   const requestedProject = hasRequestedProject(modalData)
-=======
   // A bare request for a new workspace needs no project either; one without gets its own folder.
   const defaultToChat =
     isGenericStartPage({ ...modalData, startsWorkspace: undefined }) &&
     composer.projectChips?.ranked.length === 0
   const startInChat = isGenericStartPage(modalData) && modalData.startInChat === true
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   const noProject = useNoProjectChoice({
     onStartPage: renderPage !== undefined && !modalData.lockProject,
     // An environment made on create is not a host yet, so its agents stay unknown.
@@ -143,16 +124,8 @@ function useComposerLaunch(
       ((requestedProject || openedInWorkspace) && cardProps.projectOptions.length > 0),
     startsWorkspace: asksForNewWorkspace(modalData),
     resumed: modalData.resumed,
-<<<<<<< HEAD
-    // A bare request for a new workspace needs no project either; one without gets its own folder.
-    defaultToChat:
-      isGenericStartPage({ ...modalData, startsWorkspace: undefined }) &&
-      composer.projectChips?.ranked.length === 0,
-    startInChat: isGenericStartPage(modalData) && modalData.startInChat === true
-=======
     defaultToChat,
     startInChat
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   })
   const agent = useComposerQuickAgent(cardProps, modalData, noProject)
   const { quickAgent, readAgentPick, pickerDraft, readPickerInputs, launchSelection } = agent
@@ -173,26 +146,15 @@ function useComposerLaunch(
     resumed ? { prefilledName: resumed.openedName } : modalData,
     pickerDraft
   )
-<<<<<<< HEAD
-  const pick = readAgentPick()
-  const snapshot = composerSnapshot(
-    modalData,
-    cardProps,
-    parentBranchPrefill,
-    pick?.agent === quickAgent ? pick : { agent: quickAgent }
-  )
   const page = useStartPage({
     modalData,
     composer,
     taskBox,
     noProject,
-<<<<<<< HEAD
-=======
     // Only the main window opens a chat without a project; New workspace keeps to agents.
     opensChat:
       noProject.defaultChatHost !== null &&
       (startInChat || (defaultToChat && !asksForNewWorkspace(modalData))),
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     hostUpdate,
     agent: quickAgent,
     readAgentPick,
@@ -296,12 +258,9 @@ function useComposerLaunch(
   )
   const busy = cardProps.creating || page.handingOver || submission.waiting
   useEffect(() => onBusyChange?.(busy), [busy, onBusyChange])
-<<<<<<< HEAD
-=======
   // After "Create more" the form is empty, though it differs from what the dialog opened with.
   const losesDraft = typed && hasComposerModalUnsavedDraft(cardProps, {}, pickerDraft)
   useEffect(() => onUnsavedDraftChange?.(losesDraft), [losesDraft, onUnsavedDraftChange])
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   return {
     agent,
     typed,

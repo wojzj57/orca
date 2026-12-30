@@ -14,12 +14,6 @@ import {
   type BotItemSlackOrigin
 } from './bot-item-slack-origin'
 
-import {
-  SLACK_INTENT_COLUMNS,
-  SLACK_INTENT_CHECKPOINT_UPSERT
-} from '../bot-item-slack-intent-schema'
-export { ensureItemSlackIntentsTable } from '../bot-item-slack-intent-schema'
-
 type Reason = ConnectorItemAskTerminalReason
 const REASONS = new Set<string>(['answered', 'continue_in_orca', 'done', 'canceled', 'moved_on'])
 const DDL = `CREATE TABLE IF NOT EXISTS item_slack_intents (
@@ -111,7 +105,7 @@ function upsertOpen(
   }
   if (!db.prepare(SQL.hasCycle).get(uid, desired)) {
     db.prepare(
-      `INSERT INTO item_slack_intents ${SLACK_INTENT_COLUMNS} VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, 1, NULL, 0, ?)`
+      `INSERT INTO item_slack_intents ${COLS} VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, 1, NULL, 0, ?)`
     ).run(
       uid,
       desired,
@@ -246,7 +240,7 @@ function applyEventRows(
     applyItemAction(db, events, lastAt)
   }
   if (advanceCp && tip > 0) {
-    db.prepare(SLACK_INTENT_CHECKPOINT_UPSERT).run(tip, lastAt)
+    db.prepare(CP_UPSERT).run(tip, lastAt)
   }
 }
 

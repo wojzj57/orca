@@ -321,29 +321,6 @@ function quickOpenProps(
     : undefined
 }
 
-function quickOpenProps(
-  { noProject, composer: { cardProps } }: StartPageArgs,
-  hasContact: boolean,
-  open: ReturnType<typeof useStartPagePlacement>['openQuickTab']
-): StartPageComposerProps['quickOpen'] {
-  if (!noProject.offered) {
-    return undefined
-  }
-  // Quick tabs need a fresh thread folder even when a project supplies the host.
-  const host = parseRoutableExecutionHostId(
-    hasContact
-      ? noProject.defaultChatHost
-      : noProject.active
-        ? noProject.threadHostId
-        : cardProps.selectedEphemeralVmRecipeId
-          ? null
-          : cardProps.selectedRepoExecutionHostId
-  )
-  return host && host.kind !== 'ssh'
-    ? { disabled: false, onOpen: (tab) => open(tab, host.id) }
-    : undefined
-}
-
 /** What the create form needs to be the start page; inert while it is today's dialog. */
 export function useStartPage(args: StartPageArgs) {
   const t = useTranslate()

@@ -167,7 +167,7 @@ export class UpdateCheckMonitors {
   }
 
   applyTeamPolicyChange(next: TeamUpdatePolicy | undefined): void {
-    const { settings, status, schedule, results, checks, teamRules, invalidateActiveDownload } =
+    const { settings, status, schedule, results, teamRules, invalidateActiveDownload } =
       this.updater
     if (isTeamUpdatesDisabled(next, app.getVersion())) {
       this.updater.forkEntrance.revokeForDisabledTeam()

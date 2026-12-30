@@ -19,6 +19,42 @@ import type { RuntimeHostPart } from '../../runtime/construction/runtime-host-pa
 import type { RuntimeEvents } from '../../runtime/events/runtime-events-contract'
 import type { ChatTabsPart } from '../../runtime/session-tabs/chat/chat-tabs-part'
 import type { WorkspaceLookupsPart } from '../../runtime/workspaces/catalog/workspace-lookups-part'
+import type { TerminalRecords } from '../../runtime/terminal/records/terminal-records-contract'
+import type { SessionTabEdits } from '../../runtime/session-tabs/session-tab-edits-contract'
+import { resolveWorktreeMetaOwner } from '../../persistence/host-qualified-worktree-meta'
+import { workspaceMetadataSetRow } from '#shared/worktree/metadata/workspace-metadata-set'
+import {
+  composeWorktreeHostIdentity,
+  hostWorktreeTarget
+} from '../../../shared/worktree/host-qualified-identity'
+
+const ENABLE_FIRST_WORK_FOLDER_RENAME = false
+
+export function firstWorkRenameDeps(
+  store: Pick<
+    RuntimeStore,
+    | 'getSettings'
+    | 'getRepo'
+    | 'getRepos'
+    | 'getWorktreeMeta'
+    | 'setWorktreeMeta'
+    | 'getFolderWorkspace'
+    | 'updateFolderWorkspace'
+  > &
+    Partial<
+      Pick<
+        Store,
+        'getWorktreeMetaForHost' | 'getProjects' | 'getProjectGroups' | 'getFolderWorkspaces'
+      >
+    > &
+    OptionalStorePartsPick<{
+      scheduling: 'advanceWorkspaceMetadataCursor'
+      metadata: 'migrateWorktreeIdentity'
+      sessions: 'getWorkspaceSession' | 'getWorktreeIdForTab'
+    }>,
+  runtime: {
+    parts: {
+      host: { accounts: Pick<RuntimeAccountController, 'getCommitMessageAgentEnvironment'> }
       records: Pick<TerminalRecords, 'windowTabs'>
       events: Pick<
         RuntimeEvents,

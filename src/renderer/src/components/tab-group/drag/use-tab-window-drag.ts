@@ -48,7 +48,6 @@ function carryTab({ preview, offsetX, offsetY }: SidebarDragPreview): CarriedTab
   }
 }
 
-=======
 /** Reports the tab closing, alone or with its workspace; dnd-kit goes on dragging it. */
 function watchForClose(
   { worktreeId, unifiedTabId }: TabDragItemData,
@@ -65,7 +64,6 @@ function watchForClose(
   return stop
 }
 
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
 /** Follows a dragged tab out of the window: its floating copy, and the outline on the window under it. */
 export function useTabWindowDrag(onDraggedTabClosedRef: RefObject<() => void>): {
   setTabPreviewNode: (node: HTMLDivElement | null) => void
@@ -86,16 +84,6 @@ export function useTabWindowDrag(onDraggedTabClosedRef: RefObject<() => void>): 
   const reachedEdgeRef = useRef(false)
   const carriedRef = useRef<CarriedTab | null>(null)
   const draggedRef = useRef<TabDragItemData | null>(null)
-<<<<<<< HEAD
-  /** dnd-kit forgets the tab once its workspace is hidden. */
-  const draggedTab = useCallback((live: unknown): unknown => {
-    if (isTabDragData(live)) {
-      draggedRef.current = live
-      return live
-    }
-    return isHeldWorkspaceOpen() ? draggedRef.current : live
-  }, [])
-=======
   const stopWatchingRef = useRef<(() => void) | null>(null)
   /** dnd-kit forgets the tab once its workspace is hidden. */
   const draggedTab = useCallback(
@@ -115,7 +103,6 @@ export function useTabWindowDrag(onDraggedTabClosedRef: RefObject<() => void>): 
     },
     [onDraggedTabClosedRef]
   )
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   const setTabPreviewNode = useCallback((node: HTMLDivElement | null): void => {
     previewRef.current = node
   }, [])
@@ -125,11 +112,8 @@ export function useTabWindowDrag(onDraggedTabClosedRef: RefObject<() => void>): 
     isTabOutsideRef.current = false
     spotRef.current = null
     draggedRef.current = null
-<<<<<<< HEAD
-=======
     stopWatchingRef.current?.()
     stopWatchingRef.current = null
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     carriedRef.current?.box.remove()
     carriedRef.current = null
     endTabSpot()
@@ -203,10 +187,6 @@ export function useTabWindowDrag(onDraggedTabClosedRef: RefObject<() => void>): 
       const hovered = from ? followTabSpot(event.clientX, event.clientY, from) : spotRef.current
       if (hovered && isTabDragData(data)) {
         const { spot } = hovered
-<<<<<<< HEAD
-        if (spot?.opening) {
-          return true
-        }
         if (spot) {
           const goBack = keepHeldWorkspace()
           void moveTabToWorkspace(data.worktreeId, data.unifiedTabId, spot, false).then((moved) => {

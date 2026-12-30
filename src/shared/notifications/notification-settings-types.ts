@@ -11,7 +11,6 @@ import type { AgentStatusState, AgentType } from '../agent-status/contracts/agen
 import type { AgentSessionFailureFact } from '../agent-session/failures/agent-session-failure'
 import type { AgentTurnOutcome } from '../agent-status/lifecycle/agent-turn-outcome'
 import type { ExecutionHostId } from '../execution-host/execution-host'
-import type { NotificationSourceId } from './notification-source'
 import type { ThreadNotification } from './thread-snooze'
 
 export type NotificationSettings = {

@@ -118,55 +118,6 @@ export const NotificationSetThreadSnoozeParams = lazyZodSchema(() =>
     })
     .strict()
 )
-export const NotificationSetThreadSnoozeParams = lazyZodSchema(() =>
-  z
-    .object({
-      paneKey: z
-        .string()
-        .min(1)
-        .max(4096)
-        .refine(
-          (key) =>
-            !!(parsePaneKey(key) || chatPaneKeySessionId(key) || parseLegacyNumericPaneKey(key))
-        ),
-      revision: z.number().int().positive(),
-      clearForMs: z.number().int().nonnegative().max(8_640_000_000_000_000).optional(),
-      snooze: z
-        .object({
-          remainingMs: z.number().int().positive().max(8_640_000_000_000_000),
-          agent: z.string().min(1).max(256),
-          provider: z.string().max(4096).optional(),
-          requests: z.array(z.string().min(1).max(4096)).max(1024).readonly().optional(),
-          workerPrompts: z
-            .array(
-              z
-                .object({
-                  pane: z.string().min(1).max(4096),
-                  dispatch: z.string().min(1).max(4096),
-                  prompts: z.array(z.string().min(1).max(4096)).max(1024).readonly()
-                })
-                .strict()
-            )
-            .max(1024)
-            .readonly()
-            .optional(),
-          faultAt: z.number().finite().nonnegative().optional(),
-          promptAt: z.number().finite().nonnegative().optional(),
-          promptId: z
-            .string()
-            .regex(/^[a-f0-9]{64}$/)
-            .optional(),
-          promptInteractionId: z
-            .string()
-            .regex(/^[a-f0-9]{64}$/)
-            .optional(),
-          sentAt: z.number().finite().nonnegative()
-        })
-        .strict()
-        .nullable()
-    })
-    .strict()
-)
 
 export type SetThreadSnoozeRequest = z.infer<typeof NotificationSetThreadSnoozeParams>
 
@@ -175,12 +126,6 @@ export type SetThreadSnoozeResult = { applied: boolean; revision?: number; ageMs
 
 export type NotificationRpcResults = {
   'notifications.setThreadSnooze': SetThreadSnoozeResult
-}
-
-export type SetThreadSnoozeRequest = z.infer<typeof NotificationSetThreadSnoozeParams>
-
-export type NotificationRpcResults = {
-  'notifications.setThreadSnooze': { applied: boolean }
 }
 
 export const NOTIFICATION_PUSH_COVERAGE_MAX_DIGESTS = 64

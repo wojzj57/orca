@@ -20,9 +20,7 @@ import {
   workspaceTabCanLeave
 } from '@/lib/workspace/tab-moves/move-tab-to-workspace'
 import {
-=======
   beginTabSpot,
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   clearTabSpot,
   endTabSpot,
   followTabSpot
@@ -71,11 +69,8 @@ export function beginTerminalPaneTabDrag(args: {
   const preview = createPaneTabPreview(worktreeId, leafId, args.refresh)
   const environmentId = runtimeEnvironmentIdUnlessTwin(useAppStore.getState(), worktreeId)
   let committed = false
-<<<<<<< HEAD
-=======
   /** Puts a pane that got its own tab back in its split; null while it has none. */
   let putBack: (() => void) | null = null
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   const sourceTab = (): Tab | undefined =>
     useAppStore
       .getState()
@@ -93,9 +88,6 @@ export function beginTerminalPaneTabDrag(args: {
     if (!source || !root || !args.stillAttached()) {
       return null
     }
-<<<<<<< HEAD
-    return root.type === 'leaf' ? source.id : args.detachToOwnTab(source.groupId)
-=======
     if (root.type === 'leaf') {
       return source.id
     }
@@ -103,7 +95,6 @@ export function beginTerminalPaneTabDrag(args: {
     const own = await args.detachToOwnTab(source.groupId)
     putBack = own ? () => undo(own) : null
     return own
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
   }
 
   async function moveTo(spot: TabWorkspaceSpot): Promise<void> {
@@ -111,10 +102,7 @@ export function beginTerminalPaneTabDrag(args: {
     const taken = await takeTab()
     if (!taken || !(await moveTabToWorkspace(worktreeId, taken, spot, false))) {
       goBack()
-<<<<<<< HEAD
-=======
       putBack?.()
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
     }
   }
 
@@ -146,10 +134,6 @@ export function beginTerminalPaneTabDrag(args: {
         overlayKind: 'elsewhere',
         drop: () => {
           preview.restore()
-<<<<<<< HEAD
-          if (hovered.spot?.opening) {
-            return
-          }
           if (hovered.spot) {
             void moveTo(hovered.spot)
           } else {
@@ -296,12 +280,8 @@ export function beginTerminalPaneTabDrag(args: {
       )
     },
     dropOutside: (event) => {
-<<<<<<< HEAD
-      const drop = leaves && dropOnOtherWindow(event, worktreeId, describe, takeTab)
-=======
       const drop =
         leaves && dropOnOtherWindow(event, worktreeId, describe, takeTab, () => putBack?.())
->>>>>>> 4f816346f01766765b7f5898dac160e3fed0160a
       if (drop) {
         tracker.clear(drop)
       }

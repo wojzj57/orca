@@ -6,7 +6,6 @@ import type {
   NotificationSettings
 } from '../../shared/notifications/notification-settings-types'
 import type { RuntimeMobileNotificationController } from '../runtime/push/notifications/runtime-mobile-notification-controller'
-import type { ThreadNotification } from '#shared/notifications/thread-snooze'
 import { buildNotificationOptions, notificationNeedsSlackReplyCheck } from './notification-options'
 import { translateMain } from '../i18n/main-i18n'
 import { PhoneAlertFanout } from '../runtime/push/mobile-push-delivery-policy'

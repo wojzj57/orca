@@ -22,8 +22,6 @@ import { isPerfPrereleaseTag } from '../releases/updater-prerelease-feed'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import type { AvailableUpdate } from './available-update'
 import { prepareElectronUpdaterProxySession } from './electron-updater-proxy-session'
-import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
-import { runVerifiedForkUpdateDownload } from '../fork-release/fork-update-download'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
 import type { UpdaterSettings } from './updater-settings'
@@ -53,7 +51,6 @@ export class UpdateDownloads {
   constructor(
     private readonly updater: {
       settings: Pick<UpdaterSettings, 'isAutomaticDownloadAndInstallEnabled'>
-      fork: ForkUpdateManager
       feed: UpdateFeed
       available: AvailableUpdate
       check: Pick<UpdateCheckRun, 'launchPending' | 'queuedUserCheck'>
@@ -356,42 +353,19 @@ export class UpdateDownloads {
   private isDownloadBusy(automatic: boolean): boolean {
     const { feed, available, macStaging, handoff } = this.updater
     return (
-
-  download(automatic = false): void {
-    const {
-      fork,
-      feed,
-      available,
-      status,
-      schedule,
-      teamRules,
-      quitTimeInstall,
-      macStaging,
-      handoff,
-      preparation
-    } = this.updater
-    if (fork.isApplicable()) {
-      if (status.current.state !== 'available') {
-        return
-      }
-      // Auto mode and explicit downloads share the one verified Fork entry; no separate weak path.
-      void runVerifiedForkUpdateDownload(fork, feed.autoUpdater(), {
-        getStatus: () => status.current,
-        sendStatus: (next) => status.send(next),
-        setAvailableVersion: (version) => available.offer(version),
-        isDownloadInFlight: () => available.isDownloadInFlight,
-        setDownloadInFlight: (value) =>
-          value
-            ? available.beginDownload(available.version ?? '', automatic)
-            : available.endDownload()
-      })
-      return
-    }
-    if (
       feed.isSelectingBuild ||
       handoff.isAdmitted ||
       macStaging.version !== null ||
-      available.isDownloadInFlight
+      available.isDownloadInFlight ||
+      (automatic && this.activeNativeDownload !== null)
+    )
+  }
+
+  download(automatic = false): void {
+    const { feed, available, status, teamRules } = this.updater
+    if (
+      this.isDownloadBusy(automatic) ||
+      this.checkingLinuxInstallabilityGeneration === available.offerGeneration
     ) {
       return
     }
@@ -399,75 +373,162 @@ export class UpdateDownloads {
     const canStart =
       status.current.state === 'available' ||
       (status.current.state === 'error' && available.isInstallable())
-    if (!canStart) {
-      return
-    }
     const version =
       status.current.state === 'available' ? status.current.version : available.version
-    if (!version || teamRules.hold(version)) {
+    if (
+      !canStart ||
+      !version ||
+      teamRules.hold(version) ||
+      (automatic && this.hasExhaustedAutomaticDownloads(version))
+    ) {
+      return
+    }
+    if (process.platform !== 'linux') {
+      this.continueDownload(version, automatic)
       return
     }
     // Enforce host installability in main for older renderers and direct IPC callers.
-    if (isExternallyManagedLinuxInstall()) {
-      recordUpdaterLifecycle('linux_package_externally_managed_download_blocked', {
-        version
+    const offerGeneration = available.offerGeneration
+    const isRoutineRelease = available.isRoutineOffer
+    this.checkingLinuxInstallabilityGeneration = offerGeneration
+    void isExternallyManagedLinuxInstall({ version, isRoutineRelease })
+      .catch(() => false)
+      .then((externallyManaged) => {
+        if (this.checkingLinuxInstallabilityGeneration === offerGeneration) {
+          this.checkingLinuxInstallabilityGeneration = null
+        }
+        const stillSameOffer =
+          available.offerGeneration === offerGeneration &&
+          ((status.current.state === 'available' && status.current.version === version) ||
+            (status.current.state === 'error' &&
+              available.isInstallable() &&
+              available.version === version))
+        if (
+          this.isDownloadBusy(automatic) ||
+          !stillSameOffer ||
+          teamRules.hold(version) ||
+          (automatic && !this.canDownloadAutomatically(version))
+        ) {
+          return
+        }
+        if (externallyManaged) {
+          recordUpdaterLifecycle('linux_package_externally_managed_download_blocked', { version })
+          recordDownloadOutcome(automatic, false, 'deferred', 'externally_managed')
+          // A refused Linux pin still owns the release feed; unwind it or background checks remain disabled.
+          available.clear()
+          feed.restoreRelease()
+          status.send({
+            state: 'error',
+            ...updaterCodedMessage('linuxPackageExternallyManaged'),
+            version,
+            retryable: false
+          })
+          return
+        }
+        this.continueDownload(version, automatic)
       })
-      // A refused Linux pin still owns the release feed; unwind it or background checks remain disabled.
+  }
+
+  private continueDownload(version: string, automatic: boolean): void {
+    const { feed, available, status, teamRules } = this.updater
+    const required = teamRules.requires(version)
+    if (this.updater.preparation.deferUnsupervisedServe('download', version)) {
+      recordDownloadOutcome(automatic, required, 'deferred', 'serve_unsupervised')
+      return
+    }
+    // The offered release may have been withdrawn; check again instead of asking for it once more.
+    if (status.current.state === 'error' && available.needsRecheckOnRetry) {
       available.clear()
-      feed.restoreRelease()
-      status.send({
-        state: 'error',
-        ...updaterCodedMessage('linuxPackageExternallyManaged'),
-        version,
-        retryable: false
-      })
+      this.updater.recheck(
+        isPerfPrereleaseTag(version) ? { includePerfPrerelease: true } : undefined
+      )
       return
     }
-    if (preparation.deferUnsupervisedServe('download', version)) {
-      return
+    this.updater.macStaging.finish()
+    if (this.activeDownload) {
+      this.invalidateActiveAttempt()
     }
-    macStaging.finish()
+    this.nextAttemptId += 1
+    const attempt = createActiveDownload({
+      id: this.nextAttemptId,
+      version,
+      automatic,
+      required,
+      localBuild: feed.source === 'local',
+      pinnedBuild: feed.isPinnedBuild,
+      waitingForPriorTransfer: this.activeNativeDownload !== null
+    })
+    this.activeDownload = attempt
     available.beginDownload(version, automatic)
-    const localBuildDownload = feed.source === 'local'
     beginMacUpdateDownload()
     // Acknowledge acceptance before setup delays progress events so the card responds immediately.
-    const required = teamRules.requires(version)
     status.send({
       state: 'downloading',
       percent: 0,
       version,
       ...(required ? teamRules.requiredStatusFields() : {})
     })
-    const startDownload = async (): Promise<void> => {
-      if (teamRules.hold(version)) {
-        available.endDownload()
-        return
-      }
-      void prestageBunAotRuntimeForUpdate(version)
-      try {
-        prepareElectronUpdaterProxySession()
-        await feed.autoUpdater().downloadUpdate()
-      } catch (err) {
-        available.endDownload()
-        const message = errorMessage(err)
-        if (localBuildDownload) {
-          status.sendLocalBuildError(message)
-        } else {
-          status.sendError(message)
-          if (teamRules.requires(version)) {
-            schedule.scheduleIn(AUTO_UPDATE_RETRY_INTERVAL_MS)
-          }
-        }
-      }
-    }
+    this.armStallTimer(attempt)
+    const runAttempt = () => this.startOrQueueAttempt(attempt)
     // Prepare before download because Squirrel stages on completion unless staging is deferred to install.
-    const preparingStaging = quitTimeInstall.isMacStagingDeferred()
+    const staging = this.updater.quitTimeInstall.isMacStagingDeferred()
       ? null
       : prepareThisProcessShipItStaging()
-    if (preparingStaging) {
-      void preparingStaging.then(startDownload)
-    } else {
-      void startDownload()
+    void (staging ? staging.then(runAttempt) : runAttempt())
+  }
+
+  private startOrQueueAttempt(attempt: ActiveDownload): void {
+    if (!this.isAttemptActive(attempt)) {
+      return
+    }
+    if (this.activeNativeDownload !== null) {
+      attempt.waitingForPriorTransfer = true
+      this.pendingRetry = attempt
+      return
+    }
+    attempt.waitingForPriorTransfer = false
+    void this.launchNativeTransfer(attempt)
+  }
+
+  private drainPendingRetry(): void {
+    const next = this.pendingRetry
+    this.pendingRetry = null
+    if (!next || !this.isAttemptActive(next)) {
+      return
+    }
+    next.waitingForPriorTransfer = false
+    this.armStallTimer(next)
+    void this.launchNativeTransfer(next)
+  }
+
+  private async launchNativeTransfer(attempt: ActiveDownload): Promise<void> {
+    const { feed, available, teamRules } = this.updater
+    if (!this.isAttemptActive(attempt)) {
+      return
+    }
+    if (teamRules.hold(attempt.version)) {
+      this.clearActiveDownload(attempt)
+      available.endDownload()
+      return
+    }
+    void prestageBunAotRuntimeForUpdate(attempt.version)
+    try {
+      prepareElectronUpdaterProxySession()
+      const updater = feed.autoUpdater()
+      const downloadPromise = attempt.token
+        ? updater.downloadUpdate(attempt.token)
+        : updater.downloadUpdate()
+      this.activeNativeDownload = attempt
+      await downloadPromise
+    } catch (err) {
+      if (this.isAttemptActive(attempt)) {
+        this.settleDownloadError(attempt, err)
+      }
+    } finally {
+      if (this.activeNativeDownload === attempt) {
+        this.activeNativeDownload = null
+        this.drainPendingRetry()
+      }
     }
   }
 }
