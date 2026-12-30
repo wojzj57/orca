@@ -15,11 +15,14 @@ import { isTeamUpdatesDisabled, type TeamUpdatePolicy } from '../releases/update
 import type { UpdateCheckResults } from './update-check-results'
 import type { UpdateCheckRun } from './update-check-run'
 import { dailyCheckDelayMs, type UpdateCheckSchedule } from './update-check-schedule'
+import { nextAutoUpdateCheckDelayMs } from '#shared/updater/automatic-update-mode'
+import { FORK_RELEASE_CONFIG } from '../fork-release/fork-release-config'
 import type { UpdateChecks } from './update-checks'
 import type { ForkEntrancePolicy } from './fork-entrance-policy'
 import type { ForkUpdateManager } from '../fork-release/fork-update-manager'
 
 /** What makes Orca check by itself: the daily timer, wake and focus, nudges and policy changes. */
+const FORK_CHECK_INTERVAL_MS = FORK_RELEASE_CONFIG.checkIntervalMs
 export class UpdateCheckMonitors {
   private nudgeCheckTimer: ReturnType<typeof setTimeout> | null = null
   private nudgeCheckInFlight = false
@@ -37,6 +40,7 @@ export class UpdateCheckMonitors {
       nudges: UpdateNudgeCampaign
       fork: ForkUpdateManager
       forkEntrance: ForkEntrancePolicy
+      invalidateActiveDownload?: () => void
     }
   ) {}
 
@@ -106,7 +110,10 @@ export class UpdateCheckMonitors {
       return
     }
     const lastCheck = options?.lastUpdateCheckAt ?? settings.lastCheckAt()
-    const delay = dailyCheckDelayMs(lastCheck)
+    // Fork builds keep their own daily cadence; upstream v1.4.328 shortened the default to six hours.
+    const delay = this.updater.fork.isApplicable()
+      ? nextAutoUpdateCheckDelayMs(lastCheck, Date.now(), FORK_CHECK_INTERVAL_MS)
+      : dailyCheckDelayMs(lastCheck)
     if (delay === 0 || options?.forceImmediate) {
       checks.runInBackground()
       schedule.scheduleIn(AUTO_UPDATE_CHECK_INTERVAL_MS)
@@ -120,7 +127,7 @@ export class UpdateCheckMonitors {
   }
 
   start(options?: { lastUpdateCheckAt?: number | null; forceImmediate?: boolean }): void {
-    const { settings, check, status, schedule, checks } = this.updater
+    const { settings, check, status, schedule, checks, nudges } = this.updater
     watchUpdaterShutdown()
     void this.checkForNudge()
     const checkDailyOnWake = () => {
@@ -131,8 +138,18 @@ export class UpdateCheckMonitors {
       if (
         check.launchPending ||
         status.current.state === 'checking' ||
-        status.current.state === 'downloading'
+        status.current.state === 'downloading' ||
+        (status.current.state === 'downloaded' &&
+          !schedule.isTeamPolicyCheckPending &&
+          !nudges.isAwaitingOutcome)
       ) {
+        return
+      }
+      if (!schedule.isTeamPolicyCheckPending && schedule.isRetryBackoffActive()) {
+        return
+      }
+      // The Fork manager owns its own daily cadence; a wake must not double-check the release feed.
+      if (this.updater.fork.isApplicable()) {
         return
       }
       if (dailyCheckDelayMs(settings.lastCheckAt()) === 0) {
@@ -160,10 +177,19 @@ export class UpdateCheckMonitors {
   }
 
   applyTeamPolicyChange(next: TeamUpdatePolicy | undefined): void {
-    const { settings, schedule, results } = this.updater
+    const { settings, status, schedule, results, teamRules, invalidateActiveDownload } =
+      this.updater
     if (isTeamUpdatesDisabled(next, app.getVersion())) {
       this.updater.forkEntrance.revokeForDisabledTeam()
       results.cancelBackgroundCheck({ includeUserInitiated: true })
+      invalidateActiveDownload?.()
+      if (
+        status.current.state === 'available' ||
+        status.current.state === 'downloading' ||
+        status.current.state === 'downloaded'
+      ) {
+        teamRules.hold(status.pendingInstallVersion(), false)
+      }
       return
     }
     if (!settings.areBackgroundChecksEnabled()) {

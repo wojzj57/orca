@@ -7,7 +7,7 @@ import {
   type SqliteSchemaAccess
 } from '../../sqlite/sqlite-schema-write-floor'
 import { ensureActiveItemLinksTable } from './bot-items-cleanup-holds-read'
-import { ensureItemSlackIntentsTable } from '../bot-item-slack-intent-schema'
+import { ensureItemSlackIntentsTable } from './bot-item-slack-intents'
 import {
   BOT_ITEMS_NEEDS_YOU_ACCOUNTS_INDEX_STEP,
   BOT_ITEMS_PR_WATCH_STEP,

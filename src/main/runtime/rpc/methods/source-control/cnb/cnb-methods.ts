@@ -71,7 +71,10 @@ export const CNB_METHODS = [
     name: 'cnb.getRepositorySession',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbGetRepositorySession,
     handler: (params, context) =>
       orchestratorFor(context.runtime, context).getRepositorySession(params, context.signal)
@@ -80,7 +83,7 @@ export const CNB_METHODS = [
     name: 'cnb.getProjectAccountLocation',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: CnbReadRepository,
     handler: ({ project }, context) => {
       const deps = orchestratorDeps(context.runtime, context)
@@ -96,7 +99,10 @@ export const CNB_METHODS = [
     name: 'cnb.readRepository',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbReadRepository,
     handler: (params, context) =>
       orchestratorFor(context.runtime, context).readRepository(params, context.signal)
@@ -105,7 +111,7 @@ export const CNB_METHODS = [
     name: 'cnb.getCliStatus',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: CnbGetCliStatus,
     handler: (params) => getCnbCliStatus({ location: params.location, force: params.force })
   }),
@@ -113,7 +119,7 @@ export const CNB_METHODS = [
     name: 'cnb.readIssues',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: CnbReadIssues,
     handler: (
       { location, repository, state, page, pageSize, project, keyword, authors, assignees, labels },
@@ -141,7 +147,7 @@ export const CNB_METHODS = [
     name: 'cnb.readPulls',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: CnbReadPulls,
     handler: (
       {
@@ -180,7 +186,10 @@ export const CNB_METHODS = [
     name: 'cnb.readPull',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbReadPull,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -195,7 +204,10 @@ export const CNB_METHODS = [
     name: 'cnb.readPullChecks',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbReadPullChecks,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -210,7 +222,10 @@ export const CNB_METHODS = [
     name: 'cnb.readIssue',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbReadIssue,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -225,7 +240,10 @@ export const CNB_METHODS = [
     name: 'cnb.readIssueComments',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbReadTaskComments,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -240,7 +258,10 @@ export const CNB_METHODS = [
     name: 'cnb.readPullComments',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbReadTaskComments,
     handler: ({ location, repository, number, project }, context) =>
       platformRead(
@@ -255,7 +276,10 @@ export const CNB_METHODS = [
     name: 'cnb.updateTask',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: CnbUpdateTask,
     handler: (params, context) => updateTask(params, context)
   })

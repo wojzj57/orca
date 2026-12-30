@@ -150,7 +150,7 @@ export function FolderWorkspacePrChecksRow({
         />
       </div>
       {expanded ? (
-        <div className="border-t border-border">
+        <div className="border-t border-border empty:hidden">
           {row.provider === 'gongfeng' ? (
             row.gongfengReview && row.repo ? (
               <GongfengReviewChecks

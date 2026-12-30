@@ -15,6 +15,7 @@
     "./scripts/fork-release/fork-build-contract.mjs",
     "./scripts/fork-release/fork-release-policy.mjs",
     "./scripts/fork-release/fork-stable-manifest.mjs",
+    "./scripts/localization/catalog-validation/verify-localization-catalog-sources.mjs",
     "./scripts/native-build/node-addons/native-build-entry.cjs",
     "./scripts/native-build/windows/windows-process-tree-gyp-rebuild.mjs",
     "./scripts/node-server/qualification/node-server-test-paths.mjs",

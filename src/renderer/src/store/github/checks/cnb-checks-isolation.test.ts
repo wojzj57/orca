@@ -21,16 +21,16 @@ it('reads CNB checks anew and exposes no prior checks when the current sign-in f
     }
   }
   const head = '1111111111111111111111111111111111111111'
-  const cacheKey = sourceScopedRepoCacheKey(
-    repo.path,
-    repo.id,
-    prChecksCacheSuffix(7, undefined, head),
-    null,
-    null,
-    'local',
-    null,
-    true
-  )
+  const cacheKey = sourceScopedRepoCacheKey({
+    repoPath: repo.path,
+    repoId: repo.id,
+    suffix: prChecksCacheSuffix(7, undefined, head),
+    settings: null,
+    connectionId: null,
+    executionHostId: 'local',
+    sourceContext: null,
+    hasRepoOwner: true
+  })
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: supplies the state fields read by this action.
   const state = {
     repos: [repo],

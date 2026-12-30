@@ -3,6 +3,42 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.328 — pending merge (2026-12-31)
+
+- Release: `v1.4.328`, id `504016331`, published `2026-12-30T14:57:26Z`,
+  `draft=false`, `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag
+  object `fc8549a79b31e7700a08676bbb39bf47b5bdee08` dereferences to source commit
+  `4f816346f01766765b7f5898dac160e3fed0160a` (`release: v1.4.328`), parent
+  `0f42c87c36bb1fe2a98933eb8898e430a0b2a71c`.
+- Fork `main` at start: `fe42692bfd46bafac392f5690afa2705f95045ef`; compare diverged
+  (ahead 1785 / behind 287), merge-base `79229aa712aa90d10a229679f2868f7a7120b663`;
+  compare `main...34283ef6` = behind (ahead 0 / behind 221), so v1.4.327 was already included.
+- Scale vs merge base: upstream side 1785 commits / 8581 changed files, fork side 287 commits /
+  1519 changed files, 861 both-modified paths; 186 merge conflicts (154 content, 30 add/add,
+  2 modify/delete). Merge commit `8192f59f7e1ac8eacf8b3f50d0c801de13e16471` keeps both
+  histories with hooks isolated per D8; follow-up ordinary commits adapt fork customizations.
+- Independent review: dispatch `ctx_f952d73fa180`, `claude` +
+  `lightbox/hy4-eval.db46495ab794492b[1m]`/max, 7/7 PASS on final HEAD; report
+  `D:/tmp/orca-upgrade-328/review-report.md`. Two blockers found and fixed during review:
+  the fork verified-installer auto-download entrance lost on upstream's rewritten
+  `UpdateDownloads`, and the fork daily check cadence shortened by upstream's new six-hour
+  interval. Non-blocking note N1: 1,483 upstream-deleted fork-only locale keys dropped by D4's
+  key union (132 in en.json); consistent with accepting upstream deletion of dead copy.
+- Author-side gates: `pnpm tc:node` (26,337), `tc:web` (21,509), `tc:cli` (7,145)
+  zero errors; `pnpm check:ratchets`, `verify:rpc-params-catalog`, full localization
+  suite, `node tests/fork/check-fork-contract.mjs` (8 capabilities / 85 anchors), format and
+  oxlint on changed code, fork regression 26 files / 194 tests, `pnpm build:desktop` and
+  Windows x64 `electron-builder --dir` packaging with prepared MSVC x64 environment.
+- Local Windows x64 NSIS installer built (202,934,405 bytes, SHA-256
+  `77d4c7b7f7f54dde50ec7beb2c1bb7a5d63e262c889c84b0ac23d6f5bae821a1`); its fork
+  recovery-payload static verification requires the assembled recovery executable produced by
+  the CI packaging script, so this local installer is evidence only, not a release artifact.
+- D9 registered 3 new retained keys; 5 ratchet baselines pruned shrink-only; two fork-only
+  worker closure budgets widened for upstream's larger v1.4.328 closures.
+- D11 continuation: isolated real silent-install / hidden-launch / Chinese-UI acceptance was not
+  run this round; registered environment exception, not passed.
+- PR / CI run / merge commit / prerelease asset and SHA-256: filled after CI and merge.
+
 ## v1.4.327 — merged via PR #38 (2026-12-30)
 
 - Release: `v1.4.327`, published `2026-12-29T18:19:52Z`, id `502742445`, `draft=false`,

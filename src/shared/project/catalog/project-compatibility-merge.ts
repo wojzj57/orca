@@ -176,7 +176,7 @@ function getHostRepo(
   return null
 }
 
-function getLocalHostRepo(
+export function getLocalHostRepo(
   project: Project,
   reposById: ReadonlyMap<string, readonly Repo[]>
 ): Repo | null {
@@ -201,22 +201,6 @@ export function projectWithLocalHostRepoDisplayName(
     : { ...project, displayName }
 }
 
-// Why: a host's setup response carries only that host's name and repos; keep the local checkout's name and other hosts' ownership.
-export function upsertProjectKeepingLocalName(
-  projects: readonly Project[],
-  project: Project,
-  repos: readonly Repo[]
-): Project[] {
-  const existing = projects.find((entry) => entry.id === project.id)
-  const next = projectWithLocalHostRepoDisplayName(
-    existing ? mergeProjectCompatibilityProject(existing, project) : project,
-    getReposById(repos)
-  )
-  return existing
-    ? projects.map((entry) => (entry.id === project.id ? next : entry))
-    : [...projects, next]
-}
-
 export function mergePreviousProjectMetadata(
   previous: Project,
   current: Project,
@@ -234,10 +218,29 @@ export function mergePreviousProjectMetadata(
   if (localRepo) {
     project.badgeColor = localRepo.badgeColor
   }
-  // Only this desktop's catalog can set or clear its runtime preference.
-  const preference = (hostId === LOCAL_EXECUTION_HOST_ID ? current : previous)
-    .localWindowsRuntimePreference
-  return projectWithLocalRuntimePreference({ ...project, sourceRepoIds }, preference)
+  if (hostId === LOCAL_EXECUTION_HOST_ID) {
+    // Why: localWindowsRuntimePreference belongs to the local host; a local refresh that omits it is authoritative and clears stale renderer state.
+    if ('localWindowsRuntimePreference' in current) {
+      if (current.localWindowsRuntimePreference === undefined) {
+        delete project.localWindowsRuntimePreference
+      } else {
+        project.localWindowsRuntimePreference = current.localWindowsRuntimePreference
+      }
+    } else {
+      delete project.localWindowsRuntimePreference
+    }
+  } else if (previous.localWindowsRuntimePreference !== undefined) {
+    // Why: a remote runtime's local Windows preference must not overwrite the client-local project runtime setting.
+    project.localWindowsRuntimePreference = previous.localWindowsRuntimePreference
+  } else if (localRepo) {
+    // Why: absence is also a local preference: the checkout inherits this device's default (or its WSL share).
+    delete project.localWindowsRuntimePreference
+  }
+  return {
+    ...project,
+    // Why: fetched project metadata can lag repo.list; track ownership to the reconciled repos so removed-host repos don't linger.
+    sourceRepoIds
+  }
 }
 
 export function mergeProjectHostSetupCompatibility(

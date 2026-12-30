@@ -13,6 +13,12 @@ import { createWorktreeWithStartupAgent } from '../../../../agent-launch/startup
 import { notShared, defineMethod } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { buildManagedWorktreeCreateArgs, worktreeCreateRepoSelector } from './worktree-create-args'
+import { isAgentCommand } from '../../callers/agent-command'
+import {
+  creationPlaces,
+  refuseStartInStoppedDistro,
+  removalPlaces
+} from './agent-start-stopped-distro'
 import { resolvePairedCallerHostId } from '../pairing/paired-caller-host-id'
 import { resolveRpcWorkspaceCreatorProvenance } from '../../callers/workspace-creator-context'
 import {
@@ -46,6 +52,7 @@ import { WORKTREE_SET_METHOD } from './worktree-set-method'
 import { WORKTREE_FORGE_REVIEW_BASE_METHOD } from './worktree-forge-review-base-method'
 import { runApprovedCreatedWorktreeSetup } from '../../../workspaces/creation/created-worktree-approved-setup'
 import { worktreeCreateDedupeOptions } from '../../../workspaces/creation/worktree-create-idempotency'
+import { MEMBER_FILTERED } from '../../callers/rpc-method-callers'
 
 function removalSelector(
   worktree: string | { selector: string; runtimeId: string },
@@ -97,7 +104,7 @@ export const WORKTREE_METHODS = [
     name: 'worktree.lineageList',
     ...notShared('workspace'),
     // The Bots section lists the workspaces a bot's workers made from its home.
-    callers: { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: MEMBER_FILTERED },
     params: null,
     handler: async (_params, { runtime }) => ({
       lineage: await runtime.parts.projects.listWorktreeLineage(),
@@ -139,17 +146,23 @@ export const WORKTREE_METHODS = [
         worktreeCreateDedupeOptions(params, context.pairedDeviceId),
         async () => {
           const { runtime } = context
-          const repo = await runtime.showRepo(worktreeCreateRepoSelector(params))
+          const repoSelector = worktreeCreateRepoSelector(params)
+          if (await isAgentCommand(context)) {
+            await refuseStartInStoppedDistro('This worktree would be in', () =>
+              creationPlaces(runtime, repoSelector)
+            )
+          }
+          const repo = await runtime.showRepo(repoSelector)
           const automationProvenance =
             resolveAutomationWorkspaceProvenance({
-              authority: runtime,
+              authority: runtime.parts.commands.automations,
               repoSelector: params.repo,
               repo,
               request: params.automationProvenanceRequest,
               ignoreUnknownAutomation: true
             }) ??
             resolveClientAutomationWorkspaceProvenance({
-              authority: runtime,
+              authority: runtime.parts.commands.automations,
               provenance: params.clientAutomationProvenance
             })
           // Reserve provenance before create for recovery, but release failed reservations so retry is safe.
@@ -262,6 +275,11 @@ export const WORKTREE_METHODS = [
         params.worktree,
         params.hostId
       )
+      if (await isAgentCommand(context)) {
+        await refuseStartInStoppedDistro('This workspace is in', () =>
+          removalPlaces(runtime, params.worktree, resolvedHostId)
+        )
+      }
       const remove = (beforeCallerStop?: BeforeCallerStop) =>
         queueWorkspaceDelete(
           runtime,

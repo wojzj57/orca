@@ -140,11 +140,7 @@ export function installRuntimeRepositoryCommandSurface(
     createFolderWorkspace: groups.createFolderWorkspace.bind(groups),
     getFolderWorkspacePathStatus: groups.getFolderPathStatus.bind(groups),
     updateFolderWorkspace: groups.updateFolderWorkspace.bind(groups),
-    deleteFolderWorkspace: (id, opts) =>
-      groups.deleteFolderWorkspace(id, {
-        ...opts,
-        assertNoLiveChildWorker: workspaces.assertNoLiveChildWorker.bind(workspaces)
-      }),
+    deleteFolderWorkspace: groups.deleteFolderWorkspace.bind(groups),
     scanNestedRepos: nested.scan.bind(nested),
     importNestedRepos: nested.import.bind(nested),
     browseServerDir: server.browseDirectory.bind(server),

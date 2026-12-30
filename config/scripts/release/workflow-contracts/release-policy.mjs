@@ -5,7 +5,8 @@ import {
   DESKTOP_STABLE_TAG as STABLE_TAG,
   MOBILE_TAG,
   isAgentStateRulesTag,
-  isForkWindowsReleaseTag
+  isForkWindowsReleaseTag,
+  isWslHostsPolicyTag
 } from '../versioning/release-tag-patterns.mjs'
 
 const FORK_OWNER = 'wojzj57'
@@ -13,9 +14,14 @@ const FORK_OWNER = 'wojzj57'
 const BOT_LOGIN = 'github-actions[bot]'
 const BOT_EMAIL = '41898282+github-actions[bot]@users.noreply.github.com'
 
-// Bot-authored rules prereleases need separate policy because updater follows Latest, which prereleases cannot become.
+// Bot-authored rules and policy prereleases need separate policy because updater follows Latest, which prereleases cannot become.
 export function isPrereleaseTag(tag) {
-  return RC_TAG.test(tag) || MOBILE_TAG.test(tag) || isAgentStateRulesTag(tag)
+  return (
+    RC_TAG.test(tag) ||
+    MOBILE_TAG.test(tag) ||
+    isAgentStateRulesTag(tag) ||
+    isWslHostsPolicyTag(tag)
+  )
 }
 
 export function compareStableTags(left, right) {

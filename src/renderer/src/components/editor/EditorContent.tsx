@@ -261,6 +261,7 @@ export function EditorContent({
             showTableOfContents={showMarkdownTableOfContents}
             onCloseTableOfContents={onCloseMarkdownTableOfContents}
             markdownAnnotationsEnabled={markdownAnnotationsEnabled}
+            focusPane={{ file: activeFile, viewStateId: viewStateScopeId }}
             {...markdownDocuments.previewProps}
           />
         </MarkdownPreviewSizeGate>

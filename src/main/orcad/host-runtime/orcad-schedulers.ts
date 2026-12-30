@@ -17,9 +17,10 @@ export function startOrcadSchedulers(
   runtime: OrcaRuntimeService,
   store: Store,
   usage: OrcadUsageClients,
-  registerCleanup: (cleanup: () => void) => void
+  registerCleanup: (cleanup: () => void) => void,
+  onTelemetryTick?: () => unknown
 ): { automations: AutomationService } {
-  const automations = startOrcadAutomations(runtime, store, usage, registerCleanup)
+  const automations = startOrcadAutomations(runtime, store, usage, registerCleanup, onTelemetryTick)
   const cleanupRunner = startupAllowsReplayCapableWork('workspaceCleanupRunner')
     ? startWorkspaceCleanupRunner(runtime, store)
     : null

@@ -23,6 +23,7 @@ import { UpdateNudgeCampaign } from './nudges/update-nudge-campaign'
 import { ReleaseFeedPin } from './releases/release-feed-pin'
 import { UpdateFeed } from './releases/update-feed'
 import { ForkUpdateManager } from './fork-release/fork-update-manager'
+import { runVerifiedForkUpdateDownload } from './fork-release/fork-update-download'
 import { updaterShutdownSignal } from './lifecycle/updater-setup-registration'
 
 export type UpdaterCollaborators = ReturnType<typeof createUpdaterCollaborators>
@@ -45,7 +46,20 @@ export function createUpdaterCollaborators() {
     onCheckComplete: () => schedule.recordCompletedCheck(),
     schedule: (delayMs) => schedule.scheduleIn(delayMs),
     autoDownloadEnabled: () => settings.isAutomaticDownloadAndInstallEnabled(),
-    onAutoDownload: () => downloads.download()
+    onAutoDownload: () => {
+      if (fork.isApplicable()) {
+        void runVerifiedForkUpdateDownload(fork, feed.autoUpdater(), {
+          getStatus: () => status.current,
+          sendStatus: (next) => status.send(next),
+          setAvailableVersion: (version) => available.offer(version),
+          isDownloadInFlight: () => available.isDownloadInFlight,
+          setDownloadInFlight: (value) =>
+            value ? available.beginDownload(available.version ?? '', true) : available.endDownload()
+        })
+        return
+      }
+      downloads.download()
+    }
   })
   const check = new UpdateCheckRun({
     feed,
@@ -73,7 +87,8 @@ export function createUpdaterCollaborators() {
     check,
     status,
     schedule,
-    fork
+    fork,
+    onWithdraw: () => downloads.invalidateActiveAttempt()
   })
   const handoff = new InstallHandoff()
   const macStaging = new MacStagingWatch(status)
@@ -143,7 +158,8 @@ export function createUpdaterCollaborators() {
     teamRules,
     nudges,
     fork,
-    forkEntrance
+    forkEntrance,
+    invalidateActiveDownload: () => downloads.invalidateActiveAttempt()
   })
   forkEntrance.connectMonitors(monitors)
   fork.onIdentityReadFailed = () => checks.noteForkIdentityRetry()
@@ -195,7 +211,6 @@ export function createUpdaterCollaborators() {
   })
   const downloads = new UpdateDownloads({
     settings,
-    fork,
     feed,
     available,
     check,
@@ -207,7 +222,8 @@ export function createUpdaterCollaborators() {
     macStaging,
     handoff,
     preparation,
-    installs
+    installs,
+    recheck: (options) => checks.checkFromMenu(options)
   })
 
   return {

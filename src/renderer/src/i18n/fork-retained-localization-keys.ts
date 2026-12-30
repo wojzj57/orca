@@ -257,5 +257,8 @@ export const FORK_RETAINED_LOCALIZATION_KEYS = [
   'featureWall.tiles.tile10.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
   'featureWall.tiles.tile11.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
   'featureWall.tiles.tile12.title', // fork-only: upstream v1.4.327 removed/rewrote the call site; fork copy kept per D4
-  'sidebarPill.restart' // fork-only: upstream v1.4.327 removed the ready pill; fork copy kept per D4
+  'sidebarPill.restart', // fork-only: upstream v1.4.327 removed the ready pill; fork copy kept per D4
+  'browser.import.result.passwordsCount', // fork-only: upstream v1.4.328 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.browser.pane.BrowserToolbarMenu.c5f0e4d3b2a1', // fork-only: upstream v1.4.328 removed/rewrote the call site; fork copy kept per D4
+  'auto.components.browser.pane.BrowserToolbarMenu.d6a1f5e4c3b2' // fork-only: upstream v1.4.328 removed/rewrote the call site; fork copy kept per D4
 ] as const

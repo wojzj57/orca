@@ -14,6 +14,7 @@ export function useChecksPanelCreatedReview({
   reviewActions
 }: Pick<ChecksPanelGroups, 'review' | 'polling' | 'reviewActions'>) {
   const { fetchHostedReviewForBranch, updateWorktreeMeta } = appStoreActions
+
   const {
     fallbackGitHubPRNumber,
     linkedAzureDevOpsPR,

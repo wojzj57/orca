@@ -239,7 +239,10 @@ export const GIT_METHODS = [
     name: 'git.commitIdentity',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: WorktreeSelector,
     handler: (params, { runtime }) => runtime.readRuntimeGitCommitIdentity(params.worktree)
   }),

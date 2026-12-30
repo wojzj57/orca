@@ -29,6 +29,7 @@ export class TeamUpdateRules {
       status: UpdateStatusPublisher
       schedule: UpdateCheckSchedule
       fork: ForkUpdateManager
+      onWithdraw?: () => void
     }
   ) {}
 
@@ -70,13 +71,14 @@ export class TeamUpdateRules {
     if (this.allows(version)) {
       return false
     }
-    const { feed, available, check, status, schedule } = this.updater
+    const { feed, available, check, status, schedule, onWithdraw } = this.updater
     if (this.updater.fork.isApplicable()) {
       this.updater.fork.clearTrustedCandidate()
     }
     if (feed.loadedUpdater) {
       feed.loadedUpdater.autoInstallOnAppQuit = false
     }
+    onWithdraw?.()
     check.stop()
     available.clear()
     feed.restoreRelease()
