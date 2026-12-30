@@ -244,7 +244,6 @@ export function UpdateErrorCardContent({
               className={`${hasActions ? 'pt-2 ' : ''}text-xs leading-relaxed ${
                 footnote.tone === 'destructive' ? 'text-destructive' : 'text-muted-foreground'
               }`}
-
             >
               {footnote.text}
             </p>

@@ -185,7 +185,6 @@ export function FolderWorkspacePrChecksRow({
               detailsStickySurface="card"
             />
           )}
-
         </div>
       ) : null}
     </div>
