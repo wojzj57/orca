@@ -216,10 +216,6 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
 const appId = 'com.stablyai.orca'
-const featureWallResources = {
-  from: 'resources/onboarding/feature-wall',
-  to: 'onboarding/feature-wall'
-}
 // Freshness checks need immutable build identity, not skill bytes or runtime network access.
 const skillFreshnessResources = {
   from: 'resources/skills',
@@ -461,7 +457,7 @@ module.exports = {
     '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}',
     '!{.env,.env.*,.npmrc,pnpm-lock.yaml}',
     '!tsconfig.json',
-    // Feature media is read from process.resourcesPath via extraResources; exclude duplicate sources.
+    // Only the READMEs show this media.
     '!resources/onboarding/feature-wall/**',
     '!resources/skills/**',
     '!resources/native-chat-visuals/**',
@@ -1043,8 +1039,7 @@ module.exports = {
       ...(isWindowsX64ForkRelease ? [{ from: FORK_IDENTITY_SOURCE, to: FORK_IDENTITY_FILE }] : []),
       // Independent recovery entry: outside app.asar, user data and the updater cache, so a
       // damaged main program cannot take the offline rollback UI with it.
-      ...(isWindowsX64ForkRelease ? orcabRecoveryExtraResources() : []),
-      featureWallResources
+      ...(isWindowsX64ForkRelease ? orcabRecoveryExtraResources() : [])
     ]
   },
   nsis: {
@@ -1126,8 +1121,7 @@ module.exports = {
       {
         from: 'native/menu-bar-macos/.build/release/Orca Menu Bar.app',
         to: 'Orca Menu Bar.app'
-      },
-      featureWallResources
+      }
     ],
     // macOS 26 UNUserNotificationCenter aborts helpers launched from Resources; execute from Contents/MacOS (#7929).
     extraFiles: [
@@ -1230,8 +1224,7 @@ module.exports = {
       {
         from: 'native/linux-launcher-badge/launcher-badge.py',
         to: 'linux-launcher-badge/launcher-badge.py'
-      },
-      featureWallResources
+      }
     ],
     // Keep local artifacts aligned with the release pipeline.
     target: ['AppImage', 'deb', 'rpm'],

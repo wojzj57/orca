@@ -15,7 +15,6 @@ export function installCommandSurfaces(
   {
     host,
     catalog,
-    events,
     input,
     browser,
     startupPrompts,
@@ -48,11 +47,7 @@ export function installCommandSurfaces(
       host.store,
       host.inputs.applySessionSearchSettings
     ),
-    clientEvents: events.clientEvents,
     nativeChatDraftResolutions: startupPrompts.nativeChatDraftResolutions,
-    subscriptions: events.subscriptions,
-    mobileNotifications: events.mobileNotifications,
-    promptSettlements: events.promptSettlements,
     accounts: host.accounts,
     mobileSpeechOwners: commands.mobileSpeechOwners,
     browserDrivers: browser.browserDrivers,

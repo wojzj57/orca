@@ -43,7 +43,7 @@ export function createBackendWindowTitles(
   deps: BackendWindowTitlesDeps
 ): BackendWindowTitlesPublisher {
   const { runtime, store, send } = deps
-  const own = runtime.windowOwnership
+  const own = runtime.parts.window.windowOwnership
   const followMain =
     process.platform === 'win32' &&
     process.arch === 'x64' &&

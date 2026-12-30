@@ -45,7 +45,7 @@ export function forgetAgyLogin(
 ): void {
   noteAgyLoginChanged()
   if (options?.signedIn) {
-    const settings = runtime.requireStore().getSettings()
+    const settings = runtime.parts.host.requireStore().getSettings()
     const antigravityChatAuth = settings.antigravityChatAuth
     if (savedChatAuthUsesAgyLogin(antigravityChatAuth)) {
       noteAntigravityAgySignedIn(
@@ -84,8 +84,8 @@ export async function syncAntigravityUsageAfterAccountMutation(
   target: AntigravityAccountTarget,
   usageMenu = false
 ): Promise<void> {
-  await runtime
-    .getUsageRateLimits?.()
+  await runtime.parts.host.accounts
+    .usageRateLimits()
     ?.syncAntigravityAccountsSnapshot(target, {
       refreshIfActiveChanged: true,
       ...(usageMenu ? { origin: 'usage-menu' as const } : {})
@@ -97,8 +97,8 @@ export async function refreshAntigravityUsageAfterSignIn(
   runtime: OrcaRuntimeService,
   outgoingAccountId: string | null
 ): Promise<void> {
-  await runtime
-    .getUsageRateLimits?.()
+  await runtime.parts.host.accounts
+    .usageRateLimits()
     ?.refreshForAntigravityAccountChange(
       { runtime: 'host', wslDistro: null },
       outgoingAccountId ? { outgoingAccountId } : undefined

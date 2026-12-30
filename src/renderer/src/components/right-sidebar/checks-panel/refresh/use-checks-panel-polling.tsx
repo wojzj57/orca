@@ -94,6 +94,15 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
     read: ReturnType<typeof fetchGitLabMRDetailsForChecks>
   } | null>(null)
 
+  const { stateRequestKey } = groups.activeRead
+  useEffect(() => {
+    // Leaving a review invalidates its read even if the next review never starts one.
+    if (latestGitLabReadRef.current?.key !== stateRequestKey) {
+      latestGitLabReadRef.current = null
+      sameFlushGitLabReadRef.current = null
+    }
+  }, [stateRequestKey])
+
   const fetchGitLabDetails = useCallback(
     async ({
       mrNumberOverride,
@@ -147,12 +156,15 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
       if (commitAsCurrent) {
         asyncResultKeyRef.current = requestKey
       }
-      const loadingGeneration = gitLabDetailsLoadingGenerationRef.current + 1
-      gitLabDetailsLoadingGenerationRef.current = loadingGeneration
+      const request = { key: requestKey }
+      latestGitLabReadRef.current = request
+      const ownsRead = (): boolean =>
+        latestGitLabReadRef.current === request && isCurrentAsyncResult(requestKey)
+      const canPublish = (): boolean => ownsRead() && isRequestCurrent?.() !== false
       setChecksLoading(true)
       setCommentsLoading(true)
       const reportGitLabError = (err: unknown): void => {
-        if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
+        if (!canPublish()) {
           return
         }
         if (!isWslDistroNotRunningRefusal(err)) {
@@ -188,7 +200,7 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
               })
             }
             const details = await read
-            if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
+            if (!canPublish()) {
               return
             }
             if (details === null) {
@@ -217,10 +229,7 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
           }
         },
         () => {
-          if (
-            gitLabDetailsLoadingGenerationRef.current === loadingGeneration &&
-            isCurrentAsyncResult(requestKey)
-          ) {
+          if (ownsRead()) {
             setChecksLoading(false)
             setCommentsLoading(false)
           }

@@ -16,7 +16,7 @@ import { clearDetectedTitleRows, detectedTitleRow } from './detected-worktree-ti
 
 /** Main holds no claims. Read its own saved view, never a focused secondary window. */
 export function mainWorkspaceTitle(runtime: OrcaRuntimeService): string {
-  const ownership = runtime.windowOwnership
+  const ownership = runtime.parts.window.windowOwnership
   const current = ownership.activeWorkspaceOf(MAIN_WINDOW_KEY)
   if (!current || current.workspaceKey === FLOATING_TERMINAL_WORKTREE_ID) {
     detectedTitleRow(runtime, null)
@@ -31,7 +31,7 @@ export function mainWorkspaceTitle(runtime: OrcaRuntimeService): string {
     runtime,
     hostId === LOCAL_EXECUTION_HOST_ID ? workspaceKey : null
   )
-  const store = runtime.requireStore()
+  const store = runtime.parts.host.requireStore()
   const scope = parseWorkspaceKey(workspaceKey)
   if (scope?.type === 'folder') {
     const folder = store.getFolderWorkspace?.(scope.folderWorkspaceId)
