@@ -3,7 +3,7 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
-## v1.4.327 — sync in progress (2026-12-30)
+## v1.4.327 — merged via PR #38 (2026-12-30)
 
 - Release: `v1.4.327`, published `2026-12-29T18:19:52Z`, id `502742445`, `draft=false`,
   `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag object
@@ -71,6 +71,26 @@ release asset + SHA-256 | outcome.
 - Windows x64 NSIS local packaging: 283,713,531 bytes, SHA-256
   `80e8afbf4f306c756b76003f9181c26f3204ccf7ad9ac4de5166c99addc90b5b`, unsigned, inert feed,
   `verify-windows-installer-archive` OK on 5,898 NSIS payload files.
+- PR [#38](https://github.com/wojzj57/orca/pull/38) head
+  `773fdc5cef9f58e013ff7ac6a90ac2d2cfe9890b` merged as Merge Commit
+  `0e0e1785e19025b9eddcfe3143b9058db9d0b002` at `2026-12-30T06:22:43Z` (parents
+  `5f5415457b", `773fdc5cef9`); CI run `52688537609` (`PR checks passed`SUCCESS, 76 pass / 11 skipping, all 32 test shards, package (windows), package tests (windows),
+  ratchets, static analysis, code quality and typecheck). Incremental ordinary-push fixes:`f0a6d277c28`, `cadab8a6361`, `cae63031ee2`, `e961d404362`,
+  `1efb6fe1846`, `108f694fc86`, `93ccbd0d090`, `7e2f8f8ac7b`,
+  `773fdc5cef9`. The PR description gained the required Problem/Performance sections;
+  format, cast-gate and fork-only narrow-runtime fixture findings were fixed by ordinary pushes
+  and re-checked. macOS runner cancellations and one changed-e2e UI timeout were rerun, no
+  required check was bypassed or exempted.
+- [v1.4.327-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.327-a1), id
+  `503531661`, published `2026-12-30T06:43:17Z`,
+  `target_commitish=0e0e1785e19025b9eddcfe3143b9058db9d0b002` (the same merge commit),
+  run `52694126417` (4/4 jobs success: plan, Windows x64 NSIS build, installer/provenance
+  verification, a-series publication). Only asset `orca-windows-setup.exe`, 283,709,221
+  bytes. SHA-256 `269f3de9191caad4ecad4856b2515731f208c483258069aa77bec0f568e2f726` identical
+  in the GitHub asset digest, Release body's Installer SHA-256 and the downloaded installer's
+  computed hash; `verify-windows-installer-archive` OK on 5,898 NSIS payload files.
+  Unsigned, `Public updates: disabled`, inert feed; no stable promotion, no public b release.
+
 - Registered environment exception (D11 continuation): local isolated real silent-install /
   hidden-launch / Chinese-UI acceptance could not run on this machine. `/S /D=` EXIT=2 in two
   approaches (plain isolated directory; isolated `USERPROFILE`/`APPDATA`/`LOCALAPPDATA`/`TEMP`)

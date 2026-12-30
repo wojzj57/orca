@@ -24,8 +24,13 @@ public repo; this file records only verifiable identifiers and outcomes.
   `5f5415457b79eca272b16927fb422d2c6397a6f3` (fork main) and
   `34283ef696c52425cdcc9b72a966585890ca8aef` (upstream release); hooks isolated per D8.
   Follow-ups `f0a6d277c28` (contract adaptations, D9 registrations, upstream baseline rows)
-  and `cadab8a6361` (react-compiler baseline prune). PR/CI/merge links are appended after
-  delivery.
+  and `cadab8a6361` (react-compiler baseline prune), followed by ordinary-push CI fixes
+  `e961d404362`, `1efb6fe1846`, `108f694fc86`, `93ccbd0d090`, `7e2f8f8ac7b` and
+  `773fdc5cef9`. [PR #38](https://github.com/wojzj57/orca/pull/38) head
+  `773fdc5cef9f58e013ff7ac6a90ac2d2cfe9890b` merged as Merge Commit
+  `0e0e1785e19025b9eddcfe3143b9058db9d0b002` at `2026-12-30T06:22:43Z`; CI run
+  `52688537609` (`PR checks passed` SUCCESS, 76 pass / 11 skipping, all 32 test shards,
+  package windows, ratchets, static analysis, code quality, typecheck).
 
 ## Decisions (item 72, e4917)
 
@@ -75,6 +80,18 @@ unsigned, inert feed), `verify-windows-installer-archive` OK on 5,898 NSIS paylo
 v1.4.323 round's real install/UI PASS, this round's independent review 7/7 PASS and all local
 gates. Scoped to this machine state; no ratchet, verifier, CI workflow, release-policy change
 or exemption label, no CI-gate bypass.
+
+## Prerelease
+
+- [v1.4.327-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.327-a1), id `503531661`,
+  published `2026-12-30T06:43:17Z`,
+  `target_commitish=0e0e1785e19025b9eddcfe3143b9058db9d0b002` (the same merge commit),
+  run `52694126417` (4/4 jobs success). Only asset `orca-windows-setup.exe`, 283,709,221 bytes;
+  GitHub asset digest, Release body's Installer SHA-256 and the downloaded installer's computed
+  SHA-256 are all
+  `269f3de9191caad4ecad4856b2515731f208c483258069aa77bec0f568e2f726`.
+  `verify-windows-installer-archive` OK on 5,898 NSIS payload files. Unsigned,
+  `Public updates: disabled`, inert feed; no stable promotion, no public b release.
 
 # v1.4.326 sync evidence
 
