@@ -1,4 +1,33 @@
-# v1.4.327 sync evidence
+# v1.4.328 sync evidence
+
+Companion to [sync-log.md](./sync-log.md) for the 2026-12-31 desktop stable sync; v1.4.327 evidence follows below.
+
+## Locked release and source
+
+- Release v1.4.328, id 504016331, published 2026-12-30T14:57:26Z, draft=false, prerelease=false.
+- Annotated tag fc8549a79b31e7700a08676bbb39bf47b5bdee08 -> source commit 4f816346f01766765b7f5898dac160e3fed0160a; parent 0f42c87c36bb1fe2a98933eb8898e430a0b2a71c.
+- Fork main before fe42692bfd46bafac392f5690afa2705f95045ef; merge base 79229aa712aa90d10a229679f2868f7a7120b663; diverged (ahead 1785 / behind 287). 861 both-modified paths, 186 conflicts. Independently reviewed by claude + lightbox/hy4-eval.db46495ab794492b[1m]/max (7/7 PASS).
+
+## Merge, PR, CI, release
+
+- Merge commit 8192f59f7e1ac8eacf8b3f50d0c801de13e16471 (parents fork main and locked source); follow-up ordinary commits through dfe14def248.
+- PR #40 head dfe14def248e6903ef4944542aa1143105a7399f merged as Merge Commit 5f051de5042094ed6d8d3a741c6e2e52a7903651 at 2026-12-30T21:24:53Z; CI run 52833571579 (PR checks passed SUCCESS on attempt 2).
+- v1.4.328-a1, id 504552221, published 2026-12-30T21:41:34Z, target_commitish = the merge commit, run 52843034654 (4/4 jobs). Only asset orca-windows-setup.exe, 284,851,220 bytes, unsigned, inert feed. SHA-256 8eb04da31216bbf1218710bedde8237f9de032fc4a19312f0b17b0684845f2f6 identical in the asset digest, Release body and downloaded installer.
+
+## Gates
+
+| Gate | Result |
+| ---- | ------ |
+| node tests/fork/check-fork-contract.mjs | 8 capabilities, 85 anchors |
+| pnpm tc:node / tc:web / tc:cli | 26,336 / 21,509 / 7,157 files, zero errors |
+| pnpm check:ratchets, verify:rpc-params-catalog | pass (shrink-only baselines) |
+| localization suite (9 verifiers) | pass, 0 named nowhere in source |
+| fork regression suites | 26 files / 194 tests; 24 files / 198 tests; 27 bot-item files / 142 tests |
+| independent review | 7/7 PASS (claude + lightbox/hy4-eval.db46495ab794492b[1m]/max); report D:/tmp/orca-upgrade-328/review-report.md |
+| pnpm build:desktop, Windows x64 --dir packaging | pass with prepared MSVC x64 environment |
+| isolated install/launch/UI | D11 continuation environment exception, NOT passed |
+
+## v1.4.327 sync evidence
 
 Companion to [sync-log.md](./sync-log.md) for the 2026-12-30 desktop stable sync. Evidence
 files (review report, check outputs, install-attempt logs, packaging logs) are kept outside the
