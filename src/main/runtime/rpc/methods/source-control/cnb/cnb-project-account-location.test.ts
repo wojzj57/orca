@@ -15,17 +15,25 @@ it('resolves a paired project account from its owning runtime without a Git remo
     callerScope: { kind: 'runtime-paired', grants: [] },
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this handler only reads this runtime's repository and runtime-settings stores.
     runtime: {
-      requireStore: () => ({
-        getRepos: () => [repo],
-        getProjects: () => [
-          {
-            id: 'project',
-            sourceRepoIds: [repo.id],
-            localWindowsRuntimePreference: { kind: 'wsl', distro: 'Ubuntu', git: 'windows-host' }
-          }
-        ],
-        getSettings: () => ({ localWindowsRuntimeDefault: { kind: 'windows-host' } })
-      })
+      parts: {
+        host: {
+          requireStore: () => ({
+            getRepos: () => [repo],
+            getProjects: () => [
+              {
+                id: 'project',
+                sourceRepoIds: [repo.id],
+                localWindowsRuntimePreference: {
+                  kind: 'wsl',
+                  distro: 'Ubuntu',
+                  git: 'windows-host'
+                }
+              }
+            ],
+            getSettings: () => ({ localWindowsRuntimeDefault: { kind: 'windows-host' } })
+          })
+        }
+      }
     } as unknown as RpcContext['runtime']
   }
   const method = eraseRpcMethods(CNB_METHODS).find(
