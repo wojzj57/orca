@@ -3,7 +3,7 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
-## v1.4.328 — pending merge (2026-12-31)
+## v1.4.328 — merged via PR #40 (2026-12-31)
 
 - Release: `v1.4.328`, id `504016331`, published `2026-12-30T14:57:26Z`,
   `draft=false`, `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag
@@ -37,7 +37,22 @@ release asset + SHA-256 | outcome.
   worker closure budgets widened for upstream's larger v1.4.328 closures.
 - D11 continuation: isolated real silent-install / hidden-launch / Chinese-UI acceptance was not
   run this round; registered environment exception, not passed.
-- PR / CI run / merge commit / prerelease asset and SHA-256: filled after CI and merge.
+- PR [#40](https://github.com/wojzj57/orca/pull/40) head `dfe14def248e6903ef4944542aa1143105a7399f` merged as Merge Commit
+  `5f051de5042094ed6d8d3a741c6e2e52a7903651` at `2026-12-30T21:24:53Z`; CI run
+  `52833571579` (attempt 2: `PR checks passed` SUCCESS, all 32 test shards, package (windows),
+  package tests (windows), static analysis, code quality, typecheck, ratchets, localization and
+  generated files, cross-version wire compatibility, fork customization contract). macOS runner
+  capacity and round-trip failures were outside the `PR checks passed` aggregate; one ratchets
+  job failed on a git promisor-fetch infra error and passed on rerun.
+- [v1.4.328-a1](https://github.com/wojzj57/orca/releases/tag/v1.4.328-a1), id `504552221`,
+  published `2026-12-30T21:41:34Z`, `target_commitish` = the merge commit
+  `5f051de5042094ed6d8d3a741c6e2e52a7903651` (same source commit; lightweight tag points to it),
+  run `52843034654` (4/4 jobs success: plan, Windows x64 NSIS build, installer/provenance
+  verification, a-series publication). Only asset `orca-windows-setup.exe`, 284,851,220 bytes.
+  SHA-256 `8eb04da31216bbf1218710bedde8237f9de032fc4a19312f0b17b0684845f2f6` identical in the
+  GitHub asset digest, the Release body's Installer SHA-256 and the downloaded installer's
+  computed hash; unsigned, `Public updates: disabled`, inert feed; no stable promotion, no public
+  b release.
 
 ## v1.4.327 — merged via PR #38 (2026-12-30)
 
