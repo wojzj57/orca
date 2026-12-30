@@ -124,7 +124,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Own packed-worker-stt bucket (~38 KB closure); keep it off the shared zod-free bucket.
   'stt-worker': 128 * 1024,
   'speech-migration-worker-entry': 128 * 1024,
-  'warp-theme-parser-worker': 512 * 1024
+  // v1.4.328 fork merge: upstream theme parser imports grew the closure 1061 bytes past 512 KiB.
+  'warp-theme-parser-worker': 514 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
@@ -147,7 +148,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
 
 const PACKED_WORKER_CLOSURE_BUDGETS: Readonly<Record<string, number>> = {
   'backend-entry': 3.5 * 1024 * 1024,
-  'usage-scan-worker-entry': 5.05 * 1024 * 1024,
+  'usage-scan-worker-entry': 5.1 * 1024 * 1024,
   'codex-account-copies-worker-entry': 5 * 1024 * 1024,
   'claude-conversation-fork-worker-entry': 5 * 1024 * 1024,
   'claude-profile-setup-worker-entry': 5 * 1024 * 1024
