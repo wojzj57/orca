@@ -31,7 +31,7 @@ export function orchestratorDeps(
   context: RpcContext
 ): CnbOrchestratorDeps {
   return {
-    store: runtime.requireStore(),
+    store: runtime.parts.host.requireStore(),
     resolveCliCandidate: resolveCnbCliCandidate,
     resolveCliEligibility: resolveCnbCliEligibility,
     endpointIsEnvironment: () => context.callerScope?.kind === 'runtime-paired'

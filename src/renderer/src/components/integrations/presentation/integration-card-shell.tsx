@@ -31,7 +31,7 @@ export function IntegrationCardShell(props: {
   const panelId = useId()
   const shellClass = useIntegrationCardShellClass(props.className)
   const status = props.checking ? (
-    <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" />
+    <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground" />
   ) : (
     <span
       className={cn(

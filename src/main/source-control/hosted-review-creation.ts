@@ -48,6 +48,7 @@ export type HostedReviewCreationEligibilityInput = Omit<
   executionHostId: ExecutionHostId
   // Create enforces submitted base; renderer preview may correct a local-only parent.
   enforceBaseOnRemote?: boolean
+  savedBases?: readonly (string | undefined)[]
 } & HostedReviewExecutionOptions
 
 async function prepareHostedReview(
@@ -158,14 +159,14 @@ export async function getHostedReviewCreationEligibility(
     : null
   const candidateBase = baseProbe?.ref ?? null
   const candidateBaseOnRemote = baseProbe?.onRemote === true
-  let defaultBaseRef: string | null
-  if (candidateBase && candidateBaseOnRemote) {
-    defaultBaseRef = candidateBase
-  } else {
-    const repoDefaultBaseRef = await getDefaultBaseRef(args.repoPath, args.executionHostId, args)
-    defaultBaseRef = repoDefaultBaseRef ?? candidateBase
-  }
-  const baseBranch = defaultBaseRef ? normalizeHostedReviewBaseRef(defaultBaseRef) : null
+  const repoDefault =
+    candidateBase && candidateBaseOnRemote
+      ? null
+      : await getDefaultBaseRef(args.repoPath, args.executionHostId, args)
+  const defaultBaseRef = repoDefault?.refName ?? candidateBase
+  const baseBranch =
+    repoDefault?.localBranchName ??
+    (candidateBase ? normalizeHostedReviewBaseRef(candidateBase) : null)
   const { review, lookupFailed, sourceBranch, gongfengBlocked, gongfengForm, reviewLookupOutcome } =
     await lookupHostedReviewForCreation(args, provider, branch, baseBranch, requestedBase)
   const baseResult = {

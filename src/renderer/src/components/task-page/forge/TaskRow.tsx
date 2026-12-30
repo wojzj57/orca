@@ -11,10 +11,10 @@ import {
   GITHUB_PR_TASK_GRID_CLASS,
   GITHUB_TASK_GRID_CLASS,
   GITHUB_TASK_STICKY_ID_CELL_CLASS,
-  GITHUB_TASK_STICKY_TITLE_CELL_CLASS,
-  formatRelativeTime
+  GITHUB_TASK_STICKY_TITLE_CELL_CLASS
 } from '../task-page-source-context'
 import { TaskRowActions } from './TaskRowActions'
+import { RelativeTimeLabel } from '@/components/relative-time-label'
 
 export type ForgeTaskRowManagement = {
   assignees?: React.ReactNode
@@ -196,7 +196,7 @@ export function ForgeTaskRow({
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="flex items-center text-[11px] text-muted-foreground">
-              {formatRelativeTime(updatedAt)}
+              <RelativeTimeLabel at={updatedAt} />
             </div>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>

@@ -1,4 +1,4 @@
-import { parse } from 'semver'
+import parse from 'semver/functions/parse'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { compareForkBVersions } from '#shared/updater/fork-release-update-policy'
 import {

@@ -41,6 +41,8 @@ import {
 } from '../../../../../shared/rpc-contract/projects/repo-params'
 import { RepoAddRemote } from '../../../../../shared/rpc-contract/ssh/ssh-params'
 import { teammateWorkspaceLists } from '../../../../bots/team-share/teammate-workspace-view'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+
 export const REPO_METHODS = [
   defineMethod({
     name: 'repo.list',
@@ -132,7 +134,7 @@ export const REPO_METHODS = [
     ...notShared('workspace'),
     callers: { phone: 'refused', teammate: 'refused' },
     params: RepoAddRemote,
-    handler: async (params, context) => ({
+    handler: async (params, context): Promise<RpcResultByMethod['repo.addRemote']> => ({
       repo: projectRepoVisibilityForClient(await context.runtime.addSshRepo(params), context)
     })
   }),

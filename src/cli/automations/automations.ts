@@ -1,8 +1,5 @@
-import type {
-  Automation,
-  AutomationUpdateInput
-} from '../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../shared/automations/history/automation-run'
+import type { AutomationUpdateInput } from '../../shared/automations/automation-definition'
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import type { WorkspaceRunContext } from '../../shared/work-items/task-source-context'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
@@ -11,7 +8,6 @@ import {
   formatAutomationRun,
   formatAutomationShow,
   printAutomationResult,
-  type AutomationListPayload,
   type AutomationShowPayload
 } from './automation-format'
 import { formatAutomationRuns, formatAutomationRunsPage } from './automation-runs-format'
@@ -63,7 +59,7 @@ import {
   getBotTargetEditFlags,
   getBotTargetFlags
 } from './automation-bot-create'
-import { findBot } from '../bots/bot'
+import { findBot } from '../bots/bot-client'
 import { writeStdoutLine } from '../output/stdout-line'
 import { printSavedAutomation } from '../webhooks/webhooks'
 import {
@@ -105,7 +101,7 @@ async function resolveAutomationMutationState(
   client: Parameters<CommandHandler>[0]['client'],
   id: string
 ): Promise<AutomationShowPayload> {
-  const result = await client.call<AutomationShowPayload>('automation.show', { id })
+  const result = await client.call('automation.show', { id })
   return result.result
 }
 
@@ -113,11 +109,11 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
   ...AUTOMATION_EVENT_TRIGGER_HANDLERS,
   ...AUTOMATION_RUN_CANCEL_HANDLERS,
   'automations list': async ({ client, json }) => {
-    const listed = await client.call<AutomationListPayload>('automation.list')
+    const listed = await client.call('automation.list')
     printAutomationResult(await withWontFire(client, listed), json, formatAutomationList)
   },
   'automations show': async ({ flags, client, json }) => {
-    const result = await client.call<AutomationShowPayload>('automation.show', {
+    const result = await client.call('automation.show', {
       id: getRequiredStringFlag(flags, 'id')
     })
     printAutomationResult(result, json, formatAutomationShow)
@@ -225,17 +221,18 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const bot = editedBotTarget(current, botEdits, agentEdit, liveBot)
     // Owner fencing covers the source host; moves must fence the destination too.
     const destination = await resolveAutomationDestination(client, target)
-    const result = await client.call<{ automation: Automation }>('automation.update', {
+    const result = await client.call('automation.update', {
       id,
       ...(expectedOwner ? { expectedOwner } : {}),
       ...(destination ? { destination } : {}),
       // A setup choice that relies on the current mode must not land after a switch to existing.
       ...(setupDecision && !updates.workspaceMode ? { expectedWorkspaceMode: 'new_per_run' } : {}),
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fork-only CNB/Gongfeng task-source providers widen the shared update type; the wire schema still accepts them.
       updates: {
         ...updates,
         ...(precheck !== undefined ? { precheck } : {}),
         ...(bot ? { bot } : {})
-      },
+      } as RpcSendParams<'automation.update'>['updates'],
       ...callerChat()
     })
     printSavedAutomation(result, json, on, current)
@@ -250,7 +247,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
   'automations remove': async ({ flags, client, json }) => {
     const id = getRequiredStringFlag(flags, 'id')
     const { owner: expectedOwner } = await resolveAutomationMutationState(client, id)
-    const result = await client.call<{ removed: boolean; id: string }>('automation.delete', {
+    const result = await client.call('automation.delete', {
       id,
       ...(expectedOwner ? { expectedOwner } : {})
     })
@@ -259,7 +256,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
   'automations run': async ({ flags, client, json }) => {
     const id = getRequiredStringFlag(flags, 'id')
     const { owner: expectedOwner } = await resolveAutomationMutationState(client, id)
-    const result = await client.call<{ run: AutomationRun }>('automation.runNow', {
+    const result = await client.call('automation.runNow', {
       id,
       ...(expectedOwner ? { expectedOwner } : {}),
       ...(client.isRemote ? {} : callerChat())

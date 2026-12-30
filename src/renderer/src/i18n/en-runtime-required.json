@@ -14,7 +14,8 @@
     },
     "automaticSwitchReason": {
       "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
-      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets."
+      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
+      "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}."
     },
     "claude": {
       "switchSessions": {
@@ -25,6 +26,9 @@
         "reviewBody_one": "{{count}} Claude session wasn't moved to {{next}}.",
         "reviewBody_other": "{{count}} Claude sessions weren't moved to {{next}}."
       }
+    },
+    "directory": {
+      "reapply": "Reapply account"
     },
     "hostSignIn": {
       "errors": {
@@ -84,6 +88,9 @@
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice.",
       "versionUnreadable": "Orca could not read the OpenCode version. Run the configured OpenCode command with --version to check its output, or omit the model choice."
     }
+  },
+  "agentPicker": {
+    "openInTerminal": "Open in terminal"
   },
   "aiVault": {
     "childSessions_one": "{{count}} child session",
@@ -374,6 +381,8 @@
           "showChildAgents_other": "Show {{count}} child agents"
         },
         "DashboardAgentRow": {
+          "5ae84475cc": "Dismiss",
+          "b06e13fcf7": "Dismiss agent",
           "dispatchedAgents_one": "{{agentType}} - dispatched {{count}} agent",
           "dispatchedAgents_other": "{{agentType}} - dispatched {{count}} agents"
         }
@@ -466,6 +475,13 @@
           }
         }
       },
+      "feature": {
+        "wall": {
+          "FeatureWallPreview": {
+            "a666384798": "Also in this workflow"
+          }
+        }
+      },
       "github": {
         "PRFilterSections": {
           "authorCount_one": "{{count}} author",
@@ -537,10 +553,12 @@
           "AiVaultScanProgressStrip": {
             "agentCheckedCount_one": "{{agent}}: {{settled}} of {{total}} history candidate checked",
             "agentCheckedCount_other": "{{agent}}: {{settled}} of {{total}} history candidates checked",
+            "checking": "Checking {{value0}}",
             "databaseCount_one": "{{value0}} database",
             "databaseCount_other": "{{value0}} databases",
             "fileCount_one": "{{value0}} file",
-            "fileCount_other": "{{value0}} files"
+            "fileCount_other": "{{value0}} files",
+            "scanning": "Scanning {{value0}}"
           },
           "AiVaultSessionDetails": {
             "agentRole": "Agent",
@@ -1067,6 +1085,13 @@
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
         }
       },
+      "setup": {
+        "guide": {
+          "SetupGuideModal": {
+            "f3b5ffb2a6": "Hide checklist"
+          }
+        }
+      },
       "shared": {
         "useDaemonActions": {
           "01d6b7c64e": "Open terminals and agents will restart. Terminals on remote hosts are not affected."
@@ -1147,6 +1172,10 @@
           "linkedWorkspaceWarning_other": "{{count}} workspaces in this project will also be removed from Orca.",
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
+        },
+        "SetupGuideSidebarEntry": {
+          "88d402b71d": "Onboarding checklist",
+          "b0a7bfc34c": "Hide from sidebar"
         },
         "SetupScriptCodeBlock": {
           "showMore_one": "Show {{count}} more line",
@@ -1630,7 +1659,6 @@
       "dropFailureReason": {
         "changed": "The file changed while it was uploading. Try again.",
         "disconnected": "The host is disconnected.",
-        "hostUnreachable": "The connection to the host changed or dropped. Try again.",
         "noSpace": "The host is out of disk space.",
         "tooLarge": "Too large to upload to this host."
       },
@@ -1794,6 +1822,9 @@
       }
     },
     "runtime": {
+      "errors": {
+        "quickOpenUpdateRequired": "Quick Open search requires a newer paired Orca host. Update the remote host and reconnect."
+      },
       "githubCheckDetailsTimeout": {
         "timedOut": "Timed out loading check details."
       }
@@ -2000,6 +2031,7 @@
       "reachPermission": "New conversations start in {{mode}}",
       "reachPermissionUnknown": "New conversations start from Settings → Agents",
       "reachSlack": "Post in Slack as {{name}}",
+      "reachTeams": "Post in Microsoft Teams as {{name}}",
       "reachTelegram": "Post in Telegram as {{name}}",
       "reject": "Reject",
       "separateBot": "A separate bot for the team gets its own permission, Google switch and tools. It still runs on {{computer}} as you.",
@@ -2197,7 +2229,7 @@
       "toolNotUpdated": "The tool was not updated.",
       "toolSavedValueGone": "That saved value is no longer available. Re-enter it or remove its row.",
       "toolSignInAddressIncomplete": "Paste the whole address the sign-in page ended on.",
-      "toolSignInAddressWrong": "That isn't the address this sign-in ends on. Start it again with Connect, sign in, then paste the address your browser shows.",
+      "toolSignInAddressWrong": "That address doesn’t match this sign-in. Paste the last address your browser showed after signing in, or start sign-in again.",
       "toolSignInAgentUnsupported": "Orca signs {{name}} in only for Claude Code and Codex. Add it with its sign-in values instead.",
       "toolSignInEnded": "The sign-in had already ended or timed out. Start it again with Connect.",
       "toolSignInFolderFailed": "Couldn't prepare the sign-in folder: {{detail}}",
@@ -2271,7 +2303,7 @@
         "moveCount_other": "Move {{count}} items to"
       },
       "snooze": {
-        "inHours_one": "In {{count}} hours",
+        "inHours_one": "In {{count}} hour",
         "inHours_other": "In {{count}} hours",
         "later": "Later today",
         "monday": "Monday",
@@ -3084,10 +3116,13 @@
         "selectedModel": "the selected model",
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
         "sendToTryAgain": "Send your message to try again.",
-        "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages.",
+        "sessionBackendChanged": "This chat continues in a new Antigravity conversation.",
+        "sessionModels": "Antigravity's available models didn't match this chat's previous conversation, so it continues in a new one.",
         "sessionNotRestored": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
         "sessionReplacedForMcpServers": "This chat's saved conversation may have an outdated MCP server setup, so it continues in a new conversation with its earlier messages.",
         "sessionRestoredWithHistory": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new conversation that includes its earlier messages.",
+        "sessionSignInChanged": "The sign-in setting changed, so this chat continues in a new Antigravity conversation.",
+        "sessionUnreadable": "Orca couldn't read its saved record of this Antigravity conversation, so this chat continues in a new one.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
         "signInThenSend": "Sign in, then send your message again.",
@@ -3109,6 +3144,7 @@
         "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent."
       },
       "goal": {
+        "attachmentsUnsupported": "Remove attachments before setting a goal.",
         "checks_one": "{{count}} check",
         "checks_other": "{{count}} checks"
       },
@@ -3787,6 +3823,46 @@
       "suspendExitedWithoutCode": "Suspend exited with code unknown."
     }
   },
+  "featureWall": {
+    "tiles": {
+      "tile01": {
+        "title": "Parallel workspace orchestration"
+      },
+      "tile02": {
+        "title": "Ghostty-class terminal"
+      },
+      "tile03": {
+        "title": "GitHub & Linear, native"
+      },
+      "tile04": {
+        "title": "Supported CLI agents"
+      },
+      "tile05": {
+        "title": "Embedded browser + Design Mode"
+      },
+      "tile06": {
+        "title": "Remote workspaces"
+      },
+      "tile07": {
+        "title": "Monaco editor, drag-to-agent"
+      },
+      "tile08": {
+        "title": "Inline review, back to the agent"
+      },
+      "tile09": {
+        "title": "Orca CLI"
+      },
+      "tile10": {
+        "title": "Keyboard-native"
+      },
+      "tile11": {
+        "title": "Usage & rate-limit aware"
+      },
+      "tile12": {
+        "title": "PDFs, images, CSV, Markdown"
+      }
+    }
+  },
   "fileExplorer": {
     "combinedSearch": {
       "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
@@ -4146,7 +4222,9 @@
         "moved_other": "Moved {{count}} old lines to memory/archive.md",
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
-      }
+      },
+      "trackTasks": "Track tasks and questions",
+      "useWorkers": "Use worker agents"
     },
     "browser": {
       "passwords": {
@@ -4538,6 +4616,9 @@
       }
     }
   },
+  "sidebarPill": {
+    "restart": "Restart"
+  },
   "sourceControl": {
     "branchPicker": {
       "dirty_one": "Commit or discard {{count}} changed file before switching branches.",
@@ -4659,6 +4740,14 @@
       }
     }
   },
+  "startPage": {
+    "hostUpdate": {
+      "disconnects_one": "Orca restarts there, which may disconnect {{count}} open terminal for a moment.",
+      "disconnects_other": "Orca restarts there, which may disconnect {{count}} open terminals for a moment.",
+      "firstDisconnects_one": "May disconnect {{count}} terminal on {{host}}",
+      "firstDisconnects_other": "May disconnect {{count}} terminals on {{host}}"
+    }
+  },
   "stats": {
     "usageBreakdown": {
       "events_one": "{{count}} event",
@@ -4720,6 +4809,10 @@
     }
   },
   "terminal": {
+    "claudeThemeSyncOffer": {
+      "accepted": "Claude Code theme sync is on",
+      "acceptedDescription": "New Claude Code sessions on this computer use your Orca theme."
+    },
     "codexRestart": {
       "bulkDeferredRemoteNote_one": "{{count}} remote session will restart when opened.",
       "bulkDeferredRemoteNote_other": "{{count}} remote sessions will restart when opened.",
@@ -4753,7 +4846,11 @@
   },
   "threads": {
     "optionsActiveFilters_one": "Thread options ({{count}} filter active)",
-    "optionsActiveFilters_other": "Thread options ({{count}} filters active)"
+    "optionsActiveFilters_other": "Thread options ({{count}} filters active)",
+    "snooze": {
+      "forHours_one": "{{count}} hour",
+      "forHours_other": "{{count}} hours"
+    }
   },
   "updates": {
     "failure": {

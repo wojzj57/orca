@@ -57,7 +57,11 @@ async function worktreeRepository(
     if (worktree.repoId !== repo.id || worktree.hostId !== LOCAL_EXECUTION_HOST_ID) {
       throw new GongfengError('unsupported-scope')
     }
-    const projectRuntime = resolveLocalWorkspaceRuntime(runtime.requireStore(), repo, worktree.path)
+    const projectRuntime = resolveLocalWorkspaceRuntime(
+      runtime.parts.host.requireStore(),
+      repo,
+      worktree.path
+    )
     if (projectRuntime?.status === 'repair-required') {
       throw new GongfengError('unsupported-scope')
     }
@@ -95,7 +99,10 @@ async function repository(
     return worktreeRepository(runtime, repo, worktreeId)
   }
   try {
-    const localGitExecOptions = getLocalProjectReviewExecOptions(runtime.requireStore(), repo)
+    const localGitExecOptions = getLocalProjectReviewExecOptions(
+      runtime.parts.host.requireStore(),
+      repo
+    )
     return { repoPath: repo.path, executionHostId: 'local', localGitExecOptions }
   } catch {
     throw new GongfengError('unsupported-scope')
@@ -180,7 +187,7 @@ async function accountScopeStatus(
     }
   }
   const result = await gongfengResult(async () => {
-    const read = () => getGongfengStatus(scope, runtime.requireStore())
+    const read = () => getGongfengStatus(scope, runtime.parts.host.requireStore())
     const status =
       scope.kind === 'wsl' && wake ? await runAsWslExecUserAct(scope.distro, read) : await read()
     return { scope, status }
@@ -230,7 +237,7 @@ export const GONGFENG_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: GongfengStatusParams,
     handler: ({ scope }, { runtime }) =>
-      gongfengResult(() => getGongfengStatus(scope, runtime.requireStore()))
+      gongfengResult(() => getGongfengStatus(scope, runtime.parts.host.requireStore()))
   }),
   defineMethod({
     name: 'gongfeng.accountScope',

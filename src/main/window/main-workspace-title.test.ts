@@ -16,12 +16,17 @@ it('reads the current main selection and drops removed or transferred workspaces
     ['b', { name: 'Beta' }]
   ])
   const runtime = {
-    windowOwnership: {
-      activeWorkspaceOf: (key: string) => (key === MAIN_WINDOW_KEY ? active : null),
-      ownerOf: () => owner
-    },
-    requireStore: () => ({ getFolderWorkspace: (id: string) => folders.get(id) }),
-    parts: { sidebar: { workspaceRows: null, pairedServerRows: null }, catalog: {} }
+    parts: {
+      window: {
+        windowOwnership: {
+          activeWorkspaceOf: (key: string) => (key === MAIN_WINDOW_KEY ? active : null),
+          ownerOf: () => owner
+        }
+      },
+      host: { requireStore: () => ({ getFolderWorkspace: (id: string) => folders.get(id) }) },
+      sidebar: { workspaceRows: null, pairedServerRows: null },
+      catalog: {}
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: supplies the selection, owner and folder reads used by this test.
   const read = () => mainWorkspaceTitle(runtime as unknown as OrcaRuntimeService)
@@ -47,15 +52,19 @@ it('follows only the selected host across late catalog publications and invalida
   const cache = new RuntimeResolvedWorktreeCache()
   let name: string | undefined
   const runtime = {
-    windowOwnership: { activeWorkspaceOf: () => active, ownerOf: () => MAIN_WINDOW_KEY },
     parts: {
+      window: {
+        windowOwnership: { activeWorkspaceOf: () => active, ownerOf: () => MAIN_WINDOW_KEY }
+      },
       sidebar: { workspaceRows: null, pairedServerRows: null },
-      catalog: { windowTitleWorktrees: cache }
-    },
-    requireStore: () => ({
-      peekWorktreeMetaForHost: () =>
-        name === undefined ? undefined : { displayName: name, hostId: 'local' }
-    })
+      catalog: { windowTitleWorktrees: cache },
+      host: {
+        requireStore: () => ({
+          peekWorktreeMetaForHost: () =>
+            name === undefined ? undefined : { displayName: name, hostId: 'local' }
+        })
+      }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: uses the real catalog cache and only the main selection and metadata reads.
   const read = () => mainWorkspaceTitle(runtime as unknown as OrcaRuntimeService)

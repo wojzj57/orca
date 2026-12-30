@@ -3,6 +3,7 @@ import { reconcileJiraConnection } from '../providers/jira/jira-mobile-connectio
 import { restoreStoredHostQueries } from '../../query/host-query-persistence'
 import { connectionHostStatus } from '../../query/host-status-query'
 import type { ClientSettingsActionsModel } from './use-mobile-tasks-client-settings-actions'
+import type { ProjectBoardState } from '../project-board/use-project-board-state'
 import type { WorkspaceCreationState } from '../workspace-creation/use-workspace-creation-state'
 import { normalizeLinearFilter } from '../item-detail/mobile-tasks-item-mapping'
 import { taskRuntimeStatusRead } from './mobile-task-runtime-operations'
@@ -29,8 +30,21 @@ export function useMobileTasksRuntimeHydration(
   workspaceCreation: Pick<
     WorkspaceCreationState,
     'closeOrcaYamlTrustPrompt' | 'closeWorkspaceCreation'
+  >,
+  board: Pick<
+    ProjectBoardState,
+    | 'closeBoardPickers'
+    | 'setGithubProjectHiddenFieldIdsByView'
+    | 'setGithubProjectSettings'
+    | 'setGithubProjectTable'
   >
 ) {
+  const {
+    closeBoardPickers,
+    setGithubProjectHiddenFieldIdsByView,
+    setGithubProjectSettings,
+    setGithubProjectTable
+  } = board
   const { closeOrcaYamlTrustPrompt, closeWorkspaceCreation } = workspaceCreation
   const {
     client,
@@ -42,9 +56,6 @@ export function useMobileTasksRuntimeHydration(
     setDetailPayload,
     setError,
     setGitlabMissing,
-    setGithubProjectHiddenFieldIdsByView,
-    setGithubProjectSettings,
-    setGithubProjectTable,
     setItems,
     setLinearConnected,
     setLinearApiKeyDraft,
@@ -60,7 +71,6 @@ export function useMobileTasksRuntimeHydration(
     setLinearWorkspaces,
     setMergeMethodProjectRow,
     setMergeMethodTaskItem,
-    setPendingGitHubProjectViewSelection,
     setPendingHostedMerge,
     setPendingHostedStateChange,
     setPendingProjectGitHubMerge,
@@ -72,8 +82,6 @@ export function useMobileTasksRuntimeHydration(
     setSelectedLinearWorkspaceId,
     setShowCreateTargetPicker,
     setShowCreateTask,
-    setShowGitHubProjectPicker,
-    setShowGitHubProjectViewPicker,
     setShowJiraConnect,
     setShowLinearConnect,
     setSelectedRepoIds,
@@ -182,9 +190,7 @@ export function useMobileTasksRuntimeHydration(
       setTasksSupportState({ kind: 'unknown', client: null })
       clearPendingTrackerSetup()
       setShowFilterSheet(false)
-      setShowGitHubProjectPicker(false)
-      setShowGitHubProjectViewPicker(false)
-      setPendingGitHubProjectViewSelection(null)
+      closeBoardPickers()
       setProjectRepoNotInOrca(null)
       setDetailPayload(null)
       setProjectRowDetail(null)
@@ -204,9 +210,7 @@ export function useMobileTasksRuntimeHydration(
     setTasksSupportState({ kind: 'unknown', client })
     clearPendingTrackerSetup()
     setShowFilterSheet(false)
-    setShowGitHubProjectPicker(false)
-    setShowGitHubProjectViewPicker(false)
-    setPendingGitHubProjectViewSelection(null)
+    closeBoardPickers()
     setProjectRepoNotInOrca(null)
     setDetailPayload(null)
     setProjectRowDetail(null)
@@ -253,9 +257,7 @@ export function useMobileTasksRuntimeHydration(
         setGithubProjectTable(null)
         clearPendingTrackerSetup()
         setShowFilterSheet(false)
-        setShowGitHubProjectPicker(false)
-        setShowGitHubProjectViewPicker(false)
-        setPendingGitHubProjectViewSelection(null)
+        closeBoardPickers()
         setActionItem(null)
         setProjectRowItem(null)
         setProjectRepoNotInOrca(null)

@@ -3,6 +3,85 @@
 Template row: version | tag object | source commit | merge-base | fork main before | PR | CI run |
 release asset + SHA-256 | outcome.
 
+## v1.4.327 — sync in progress (2026-12-30)
+
+- Release: `v1.4.327`, published `2026-12-29T18:19:52Z`, id `502742445`, `draft=false`,
+  `prerelease=false`, `orca-windows-setup.exe` present. Annotated tag object
+  `e6162d848d42e1e087b00a9bff3cc107a63469cf` dereferences to source commit
+  `34283ef696c52425cdcc9b72a966585890ca8aef` (`release: v1.4.327`), parent
+  `184e3aeec0bcb5084c634596e120b4505e6ddce6`.
+- Fork `main` at start and before merge: `5f5415457b79eca272b16927fb422d2c6397a6f3`;
+  compare diverged (ahead 208 / behind 943), merge-base
+  `a7b547a580f64bdd5b6274ba390917a2da1057ca`. Source commit not an ancestor of fork main, so a
+  real update. Upstream's compare `27524a42...34283ef` also diverged (ahead 943 / behind 2,
+  same merge-base): the locked v1.4.327 line excludes `d3529f7f130` (revert of the abrupt-size
+  renderer animation) and `27524a42` (`release: v1.4.326`) from the v1.4.326 line. A Merge
+  Commit keeps both histories: `34283ef`, `5f541545` and `27524a42` are all ancestors of the
+  merge result, and the locked source commit's tree is the merged baseline. Scale relative to
+  the merge-base: upstream side 943 commits / 5308 changed files (+130,502/-52,143), fork side
+  991 changed files (+84,500/-11,610), 285 both-modified paths, 54 content conflicts.
+- User decision (item 72, e4917): "采用上游新门禁" for the D10 ratchet and "接受上游删除" for
+  the sidebar onboarding entry. D10: upstream `ae51f2422d1` rewrote
+  `check-runtime-shortcut-name-ratchet.mjs` into a TypeScript `*CommandSurface` syntax +
+  `config/runtime-shortcut-name-baseline.txt` count ratchet (`runCountRatchet`); the fork's
+  historical minimal `comparisonBase` fix retires with the upstream implementation. The gate is
+  neither disabled nor globally exempted: fork capabilities are registered per row (55 git
+  surface, 1 `RuntimeRepositoryCommitIdentitySurface`), no CI diff base, verifier source or
+  exemption label changed. Interaction: upstream `9466b6db9db` removed the onboarding checklist
+  from the main sidebar; the 3 `SetupGuideSidebarEntry` files and their `SidebarNav` call site
+  are deleted, `SetupGuideModal`, `setupGuideSidebarDismissed` and their store/contract fields
+  stay on upstream's contracts. No fork-only revival and no new design decision.
+- D7 option A full semantic port: 54 conflicts resolved keeping fork customizations on upstream
+  contracts (D4 key union on 11 catalogs / 339,149 leaf keys; `runtime.parts.window/window`
+  and `parts.host.requireStore` for window titles, AGY and markdown disk host;
+  `runtime.parts.orchestration.startupWorkerAuthority` in the v14320 replay fixture;
+  quick-submit preparation keeps `prepareReviewLinkedWorkspaceSource` alongside upstream's
+  `setupScript`/`handoff`; hosted-review creation keeps `lookupHostedReviewForCreation` on
+  upstream's `BaseRefSearchResult`; `runtime.parts.*` typed RPC replies; fork updater UI;
+  CNB/Gongfeng checks panel; `RelativeTimeLabel` for the fork-only TaskRow). Duplicated
+  upstream features (`getFeatureWallAssetBaseUrl`, `resolveForgeReviewBase` stale wiring,
+  duplicate imports and destructures) were removed, not re-added.
+- Merge commit: `443b30505923f93f3db8e2ad9f01db951a426f36`, parents
+  `5f5415457b79eca272b16927fb422d2c6397a6f3` (fork main) and
+  `34283ef696c52425cdcc9b72a966585890ca8aef` (upstream release), hooks isolated per D8.
+  Follow-up ordinary commits: `f0a6d277c28` (contract adaptations, D9 registrations and
+  upstream-baseline rows) and `cadab8a6361` (record improved react-compiler bailout baseline).
+- Independent review: dispatch `ctx_27ddc5f301d4`, `claude` +
+  `lightbox/hy4-eval.db46495ab794492b[1m]`/max, reviewer-only, 7/7 PASS on both histories,
+  customization inventory (8 capabilities / 85 anchors), D4/D9 (254 registered keys, 28 new),
+  D10 upstream gate, per-row baselines/oxlint/RPC catalog, clean staging and no dead-code
+  revival, and all local gates. Report kept outside the public repo at
+  `D:/tmp/orca-upgrade-327/review-report.md`.
+- Author-side gates: `pnpm tc:node` (25,957), `tc:web` (21,221), `tc:cli` (7,041) zero errors;
+  `pnpm check:ratchets`; localization suite (9 verifiers, `verify:localization-extraction`
+  0 named nowhere in source); `pnpm verify:rpc-params-catalog`;
+  `node tests/fork/check-fork-contract.mjs` (8 capabilities / 85 anchors); three-way i18n audit
+  of 11 catalogs / 339,149 leaf keys with zero lost fork/upstream keys and zero changed fork-only
+  values (one shared-changed key `tr.json:tray.activityWaiting` keeps upstream's new wording
+  with the required `{{appName}}` interpolation); fork regression 66 files / 385 passed,
+  1 skipped; release workflow invariants and offline simulator happy path pass;
+  `check:runtime-launcher-protocol-ratchet --base origin/main` (protocol 75 -> 75) pass.
+- `pnpm check:changed --base=origin/main`: 66/70 checks pass. The 4 failures are the registered
+  Windows `core.autocrlf=true` format exception (LF blobs pass `oxfmt --check`; CI checks out
+  LF), the `react-compiler-compat-ratchet` improved baseline row (fixed in `cadab8a6361`), and
+  two local-scale failures from 5,168 changed files: `changed-code quality` `spawnSync
+  ENAMETOOLONG` and `unit tests (related)` hitting the 30-minute step timeout with mobile
+  Vitest missing. Equivalent gates were run separately and passed (oxlint on changed code,
+  66-file fork regression, related unit tests in the fork suite); no gate was bypassed.
+- Windows x64 NSIS local packaging: 283,713,531 bytes, SHA-256
+  `80e8afbf4f306c756b76003f9181c26f3204ccf7ad9ac4de5166c99addc90b5b`, unsigned, inert feed,
+  `verify-windows-installer-archive` OK on 5,898 NSIS payload files.
+- Registered environment exception (D11 continuation): local isolated real silent-install /
+  hidden-launch / Chinese-UI acceptance could not run on this machine. `/S /D=` EXIT=2 in two
+  approaches (plain isolated directory; isolated `USERPROFILE`/`APPDATA`/`LOCALAPPDATA`/`TEMP`)
+  because Orcab recovery's install preflight rejects the machine's real registration state and
+  machine-wide scan of 11 running Orca processes from the user's current client. User registry,
+  running client and data untouched; attempts confined to `D:/tmp/orca-upgrade-327/`. This
+  acceptance is NOT passed. Substitute evidence: installer SHA-256 above (283,713,531 bytes,
+  unsigned, inert feed), 5,898 NSIS payload files verified, v1.4.323 round real install/UI PASS,
+  this round's independent review 7/7 PASS and all local gates. Scoped to this machine state;
+  no ratchet/verifier/CI/release-policy change or exemption label, no CI-gate bypass.
+
 ## v1.4.326 — merged via PR #35 (2026-12-29)
 
 - Release: `v1.4.326`, published `2026-12-28T21:09:31Z`, id `501433451`, `draft=false`,

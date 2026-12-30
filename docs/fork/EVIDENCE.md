@@ -1,3 +1,81 @@
+# v1.4.327 sync evidence
+
+Companion to [sync-log.md](./sync-log.md) for the 2026-12-30 desktop stable sync. Evidence
+files (review report, check outputs, install-attempt logs, packaging logs) are kept outside the
+public repo; this file records only verifiable identifiers and outcomes.
+
+## Locked release and source
+
+- Release `v1.4.327`, id `502742445`, `draft=false`, `prerelease=false`,
+  `published_at=2026-12-29T18:19:52Z`, `orca-windows-setup.exe` present.
+- Annotated tag `e6162d848d42e1e087b00a9bff3cc107a63469cf` → source commit
+  `34283ef696c52425cdcc9b72a966585890ca8aef`; parent `184e3aeec0bcb5084c634596e120b4505e6ddce6`.
+- Fork main before merge `5f5415457b79eca272b16927fb422d2c6397a6f3`; merge base
+  `a7b547a580f64bdd5b6274ba390917a2da1057ca`; upstream side 943 commits / 5308 changed files,
+  fork side 991 changed files, 285 both-modified paths, 54 conflicts. Independently reviewed
+  by `claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`/max (7/7 PASS).
+- Upstream history divergence: the v1.4.326 line's `d3529f7f130` (revert of #89180) and
+  `27524a42` are excluded from the locked line; Merge Commit keeps both histories and all
+  three commits are ancestors of the result.
+
+## Merge and PR
+
+- Merge commit `443b30505923f93f3db8e2ad9f01db951a426f36`, parents
+  `5f5415457b79eca272b16927fb422d2c6397a6f3` (fork main) and
+  `34283ef696c52425cdcc9b72a966585890ca8aef` (upstream release); hooks isolated per D8.
+  Follow-ups `f0a6d277c28` (contract adaptations, D9 registrations, upstream baseline rows)
+  and `cadab8a6361` (react-compiler baseline prune). PR/CI/merge links are appended after
+  delivery.
+
+## Decisions (item 72, e4917)
+
+- D10: adopt upstream's rewritten `check-runtime-shortcut-name-ratchet.mjs` (ae51f2422d1,
+  TypeScript `*CommandSurface` syntax + `config/runtime-shortcut-name-baseline.txt` count
+  ratchet); the fork's minimal comparisonBase fix retires, the gate stays open with only two
+  per-row fork capability registrations and no exemption label.
+- Interaction: accept upstream `9466b6db9db` deletion of the sidebar onboarding checklist;
+  no fork-only revival, no new design decision.
+
+## Gates
+
+| Gate                                                     | Result                                                                                                                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm tc:node` / `tc:web` / `tc:cli`                     | 25,957 / 21,221 / 7,041 files, zero errors                                                                                                                                  |
+| `node tests/fork/check-fork-contract.mjs`                | 8 capabilities, 85 anchors, 64 contains markers                                                                                                                             |
+| localization suite (9 verifiers)                         | pass, `verify:localization-extraction` 0 named nowhere in source                                                                                                            |
+| D4 three-way i18n audit                                  | 11 catalogs / 339,149 leaf keys; zero lost keys, zero changed fork-only values; one shared-changed key upstream-wins with `{{appName}}`                                     |
+| `pnpm check:ratchets` / `pnpm verify:rpc-params-catalog` | pass                                                                                                                                                                        |
+| Fork regression                                          | 66 files, 385 passed, 1 skipped; oxlint on changed code 0 findings                                                                                                          |
+| Independent review                                       | 7/7 PASS (`claude` + `lightbox/hy4-eval.db46495ab794492b[1m]`/max); report `D:/tmp/orca-upgrade-327/review-report.md`                                                       |
+| `pnpm check:changed --base=origin/main`                  | 66/70 checks pass; failures: registered Windows CRLF format exception, react-compiler baseline (fixed), `ENAMETOOLONG` / 30-min related-test timeout at 5,168 changed files |
+| Windows x64 NSIS packaging                               | local 283,713,531 bytes (`80e8afbf…c90b5b`), unsigned, inert feed, 5,898 NSIS payload files verified                                                                        |
+| Isolated install/launch/UI                               | see D11 continuation exception below; v1.4.323 round passed with `/S /D=C:\orca-v323-ui`, CDP 1440x900, `lang=zh`                                                           |
+
+## Incremental maintenance (D9/D10/D11 continuation)
+
+- D9 registered 28 additional retained keys (existing 226 untouched, now 254), plus 4
+  `config/hand-typed-rpc-reply-baseline.txt` rows and 4 `config/method-missing-baseline.txt`
+  rows for the upstream-introduced ratchets; all are per-key/per-file registrations of existing
+  fork capabilities, with no verifier source, CI gate, catalog or release-policy change.
+- D10 upstream new ratchet: 2 fork capability rows registered in the upstream baseline; the
+  gate still fails on injected growth and CI `PR checks passed` remains the delivery criterion.
+- D11 docs unchanged relative to fork main; no new exemption label, no CI-gate bypass.
+
+## Local install/UI acceptance exception (D11 continuation)
+
+The local isolated real silent-install / hidden-launch / Chinese-UI acceptance could not be
+completed on this machine. Silent install `/S /D=` exits 2 in two approaches (plain isolated
+directory; isolated `USERPROFILE`/`APPDATA`/`LOCALAPPDATA`/`TEMP`): Orcab recovery's install
+preflight rejects the machine's real registration state and the machine-wide scan of 11 running
+Orca processes from the user's current client. The user's registry, running client and data
+were untouched, and the attempts were confined to `D:/tmp/orca-upgrade-327/install-a`,
+`install-b` and their logs. This acceptance is NOT passed. Substitute evidence: installer
+SHA-256 `80e8afbf4f306c756b76003f9181c26f3204ccf7ad9ac4de5166c99addc90b5b` (283,713,531 bytes,
+unsigned, inert feed), `verify-windows-installer-archive` OK on 5,898 NSIS payload files, the
+v1.4.323 round's real install/UI PASS, this round's independent review 7/7 PASS and all local
+gates. Scoped to this machine state; no ratchet, verifier, CI workflow, release-policy change
+or exemption label, no CI-gate bypass.
+
 # v1.4.326 sync evidence
 
 Companion to [sync-log.md](./sync-log.md) for the 2026-12-29 desktop stable sync. Evidence

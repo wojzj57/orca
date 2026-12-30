@@ -8,10 +8,10 @@ import type {
   HostedReviewCreationEligibility,
   HostedReviewForBranchArgs,
   HostedReviewForBranchOutcome,
-  HostedReviewForBranchReply,
   HostedReviewInfo
 } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
+import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { PRInfo } from '../../../../../shared/github/pull-requests/pull-request-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -283,14 +283,14 @@ export function hostedReviewBranchLookupArgs(
 
 export async function requestHostedReviewForBranch(
   target: RuntimeClientTarget,
-  runtimeParams: Record<string, unknown>,
+  runtimeParams: RpcSendParams<'hostedReview.forBranch'> & { repoPath?: string },
   ipcArgs: HostedReviewForBranchArgs,
   background?: boolean,
   execution?: { expectedEnvironmentPairingRevision?: number; expectedEnvironmentRuntimeId?: string }
 ): Promise<HostedReviewForBranchOutcome> {
   return cnbOutcome(
     target.kind === 'environment'
-      ? await callRuntimeRpc<HostedReviewForBranchReply>(
+      ? await callRuntimeRpc(
           target,
           'hostedReview.forBranch',
           runtimeParams,

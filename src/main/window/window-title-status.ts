@@ -142,6 +142,7 @@ export function installWindowTitleCoordinator(source: WindowTitleSource): {
 }
 
 export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dispose(): void } {
+  const { windowOwnership } = runtime.parts.window
   const followMain = isForkBrand()
   const core = installWindowTitleCoordinator({
     describeWindowTitle: (key) =>
@@ -149,8 +150,8 @@ export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dis
         ? followMain
           ? mainWorkspaceTitle(runtime)
           : ''
-        : runtime.windowOwnership.describeWindowTitle(key),
-    describeAllWindowTitles: () => runtime.windowOwnership.describeAllWindowTitles()
+        : windowOwnership.describeWindowTitle(key),
+    describeAllWindowTitles: () => windowOwnership.describeAllWindowTitles()
   })
   const { coordinator } = core
 
@@ -158,17 +159,17 @@ export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dis
     ? watchMainTitleRows(runtime, () => coordinator.refreshMainWindowTitle())
     : undefined
   const botNeedsYouSync = installBotWindowTitleNeedsYouSync(runtime, coordinator)
-  const unsubscribeOwnership = runtime.windowOwnership.onStateChanged(() => {
+  const unsubscribeOwnership = windowOwnership.onStateChanged(() => {
     botNeedsYouSync.syncOnOwnershipChanged()
     coordinator.invalidateBaseTitles()
   })
   const unsubscribeStore = mainProcessState.store?.onStateWritten((domains, options) => {
     if (
-      (!followMain && !runtime.windowOwnership.hasSecondaryClaims()) ||
+      (!followMain && !windowOwnership.hasSecondaryClaims()) ||
       !shouldInvalidateWindowBaseTitles(
         domains,
         options,
-        followMain || runtime.windowOwnership.groups.hasTabWindows()
+        followMain || windowOwnership.groups.hasTabWindows()
       )
     ) {
       return
